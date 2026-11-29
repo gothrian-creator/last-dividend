@@ -116,6 +116,14 @@
   /* Act III (Now) feeds show the present-day bunker; Acts I-II (and old saves before Q9) keep the 1978 feeds */
   function feedBase(state) { return LD.eraAct && LD.eraAct(state) === 3 ? "assets/house/now/feed/" : BASE + "feed/"; }
   LD.houseFeedBase = feedBase;
+  /* Per-exec Now bunkers: an exec listed here has his own on/dark feeds under now/feed/<id>/; the kinds not painted for him
+     (the empty rooms) and Lila keep the shared feed */
+  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 } };
+  function feedSrc(state, systemId, kind) {
+    var x = LD.HOUSE_EXEC_FEED[state && state.executiveId], now = LD.eraAct && LD.eraAct(state) === 3;
+    return feedBase(state) + (now && x && x[kind] ? state.executiveId + "/" : "") + systemId + "-" + kind + ".webp";
+  }
+  LD.houseFeedSrc = feedSrc;
   var PUB_TAPE = { water: "LOW PRESSURE", power: "BROWNOUT", air: "BAD AIR", food: "SHORT SUPPLY" };
   function feedCell(state, systemId, resId, picked) {
     var room = roomOf(state, systemId) || { on: false };
@@ -124,7 +132,7 @@
     /* Now: a failing public network reaches the bunker feed (static + tape) until it recovers */
     var pub = LD.eraAct && LD.eraAct(state) === 3 && LD.gridLevel ? LD.gridLevel(state, systemId) : 0;
     var kind = !room.on ? "dark" : occupied ? "on" : "empty";
-    var src = feedBase(state) + systemId + "-" + kind + ".webp";
+    var src = feedSrc(state, systemId, kind);
     var label = occupied ? (LD.houseResident(resId) || {}).name : room.on ? (ROOM_EMPTY[systemId] || {}).name : systemId;
     var cls = "hv-cell is-" + kind + (failing ? " is-failing" : "") + (room.on ? " is-lit" : "");
     if (picked === systemId) cls += " is-picked";

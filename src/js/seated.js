@@ -281,9 +281,28 @@
   /* 2008: steel table, front edge ~y996; Now: stone table, ~y1004 (1978: ~880). Hands keep the 1978 Mara hands' size and sit the
      same distance from each era's table edge (rest fingertips ~106px onto the top, dip knuckles just below the edge). */
   LD.SEAT_ERA = { 2: eraSet("2008", [556, 0, 164, 482], 879, 958), 3: eraSet("now", [506, 0, 214, 470], 884, 961) };
+  /* Per-exec desks: an exec with his own painted rooms gets a set for every era, keyed here (the next execs just add a row).
+     Each row: era -> { room, wide, win, hands: [x, restTop, dipTop, w, h], ots: { src, box } }; a missing exec or era falls back
+     to the shared sets above (Mara's 2008/Now; the 1978 desk without a set). Fights never read this: they keep the 1978 room. */
+  function execSet(id, k, win, hb, ots) {
+    var d = DESK + id + "/";
+    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null,
+      hands: { rest: { src: d + k + "-hands-rest.webp", box: [hb[0], hb[1], hb[3], hb[4]] }, dip: { src: d + k + "-hands-dip.webp", box: [hb[0], hb[2], hb[3], hb[4]] } } };
+  }
+  /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do */
+  var REID_OTS = { src: BASE + "exec/reid/sd-ots-seated.webp", box: [180, 405, 540, 875] };
+  LD.SEAT_EXEC_ERA = {
+    reid: {
+      1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], REID_OTS),
+      2: execSet("reid", "2008", [522, 0, 198, 490], [85, 857, 938, 650, 366]),
+      3: execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366])
+    }
+  };
   LD.seatEraSet = function (state) {
-    var e = LD.eraAct ? LD.eraAct(state) : 1, s = LD.SEAT_ERA[e];
-    return s && state && state.executiveId === "mara" ? s : null;
+    var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId, x = LD.SEAT_EXEC_ERA[id];
+    if (x) return x[e] || null;
+    var s = LD.SEAT_ERA[e];
+    return s && id === "mara" ? s : null;
   };
   LD.seatStage = function (o) {
     o = o || {};
@@ -292,6 +311,8 @@
       var hh = '<div class="sd-clip"><div class="sd-rig" aria-hidden="true"><img class="sd-room" src="' + S.room + '" alt="" draggable="false">' + (o.room || "");
       if (S.table) hh += img("sd-table", S.table);
       hh += (o.under || "") + (o.card || "");
+      /* the over-the-shoulder figure the desk pulls back to, when the set has one painted for its room */
+      if (S.ots) hh += img("sd-mara", S.ots);
       var you2 = o.youId ? ' id="' + o.youId + '"' : "";
       hh += img("sd-hands sd-hands-rest", S.hands.rest) + img("sd-hands sd-hands-dip", S.hands.dip).replace("<img ", "<img" + you2 + " ");
       return hh + "</div></div>";

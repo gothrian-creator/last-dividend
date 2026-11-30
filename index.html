@@ -12272,14 +12272,14 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   LD.eraShows = function (state) { return !!(state && state.house && state.house.era && LD.eraAct && LD.eraAct(state) <= 2); };
   /* Mara's chair turn per era: the plates she turns between and the clip of the turn (ui.js plays it, plate crossfade fallback).
      start/end: 720x1280 plates (start null = the shared 1978 turn plates); clip: base name of <clip>.mp4 (H.264) + <clip>.webm (VP9)
-     under assets/house/era/mara/, made by scripts/process_turn_clip.py from these same plates; false = plate crossfade only.
+     in the row's dir: the whip pan made by scripts/whip_turn.py from these same plates (no generated video); false = plate crossfade only.
      cls: extra .hv-root class (is-now-panel lays the feed on the frameless wall panel); fg: Mara cut out of the end plate, drawn above
      the feed where her head overlaps the panel. */
   var MARA_DIR = ERA_ART + "mara/";
   LD.MARA_TURN = {
-    1978: { start: null, end: MARA_DIR + "board-after.webp", clip: "turn-1978" },
-    2008: { start: MARA_DIR + "2008-start.webp", end: MARA_DIR + "2008-end.webp", clip: "turn-2008" },
-    now: { start: MARA_DIR + "now-start.webp", end: MARA_DIR + "now-end.webp", clip: "turn-now", cls: "is-now-panel", fg: MARA_DIR + "now-end-fg.webp" }
+    1978: { start: null, end: MARA_DIR + "board-after.webp", clip: "whip-1978" },
+    2008: { start: MARA_DIR + "2008-start.webp", end: MARA_DIR + "2008-end.webp", clip: "whip-2008" },
+    now: { start: MARA_DIR + "now-start.webp", end: MARA_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: MARA_DIR + "now-end-fg.webp" }
   };
   LD.MARA_TURN_DIR = MARA_DIR;
   /* Per-exec house turns (MG-11): exec id -> { dir, eraOnly, eras: { 1978, 2008, now } }. Each era row has the MARA_TURN shape plus,
@@ -12287,30 +12287,33 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
        screen: { quad: [TL, TR, BR, BL] in rig px, size: [w, h] flat layout px, gap, r } — the feed / era cells are laid out flat at
                size and mapped onto the painted glass (a perspective quad), instead of the shared CRT rect;
        keep: [top, bottom] plate px kept clear of the HUD / goal / dock on short screens (sizeHouseRig).
-     clip: false = plate crossfade (the six frames in 1978, start -> end in 2008/Now); set "turn-<era>" to switch a processed clip on.
+     clip: "whip-<era>" = the whip pan in dir (scripts/whip_turn.py); false = plate crossfade (the six frames in 1978, start -> end in 2008/Now).
      eraOnly: the rows need the era block (Mara's 1978/2008 end plates are the board / island); old saves get the shared TV turn.
-     Execs with no row keep the shared 1978 TV room. */
+     Execs with no row (and Mara with no era block) keep the shared 1978 TV room and its six frames; LD.SHARED_TURN gives that turn its
+     whip, frame 1 -> frame 6, one clip per exec in every era. */
   var REID_DIR = ERA_ART + "reid/";
   LD.EXEC_TURN = {
     mara: { dir: MARA_DIR, eraOnly: true, eras: LD.MARA_TURN },
     reid: { dir: REID_DIR, eras: {
       /* 1978: his six frames (exec/reid/turn-*), the console TV's glass */
-      1978: { start: null, end: null, clip: false, screen: { quad: [[84, 450], [357, 461], [358, 671], [83, 685]], size: [300, 244], gap: 2, r: 14 }, keep: [440, 700] },
+      1978: { start: null, end: null, clip: "whip-1978", screen: { quad: [[84, 450], [357, 461], [358, 671], [83, 685]], size: [300, 244], gap: 2, r: 14 }, keep: [440, 700] },
       /* 2008: wall-hung screen; his shoulder overlaps its lower right corner */
-      2008: { start: REID_DIR + "2008-start.webp", end: REID_DIR + "2008-end.webp", clip: false, fg: REID_DIR + "2008-end-fg.webp",
+      2008: { start: REID_DIR + "2008-start.webp", end: REID_DIR + "2008-end.webp", clip: "whip-2008", fg: REID_DIR + "2008-end-fg.webp",
         screen: { quad: [[39, 415], [471, 424], [471, 771], [39, 792]], size: [540, 452], gap: 6, r: 0 }, keep: [405, 800], keepX: 30 },
       /* Now: the bunker wall panel; his head overlaps its right edge */
-      now: { start: REID_DIR + "now-start.webp", end: REID_DIR + "now-end.webp", clip: false, cls: "is-now-panel", fg: REID_DIR + "now-end-fg.webp",
+      now: { start: REID_DIR + "now-start.webp", end: REID_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: REID_DIR + "now-end-fg.webp",
         screen: { quad: [[100, 209], [540, 231], [540, 635], [100, 651]], size: [880, 846], gap: 10, r: 0 }, keep: [200, 660] }
     } }
   };
+  /* the shared 1978 TV room's turn (frame 1 -> frame 6 of the exec's own six frames): its whip clip, per exec */
+  LD.SHARED_TURN = { mara: BASE, imani: BASE + "exec/imani/", julian: BASE + "exec/julian/", soren: BASE + "exec/soren/", cassius: BASE + "exec/cassius/" };
   LD.execTurn = function (state) {
-    var x = state && LD.EXEC_TURN[state.executiveId];
-    if (!x || !(LD.isHouse && LD.isHouse(state))) return null;
+    if (!state || !(LD.isHouse && LD.isHouse(state))) return null;
+    var x = LD.EXEC_TURN[state.executiveId], sd = LD.SHARED_TURN[state.executiveId];
     var act = LD.eraAct ? LD.eraAct(state) : 3;
-    if (x.eraOnly && act < 3 && !LD.eraShows(state)) return null; /* no era block: the shared 1978 TV turn */
-    var key = act === 1 ? "1978" : act === 2 ? "2008" : "now", c = x.eras[key];
-    if (!c) return null;
+    var key = act === 1 ? "1978" : act === 2 ? "2008" : "now";
+    var c = x && !(x.eraOnly && act < 3 && !LD.eraShows(state)) ? x.eras[key] : null; /* eraOnly with no era block: the shared turn */
+    if (!c) return sd ? { key: "shared", start: null, end: null, clip: "whip", cls: "", fg: null, dir: sd, screen: null, keep: null, keepX: 0 } : null;
     return { key: key, start: c.start || null, end: c.end || null, clip: c.clip || null, cls: c.cls || "", fg: c.fg || null, dir: x.dir, screen: c.screen || null, keep: c.keep || null, keepX: c.keepX || 0 };
   };
   /* portrait phones crop the plate's left edge (the shared framing keeps the right side, where the exec sits); a screen painted
@@ -19899,7 +19902,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     srcs.forEach(function (src, i) { if (srcs.indexOf(src) === i) { var img = new Image(); img.src = src; } });
     turnClipPreload();
   }
-  /* Mara's era turn clips (LD.maraTurn): fetched into memory when the desk renders, so a turn never waits on the network.
+  /* The chair-turn whip clips (LD.execTurn: every exec, every era): fetched into memory when the desk renders, so a turn never waits on the network.
      A clip plays only once fully loaded; missing, failed, slow to start, skipped or reduced motion = the plate crossfade.
      MP4 (H.264) where it plays (Safari/iOS, Chrome, Android), else the VP9 WebM. */
   var TC = {};
@@ -19916,14 +19919,15 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   }
   function turnClipPreload() {
     var t = state && LD.maraTurn ? LD.maraTurn(state) : null;
-    if (!t || !t.clip || reduced() || !tcType() || TC["c:" + t.clip]) return;
-    var rec = TC["c:" + t.clip] = { url: null, bad: false };
+    var ck = t && t.clip ? "c:" + (t.dir || LD.MARA_TURN_DIR) + t.clip : null; /* clip names repeat across execs: keyed by path */
+    if (!ck || reduced() || !tcType() || TC[ck]) return;
+    var rec = TC[ck] = { url: null, bad: false };
     fetch((t.dir || LD.MARA_TURN_DIR) + t.clip + "." + tcType()).then(function (r) { return r.ok ? r.blob() : null; })
       .then(function (b) { if (b && b.size) rec.url = URL.createObjectURL(b); else rec.bad = true; })
       .catch(function () { rec.bad = true; });
   }
   function turnClipUrl() {
-    var t = state && LD.maraTurn ? LD.maraTurn(state) : null, r = t && t.clip ? TC["c:" + t.clip] : null;
+    var t = state && LD.maraTurn ? LD.maraTurn(state) : null, r = t && t.clip ? TC["c:" + (t.dir || LD.MARA_TURN_DIR) + t.clip] : null;
     return r && r.url && !r.bad && !reduced() ? r.url : null;
   }
   function setTurnOverlays(show) {

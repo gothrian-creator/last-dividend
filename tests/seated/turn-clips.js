@@ -79,9 +79,14 @@ const plates=p=>p.evaluate(()=>[...document.querySelectorAll("#house-root .hv-pl
  {const ctx=await env.browser.newContext({viewport:{width:412,height:915},hasTouch:true,isMobile:true,reducedMotion:"reduce"});const p=await ctx.newPage();p.errs=[];p.on("pageerror",e=>p.errs.push(""+e));p.ctx=ctx;
   await seed(p,O,6);await p.waitForTimeout(600);const c=await p.evaluate(()=>LD.houseUi.clip());ok(!c.ready,"reduced: clip not fetched");await peek(p);await p.waitForTimeout(500);
   ok(!!(await p.$("#hv-back"))&&!(await p.$("#house-root .hv-vid")),"reduced: instant, no clip");ok(!p.errs.length,"reduced: no page errors");await ctx.close();}
- // another exec: no clip, shared plates
- {const p=await H.page(env,412,915);await seed(p,O,6,{exec:"reid"});await p.waitForTimeout(800);const c=await p.evaluate(()=>LD.houseUi.clip());ok(!c.key&&!c.ready,"reid: no Mara clip "+JSON.stringify(c));
-  await peek(p);ok(await after(p),"reid: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/mara/.test(s)),"reid: never Mara's plates");ok(!p.errs.length,"reid: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
+ // another exec with no turn row (Imani): no clip, the shared plates
+ {const p=await H.page(env,412,915);await seed(p,O,6,{exec:"imani"});await p.waitForTimeout(800);const c=await p.evaluate(()=>LD.houseUi.clip());ok(!c.key&&!c.ready,"imani: no clip "+JSON.stringify(c));
+  await peek(p);ok(await after(p),"imani: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s)),"imani: never Mara's or Reid's plates");ok(!p.errs.length,"imani: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
+ // Reid: his own row, clip off (plate crossfade), his plates and his screen quad
+ {const p=await H.page(env,412,915);await seed(p,O,6,{exec:"reid"});await p.waitForTimeout(800);const c=await p.evaluate(()=>LD.houseUi.clip());ok(c.key==="2008"&&!c.clip&&!c.ready,"reid: his 2008 row, no clip "+JSON.stringify(c));
+  await peek(p);ok(await after(p),"reid: lands");const pl=await plates(p);ok(pl[0].endsWith("/era/reid/2008-start.webp")&&pl[5].endsWith("/era/reid/2008-end.webp")&&!pl.some(s=>/era\/mara/.test(s)),"reid: his plates "+pl.join());
+  const st=await p.evaluate(()=>{const e=document.querySelector("#house-root .hv-screen");return e&&e.getAttribute("style")||"";});ok(/matrix3d/.test(st),"reid: screen mapped onto his wall screen");
+  ok(!(await p.$("#house-root .hv-vid")),"reid: no video");ok(!p.errs.length,"reid: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
  // the knock on the seated desk
  for(const sz of ["360x800","1280x800"]){const [W,Hh]=sz.split("x").map(Number);const p=await H.page(env,W,Hh);await seed(p,O,6,{patch:"st.unrest=85;"});
   await p.evaluate(()=>LD.knockNow());await p.waitForTimeout(250);

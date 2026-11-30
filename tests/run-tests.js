@@ -745,10 +745,16 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const html = LD.renderHouseStage(now9, { mode: "after" });
     ok(/era\/mara\/now-start\.webp/.test(html) && /era\/mara\/now-end\.webp/.test(html) && !/turn-6-after\.webp/.test(html) && (html.match(/class="hv-plate"/g) || []).length === 6 && /is-now-panel/.test(html) && /class="hv-fg"/.test(html) && /house\/now\/feed\//.test(html) && !/1978\/feed\//.test(html),
       "Now (Mara): her Now plates, the wall panel, her foreground over it and the present-day feeds (no old TV, no 1978 feeds)");
-    const oth = houseRun(); oth.turn = 9; oth.executiveId = "reid";
+    const oth = houseRun(); oth.turn = 9; oth.executiveId = "imani";
     const ho = LD.renderHouseStage(oth, { mode: "after" });
-    ok((ho.match(/class="hv-plate"/g) || []).length === 6 && !/era\/mara/.test(ho) && !/is-now-panel/.test(ho) && /house\/now\/feed\//.test(ho),
+    ok((ho.match(/class="hv-plate"/g) || []).length === 6 && !/era\/mara/.test(ho) && !/is-now-panel/.test(ho) && /house\/now\/feed\//.test(ho) && !/matrix3d/.test(ho),
       "Now (other execs): the shared six turn plates, present-day feeds on their TV");
+    const rd = houseRun(); rd.turn = 9; rd.executiveId = "reid";
+    const hr = LD.renderHouseStage(rd, { mode: "after" });
+    ok(/era\/reid\/now-start\.webp/.test(hr) && /era\/reid\/now-end\.webp/.test(hr) && !/era\/mara/.test(hr) && /is-now-panel/.test(hr) && /hv-fg" src="[^"]*era\/reid\/now-end-fg\.webp/.test(hr) && /style="left:0;top:0;width:880px;height:846px;transform-origin:0 0;transform:matrix3d\(/.test(hr) && /now\/feed\//.test(hr),
+      "Now (Reid): his own plates, his panel quad and foreground, present-day feeds");
+    const rt = LD.execTurn(rd);
+    ok(rt && rt.clip === null && rt.dir === "assets/house/era/reid/", "Reid: plate crossfade (no clip) " + JSON.stringify(rt && rt.clip));
     if (LD.seatUseExec) LD.seatUseExec("mara");
     ok(/hv-screen/.test(html) && /feed\/water-empty\.webp/.test(html) && /feed\/power-dark\.webp/.test(html),
       "feed maps Mara's empty-running Water and the dark rooms");

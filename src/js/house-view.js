@@ -316,14 +316,65 @@
     now: { start: MARA_DIR + "now-start.webp", end: MARA_DIR + "now-end.webp", clip: "turn-now", cls: "is-now-panel", fg: MARA_DIR + "now-end-fg.webp" }
   };
   LD.MARA_TURN_DIR = MARA_DIR;
-  LD.maraTurn = function (state) {
-    if (!state || state.executiveId !== "mara" || !(LD.isHouse && LD.isHouse(state))) return null;
-    var act = LD.eraAct ? LD.eraAct(state) : 3;
-    if (act < 3 && !LD.eraShows(state)) return null; /* no era block: the shared 1978 TV turn */
-    var key = act === 1 ? "1978" : act === 2 ? "2008" : "now", c = LD.MARA_TURN[key];
-    if (!c) return null;
-    return { key: key, start: c.start || null, end: c.end || null, clip: c.clip || null, cls: c.cls || "", fg: c.fg || null };
+  /* Per-exec house turns (MG-11): exec id -> { dir, eraOnly, eras: { 1978, 2008, now } }. Each era row has the MARA_TURN shape plus,
+     for an exec with his own painted screen:
+       screen: { quad: [TL, TR, BR, BL] in rig px, size: [w, h] flat layout px, gap, r } — the feed / era cells are laid out flat at
+               size and mapped onto the painted glass (a perspective quad), instead of the shared CRT rect;
+       keep: [top, bottom] plate px kept clear of the HUD / goal / dock on short screens (sizeHouseRig).
+     clip: false = plate crossfade (the six frames in 1978, start -> end in 2008/Now); set "turn-<era>" to switch a processed clip on.
+     eraOnly: the rows need the era block (Mara's 1978/2008 end plates are the board / island); old saves get the shared TV turn.
+     Execs with no row keep the shared 1978 TV room. */
+  var REID_DIR = ERA_ART + "reid/";
+  LD.EXEC_TURN = {
+    mara: { dir: MARA_DIR, eraOnly: true, eras: LD.MARA_TURN },
+    reid: { dir: REID_DIR, eras: {
+      /* 1978: his six frames (exec/reid/turn-*), the console TV's glass */
+      1978: { start: null, end: null, clip: false, screen: { quad: [[84, 450], [357, 461], [358, 671], [83, 685]], size: [300, 244], gap: 2, r: 14 }, keep: [440, 700] },
+      /* 2008: wall-hung screen; his shoulder overlaps its lower right corner */
+      2008: { start: REID_DIR + "2008-start.webp", end: REID_DIR + "2008-end.webp", clip: false, fg: REID_DIR + "2008-end-fg.webp",
+        screen: { quad: [[39, 415], [471, 424], [471, 771], [39, 792]], size: [540, 452], gap: 6, r: 0 }, keep: [405, 800], keepX: 30 },
+      /* Now: the bunker wall panel; his head overlaps its right edge */
+      now: { start: REID_DIR + "now-start.webp", end: REID_DIR + "now-end.webp", clip: false, cls: "is-now-panel", fg: REID_DIR + "now-end-fg.webp",
+        screen: { quad: [[100, 209], [540, 231], [540, 635], [100, 651]], size: [880, 846], gap: 10, r: 0 }, keep: [200, 660] }
+    } }
   };
+  LD.execTurn = function (state) {
+    var x = state && LD.EXEC_TURN[state.executiveId];
+    if (!x || !(LD.isHouse && LD.isHouse(state))) return null;
+    var act = LD.eraAct ? LD.eraAct(state) : 3;
+    if (x.eraOnly && act < 3 && !LD.eraShows(state)) return null; /* no era block: the shared 1978 TV turn */
+    var key = act === 1 ? "1978" : act === 2 ? "2008" : "now", c = x.eras[key];
+    if (!c) return null;
+    return { key: key, start: c.start || null, end: c.end || null, clip: c.clip || null, cls: c.cls || "", fg: c.fg || null, dir: x.dir, screen: c.screen || null, keep: c.keep || null, keepX: c.keepX || 0 };
+  };
+  /* portrait phones crop the plate's left edge (the shared framing keeps the right side, where the exec sits); a screen painted
+     further left (keepX: plate x that must stay in) slides the rig right, never past the plate's own edge */
+  LD.houseKeepX = function (tx, s, state) {
+    var t = LD.execTurn(state);
+    return t && t.keepX ? Math.min(0, Math.max(tx, -t.keepX * s)) : tx;
+  };
+  LD.maraTurn = LD.execTurn; /* the old name: Mara's row is now one row of the table */
+  /* the CSS matrix3d that maps a w x h box onto quad q (TL, TR, BR, BL) */
+  LD.quadMatrix = function (w, h, q) {
+    var A = [], B = [], src = [[0, 0], [w, 0], [w, h], [0, h]], i, j, k;
+    for (i = 0; i < 4; i++) {
+      var x = src[i][0], y = src[i][1], u = q[i][0], v = q[i][1];
+      A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u);
+      A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v);
+    }
+    for (i = 0; i < 8; i++) {
+      var p = i; for (j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[p][i])) p = j;
+      var t = A[i]; A[i] = A[p]; A[p] = t; t = B[i]; B[i] = B[p]; B[p] = t;
+      for (j = i + 1; j < 8; j++) { var f = A[j][i] / A[i][i]; for (k = i; k < 8; k++) A[j][k] -= f * A[i][k]; B[j] -= f * B[i]; }
+    }
+    var X = []; for (i = 7; i >= 0; i--) { var sm = B[i]; for (k = i + 1; k < 8; k++) sm -= A[i][k] * X[k]; X[i] = sm / A[i][i]; }
+    var m = [X[0], X[3], 0, X[6], X[1], X[4], 0, X[7], 0, 0, 1, 0, X[2], X[5], 0, 1];
+    return "matrix3d(" + m.map(function (n) { return +n.toPrecision(8); }).join(", ") + ")";
+  };
+  function screenStyle(sc) {
+    return "left:0;top:0;width:" + sc.size[0] + "px;height:" + sc.size[1] + "px;transform-origin:0 0;transform:" + LD.quadMatrix(sc.size[0], sc.size[1], sc.quad) +
+      ";gap:" + (sc.gap || 0) + "px;border-radius:" + (sc.r || 0) + "px";
+  }
   /* the six plate srcs for this turn */
   LD.housePlates = function (state) {
     var t = LD.maraTurn(state), nF = LD.HOUSE_FRAMES.length;
@@ -542,8 +593,14 @@
     h += ui.seated && LD.seatHud ? LD.seatHud(state, { menu: false, nets: false }).replace('class="sd-menu"', 'class="sd-menu" tabindex="-1" aria-hidden="true"') : LD.renderHouseHud(state);
     h += '<div class="hv-clip"><div class="hv-rig">';
     h += '<div class="hv-plates" aria-hidden="true">' + frames + "</div>";
-    if (showSet) h += eraOn ? LD.renderEraScreen(state, ui) : LD.renderHouseFeed(state, ui);
-    if (showSet && turn && turn.fg && !eraOn) h += '<img class="hv-fg" src="' + turn.fg + '" alt="" aria-hidden="true" draggable="false">';
+    if (showSet) {
+      var scr = eraOn ? LD.renderEraScreen(state, ui) : LD.renderHouseFeed(state, ui);
+      /* an exec's own painted screen: the same layer, mapped onto his glass */
+      if (turn && turn.screen) scr = scr.replace('<div class="hv-screen', '<div style="' + screenStyle(turn.screen) + '" class="hv-screen');
+      h += scr;
+    }
+    /* his foreground (head / shoulder cut out of the end plate) over the screen layer; Mara's is the Now panel only */
+    if (showSet && turn && turn.fg) h += '<img class="hv-fg" src="' + turn.fg + '" alt="" aria-hidden="true" draggable="false">';
     h += "</div></div>";
     if (showSet && LD.isHouse(state) && state.house && state.house.era) h += LD.renderEraGoal(state);
     if (showSet) h += eraOn ? LD.renderEraCard(state, ui) : ui.land ? LD.renderHouseBand(state) : LD.renderHouseBar(state, ui);

@@ -899,6 +899,10 @@
   function seatApplyPose(root, t) {
     if (!root) return;
     var W = window.innerWidth, H = window.innerHeight, a = LD.seatFrame(W, H), b = LD.seatRigFrame(W, H), P = LD.seatPullAt(t);
+    /* an exec desk painted at another scale than his turn plates: the pull-back lands the desk on the turn's frame 1 */
+    var FS = LD.seatEraSet && state ? LD.seatEraSet(state) : null;
+    if (!b.land && LD.houseKeepX && state) b = { s: b.s, tx: LD.houseKeepX(b.tx, b.s, state), ty: b.ty, land: b.land }; /* same framing as the house rig */
+    if (FS && FS.fit) b = LD.seatFitFrame(b, FS.fit);
     var f = t <= 0 ? a : t >= 1 ? b : LD.seatLerpFrame(a, b, P.e);
     var rig = root.querySelector(".sd-rig"); if (!rig) return;
     rig.style.transform = "translate(" + f.tx.toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
@@ -1907,7 +1911,7 @@
     var t = state && LD.maraTurn ? LD.maraTurn(state) : null;
     if (!t || !t.clip || reduced() || !tcType() || TC["c:" + t.clip]) return;
     var rec = TC["c:" + t.clip] = { url: null, bad: false };
-    fetch(LD.MARA_TURN_DIR + t.clip + "." + tcType()).then(function (r) { return r.ok ? r.blob() : null; })
+    fetch((t.dir || LD.MARA_TURN_DIR) + t.clip + "." + tcType()).then(function (r) { return r.ok ? r.blob() : null; })
       .then(function (b) { if (b && b.size) rec.url = URL.createObjectURL(b); else rec.bad = true; })
       .catch(function () { rec.bad = true; });
   }
@@ -1975,6 +1979,8 @@
   /* plate-px [top, bottom] that must stay clear of the HUD, the goal ribbon and the dock */
   function housePlateKeep() {
     var root = document.querySelector("#house-root .hv-root");
+    var t = state && LD.execTurn ? LD.execTurn(state) : null;
+    if (root && t && t.keep) return t.keep; /* an exec's own screen: its row says what to keep */
     if (root && root.classList.contains("is-now-panel")) return [220, 660]; /* wall panel (74,226)–(527,650) */
     if (root && root.classList.contains("is-era-full") && root.classList.contains("is-era-2")) return [330, 860]; /* island chips + pips */
     if (root && root.classList.contains("is-era-full")) return [288, 640]; /* 1978 board panels and their pips */
@@ -2009,6 +2015,7 @@
         ty = safeTop - keep[0] * s;
       }
     }
+    if (!land && LD.houseKeepX) tx = LD.houseKeepX(tx, s, state);
     rig.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + s + ")";
   }
   function houseModeNow() {

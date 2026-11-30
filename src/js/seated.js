@@ -284,20 +284,23 @@
   /* Per-exec desks: an exec with his own painted rooms gets a set for every era, keyed here (the next execs just add a row).
      Each row: era -> { room, wide, win, hands: [x, restTop, dipTop, w, h], ots: { src, box } }; a missing exec or era falls back
      to the shared sets above (Mara's 2008/Now; the 1978 desk without a set). Fights never read this: they keep the 1978 room. */
-  function execSet(id, k, win, hb, ots) {
+  function execSet(id, k, win, hb, ots, fit) {
     var d = DESK + id + "/";
-    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null,
+    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null, fit: fit || null,
       hands: { rest: { src: d + k + "-hands-rest.webp", box: [hb[0], hb[1], hb[3], hb[4]] }, dip: { src: d + k + "-hands-dip.webp", box: [hb[0], hb[2], hb[3], hb[4]] } } };
   }
-  /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do */
-  var REID_OTS = { src: BASE + "exec/reid/sd-ots-seated.webp", box: [180, 405, 540, 875] };
+  /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do.
+     ots: Reid cut out of his own turn start plate (frame 1), placed in desk px; fit: [s, tx, ty] desk px = s * turn px + t (his desk
+     plates were fitted to the shared map oval, ~0.93x his turn plates), so the pull-back lands exactly on the turn's first frame. */
   LD.SEAT_EXEC_ERA = {
     reid: {
-      1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], REID_OTS),
-      2: execSet("reid", "2008", [522, 0, 198, 490], [85, 857, 938, 650, 366]),
-      3: execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366])
+      1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], { src: DESK + "reid/1978-ots.webp", box: [254, 326, 439, 863] }, [0.9308, 20.758, -3.372]),
+      2: execSet("reid", "2008", [522, 0, 198, 490], [85, 857, 938, 650, 366], { src: DESK + "reid/2008-ots.webp", box: [277, 380, 420, 804] }, [0.9319, 25.113, 28.845]),
+      3: execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366], { src: DESK + "reid/now-ots.webp", box: [296, 376, 403, 785] }, [0.9347, 23.730, 17.343])
     }
   };
+  /* the turn rig frame b re-expressed for a desk plate at desk = s * turn + t */
+  LD.seatFitFrame = function (b, f) { return { s: b.s / f[0], tx: b.tx - b.s * f[1] / f[0], ty: b.ty - b.s * f[2] / f[0], land: b.land }; };
   LD.seatEraSet = function (state) {
     var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId, x = LD.SEAT_EXEC_ERA[id];
     if (x) return x[e] || null;

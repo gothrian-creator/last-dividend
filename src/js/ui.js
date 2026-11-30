@@ -1892,7 +1892,7 @@
     srcs.forEach(function (src, i) { if (srcs.indexOf(src) === i) { var img = new Image(); img.src = src; } });
     turnClipPreload();
   }
-  /* Mara's era turn clips (LD.maraTurn): fetched into memory when the desk renders, so a turn never waits on the network.
+  /* The chair-turn whip clips (LD.execTurn: every exec, every era): fetched into memory when the desk renders, so a turn never waits on the network.
      A clip plays only once fully loaded; missing, failed, slow to start, skipped or reduced motion = the plate crossfade.
      MP4 (H.264) where it plays (Safari/iOS, Chrome, Android), else the VP9 WebM. */
   var TC = {};
@@ -1909,14 +1909,15 @@
   }
   function turnClipPreload() {
     var t = state && LD.maraTurn ? LD.maraTurn(state) : null;
-    if (!t || !t.clip || reduced() || !tcType() || TC["c:" + t.clip]) return;
-    var rec = TC["c:" + t.clip] = { url: null, bad: false };
+    var ck = t && t.clip ? "c:" + (t.dir || LD.MARA_TURN_DIR) + t.clip : null; /* clip names repeat across execs: keyed by path */
+    if (!ck || reduced() || !tcType() || TC[ck]) return;
+    var rec = TC[ck] = { url: null, bad: false };
     fetch((t.dir || LD.MARA_TURN_DIR) + t.clip + "." + tcType()).then(function (r) { return r.ok ? r.blob() : null; })
       .then(function (b) { if (b && b.size) rec.url = URL.createObjectURL(b); else rec.bad = true; })
       .catch(function () { rec.bad = true; });
   }
   function turnClipUrl() {
-    var t = state && LD.maraTurn ? LD.maraTurn(state) : null, r = t && t.clip ? TC["c:" + t.clip] : null;
+    var t = state && LD.maraTurn ? LD.maraTurn(state) : null, r = t && t.clip ? TC["c:" + (t.dir || LD.MARA_TURN_DIR) + t.clip] : null;
     return r && r.url && !r.bad && !reduced() ? r.url : null;
   }
   function setTurnOverlays(show) {

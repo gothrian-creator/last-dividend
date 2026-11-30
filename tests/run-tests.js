@@ -754,7 +754,12 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     ok(/era\/reid\/now-start\.webp/.test(hr) && /era\/reid\/now-end\.webp/.test(hr) && !/era\/mara/.test(hr) && /is-now-panel/.test(hr) && /hv-fg" src="[^"]*era\/reid\/now-end-fg\.webp/.test(hr) && /style="left:0;top:0;width:880px;height:846px;transform-origin:0 0;transform:matrix3d\(/.test(hr) && /now\/feed\//.test(hr),
       "Now (Reid): his own plates, his panel quad and foreground, present-day feeds");
     const rt = LD.execTurn(rd);
-    ok(rt && rt.clip === null && rt.dir === "assets/house/era/reid/", "Reid: plate crossfade (no clip) " + JSON.stringify(rt && rt.clip));
+    ok(rt && rt.clip === "whip-now" && rt.dir === "assets/house/era/reid/", "Reid: his Now whip clip " + JSON.stringify(rt && rt.clip));
+    const m0 = houseRun(); m0.turn = 2; m0.executiveId = "mara"; if (m0.house) delete m0.house.era;
+    const mt = LD.execTurn(m0);
+    ok(!LD.eraShows(m0) && mt && mt.key === "shared" && mt.clip === "whip" && mt.dir === "assets/house/1978/", "Mara with no era block: the shared room's whip " + JSON.stringify(mt));
+    const ot = LD.execTurn(oth);
+    ok(ot && ot.key === "shared" && ot.clip === "whip" && ot.dir === "assets/house/1978/exec/imani/" && !ot.start && !ot.end && !ot.screen && !ot.fg, "other execs: the shared-room whip from their own frames " + JSON.stringify(ot));
     if (LD.seatUseExec) LD.seatUseExec("mara");
     ok(/hv-screen/.test(html) && /feed\/water-empty\.webp/.test(html) && /feed\/power-dark\.webp/.test(html),
       "feed maps Mara's empty-running Water and the dark rooms");
@@ -833,7 +838,8 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
       "2008: Mara faces the island model with four sites");
     ok((h2.match(/era\/mara\/2008-start\.webp/g) || []).length === 3 && (h2.match(/era\/mara\/2008-end\.webp/g) || []).length === 3 && (h2.match(/class="hv-plate"/g) || []).length === 6, "2008: the turn plates are the 2008 office (start x3, island end x3)");
     const t08 = LD.maraTurn(e2);
-    ok(t08 && t08.key === "2008" && t08.clip === "turn-2008", "2008: Mara's turn clip is keyed by era");
+    ok(t08 && t08.key === "2008" && t08.clip === "whip-2008", "2008: Mara's whip clip is keyed by era");
+    ok(!/turn-(1978|2008|now)\.(mp4|webm)|process_turn_clip/.test(require("fs").readFileSync(require("path").join(__dirname, "../src/js/house-view.js"), "utf8") + require("fs").readFileSync(require("path").join(__dirname, "../src/js/ui.js"), "utf8")), "no reference left to the retired AI turn clips");
     const r1 = openBunker(houseRun({ seed: "era-ui-reid", executiveId: "reid" }));
     const hr = LD.renderHouseStage(r1, { mode: "after" });
     ok(!/era\/mara\//.test(hr) && /hv-era is-board is-tv/.test(hr) && /fac-power\.webp/.test(hr) && /The Refinery/.test(hr), "other execs: own TV, shared facility vignettes, own Works name");

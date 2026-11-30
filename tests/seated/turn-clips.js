@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Mara's era turn clips (1978 board, 2008 island, Now wall panel) at the test sizes (including a tablet-with-chrome 800x1130): the clip is preloaded, plays over the start plate,
+// The chair-turn whip clips (scripts/whip_turn.py). Mara's era turns (1978 board, 2008 island, Now wall panel) at the test sizes (including a tablet-with-chrome 800x1130): the clip is preloaded, plays over the start plate,
 // lands on the era's end plate and the feed/era layer; Now lays the present-day feed on the frameless panel with Mara's foreground above
-// it (no old TV plate, no 1978 feeds). Fallbacks: clip blocked -> plate crossfade; Skip mid-clip; reduced motion; another exec (no clip).
+// it (no old TV plate, no 1978 feeds). Fallbacks: clip blocked -> plate crossfade; Skip mid-clip; reduced motion. Imani (the shared room's
+// whip from her own frames), Reid (his own rows' whips), Mara with no era block (the shared whip).
 // Also the knock on the seated desk. SHOTS=dir saves screens. Exit 1 on any failure.
 const H=require("../real-input/h.js"),fs=require("fs");const {seedHouse}=require("./probe.js");
 const SIZES=(process.env.SIZES||"360x800,412x915,800x1130,800x1150,800x1280,1280x800").split(",");const SHOTS=process.env.SHOTS;if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
@@ -33,7 +34,7 @@ const plates=p=>p.evaluate(()=>[...document.querySelectorAll("#house-root .hv-pl
 (async()=>{const env=await H.start(process.env.DIST||"/workspace/last-dividend-v3/dist");const O=env.origin;
  for(const sz of SIZES){const [W,Hh]=sz.split("x").map(Number);
   for(const t of [2,6,10]){const E=ERA[t],tag=sz+" "+E.key;const p=await H.page(env,W,Hh);await seed(p,O,t);
-   const c=await ready(p);ok(c.key===E.key&&c.clip==="turn-"+E.key&&c.ready,tag+" clip preloaded "+JSON.stringify(c));
+   const c=await ready(p);ok(c.key===E.key&&c.clip==="whip-"+E.key&&c.ready,tag+" clip preloaded "+JSON.stringify(c));
    ok(await peek(p),tag+" look-back button");
    let playing=false,midShot=false;for(let i=0;i<30&&!playing;i++){await p.waitForTimeout(80);playing=await p.evaluate(()=>!!document.querySelector("#house-root .hv-vid.is-on"));}
    ok(playing,tag+" clip plays over the plates");
@@ -61,7 +62,7 @@ const plates=p=>p.evaluate(()=>[...document.querySelectorAll("#house-root .hv-pl
    ok(back,tag+" turns back to the desk");
    ok(!p.errs.length,tag+" no page errors "+p.errs.slice(0,2));await p.ctx.close();}}
  // clip blocked -> plate crossfade
- {const p=await H.page(env,412,915);await p.route(/turn-2008\.(mp4|webm)/,r=>r.abort());await seed(p,O,6);await p.waitForTimeout(800);
+ {const p=await H.page(env,412,915);await p.route(/whip-2008\.(mp4|webm)/,r=>r.abort());await seed(p,O,6);await p.waitForTimeout(800);
   const c=await p.evaluate(()=>LD.houseUi.clip());ok(!c.ready,"blocked: no clip ready "+JSON.stringify(c));await peek(p);
   await p.waitForTimeout(400);ok(!(await p.$("#house-root .hv-vid")),"blocked: no video");ok(await after(p),"blocked: crossfade lands");
   const pl=await plates(p);ok(pl[5].endsWith("/2008-end.webp")&&pl[0].endsWith("/2008-start.webp"),"blocked: 2008 plates "+pl.join());
@@ -79,15 +80,19 @@ const plates=p=>p.evaluate(()=>[...document.querySelectorAll("#house-root .hv-pl
  {const ctx=await env.browser.newContext({viewport:{width:412,height:915},hasTouch:true,isMobile:true,reducedMotion:"reduce"});const p=await ctx.newPage();p.errs=[];p.on("pageerror",e=>p.errs.push(""+e));p.ctx=ctx;
   await seed(p,O,6);await p.waitForTimeout(600);const c=await p.evaluate(()=>LD.houseUi.clip());ok(!c.ready,"reduced: clip not fetched");await peek(p);await p.waitForTimeout(500);
   ok(!!(await p.$("#hv-back"))&&!(await p.$("#house-root .hv-vid")),"reduced: instant, no clip");ok(!p.errs.length,"reduced: no page errors");await ctx.close();}
- // another exec with no turn row (Imani): no clip, the shared plates
- {const p=await H.page(env,412,915);await seed(p,O,6,{exec:"imani"});await p.waitForTimeout(800);const c=await p.evaluate(()=>LD.houseUi.clip());ok(!c.key&&!c.ready,"imani: no clip "+JSON.stringify(c));
-  await peek(p);ok(await after(p),"imani: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s)),"imani: never Mara's or Reid's plates");ok(!p.errs.length,"imani: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
- // Reid: his own row, clip off (plate crossfade), his plates and his screen quad
- {const p=await H.page(env,412,915);await seed(p,O,6,{exec:"reid"});await p.waitForTimeout(800);const c=await p.evaluate(()=>LD.houseUi.clip());ok(c.key==="2008"&&!c.clip&&!c.ready,"reid: his 2008 row, no clip "+JSON.stringify(c));
-  await peek(p);ok(await after(p),"reid: lands");const pl=await plates(p);ok(pl[0].endsWith("/era/reid/2008-start.webp")&&pl[5].endsWith("/era/reid/2008-end.webp")&&!pl.some(s=>/era\/mara/.test(s)),"reid: his plates "+pl.join());
-  const st=await p.evaluate(()=>{const e=document.querySelector("#house-root .hv-screen");return e&&e.getAttribute("style")||"";});ok(/matrix3d/.test(st),"reid: screen mapped onto his wall screen");
-  ok(!(await p.$("#house-root .hv-vid")),"reid: no video");ok(!p.errs.length,"reid: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
- // the knock on the seated desk
+ // another exec with no turn row (Imani): the shared plates, her whip (frame 1 -> 6 of her own frames)
+async function plays(p){for(let i=0;i<40;i++){if(await p.$("#house-root .hv-vid.is-on"))return true;await p.waitForTimeout(80);}return false;}
+{const p=await H.page(env,412,915);await seed(p,O,6,{exec:"imani"});const c=await ready(p);ok(c.key==="shared"&&c.clip==="whip"&&c.ready,"imani: her shared-room whip preloaded "+JSON.stringify(c));
+  await peek(p);ok(await plays(p),"imani: whip plays");ok(await after(p),"imani: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s))&&pl[0].endsWith("/exec/imani/turn-1-clean.webp")&&pl[5].endsWith("/exec/imani/turn-6.webp"),"imani: her own six frames "+pl.join());
+  const c2=await p.evaluate(()=>LD.houseUi.clip());ok(c2.played===1&&c2.fell===0,"imani: played once, no fallback "+JSON.stringify(c2));ok(!p.errs.length,"imani: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
+// Reid: his own rows, his whips, his plates and his screen quad
+for(const [t,key] of [[2,"1978"],[6,"2008"],[10,"now"]]){const p=await H.page(env,412,915);await seed(p,O,t,{exec:"reid"});const c=await ready(p);ok(c.key===key&&c.clip==="whip-"+key&&c.ready,"reid "+key+": his whip preloaded "+JSON.stringify(c));
+  await peek(p);ok(await plays(p),"reid "+key+": whip plays");ok(await after(p),"reid "+key+": lands");const pl=await plates(p);
+  ok(key==="1978"?pl[0].endsWith("/exec/reid/turn-1-clean.webp")&&pl[5].endsWith("/exec/reid/turn-6.webp"):pl[0].endsWith("/era/reid/"+key+"-start.webp")&&pl[5].endsWith("/era/reid/"+key+"-end.webp"),"reid "+key+": his plates "+pl.join());
+  ok(!pl.some(s=>/era\/mara/.test(s)),"reid "+key+": never Mara's plates");
+  const st=await p.evaluate(()=>{const e=document.querySelector("#house-root .hv-screen");return e&&e.getAttribute("style")||"";});ok(/matrix3d/.test(st),"reid "+key+": screen mapped onto his glass");
+  ok(!(await p.$("#house-root .hv-vid")),"reid "+key+": clip removed after landing");ok(!p.errs.length,"reid "+key+": no page errors "+p.errs.slice(0,2));await p.ctx.close();}
+// the knock on the seated desk
  for(const sz of ["360x800","1280x800"]){const [W,Hh]=sz.split("x").map(Number);const p=await H.page(env,W,Hh);await seed(p,O,6,{patch:"st.unrest=85;"});
   await p.evaluate(()=>LD.knockNow());await p.waitForTimeout(250);
   const k=await p.evaluate(()=>{const e=document.querySelector("#screen-desk .desk.sd .sd-knock.show");if(!e)return null;const r=e.getBoundingClientRect();return {t:e.textContent,x:r.x,y:r.y,w:r.width,h:r.height,op:+getComputedStyle(e).opacity};});

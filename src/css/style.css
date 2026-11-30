@@ -5911,6 +5911,15 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .hv-root.is-now-panel .hv-cell { background: #0e1011; }
 .hv-fg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .hv-root.is-after .hv-fg { opacity: 1; }
+/* the visitor behind the door glass (sets with a painted door rect): a blurred dark head and shoulders, clipped to the glass,
+   multiplied into the frosting so the muntins and the etching stay on top; louder levels stand darker and closer */
+.sd-door { position: absolute; overflow: hidden; pointer-events: none; opacity: var(--op, 0); transition: opacity 0.8s ease; }
+.sd-door-who { position: absolute; left: 8%; bottom: -6%; width: 84%; height: 88%; fill: #1d140f; filter: blur(5px); mix-blend-mode: multiply; transform-origin: 50% 100%; }
+.sd-door.lv-2 .sd-door-who { transform: scale(1.06); }
+.sd-door.lv-3 .sd-door-who { transform: scale(1.12); filter: blur(3.5px); }
+.sd-door.is-knock .sd-door-who { animation: sdDoorKnock 0.5s ease-in-out; }
+@keyframes sdDoorKnock { 0%, 100% { translate: 0 0; } 25% { translate: -2px 0; } 55% { translate: 2px 0; } 80% { translate: -1px 0; } }
+@media (prefers-reduced-motion: reduce) { .sd-door.is-knock .sd-door-who { animation: none; } }
 /* knock on the seated desk: the same pow as the office knock, on the painted door; louder levels shake harder */
 .sd-knock { position: absolute; z-index: 6; transform: translate(-50%, -50%) rotate(-8deg); font: 900 clamp(15px, 3.2vh, 28px)/1 var(--font-serif, Georgia, serif); color: #fff3c4; -webkit-text-stroke: 2.5px #1d1410; paint-order: stroke; letter-spacing: .02em; white-space: nowrap; opacity: 0; pointer-events: none; }
 .sd-knock.show { animation: o4pow .9s cubic-bezier(.2, 1.6, .4, 1) both; }

@@ -892,6 +892,28 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     Object.keys(LD.OPPONENTS).forEach((id) => { const art = LD.OPPONENTS[id].art; ok(!!LD.SEAT.opp[art], "seated box for " + art); });
     const assets = path.join(__dirname, "..", "assets");
     ["sd-room", "sd-table-clean", "sd-hands-rest-mara", "sd-hands-dip-mara", "sd-mara-ots"].forEach((n) => ok(fs.existsSync(path.join(assets, "house/1978", n + ".webp")), "seated layer " + n + " ships"));
+    /* Imani's own rooms (2026-11-30): a set per era, files ship, the door glass shows the knocker, Mara and Reid have no door */
+    {
+      const I = LD.SEAT_EXEC_ERA.imani;
+      ok(I && [1, 2, 3].every((e) => I[e] && I[e].door && I[e].door.length === 4 && /desk\/imani\//.test(I[e].room)), "Imani: a desk set with a door rect for every era");
+      [1, 2, 3].forEach((e) => { const S = I[e]; [S.room, S.roomWide.src, S.hands.rest.src, S.hands.dip.src, S.ots.src].forEach((f) => ok(fs.existsSync(path.join(ROOT, f)), "Imani era " + e + " ships " + f)); });
+      ok([1, 2, 3].every((e) => !LD.SEAT_EXEC_ERA.reid[e].door) && !(LD.SEAT_ERA[2] && LD.SEAT_ERA[2].door), "Reid and Mara sets have no door layer");
+      const im = LD.createRun({ seed: "seat-imani", executiveId: "imani", rating: 0, perks: [], packs: [], level: 1 });
+      [[2, "1978"], [6, "2008"], [10, "now"]].forEach(([t, k]) => {
+        const r = JSON.parse(JSON.stringify(im)); r.turn = t;
+        [0, 1, 2, 3].forEach((lv) => {
+          r.unrest = lv ? LD.OFFICE.DOOR[lv - 1] : 0;
+          const h = LD.renderSeatedDesk(r, { land: false });
+          const m = h.match(/class="sd-door lv-(\d)"[^>]*--op:([\d.]+)/);
+          ok(new RegExp("desk/imani/" + k + "-room-map\\.webp").test(h) && m && +m[1] === LD.doorLevel(r) && +m[2] === LD.SEAT_DOOR_OP[LD.doorLevel(r)], "Imani " + k + " door level " + lv + ": her room, the knocker at " + (m && m[2]));
+        });
+      });
+      const rr = LD.createRun({ seed: "seat-reid-door", executiveId: "reid", rating: 0, perks: [], packs: [], level: 1 }); rr.unrest = 80;
+      ok(!/sd-door/.test(LD.renderSeatedDesk(rr, { land: false })), "Reid's desk has no door figure");
+      const n10 = JSON.parse(JSON.stringify(im)); n10.turn = 10;
+      ok(/now\/feed\/imani\/food-on\.webp|now\/feed\/imani\/food-dark\.webp/.test(LD.houseFeedSrc(n10, "food", "on") + LD.houseFeedSrc(n10, "food", "dark")) && !/imani/.test(LD.houseFeedSrc(n10, "power", "on")) && !/imani/.test(LD.houseFeedSrc(n10, "water", "dark")), "Imani Now: her own food feed, the shared power/water/air feeds");
+      ["food-on", "food-dark"].forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/now/feed/imani/" + n + ".webp")), "Imani feed " + n + " ships"));
+    }
     const shopHtml = LD.renderDesk ? LD.renderDesk(LD.createRun({ seed: "seat-shop2", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 }), {}) : "";
     if (shopHtml) ok(!/class="desk sd/.test(shopHtml) && !/sd-hud/.test(shopHtml), "shop desk render is the old desk");
   }

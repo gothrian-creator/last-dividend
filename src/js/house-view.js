@@ -117,11 +117,12 @@
   function feedBase(state) { return LD.eraAct && LD.eraAct(state) === 3 ? "assets/house/now/feed/" : BASE + "feed/"; }
   LD.houseFeedBase = feedBase;
   /* Per-exec Now bunkers: an exec listed here has his own on/dark feeds under now/feed/<id>/; the kinds not painted for him
-     (the empty rooms) and Lila keep the shared feed */
-  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 } };
+     (the empty rooms) and Lila keep the shared feed; `only` limits it to the rooms painted for her (Imani: her hydroponics, food) */
+  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 }, imani: { on: 1, dark: 1, only: ["food"] } };
   function feedSrc(state, systemId, kind) {
     var x = LD.HOUSE_EXEC_FEED[state && state.executiveId], now = LD.eraAct && LD.eraAct(state) === 3;
-    return feedBase(state) + (now && x && x[kind] ? state.executiveId + "/" : "") + systemId + "-" + kind + ".webp";
+    var own = now && x && x[kind] && (!x.only || x.only.indexOf(systemId) >= 0);
+    return feedBase(state) + (own ? state.executiveId + "/" : "") + systemId + "-" + kind + ".webp";
   }
   LD.houseFeedSrc = feedSrc;
   var PUB_TAPE = { water: "LOW PRESSURE", power: "BROWNOUT", air: "BAD AIR", food: "SHORT SUPPLY" };

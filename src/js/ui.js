@@ -3432,10 +3432,17 @@
     if (!k) { k = document.createElement("span"); k.className = "sd-knock"; k.setAttribute("aria-hidden", "true"); sd.appendChild(k); k.addEventListener("animationend", function () { k.classList.remove("show"); }); }
     k.textContent = lv >= 3 ? "BANG BANG!" : lv >= 2 ? "KNOCK KNOCK" : "tap tap";
     k.setAttribute("data-lv", String(lv));
-    var q = LD.seatToScreen(LD.seatFrame(window.innerWidth, window.innerHeight), 362, 300), r = sd.getBoundingClientRect(), top = 64;
+    /* a set with its own painted door (Imani's rooms): the knock lands on that glass, the figure behind it flinches */
+    var S = LD.seatEraSet ? LD.seatEraSet(state) : null, dr = S && S.door, dp = dr ? [dr[0] + dr[2] / 2, dr[1] + dr[3] * 0.32] : [362, 300];
+    var q = LD.seatToScreen(LD.seatFrame(window.innerWidth, window.innerHeight), dp[0], dp[1]), r = sd.getBoundingClientRect(), top = 64;
+    var dn = dr && sd.querySelector(".sd-door");
+    if (dn) { dn.classList.remove("is-knock"); void dn.offsetWidth; dn.classList.add("is-knock"); }
     /* on the door, but always clear of the HUD and the quarter ribbon */
     Array.prototype.forEach.call(sd.querySelectorAll(".sd-hud, .sd-ribbon"), function (e) { var b = e.getBoundingClientRect(); if (b.height && b.top < r.top + r.height * 0.4) top = Math.max(top, b.bottom - r.top + 26); });
-    k.style.left = Math.round(q[0] - r.left) + "px"; k.style.top = Math.round(Math.max(top, q[1] - r.top)) + "px";
+    /* a door painted near the plate's edge can sit off a phone's crop: keep the word on screen, on the door's side */
+    var kx = q[0] - r.left;
+    if (dr) { var c0 = 0, c1 = r.width; if (LD.seatLandscape(window.innerWidth, window.innerHeight)) { var cl = LD.seatColumn(window.innerWidth, window.innerHeight); c0 = cl[0] - r.left; c1 = cl[1] - r.left; } var hw = Math.max(60, (k.offsetWidth || 160) * 0.55 + 10); kx = Math.max(c0 + hw, Math.min(c1 - hw, kx)); }
+    k.style.left = Math.round(kx) + "px"; k.style.top = Math.round(Math.max(top, q[1] - r.top)) + "px";
     k.classList.remove("show"); void k.offsetWidth; k.classList.add("show");
     clearTimeout(KN.st); KN.st = setTimeout(function () { k.classList.remove("show"); }, 1100);
   }

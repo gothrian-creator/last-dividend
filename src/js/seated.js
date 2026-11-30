@@ -284,20 +284,40 @@
   /* Per-exec desks: an exec with his own painted rooms gets a set for every era, keyed here (the next execs just add a row).
      Each row: era -> { room, wide, win, hands: [x, restTop, dipTop, w, h], ots: { src, box } }; a missing exec or era falls back
      to the shared sets above (Mara's 2008/Now; the 1978 desk without a set). Fights never read this: they keep the 1978 room. */
-  function execSet(id, k, win, hb, ots, fit) {
+  function execSet(id, k, win, hb, ots, fit, door) {
     var d = DESK + id + "/";
-    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null, fit: fit || null,
+    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null, fit: fit || null, door: door || null,
       hands: { rest: { src: d + k + "-hands-rest.webp", box: [hb[0], hb[1], hb[3], hb[4]] }, dip: { src: d + k + "-hands-dip.webp", box: [hb[0], hb[2], hb[3], hb[4]] } } };
   }
   /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do.
      ots: Reid cut out of his own turn start plate (frame 1), placed in desk px; fit: [s, tx, ty] desk px = s * turn px + t (his desk
      plates were fitted to the shared map oval, ~0.93x his turn plates), so the pull-back lands exactly on the turn's first frame. */
+  var IMANI_OTS = { src: DESK + "imani/ots.webp", box: [77, 303, 643, 977] };
   LD.SEAT_EXEC_ERA = {
     reid: {
       1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], { src: DESK + "reid/1978-ots.webp", box: [254, 326, 439, 863] }, [0.9308, 20.758, -3.372]),
       2: execSet("reid", "2008", [522, 0, 198, 490], [85, 857, 938, 650, 366], { src: DESK + "reid/2008-ots.webp", box: [277, 380, 420, 804] }, [0.9319, 25.113, 28.845]),
       3: execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366], { src: DESK + "reid/now-ots.webp", box: [296, 376, 403, 785] }, [0.9347, 23.730, 17.343])
+    },
+    /* Imani Okoye (2026-11-30): her own painted rooms, fitted to the map oval the same way (1978 x1.005, 2008 x0.969, Now x0.834 with
+       the edges stretched out). Table front edge 1978 ~y888, 2008 ~y925, Now ~y920. Hands: her 1978 hands on one 620x372 canvas until
+       the camel-suit hands are painted. ots: the camel-suit cut-out, head over the shared turn frame 1 figure's head (no fit: the
+       pull-back lands on the shared 1978 turn frames). door: the door glass rect (plate px) the knocking visitor shows through. */
+    imani: {
+      1: execSet("imani", "1978", [534, 0, 186, 453], [100, 778, 778, 620, 372], IMANI_OTS, null, [315, 46, 94, 294]),
+      2: execSet("imani", "2008", [504, 0, 216, 443], [100, 815, 815, 620, 372], IMANI_OTS, null, [40, 18, 165, 567]),
+      3: execSet("imani", "now", [479, 0, 241, 475], [100, 810, 810, 620, 372], IMANI_OTS, null, [52, 117, 118, 400])
     }
+  };
+  /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
+     door level climbs (tap tap .25, KNOCK KNOCK .55, BANG BANG .9; nobody at level 0). Only sets with a painted door rect. */
+  LD.SEAT_DOOR_OP = [0, 0.25, 0.55, 0.9];
+  LD.seatDoorHtml = function (state) {
+    var S = LD.seatEraSet(state), d = S && S.door;
+    if (!d) return "";
+    var lv = LD.doorLevel ? LD.doorLevel(state) : 0;
+    return '<div class="sd-door lv-' + lv + '" style="left:' + d[0] + "px;top:" + d[1] + "px;width:" + d[2] + "px;height:" + d[3] + "px;--op:" + LD.SEAT_DOOR_OP[lv] + '" aria-hidden="true">' +
+      '<svg class="sd-door-who" viewBox="0 0 100 160" preserveAspectRatio="xMidYMax meet"><path d="M50 18c-11 0-19 9-19 21 0 9 4 16 10 20-3 3-5 4-9 5-14 4-25 10-29 24v72h94V88c-4-14-15-20-29-24-4-1-6-2-9-5 6-4 10-11 10-20 0-12-8-21-19-21z"/></svg></div>';
   };
   /* the turn rig frame b re-expressed for a desk plate at desk = s * turn + t */
   LD.seatFitFrame = function (b, f) { return { s: b.s / f[0], tx: b.tx - b.s * f[1] / f[0], ty: b.ty - b.s * f[2] / f[0], land: b.land }; };
@@ -311,7 +331,7 @@
     o = o || {};
     var S = o.set || null;
     if (S) {
-      var hh = '<div class="sd-clip"><div class="sd-rig" aria-hidden="true"><img class="sd-room" src="' + S.room + '" alt="" draggable="false">' + (o.room || "");
+      var hh = '<div class="sd-clip"><div class="sd-rig" aria-hidden="true"><img class="sd-room" src="' + S.room + '" alt="" draggable="false">' + (o.door || "") + (o.room || "");
       if (S.table) hh += img("sd-table", S.table);
       hh += (o.under || "") + (o.card || "");
       /* the over-the-shoulder figure the desk pulls back to, when the set has one painted for its room */
@@ -456,7 +476,7 @@
       under += '<img class="sd-propref" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + "deg) translateY(" + (pr.h * 0.64).toFixed(1) + 'px) scaleY(-0.34)">';
       under += '<img class="sd-propimg" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + 'deg)">';
     });
-    h += LD.seatStage({ under: LD.feltUnder(state) + under, room: LD.feltRoom(state), set: LD.seatEraSet(state) });
+    h += LD.seatStage({ under: LD.feltUnder(state) + under, room: LD.feltRoom(state), door: LD.seatDoorHtml(state), set: LD.seatEraSet(state) });
     /* screen-space layer: pins, props, region taps */
     h += '<div class="sd-ui">';
     Object.keys(SEAT.regions).forEach(function (rid) {

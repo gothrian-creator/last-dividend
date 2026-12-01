@@ -160,6 +160,9 @@ def game_jobs(assets, pano_1978_reid):
          ("reid-1978", b + "/exec/reid/turn-1-clean.webp", b + "/exec/reid/turn-6.webp", e + "/reid/whip-1978", pano_1978_reid),
          ("reid-2008", e + "/reid/2008-start.webp", e + "/reid/2008-end.webp", e + "/reid/whip-2008", None),
          ("reid-now", e + "/reid/now-start.webp", e + "/reid/now-end.webp", e + "/reid/whip-now", None)]
+    for x in ("mara", "reid"):  # the island stages in the Now start's window
+        for k in ("2", "3"):
+            J.append((x + "-now-" + k, e + "/" + x + "/now-start-" + k + ".webp", e + "/" + x + "/now-end.webp", e + "/" + x + "/whip-now-" + k, None))
     for k in ("1978", "2008", "now"):
         J.append(("imani-" + k, e + "/imani/" + k + "-start.webp", e + "/imani/" + k + "-end.webp", e + "/imani/whip-" + k, None))
     for k in ("2", "3"):  # Now with the island stage in the start plate's window

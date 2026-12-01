@@ -34,7 +34,7 @@ const plates=p=>p.evaluate(()=>[...document.querySelectorAll("#house-root .hv-pl
 (async()=>{const env=await H.start(process.env.DIST||"/workspace/last-dividend-v3/dist");const O=env.origin;
  for(const sz of SIZES){const [W,Hh]=sz.split("x").map(Number);
   for(const t of [2,6,10]){const E=ERA[t],tag=sz+" "+E.key;const p=await H.page(env,W,Hh);await seed(p,O,t);
-   const c=await ready(p);ok(c.key===E.key&&c.clip==="whip-"+E.key&&c.ready,tag+" clip preloaded "+JSON.stringify(c));
+   const c=await ready(p);ok(c.key===E.key&&(E.key==="now"?/^whip-now(-[23])?$/.test(c.clip):c.clip==="whip-"+E.key)&&c.ready,tag+" clip preloaded (Now: the island stage's whip) "+JSON.stringify(c));
    ok(await peek(p),tag+" look-back button");
    let playing=false,midShot=false;for(let i=0;i<30&&!playing;i++){await p.waitForTimeout(80);playing=await p.evaluate(()=>!!document.querySelector("#house-root .hv-vid.is-on"));}
    ok(playing,tag+" clip plays over the plates");
@@ -89,9 +89,9 @@ async function plays(p){for(let i=0;i<40;i++){if(await p.$("#house-root .hv-vid.
   await peek(p);ok(await plays(p),"julian: whip plays");ok(await after(p),"julian: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s))&&pl[0].endsWith("/exec/julian/turn-1-clean.webp")&&pl[5].endsWith("/exec/julian/turn-6.webp"),"julian: his own six frames "+pl.join());
   const c2=await p.evaluate(()=>LD.houseUi.clip());ok(c2.played===1&&c2.fell===0,"julian: played once, no fallback "+JSON.stringify(c2));ok(!p.errs.length,"julian: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
 // Reid: his own rows, his whips, his plates and his screen quad
-for(const [t,key] of [[2,"1978"],[6,"2008"],[10,"now"]]){const p=await H.page(env,412,915);await seed(p,O,t,{exec:"reid"});const c=await ready(p);ok(c.key===key&&c.clip==="whip-"+key&&c.ready,"reid "+key+": his whip preloaded "+JSON.stringify(c));
+for(const [t,key] of [[2,"1978"],[6,"2008"],[10,"now"]]){const p=await H.page(env,412,915);await seed(p,O,t,{exec:"reid"});const c=await ready(p);const sx=key==="now"?(/^whip-now(-[23])?$/.exec(c.clip)||[])[1]||"":"";ok(c.key===key&&(key==="now"?/^whip-now(-[23])?$/.test(c.clip):c.clip==="whip-"+key)&&c.ready,"reid "+key+": his whip preloaded (Now: the island stage's) "+JSON.stringify(c));
   await peek(p);ok(await plays(p),"reid "+key+": whip plays");ok(await after(p),"reid "+key+": lands");const pl=await plates(p);
-  ok(key==="1978"?pl[0].endsWith("/exec/reid/turn-1-clean.webp")&&pl[5].endsWith("/exec/reid/turn-6.webp"):pl[0].endsWith("/era/reid/"+key+"-start.webp")&&pl[5].endsWith("/era/reid/"+key+"-end.webp"),"reid "+key+": his plates "+pl.join());
+  ok(key==="1978"?pl[0].endsWith("/exec/reid/turn-1-clean.webp")&&pl[5].endsWith("/exec/reid/turn-6.webp"):pl[0].endsWith("/era/reid/"+key+"-start"+sx+".webp")&&pl[5].endsWith("/era/reid/"+key+"-end.webp"),"reid "+key+": his plates "+pl.join());
   ok(!pl.some(s=>/era\/mara/.test(s)),"reid "+key+": never Mara's plates");
   const st=await p.evaluate(()=>{const e=document.querySelector("#house-root .hv-screen");return e&&e.getAttribute("style")||"";});ok(/matrix3d/.test(st),"reid "+key+": screen mapped onto his glass");
   ok(!(await p.$("#house-root .hv-vid")),"reid "+key+": clip removed after landing");ok(!p.errs.length,"reid "+key+": no page errors "+p.errs.slice(0,2));await p.ctx.close();}

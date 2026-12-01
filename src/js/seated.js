@@ -281,6 +281,12 @@
   /* 2008: steel table, front edge ~y996; Now: stone table, ~y1004 (1978: ~880). Hands keep the 1978 Mara hands' size and sit the
      same distance from each era's table edge (rest fingertips ~106px onto the top, dip knuckles just below the edge). */
   LD.SEAT_ERA = { 2: eraSet("2008", [556, 0, 164, 482], 879, 958), 3: eraSet("now", [506, 0, 214, 470], 884, 961) };
+  /* Mara's Now window (2026-12-01): the island through her glass, the same three stages as Imani's (stage 1 is the room plate itself;
+     2 and 3 are window-only layers on the glass, their skyline squeezed to stage 1's size and spot so the far city never grows).
+     The ball bobs on her sea; the dolphin hops through the fire's reflection. Mara-only: the shared Now set is hers alone. */
+  LD.SEAT_ERA[3].island = { win: [506, 0, 214, 470], plates: { 2: DESK + "mara/now-island-2.webp", 3: DESK + "mara/now-island-3.webp" },
+    ball: { src: DESK + "imani/now-ball.webp", box: [606, 366, 18, 18] }, reflect: [596, 382, 40, 34] };
+  LD.SEAT_ERA[3].roomWide.stages = { 2: DESK + "mara/now-wide-map-2.webp", 3: DESK + "mara/now-wide-map-3.webp" };
   /* Per-exec desks: an exec with his own painted rooms gets a set for every era, keyed here (the next execs just add a row).
      Each row: era -> { room, wide, win, hands: [x, restTop, dipTop, w, h], ots: { src, box } }; a missing exec or era falls back
      to the shared sets above (Mara's 2008/Now; the 1978 desk without a set). Fights never read this: they keep the 1978 room. */
@@ -306,11 +312,16 @@
     return S;
   }
   var ERA_ART_DESK = "assets/house/era/";
+  /* Reid's Now window (2026-12-01): his island the same way (the glass filled edge to edge, the swimmer cleaned out of stage 1,
+     the stage 3 city moved back onto stage 1's spot); his wide carries the stages past the plate. */
+  var REID_ISLAND = { win: [470, 0, 250, 470], plates: { 2: DESK + "reid/now-island-2.webp", 3: DESK + "reid/now-island-3.webp" },
+    ball: { src: DESK + "imani/now-ball.webp", box: [606, 362, 18, 18] }, reflect: [600, 384, 40, 34] };
+  function reidNow(S) { S.roomWide.stages = { 2: DESK + "reid/now-wide-map-2.webp", 3: DESK + "reid/now-wide-map-3.webp" }; return S; }
   LD.SEAT_EXEC_ERA = {
     reid: {
       1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], { src: DESK + "reid/1978-ots.webp", box: [254, 326, 439, 863] }, [0.9308, 20.758, -3.372]),
       2: execSet("reid", "2008", [522, 0, 198, 490], [85, 857, 938, 650, 366], { src: DESK + "reid/2008-ots.webp", box: [277, 380, 420, 804] }, [0.9319, 25.113, 28.845]),
-      3: execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366], { src: DESK + "reid/now-ots.webp", box: [296, 376, 403, 785] }, [0.9347, 23.730, 17.343])
+      3: reidNow(execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366], { src: DESK + "reid/now-ots.webp", box: [296, 376, 403, 785] }, [0.9347, 23.730, 17.343], null, REID_ISLAND))
     },
     /* Imani Okoye (2026-11-30): her own painted rooms, fitted to the map oval the same way (1978 x1.005, 2008 x0.969, Now x0.834 with
        the edges stretched out). Table front edge 1978 ~y888, 2008 ~y925, Now ~y920. Hands: her camel-suit hands per era (2026-12-01),

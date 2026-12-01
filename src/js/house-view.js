@@ -314,7 +314,9 @@
   LD.MARA_TURN = {
     1978: { start: null, end: MARA_DIR + "board-after.webp", clip: "whip-1978" },
     2008: { start: MARA_DIR + "2008-start.webp", end: MARA_DIR + "2008-end.webp", clip: "whip-2008" },
-    now: { start: MARA_DIR + "now-start.webp", end: MARA_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: MARA_DIR + "now-end-fg.webp" }
+    /* Now: the start plate's window shows the island stage (2 smoke off the far city, 3 the city burning), each with its own whip */
+    now: { start: MARA_DIR + "now-start.webp", end: MARA_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: MARA_DIR + "now-end-fg.webp",
+      stages: { 2: { start: MARA_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: MARA_DIR + "now-start-3.webp", clip: "whip-now-3" } } }
   };
   LD.MARA_TURN_DIR = MARA_DIR;
   /* Per-exec house turns (MG-11): exec id -> { dir, eraOnly, eras: { 1978, 2008, now } }. Each era row has the MARA_TURN shape plus,
@@ -336,8 +338,9 @@
       /* 2008: wall-hung screen; his shoulder overlaps its lower right corner */
       2008: { start: REID_DIR + "2008-start.webp", end: REID_DIR + "2008-end.webp", clip: "whip-2008", fg: REID_DIR + "2008-end-fg.webp",
         screen: { quad: [[39, 415], [471, 424], [471, 771], [39, 792]], size: [540, 452], gap: 6, r: 0 }, keep: [405, 800], keepX: 30 },
-      /* Now: the bunker wall panel; his head overlaps its right edge */
+      /* Now: the bunker wall panel; his head overlaps its right edge; the start's window shows the island stage, each with its own whip */
       now: { start: REID_DIR + "now-start.webp", end: REID_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: REID_DIR + "now-end-fg.webp",
+        stages: { 2: { start: REID_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: REID_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[100, 209], [540, 231], [540, 635], [100, 651]], size: [880, 846], gap: 10, r: 0 }, keep: [200, 660] }
     } },
     /* Imani Okoye (2026-12-01): her own turn plates every era (start / end, the whip between them, her head and shoulders cut out as fg).

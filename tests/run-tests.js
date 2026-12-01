@@ -1142,5 +1142,71 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.CF.power(LD.CF.DEFAULT, { talking: 3 }) > LD.CF.power(LD.CF.DEFAULT), "deck power counts Grades");
 }
 
+/* ---------- MG-14 P4/P5: resistances and Board Scrutiny ---------- */
+{
+  const J = JSON.stringify;
+  ok([0, 5, 6, 11, 12, 18, 23, 24, 29, 30, 40].map(LD.bsOfDp).join() === "0,0,1,1,2,3,3,4,4,5,5", "Board Scrutiny bands: DP 0–5 → 0, 6–11 → 1, 12–17 → 2, 18–23 → 3, 24–29 → 4, 30+ → 5");
+  ok(LD.deckPower(["talking", "nocomment", "buryit", "objection"]) === 2 && LD.deckPower(["darkmoney", "injunction", "tab"], { darkmoney: 3, tab: 2 }) === 4 + 2 + 1 + 2 + 1, "deck power: Starter 0, Common 1, Uncommon 2, Rare 4, +1 per Grade above ★1");
+  const run = (o) => LD.createRun(Object.assign({ seed: "bs-t", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 }, o));
+  const r0 = run({}), r3 = run({ grades: { talking: 3, nocomment: 3, buryit: 3, objection: 3 } }), r5 = run({ bs: 5 });
+  ok(!("bs" in r0.fy) && !("dp" in r0.fy) && r3.fy.bs === 3 && r3.fy.dp === 22 && r5.fy.bs === 5, "a run stores Board Scrutiny only above 0 (default deck → none; all-★3 Mara → DP 22, ▲3)");
+  const r0b = run({ loadout: LD.CF.DEFAULT.slice() });
+  ok(J(r0) === J(r0b), "BS 0: the default loadout run is byte-identical to today's run");
+  /* data */
+  const KEYS = (k) => k === "d" || /^f:(money|public|law)$/.test(k) || (/^t:/.test(k) && LD.CARDS.some((c) => c.t === k.slice(2))) || (/^p:/.test(k) && LD.PRESSURES.indexOf(k.slice(2)) !== -1);
+  const profs = Object.keys(LD.HARDENED).map((id) => LD.HARDENED[id]).concat([LD.RES_ELITE]).concat(Object.keys(LD.RES_BOSS).map((b) => LD.RES_BOSS[b]));
+  ok(profs.every((R) => typeof R.w === "string" && KEYS(R.w) && (R.r || []).every(KEYS) && (!R.im || KEYS(R.im))), "every resistant face has exactly one Weak, and every tag names a real family, type, pressure or Deniability");
+  ok(Object.keys(LD.HARDENED).every((id) => LD.OPPONENTS[id] && !LD.HARDENED[id].im && LD.HARDENED[id].t) && !LD.RES_ELITE.im && Object.keys(LD.RES_BOSS).every((b) => LD.BOSSES[b] && LD.RES_BOSS[b].im),
+    "Hardened variants are existing faces (title, no Immune); only bosses are Immune");
+  /* math */
+  const fgA = { res: { r: ["f:money"], w: "f:public" } }, fgI = { res: { im: "t:Lobbyist", r: [], w: "f:public" } }, fgD = { res: { r: ["d"], w: "t:Fellow" } };
+  ok(LD.resMult(fgA, "darkmoney", "p") === 0.5 && LD.resMult(fgA, "talking", "p") === 1.5 && LD.resMult(fgA, "injunction", "d") === 1 && LD.resMult(fgA, "golden", "d") === 1 && LD.resMult(fgI, "darkmoney", "p") === 0 &&
+    LD.resMult(fgD, "nocomment", "d") === 0.5 && LD.resMult(fgD, "nocomment", "p") === 1 && LD.resMult({}, "talking", "p") === 1, "Resist ×0.5, Weak ×1.5, Immune ×0, Resist D only touches Deniability");
+  /* in a fight */
+  const toFight = (o) => { let st = run(o); for (let i = 0; i < 30 && !(st.fy && st.fy.fight) && st.phase === "deal"; i++) { const id = st.offered[0], d = LD.dealById(id), r = LD.selectDeal(st, id, d.choices ? d.choices[0].id : null); if (!r.ok) break; st = r.state; } return st; };
+  const sf = toFight({}), fg = sf.fy.fight, tk = fg.hand.find((u) => LD.fightCardInfo(sf, u).id === "talking"), nc = fg.hand.find((u) => LD.fightCardInfo(sf, u).id === "nocomment");
+  const plain = LD.fightCardInfo(sf, tk);
+  ok(plain.p === 4 && !("p0" in plain), "no rule tags: card info is unchanged");
+  const sr = JSON.parse(J(sf)); sr.fy.fight.res = { r: ["p:info"], w: "p:status", tsk: 0 };
+  const ti = LD.fightCardInfo(sr, tk), ni = LD.fightCardInfo(sr, nc);
+  const sd = JSON.parse(J(sf)); sd.fy.fight.res = { r: ["d"], w: "t:Fellow" }; const nd = LD.fightCardInfo(sd, nc);
+  ok(ti.p0 === 4 && ti.p === 2 && ni.d === 4 && nd.d0 === 4 && nd.d === 2, "in hand: a resisted Talking Point shows 4→2; family tags leave Deniability alone, 'Sees through you' halves it (4→2)");
+  const st2 = JSON.parse(J(sf)); st2.fy.fight.res = { r: [], w: "x", tsk: 3 }; st2.fy.fight.tskLeft = 3;
+  const t2 = LD.fightCardInfo(st2, tk), s0 = st2.fy.fight.scrut, pl = LD.fightPlay(st2, tk);
+  ok(t2.tsk === 3 && t2.p === 1 && pl.ok && pl.state.fy.fight.tskLeft === 0 && s0 - pl.state.fy.fight.scrut === 1, "Thick Skin 3: the first 3 Pressure a round is ignored, then used up");
+  const sy = JSON.parse(J(sf)); sy.fy.fight.res = { r: [], w: "x", ry: true }; sy.fy.fight.famR = {};
+  const py = LD.fightPlay(sy, tk), ey = py.state.fy.fight.done ? null : LD.fightEndRound(py.state);
+  ok(ey && ey.ok && (ey.state.fy.fight.done || ey.state.fy.fight.res.ryk === "f:public"), "Read You: from round 2 they resist the family you played most (Talking Points → Public)");
+  /* which fights harden */
+  const mk = (bs, E, enc, opp, turn) => { const s = run({}); s.fy.bs = bs; s.turn = turn || 5; return LD.bsFightForTest(s, { enc, opp, scrut: 20, max: 20 }, E); };
+  let hard = 0; for (let t = 2; t < 42; t++) { const g = mk(5, {}, "regulator", "dunn", t); if (g.res) { hard++; if (!(g.res.w && g.res.tsk === LD.BS.THICK && g.hard === "Internal Affairs")) hard = -99; } }
+  ok(hard >= 20 && hard <= 40, "BS 5: most regular faces are Hardened (title, Resist, one Weak, Thick Skin) — " + hard + "/40");
+  ok(!mk(5, {}, "regulator", "dunn", 1).res && !mk(0, {}, "regulator", "dunn").res, "BS 0 and the Q1 tutorial knock never harden");
+  ok(!mk(2, { elite: true }, "hearing", "brennan").res && mk(3, { elite: true }, "hearing", "brennan").res.r.length && !mk(3, { boss: true }, "strike", "varga_b").res &&
+    mk(4, { boss: true }, "strike", "varga_b").res.im === "t:Lobbyist" && mk(5, { boss: true }, "strike", "varga_b").res.ry, "elites resist from ▲3; bosses go Immune at ▲4 and Read You at ▲5");
+  ok(mk(2, {}, "regulator", "dunn").max === Math.round(20 * LD.BS.SCRUT[2]), "Board Scrutiny scales enemy Scrutiny by its tier table");
+  /* payout */
+  const e3 = JSON.parse(J(r3)); e3.ending = { kind: "lose", reason: "unrest", title: "x", body: "" }; const e0 = JSON.parse(J(e3)); delete e0.fy.bs; delete e0.fy.dp;
+  const p3 = LD.computeDividends(e3), p0 = LD.computeDividends(e0);
+  ok(!p0.bsBonus && !p0.lines.some((l) => l.kind === "bs") && p3.bsBonus === Math.round(p0.total * 0.18) && p3.total === p0.total + p3.bsBonus, "payout: +6% Dividends per Board Scrutiny tier (▲3 = +18%), none at ▲0");
+  /* screens */
+  const sh = JSON.parse(J(sf)); sh.fy.fight.res = { kind: "hard", t: "Internal Affairs", r: ["f:money"], w: "f:public", tsk: 2 }; sh.fy.fight.tskLeft = 0; sh.fy.fight.hard = "Internal Affairs";
+  const hs = LD.renderSeatedFight(sh, {}), hs2 = LD.renderSeatedFight(sh, { rz: 1 }), hf = LD.renderFight(sh, {});
+  ok(/class="rz-row k-hard"/.test(hs) && (hs.match(/data-rz="/g) || []).length === 3 && /Hardened · Internal Affairs/.test(hs) && !/rz-sheet/.test(hs) && /data-rz="/.test(hf), "fight: Hardened tag + 3 tappable badges (Resists, Weak, Thick Skin) on both fight screens");
+  ok(/class="rz-sheet k-weak"/.test(hs2) && /Weak to Public/.test(hs2) && /data-rz-x/.test(hs2) && /rz-scrim/.test(hs2), "tapping a badge opens a one-line sheet with Got it");
+  ok(/<s>4<\/s>6/.test(hs) && /dc-why dc-rz/.test(hs) && !/onmouseover|:hover/.test(hs), "hand cards show the number that lands (4→6) with a note, no hover");
+  const fresh = LD.migrateMeta({});
+  const m3 = LD.migrateMeta({ grades: { talking: 3, nocomment: 3, buryit: 3, objection: 3 } });
+  const g0 = LD.renderExecSide({ meta: fresh, selectedExec: "mara", rating: 0 }), g3 = LD.renderExecSide({ meta: m3, selectedExec: "mara", rating: 0 });
+  ok(/id="cx-bs"[^>]*>Board Scrutiny <b>▲0<\/b> · no bonus/.test(g0) && /Board Scrutiny <b>▲3<\/b> · \+18% Dividends/.test(g3), "run start: 'Board Scrutiny ▲n · +x% Dividends' at the gate");
+  const cf3 = LD.renderCardFile({ meta: m3, ui: { exec: "mara" } });
+  ok(/cf-bs bs3/.test(cf3) && /Deck power <b>22<\/b>/.test(cf3) && /role="meter"[^>]*Deck power 22/.test(cf3), "Card File: deck power meter with the Board Scrutiny it brings");
+  ok(J(LD.deckBS(m3, "mara")) === J({ dp: 22, bs: 3, pay: 18 }) && LD.deckBS(fresh, "mara").bs === 0, "the Card File and the run count deck power the same way");
+  /* P2 follow-ups */
+  const mq = LD.migrateMeta({ dividends: 30 }), qq = LD.upgradeQuote(mq, "talking"), uq = LD.renderCardFile({ meta: mq, ui: { exec: "mara", up: "talking", sel: "talking" } });
+  ok(qq.need === 60 && /Need 60 ◈ more/.test(uq), "upgrade sheet: a clear 'Need X ◈ more' when short");
+  ok(LD.gradePerk("poll") === "draw" && LD.cardValues("poll", 0, 3).g === 3 && LD.cardValues("poll", 0, 3).draw === 2, "Polling Data ★3: Gallery +3 and Draw 2 (no Gallery perk stacking)");
+}
+
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");
 process.exit(failed ? 1 : 0);

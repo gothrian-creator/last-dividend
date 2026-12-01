@@ -345,7 +345,8 @@
     }
     var packsOwned = (LD.PACKS || []).filter(function (p) { return meta.owned.indexOf("pack:" + p.id) !== -1; });
     if (open && LD.deckFor) { var dkEd = !LD.isDefaultDeck(LD.deckFor(meta, selected)), dkB = LD.cfBonus && LD.cfBonus(meta, selected), dkG = LD.gradesFor ? Object.keys(LD.gradesFor(meta)).length : 0;
-      html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkB ? " plus 1 from level 3" : "") + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkB ? ' <b class="cx-plus">+1</b>' : "") + (dkEd ? " ·" : "") + (dkG ? ' <i class="cx-star">★</i>' : "") + ' ✎</button>'; }
+      html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkB ? " plus 1 from level 3" : "") + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkB ? ' <b class="cx-plus">+1</b>' : "") + (dkEd ? " ·" : "") + (dkG ? ' <i class="cx-star">★</i>' : "") + ' ✎</button>';
+      if (LD.deckBS) { var dkS = LD.deckBS(meta, selected); html += '<span class="cx-bs bs' + dkS.bs + '" id="cx-bs" aria-label="Board Scrutiny ' + dkS.bs + (dkS.pay ? ", plus " + dkS.pay + " percent Dividends" : "") + '">Board Scrutiny <b>▲' + dkS.bs + "</b> · " + (dkS.pay ? "+" + dkS.pay + "% Dividends" : "no bonus") + "</span>"; } }
     if (packsOwned.length) html += '<button class="cx-packs" id="btn-loadout">Prospectus ' + packsOwned.filter(function (p) { return meta.packsOff.indexOf(p.id) === -1; }).length + "/" + packsOwned.length + " ▸</button>";
     html += "</div></section>";
     /* Hidden loadout content for the Prospectus sheet (old logic, unchanged) */
@@ -567,7 +568,7 @@
     } else {
       html += '<section class="letter" aria-label="Shareholder letter"><div class="letter-head"><div class="kicker">Shareholder Letter</div><p>\u201cThe board thanks you for your service. Whatever happened out there.\u201d</p></div><table>';
       pay.lines.forEach(function (l) {
-        if (!l.amount || l.kind === "win") return;
+        if (!l.amount || l.kind === "win" || l.kind === "bs") return;
         html += "<tr><th>" + escapeHtml(l.label) + "<small>" + escapeHtml(l.note) + "</small></th><td>+" + l.amount + "</td></tr>";
       });
       html += '<tr class="sub"><th>Operations · ' + escapeHtml(LD.ratingName(pay.rating)) + " \u00d7" + (pay.baseMult || 1).toFixed(1) + "</th><td>" + Math.round((pay.baseSubtotal || 0) * (pay.baseMult || 1)) + "</td></tr>";
@@ -578,6 +579,7 @@
         });
         html += '<tr class="sub"><th>Exit · ' + escapeHtml(LD.ratingName(pay.rating)) + " \u00d7" + pay.winMult.toFixed(1) + "</th><td>" + Math.round(pay.winSubtotal * pay.winMult) + "</td></tr>";
       }
+      if (pay.bsBonus) html += '<tr class="fc bs"><th>Board Scrutiny ▲' + pay.bs + "<small>+" + Math.round(LD.BS.PAY * pay.bs * 100) + "% for the deck you brought in</small></th><td>+" + pay.bsBonus + "</td></tr>";
       if (pay.firstClear) html += '<tr class="fc"><th>First clear · ' + escapeHtml(LD.ratingName(pay.rating)) + "<small>One time per executive and rating</small></th><td>+" + pay.firstClear.div + "</td></tr>";
       html += '<tr class="total"><th>Dividends paid</th><td>\u25c8 ' + pay.total + "</td></tr></table>";
       if (opts.meta) html += '<p class="letter-foot">Balance \u25c8 ' + opts.meta.dividends + " \u00b7 lifetime \u25c8 " + opts.meta.lifetime.dividends + "</p>";

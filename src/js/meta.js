@@ -174,8 +174,12 @@
     var rating = state.rating | 0;
     var bm = ratingBaseMult(rating), wm = ratingMultiplier(rating);
     var total = Math.round(baseSub * bm + winSub * wm);
-    return { lines: lines, subtotal: baseSub + winSub, baseSubtotal: baseSub, winSubtotal: winSub, baseMult: bm, winMult: wm,
+    var out = { lines: lines, subtotal: baseSub + winSub, baseSubtotal: baseSub, winSubtotal: winSub, baseMult: bm, winMult: wm,
       rating: rating, multiplier: wm, total: total, win: win, mandateMet: met };
+    /* Board Scrutiny pays: +6% per tier on the whole payout (MG-14 P5). Absent at BS 0. */
+    var bs = state.fy && state.fy.bs | 0;
+    if (bs > 0 && LD.BS) { var bsb = Math.round(total * LD.BS.PAY * bs); lines.push({ label: "Board Scrutiny ▲" + bs, amount: bsb, note: "+" + Math.round(LD.BS.PAY * bs * 100) + "% for the deck you brought in", kind: "bs" }); out.bs = bs; out.bsBonus = bsb; out.total = total + bsb; }
+    return out;
   }
 
   /* ---------- Save data ---------- */
@@ -448,7 +452,7 @@
     var c = CF.GRADE.COST[d.r][next];
     q.div = c[0]; q.dups = c[1]; q.useDups = Math.min(q.have, q.dups); q.buyDups = q.dups - q.useDups;
     q.total = q.div + q.buyDups * CF.GRADE.DUP_PRICE;
-    if ((meta.dividends | 0) < q.total) { q.error = "The board wants " + q.total + " ◈. You have " + (meta.dividends | 0) + "."; return q; }
+    if ((meta.dividends | 0) < q.total) { q.need = q.total - (meta.dividends | 0); q.error = "Need " + q.need + " ◈ more: the board wants " + q.total + " ◈, you have " + (meta.dividends | 0) + "."; return q; }
     q.ok = true; return q;
   }
   function upgradeCard(meta, id) {
@@ -462,6 +466,12 @@
   }
   /* The run's grade map (only ★2+), handed to createRun. */
   function gradesFor(meta) { var o = {}; Object.keys((meta && meta.grades) || {}).forEach(function (id) { if (meta.grades[id] > 1 && cfEligible(id)) o[id] = meta.grades[id]; }); return o; }
+  /* MG-14 P5: the Board Scrutiny a deck brings (same count the run makes: the 8 slots + the 2 signature-fixer cards, with Grades). */
+  LD.deckBS = function (meta, execId) {
+    if (!LD.deckPower) return { dp: 0, bs: 0, pay: 0 };
+    var fx = LD.sigFixer ? LD.sigFixer(execId) : null, ids = deckFor(meta, execId).concat(fx ? fx.cards : []), dp = LD.deckPower(ids, gradesFor(meta)), bs = LD.bsOfDp(dp);
+    return { dp: dp, bs: bs, pay: Math.round(LD.BS.PAY * bs * 100) };
+  };
   LD.cardGrade = cardGrade; LD.upgradeQuote = upgradeQuote; LD.upgradeCard = upgradeCard; LD.gradesFor = gradesFor;
   /* Hook for phase 5 (Board Scrutiny): a deck's power, 0 for today's starter; Grades add ★2 +1, ★3 +2. */
   CF.power = function (list, grades) { var P = { S: 0, C: 1, U: 2, R: 4 }; return (list || []).reduce(function (s, id) { var d = cfDef(id), g = grades && grades[id] | 0; return s + (d ? P[d.r] | 0 : 0) + (g > 1 ? g - 1 : 0); }, 0); };

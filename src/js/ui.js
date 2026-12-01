@@ -1475,6 +1475,8 @@
       d.style.setProperty("--tbot", Math.round(tbb + 8) + "px");
     } else if (it) {
       /* landscape: the intent stands under the speech in the left panel column */
+      var fhr = d.querySelector(".sd-fhead.has-rz");
+      if (talk) talk.style.top = fhr ? Math.round(fhr.getBoundingClientRect().bottom + 10) + "px" : "";
       var tb2 = talk && talk.children.length ? talk.getBoundingClientRect().bottom : (d.querySelector(".sd-fhead") || d).getBoundingClientRect().bottom;
       it.style.top = Math.round(tb2 + 10) + "px";
       d.style.setProperty("--tbot", Math.round(it.getBoundingClientRect().bottom + 10) + "px");
@@ -3224,7 +3226,7 @@
     if (!state || !state.fy || !state.fy.fight || FI.on) return;
     hideOverlay();
     if (!DF.start) DF.start = state;
-    DF.busy = false; DF.arm = 0; DF.say = null; DF.cbHide = false; DF.cap = null; DF.reacted = {};
+    DF.busy = false; DF.arm = 0; DF.say = null; DF.cbHide = false; DF.cap = null; DF.reacted = {}; DF.rz = null;
     DF.deal = true;
     paintFight(null, true);
     SFX.play("knock", Math.max(1, LD.doorLevel(state)));
@@ -3234,7 +3236,7 @@
     if (state && state.fy && state.fy.fight && state.fy.fight.done && PN.mode === "tip") pennyCloseTip();
     var seat = LD.seatedOn && LD.seatedOn(state), fgp = state.fy && state.fy.fight;
     if (seat && fgp && !(fgp.rp > 0)) DF.lastCard = null;
-    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing };
+    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing, rz: DF.rz };
     showDoor(seat ? LD.renderSeatedFight(state, fui) : LD.renderFight(state, fui), "df-mode");
     var root = doorEl();
     if (!seat) { adoptScene(DF.settle); placeBubble(); }
@@ -3255,6 +3257,9 @@
     var c = $("df-close"); if (c) { c.addEventListener("click", function () { tick(); closeFight(); }); try { c.focus({ preventScroll: true }); } catch (x) {} }
     var hp = $("df-help"); if (hp) hp.addEventListener("click", function () { tick(); showFy(LD.fightHelpHtml(state), '<button class="btn btn-coral" id="fy-ex-back">Back to the door</button>', function () { $("fy-ex-back").addEventListener("click", function () { tick(); hideOverlay(); }); }, true); });
     var dk = $("df-deck"); if (dk) dk.addEventListener("click", function () { tick(); openDeck(); });
+    /* MG-14 P4: rule-tag badges open a one-line sheet; Got it / the scrim closes it. */
+    Array.prototype.forEach.call(root.querySelectorAll("[data-rz]"), function (b) { b.addEventListener("click", function () { tick(); var i = +b.getAttribute("data-rz"); DF.rz = DF.rz === i ? null : i; paintFight(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-rz-x]"), function (b) { b.addEventListener("click", function () { tick(); DF.rz = null; paintFight(); }); });
     var caps = root.querySelector(".sd-caps"); if (caps) caps.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest(".sd-cap"); if (c) { tick(); c.classList.toggle("open"); } });
   }
   function playCard(u) {
@@ -3265,6 +3270,7 @@
       var bn = document.querySelector('.df-hand [data-u="' + u + '"]'); if (bn) { bn.classList.remove("shake"); void bn.offsetWidth; bn.classList.add("shake"); }
       return;
     }
+    DF.rz = null;
     var prev = state, fg0 = state.fy.fight, s0 = fg0.scrut, b0 = fg0.block;
     var cardEl = document.querySelector('.df-hand [data-u="' + u + '"]');
     var cardRect = cardEl ? cardEl.getBoundingClientRect() : null, cardHtml = cardEl ? cardEl.outerHTML : "";

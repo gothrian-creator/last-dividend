@@ -398,7 +398,7 @@
     if (lv >= 2) state.cash += 3;
     if (lv >= 7) state.cash += 3;
     if (lv >= 6) state.collapse = Math.max(0, state.collapse - 2);
-    initDeck(state, opts.loadout, opts.grades);
+    initDeck(state, opts.loadout, opts.grades, opts.bs);
     if (rules.startCollapse) state.collapse += rules.startCollapse;
     if (rules.startCurse) { addDeckCard(state, "c_class", null, 0); state.log.unshift({ turn: state.turn, text: "Inherited lawsuit: a Class Action curse is in your deck." }); }
     rebuildMods(state);
@@ -1099,6 +1099,7 @@
     if (!c) return null;
     if (c.ex) return "ex";
     if (!c.cash && (c.cost | 0) >= 2) return "cost";
+    if (GRADE_FX[c.id] && GRADE_FX[c.id].g) return "draw";   /* Polling Data: its Grade already moves the Gallery; ★3 draws instead of stacking Gallery */
     if (c.draw || GRADE_FX[c.id] && GRADE_FX[c.id].draw) return "gal";
     if (c.cash || !(c.cost | 0)) return "gal";
     return "draw";
@@ -1365,6 +1366,7 @@
     if (E.boss) n += 2;
     if (E.elite) n += 1;
     n *= tierMult(state);
+    var bsI = fy(state).bs | 0; if (bsI && state.turn > 1) n *= LD.BS.INT[bsI] || 1;   /* Board Scrutiny: the Board's people hit harder */
     if (E.boss) n *= fy(state).rules.bossMult;
     var st = LD.cityStage(state); if (st >= 2) n *= 1 + 0.1 * (st - 1);
     if (I.mult) n *= I.mult;
@@ -1464,6 +1466,13 @@
       /* A rumour planted last round turns real. */
       var rb = fg.scrut; fg.scrut = Math.max(0, fg.scrut - fg.rumour); tally(fg, "rumour", rb - fg.scrut); fg.flags.rumLanded = rb - fg.scrut; fg.rumour = 0;
     }
+    if (fg.res) {
+      fg.tskLeft = fg.res.tsk | 0;
+      if (fg.res.ry) {
+        if (fg.round > 1) { var ryb = null, ryn = 0; Object.keys(fg.famR || {}).forEach(function (k) { if (fg.famR[k] > ryn) { ryn = fg.famR[k]; ryb = k; } }); fg.res.ryk = ryb ? "f:" + ryb : null; }
+        fg.famR = {};
+      }
+    }
     fg.intent = intentFor(state, fg, fg.round);
     fg.flags.oath = !!LD.INTENTS[fg.intent.k].oath;
     drawN(state, fg, handSize(state));
@@ -1502,6 +1511,7 @@
     fg.scrut = fg.max = scrutinyFor(state, enc);
     if (fg.cb && fg.cb.mod.scrutMult) fg.scrut = fg.max = Math.max(4, Math.round(fg.max * fg.cb.mod.scrutMult));
     if (fg.cb && fg.cb.mod.cash) { var cc = Math.min(state.cash, fg.cb.mod.cash); state.cash -= cc; fg.leaks.cash += cc; }
+    if (f.bs) bsFight(state, fg, E);
     fg.rs = Math.floor(r() * 4294967295) >>> 0 || 7;
     var rr = frng(fg); fg.draw = rr.shuffle(f.deck.map(function (c) { return c.u; })); fg.rs = rr.state();
     if (state.turn === 1) {
@@ -1516,6 +1526,115 @@
     startRound(state, fg);
     state.log.unshift({ turn: state.turn, text: "A knock at the door: " + fg.name + " (Scrutiny " + fg.max + ", " + fg.rounds + " round" + (fg.rounds === 1 ? "" : "s") + ")." });
     return fg;
+  }
+  /* ---------- MG-14 P4/P5: Board Scrutiny (BS 0–5) and resistances ----------
+     The deck you bring in has a power (DP); its band is the Board Scrutiny tier. BS 0 changes nothing.
+     Rule tags on a fight (fg.res): r = Resist keys (×0.5 Pressure), w = the one Weak (×1.5), im = Immune (×0, bosses only),
+     tsk = Thick Skin (the first n Pressure each round is ignored), ry = Read You (from round 2, resists the family you played most last round).
+     Keys: "f:money|public|law" (pressure family), "t:<card type>", "p:<pressure>", "d" (Deniability itself). */
+  LD.BS = { BANDS: [6, 12, 18, 24, 30], HARD: [0, 0.25, 0.5, 0.5, 0.75, 1], SCRUT: [1, 1, 1.05, 1.05, 1.05, 1.05], INT: [1, 1.05, 1.1, 1.25, 1.3, 1.5], PAY: 0.06, THICK: 2, THICK_AT: 5, R2_AT: 6, MAX_DP: 36,
+    DP: { S: 0, C: 1, U: 2, R: 4, E: 2 }, RES: 0.5, WEAK: 1.5 };
+  function bsOfDp(dp) { var b = 0; LD.BS.BANDS.forEach(function (x) { if (dp >= x) b++; }); return b; }
+  LD.bsOfDp = bsOfDp;
+  LD.deckPower = function (ids, grades) {
+    return (ids || []).reduce(function (s, id) { var d = CARD_BY[id]; if (!d || isCurse(id)) return s; var g = grades ? grades[id] | 0 : 0; return s + (LD.BS.DP[d.r] | 0) + (g > 1 ? Math.min(3, g) - 1 : 0); }, 0);
+  };
+  LD.fyBS = function (state) { var f = fy(state); return f ? f.bs | 0 : 0; };
+  /* Hardened variants of existing faces (same art): a title, Resists and exactly one Weak. */
+  LD.HARDENED = {
+    dunn: { t: "Internal Affairs", r: ["f:money"], w: "f:public" },
+    moretti: { t: "Fourteen Lawyers", r: ["f:public"], w: "t:Lawyer" },
+    june: { t: "Strike Committee", r: ["p:status"], w: "p:precarity" },
+    mickey: { t: "Made Man", r: ["t:Lobbyist"], w: "p:legal" },
+    odell: { t: "Block Captain", r: ["f:public"], w: "p:solidarity" },
+    benny: { t: "Neighbourhood Watch", r: ["f:public"], w: "p:kinship" },
+    grace: { t: "Head Librarian", r: ["p:info"], w: "p:legal" },
+    pops: { t: "Week Ten", r: ["f:money"], w: "p:solidarity" },
+    delacroix: { t: "Machine Boss", r: ["t:Lobbyist"], w: "p:shame" },
+    okafor: { t: "Pulitzer Shortlist", r: ["t:PR"], w: "t:Lawyer" },
+    hale: { t: "Captured No More", r: ["f:public"], w: "p:legal" },
+    harrow: { t: "Hedge Fund Queen", r: ["f:money"], w: "p:precarity" },
+    gray: { t: "Riot Command", r: ["f:public"], w: "p:obligation" },
+    gil: { t: "HOA Enforcer", r: ["f:public"], w: "p:rumour" },
+    pip: { t: "Kingmaker", r: ["p:info"], w: "p:kinship" },
+    dana: { t: "Union Rep", r: ["f:money"], w: "p:solidarity" },
+    crowe: { t: "Monopoly Board", r: ["f:money"], w: "p:legal" },
+    rosa: { t: "Mass Movement", r: ["f:public"], w: "p:obligation" },
+    sorel: { t: "Short Interest", r: ["t:Fellow"], w: "t:Lawyer" },
+    ashby: { t: "Guidance Desk", r: ["d"], w: "p:precarity" },
+    mina: { t: "Rider Union", r: ["p:info"], w: "p:kinship" },
+    honoria: { t: "Old Money", r: ["t:PR"], w: "f:money" },
+    theo: { t: "Sea Wall Chair", r: ["f:public"], w: "t:Silent" }
+  };
+  LD.RES_ELITE = { t: "Select Committee", r: ["f:law"], w: "p:shame" };
+  LD.RES_BOSS = {
+    earnings: { im: "t:PR", w: "p:legal" }, shortseller: { im: "t:Lobbyist", w: "p:shame" }, strike: { im: "t:Lobbyist", w: "p:solidarity" },
+    bid: { im: "f:money", w: "t:Lawyer" }, crash: { im: "t:Silent", r: ["d"], w: "t:Fellow" }
+  };
+  var RES_FAM = { money: "Money", public: "Public", law: "Law" };
+  var RES_FAM_WHAT = { money: "Debt, Patronage and Favour cards", public: "Shame, Rumour, Info, Crowd and Snub cards", law: "Legal and Precarity cards" };
+  function resKeys(id) {
+    var d = CARD_BY[id]; if (!d) return [];
+    var p = presOf(id), fam = p && LD.PRESSURE_FAMILY ? LD.PRESSURE_FAMILY[p] : null, k = ["t:" + d.t];
+    if (p) k.push("p:" + p); if (fam) k.push("f:" + fam);
+    return k;
+  }
+  LD.resKeys = resKeys;
+  function resLabel(k) {
+    if (!k) return ""; if (k === "d") return "Deniability";
+    var m = k.split(":"); return m[0] === "f" ? RES_FAM[m[1]] || m[1] : m[0] === "p" ? (LD.PRESSURE_LABEL && LD.PRESSURE_LABEL[m[1]]) || m[1] : m[1];
+  }
+  function resWhat(k) {
+    if (k === "d") return "your Deniability";
+    var m = k.split(":"); return m[0] === "f" ? RES_FAM_WHAT[m[1]] || m[1] : resLabel(k) + " cards";
+  }
+  LD.resLabel = resLabel; LD.resWhat = resWhat;
+  /* The badges a fight shows, in order: Immune, Resists, Weak, Thick Skin, Read You. Each has a one-line tap text. */
+  LD.resBadges = function (fg) {
+    var R = fg && fg.res; if (!R) return [];
+    var out = [];
+    if (R.im) out.push({ k: "im", key: R.im, ico: "⛔", label: "Immune: " + resLabel(R.im), short: "×0", text: "Immune to " + resLabel(R.im) + ": " + resWhat(R.im) + " deal no Pressure here." });
+    (R.r || []).forEach(function (k) { out.push(k === "d" ? { k: "res", key: k, ico: "🛡", label: "Sees through you", short: "D ×0.5", text: "Sees through you: your Deniability blocks half (rounded up)." } :
+      { k: "res", key: k, ico: "🛡", label: "Resists " + resLabel(k), short: "×0.5", text: "Resists " + resLabel(k) + ": " + resWhat(k) + " deal half Pressure (rounded up)." }); });
+    if (R.ry) out.push({ k: "ry", key: R.ryk || null, ico: "👁", label: R.ryk ? "Read you: " + resLabel(R.ryk) : "Reads you", short: R.ryk ? "×0.5" : "round 2+",
+      text: R.ryk ? "They read you: this round they resist " + resLabel(R.ryk) + ", the family you played most last round. " + resWhat(R.ryk) + " deal half Pressure." : "From round 2 they resist the pressure family you played most the round before. Mix it up." });
+    if (R.w) out.push({ k: "weak", key: R.w, ico: "💥", label: "Weak: " + resLabel(R.w), short: "×1.5", text: "Weak to " + resLabel(R.w) + ": " + resWhat(R.w) + " deal half again (×1.5 Pressure, rounded up)." });
+    if (R.tsk) out.push({ k: "tsk", key: null, ico: "🦏", label: "Thick Skin " + R.tsk, short: (fg.tskLeft | 0) + " left", text: "Thick Skin " + R.tsk + ": the first " + R.tsk + " Pressure you deal each round is ignored (" + (fg.tskLeft | 0) + " left this round)." });
+    return out;
+  };
+  /* How a card's Pressure ("p") or Deniability ("d") is scaled by this fight's rule tags. */
+  function resMult(fg, id, stat) {
+    var R = fg && fg.res; if (!R) return 1;
+    var ks = resKeys(id), has = function (k) { return !!k && ks.indexOf(k) !== -1; };
+    /* Family/type tags change the Pressure a card deals; only "Sees through you" (Resist D) touches Deniability. */
+    if (stat === "d") return (R.r || []).indexOf("d") !== -1 ? LD.BS.RES : 1;
+    if (has(R.im)) return 0;
+    var m = 1, rs = (R.r || []).concat(R.ryk ? [R.ryk] : []);
+    if (rs.some(function (k) { return k !== "d" && has(k); })) m *= LD.BS.RES;
+    if (has(R.w)) m *= LD.BS.WEAK;
+    return m;
+  }
+  LD.resMult = resMult;
+  LD.bsFightForTest = function (state, fg, E) { bsFight(state, fg, E); return fg; };
+  function bsFight(state, fg, E) {
+    var f = fy(state), bs = f.bs | 0, B = LD.BS; if (!bs) return;
+    var sm = B.SCRUT[bs] || 1; if (sm !== 1) fg.scrut = fg.max = Math.max(4, Math.round(fg.max * sm));
+    if (state.turn === 1) return;   /* the tutorial knock stays plain */
+    var roll = fyRng(state, "hard:" + state.turn + ":" + fg.enc)(), R = null;
+    if (E.boss) { if (bs >= 4 && LD.RES_BOSS[fg.enc]) { R = clone(LD.RES_BOSS[fg.enc]); R.kind = "boss"; if (bs >= 5) R.ry = true; } }
+    else if (E.elite) { if (bs >= 3) { R = clone(LD.RES_ELITE); R.kind = "elite"; if (bs >= 5) R.ry = true; } }
+    else if (fg.opp && LD.HARDENED[fg.opp] && roll < (B.HARD[bs] || 0)) { R = clone(LD.HARDENED[fg.opp]); R.kind = "hard"; }
+    if (!R) return;
+    R.r = R.r || [];
+    if (R.kind === "hard" && bs >= B.THICK_AT && B.THICK) R.tsk = B.THICK;
+    if (R.kind === "hard" && bs >= B.R2_AT) {
+      /* the Board's people come prepared: a second Resist, on a pressure family the face doesn't already resist or fall for */
+      var fams = ["f:public", "f:money", "f:law"], famOf = function (k) { var m = /^([fp]):(.+)$/.exec(k || ""); return !m ? null : m[1] === "f" ? "f:" + m[2] : LD.PRESSURE_FAMILY && LD.PRESSURE_FAMILY[m[2]] ? "f:" + LD.PRESSURE_FAMILY[m[2]] : null; };
+      var taken = R.r.map(famOf).concat([famOf(R.w)]), st0 = LD.hashString("r2:" + fg.opp) % 3;
+      for (var fi = 0; fi < 3; fi++) { var fk = fams[(st0 + fi) % 3]; if (taken.indexOf(fk) === -1) { R.r = R.r.concat([fk]); break; } }
+    }
+    fg.res = R; fg.tskLeft = R.tsk | 0;
+    if (R.t) fg.hard = R.t;
   }
   function costNow(state, fg, o) {
     if (o.unplay) return null;
@@ -1545,7 +1664,17 @@
     if (o.solo && !fg.rp) pp += o.solo;
     if (pp && (pres === "shame" || pres === "rumour") && trait(state, "passion")) pp += 1;
     if (pp && pres === "shame" && O && O.shameless) pp = Math.ceil(pp / 2);
-    return { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
+    var info = { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
+    if (fg.res) {
+      /* Resistances: the numbers on the card in hand are the numbers that land. p0/d0 keep the face value for the "15→8" display. */
+      var mp = resMult(fg, c.id, "p"), md = resMult(fg, c.id, "d");
+      info.p0 = pp; info.d0 = dd; info.tsk = 0;
+      if (pp && mp !== 1) pp = Math.ceil(pp * mp);
+      if (dd && md !== 1) dd = Math.ceil(dd * md);
+      if (pp && fg.tskLeft > 0) { info.tsk = Math.min(pp, fg.tskLeft); pp -= info.tsk; }
+      info.p = pp; info.d = dd; info.pm = mp; info.dm = md;
+    }
+    return info;
   };
   function fightCheck(state) {
     var f = fy(state); if (!f) return "No fight.";
@@ -1572,6 +1701,11 @@
     if (c && CARD_BY[c.id] && CARD_BY[c.id].t === "Lobbyist") fg.lobby = (fg.lobby || 0) + 1;
     fg.hand.splice(ix, 1);
     fg.played += 1; fg.rp = (fg.rp || 0) + 1;
+    if (fg.res) {
+      if (info.tsk) fg.tskLeft = Math.max(0, (fg.tskLeft | 0) - info.tsk);
+      var rfam = info.pres && LD.PRESSURE_FAMILY ? LD.PRESSURE_FAMILY[info.pres] : null;
+      if (fg.res.ry && rfam) { fg.famR = fg.famR || {}; fg.famR[rfam] = (fg.famR[rfam] || 0) + 1; }
+    }
     var before = fg.scrut;
     if (info.p) { fg.scrut = Math.max(0, fg.scrut - info.p); }
     if (o.sp === "cut40") fg.scrut = Math.max(0, fg.scrut - Math.round(fg.scrut * 0.4));
@@ -1955,7 +2089,7 @@
   };
 
   /* Starter deck: 4 Talking Points, 4 No Comment, and the signature fixer's two cards. */
-  function initDeck(state, loadout, grades) {
+  function initDeck(state, loadout, grades, bsOpt) {
     var f = fy(state);
     /* Card File Grades: every copy of a graded card this run (start deck, fixers, drafts) carries its ★. */
     var gm = null; if (grades && typeof grades === "object") Object.keys(grades).forEach(function (id) { var g = grades[id] | 0; if (g > 1 && CARD_BY[id] && !isCurse(id)) { gm = gm || {}; gm[id] = Math.min(3, g); } });
@@ -1972,6 +2106,9 @@
     }
     var sig = sigFixer(state.executiveId);
     hire(state, sig.id, true);
+    /* Board Scrutiny: the power of the 10 cards you chose (before the Lv3 bonus copy). Stored only above 0, so BS 0 runs are today's runs. */
+    var dp = LD.deckPower(f.deck.map(function (c) { return c.id; }), f.grades), bsv = bsOpt != null ? Math.max(0, Math.min(5, bsOpt | 0)) : bsOfDp(dp);
+    if (bsv > 0) { f.bs = bsv; f.dp = dp; } else { delete f.bs; delete f.dp; }
     if (f.level >= 3) addDeckCard(state, sig.cards[0], sig.id, 0);
     if (f.level >= 9) { var tp = f.deck.filter(function (c) { return c.id === "talking"; })[0] || f.deck.filter(function (c) { var d = CARD_BY[c.id]; return d && d.r === "S" && !c.fx; })[0]; if (tp) tp.up = 1; }
   }

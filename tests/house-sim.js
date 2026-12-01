@@ -172,6 +172,10 @@ function playHouse(state, policy) {
 function drive(opts) {
   const ro = { seed: opts.seed, executiveId: opts.exec || "mara", rating: 0, perks: opts.perks || [], packs: [], level: 1, ruleset: "house" };
   if (CF_GRADE) ro.grades = simGrades(ro.executiveId, CF_GRADE);   /* MG-14 phase 2: the default deck at ★CF_GRADE, plus the exec's signature cards */
+  if (opts.loadout) ro.loadout = opts.loadout;
+  if (opts.grades) ro.grades = opts.grades;
+  if (opts.bs != null) ro.bs = opts.bs;
+  if (opts.level) ro.level = opts.level;
   let state = LD.createRun(ro);
   const style = opts.style || "any";
   let guard = 0;
@@ -264,6 +268,8 @@ function report(name, all) {
   console.log("  titles " + JSON.stringify(all.titles));
 }
 
+module.exports = { LD, drive, playFight };
+if (require.main !== module) return;
 const N = +(process.env.N || 36);
 const EX = ["mara", "reid", "imani", "julian", "soren", "cassius"];
 const ST = ["any", "bribe", "crush"];

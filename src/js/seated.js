@@ -284,15 +284,21 @@
   /* Per-exec desks: an exec with his own painted rooms gets a set for every era, keyed here (the next execs just add a row).
      Each row: era -> { room, wide, win, hands: [x, restTop, dipTop, w, h], ots: { src, box } }; a missing exec or era falls back
      to the shared sets above (Mara's 2008/Now; the 1978 desk without a set). Fights never read this: they keep the 1978 room. */
-  function execSet(id, k, win, hb, ots, fit, door) {
+  function execSet(id, k, win, hb, ots, fit, door, island) {
     var d = DESK + id + "/";
-    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null, fit: fit || null, door: door || null,
+    return { room: d + k + "-room-map.webp", roomWide: { src: d + k + "-wide-map.webp", x0: 640, w: 2000 }, table: null, win: win, ots: ots || null, fit: fit || null, door: door || null, island: island || null,
       hands: { rest: { src: d + k + "-hands-rest.webp", box: [hb[0], hb[1], hb[3], hb[4]] }, dip: { src: d + k + "-hands-dip.webp", box: [hb[0], hb[2], hb[3], hb[4]] } } };
   }
   /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do.
      ots: Reid cut out of his own turn start plate (frame 1), placed in desk px; fit: [s, tx, ty] desk px = s * turn px + t (his desk
      plates were fitted to the shared map oval, ~0.93x his turn plates), so the pull-back lands exactly on the turn's first frame. */
   var IMANI_OTS = { src: DESK + "imani/ots.webp", box: [77, 303, 643, 977] };
+  /* Imani's Now window (2026-12-01): her island seen through the glass. Stage 1 is the room plate itself (calm sea, the volleyball
+     cut out so it can bob); stages 2 (thin smoke from the distant city) and 3 (the city burning) are window-only layers registered
+     onto it and masked to the glass, the grow tower in front kept. ball: plate box; reflect: the fire reflection the dolphin
+     hops through, [x0, waterline y, run, size] in plate px. */
+  var IMANI_ISLAND = { win: [485, 0, 235, 454], plates: { 2: DESK + "imani/now-island-2.webp", 3: DESK + "imani/now-island-3.webp" },
+    ball: { src: DESK + "imani/now-ball.webp", box: [621, 376, 18, 18] }, reflect: [578, 370, 40, 34], cue: [600, 150] };
   LD.SEAT_EXEC_ERA = {
     reid: {
       1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], { src: DESK + "reid/1978-ots.webp", box: [254, 326, 439, 863] }, [0.9308, 20.758, -3.372]),
@@ -305,8 +311,8 @@
        pull-back lands on the shared 1978 turn frames). door: the door glass rect (plate px) the knocking visitor shows through. */
     imani: {
       1: execSet("imani", "1978", [534, 0, 186, 453], [100, 778, 778, 620, 372], IMANI_OTS, null, [315, 46, 94, 294]),
-      2: execSet("imani", "2008", [504, 0, 216, 443], [100, 815, 815, 620, 372], IMANI_OTS, null, [40, 18, 165, 567]),
-      3: execSet("imani", "now", [479, 0, 241, 475], [100, 810, 810, 620, 372], IMANI_OTS, null, [52, 117, 118, 400])
+      2: execSet("imani", "2008", [504, 0, 216, 443], [100, 815, 815, 620, 372], IMANI_OTS, null, [235, 28, 153, 360]),
+      3: execSet("imani", "now", [485, 0, 235, 454], [100, 810, 810, 620, 372], IMANI_OTS, null, null, IMANI_ISLAND)
     }
   };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
@@ -314,10 +320,56 @@
   LD.SEAT_DOOR_OP = [0, 0.25, 0.55, 0.9];
   LD.seatDoorHtml = function (state) {
     var S = LD.seatEraSet(state), d = S && S.door;
-    if (!d) return "";
+    if (!d || LD.seatIslandEra(state)) return "";
     var lv = LD.doorLevel ? LD.doorLevel(state) : 0;
     return '<div class="sd-door lv-' + lv + '" style="left:' + d[0] + "px;top:" + d[1] + "px;width:" + d[2] + "px;height:" + d[3] + "px;--op:" + LD.SEAT_DOOR_OP[lv] + '" aria-hidden="true">' +
       '<svg class="sd-door-who" viewBox="0 0 100 160" preserveAspectRatio="xMidYMax meet"><path d="M50 18c-11 0-19 9-19 21 0 9 4 16 10 20-3 3-5 4-9 5-14 4-25 10-29 24v72h94V88c-4-14-15-20-29-24-4-1-6-2-9-5 6-4 10-11 10-20 0-12-8-21-19-21z"/></svg></div>';
+  };
+  /* ---------- Now: the private island (2026-12-01, every exec) ----------
+     Nobody comes to the door on the island. The threat shows through the window instead and climbs with the same door level the
+     knock used: 0-1 calm sea (a volleyball bobbing), 2 thin smoke from the far mainland city, 3 the city burning, its fire on the
+     water and a dolphin hopping through that reflection. A set with painted island stages (`island.plates`) crossfades them;
+     any other Now room gets the same stages as soft overlays on its own window rect (smoke columns, fire glow on the horizon)
+     until its island view is painted. No boats, no figures. */
+  LD.seatIslandEra = function (state) { return (LD.eraAct ? LD.eraAct(state) : 1) === 3; };
+  LD.seatIslandStage = function (state) { var lv = LD.doorLevel ? LD.doorLevel(state) : 0; return lv >= 3 ? 3 : lv >= 2 ? 2 : 1; };
+  LD.seatIslandWin = function (state) {
+    var S = LD.seatEraSet(state), I = S && S.island;
+    return (I && I.win) || (S && S.win) || LD.FELT.win;
+  };
+  LD.SEAT_ISL_SHOWN = 0;
+  var DOLPHIN = '<svg class="sd-isl-dol" viewBox="0 0 120 50" aria-hidden="true"><defs><linearGradient id="sdDolRim" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" style="stop-color:#f08a45"/><stop offset=".2" style="stop-color:#6a3a30"/><stop offset=".55" style="stop-color:#2b2128"/><stop offset="1" style="stop-color:#1d171c"/></linearGradient></defs>' +
+    '<path fill="url(#sdDolRim)" d="M118 27C114 25 110 24 106 24C104 18 98 14 88 13C76 12 66 13 58 15C56 10 52 5 45 2C47 7 48 12 46 17C36 20 26 24 18 28C14 30 10 30 8 29C5 24 2 21 0 20C2 26 4 30 7 33C3 37 1 41 0 44C5 42 9 38 12 35C22 36 34 35 46 34C50 38 52 42 50 46C56 43 60 38 62 34C76 33 92 32 102 30C108 29 114 29 118 27Z"/></svg>';
+  LD.seatIslandHtml = function (state) {
+    if (!LD.seatIslandEra(state)) { LD.SEAT_ISL_SHOWN = 0; return ""; }
+    var S = LD.seatEraSet(state), I = (S && S.island) || null, w = LD.seatIslandWin(state), st = LD.seatIslandStage(state);
+    var from = LD.SEAT_ISL_SHOWN || st, h = '<div class="sd-isl st-' + from + (I && I.plates ? " has-art" : " is-generic") + '" data-st="' + st + '" style="left:' + w[0] + "px;top:" + w[1] + "px;width:" + w[2] + "px;height:" + w[3] + 'px" aria-hidden="true">';
+    function rel(b) { return "left:" + (b[0] - w[0]) + "px;top:" + (b[1] - w[1]) + "px;width:" + b[2] + "px;height:" + b[3] + "px"; }
+    if (I && I.plates) {
+      [2, 3].forEach(function (k) { if (I.plates[k]) h += '<img class="sd-isl-p sd-isl-p' + k + '" src="' + I.plates[k] + '" alt="" draggable="false" style="left:0;top:0;width:' + w[2] + "px;height:" + w[3] + 'px">'; });
+      if (I.ball) h += '<img class="sd-isl-ball" src="' + I.ball.src + '" alt="" draggable="false" style="' + rel(I.ball.box) + '">';
+    } else {
+      /* no island painted yet: smoke columns rising off the horizon and the fire glow, drawn over the room's own glass */
+      h += '<i class="sd-isl-glow"></i><i class="sd-isl-smoke"><b class="s1"></b><b class="s2"></b><b class="s3"></b></i>';
+    }
+    var R = I && I.reflect;
+    if (R) {
+      /* the hop: a fixed silhouette carried along a smooth arc (x, y and a tangent-following tilt), clipped at the waterline so
+         it rises out of the water and dives back in; a ring spreads where it leaves and where it re-enters */
+      var dw = R[3], x0 = R[0] - w[0], wl = R[1] - w[1];
+      h += '<div class="sd-isl-hop" style="left:' + (x0 - dw) + "px;top:" + (wl - R[3] * 2.2) + "px;width:" + (R[2] + dw * 2) + "px;height:" + (R[3] * 2.2) + "px;--run:" + R[2] + "px;--dw:" + dw + "px;--rise:" + (R[3] * 1.4).toFixed(1) + 'px">' +
+        '<div class="sd-isl-dx"><div class="sd-isl-dy">' + DOLPHIN.replace('class="sd-isl-dol"', 'class="sd-isl-dol" style="width:' + dw + "px;height:" + (dw * 50 / 120).toFixed(1) + 'px"') + "</div></div></div>" +
+        '<i class="sd-isl-ring a" style="left:' + (x0 - 9) + "px;top:" + (wl - 3) + 'px"></i><i class="sd-isl-ring b" style="left:' + (x0 + R[2] - 9) + "px;top:" + (wl - 3) + 'px"></i>';
+    }
+    return h + "</div>";
+  };
+  /* after a desk render: let the window settle from the stage it last showed to the current one (a slow crossfade) */
+  LD.seatIslandSync = function (root) {
+    var n = root && root.querySelector(".sd-isl"); if (!n) return;
+    var st = +n.getAttribute("data-st");
+    if (+LD.SEAT_ISL_SHOWN === st) return;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.remove("st-1", "st-2", "st-3"); n.classList.add("st-" + st); LD.SEAT_ISL_SHOWN = st; }); });
   };
   /* the turn rig frame b re-expressed for a desk plate at desk = s * turn + t */
   LD.seatFitFrame = function (b, f) { return { s: b.s / f[0], tx: b.tx - b.s * f[1] / f[0], ty: b.ty - b.s * f[2] / f[0], land: b.land }; };
@@ -342,7 +394,7 @@
     }
     var h = '<div class="sd-clip"><div class="sd-rig" aria-hidden="true">';
     h += '<img class="sd-room" src="' + SEAT.room + '" alt="" draggable="false">';
-    h += o.room || "";
+    h += (o.door || "") + (o.room || "");
     if (o.opp) h += o.opp;
     h += img("sd-table", SEAT.table);
     h += o.under || "";
@@ -411,6 +463,8 @@
   };
   /* the street outside the window: the riot painting for the 1978 room, plus a haze for the wider landscape glass */
   LD.feltRoom = function (state) {
+    /* Now: the island window (seatIslandHtml) carries the street's unrest instead; no riot haze over it */
+    if (LD.seatIslandEra && LD.seatIslandEra(state)) return "";
     var S = LD.seatEraSet(state), w = (S && S.win) || LD.FELT.win, on = LD.feltWindow(state);
     /* era rooms have no riot painting: the street's smoke and fire glow tint their own glass instead */
     var pane = S && S.win ? '<i class="sd-fwin-glass" style="left:' + w[0] + "px;top:" + w[1] + "px;width:" + w[2] + "px;height:" + w[3] + 'px"></i>'
@@ -476,7 +530,7 @@
       under += '<img class="sd-propref" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + "deg) translateY(" + (pr.h * 0.64).toFixed(1) + 'px) scaleY(-0.34)">';
       under += '<img class="sd-propimg" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + 'deg)">';
     });
-    h += LD.seatStage({ under: LD.feltUnder(state) + under, room: LD.feltRoom(state), door: LD.seatDoorHtml(state), set: LD.seatEraSet(state) });
+    h += LD.seatStage({ under: LD.feltUnder(state) + under, room: LD.feltRoom(state), door: LD.seatDoorHtml(state) + LD.seatIslandHtml(state), set: LD.seatEraSet(state) });
     /* screen-space layer: pins, props, region taps */
     h += '<div class="sd-ui">';
     Object.keys(SEAT.regions).forEach(function (rid) {

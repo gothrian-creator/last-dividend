@@ -171,6 +171,13 @@
         if (lv >= 2) noise(0.25, vol * 0.4, n * gap, 1200, 3);
         if (lv >= 3) { for (var k = 0; k < 4; k++) noise(0.35, 0.05, 0.1 + k * 0.28, 520 + k * 90, 6); }
       },
+      radio: function (lv) {
+        lv = lv | 0;
+        var n = [1, 2, 3, 4][lv], vol = [0.05, 0.08, 0.12, 0.16][lv];
+        for (var i = 0; i < n; i++) noise(0.16 + 0.05 * lv, vol, i * 0.28, 1800 + i * 260, 2.2, "bandpass");
+        if (lv >= 2) tone(1046, 0.08, "square", 0.02, n * 0.28);
+        if (lv >= 3) { tone(880, 0.12, "square", 0.025, n * 0.28 + 0.14); tone(880, 0.12, "square", 0.025, n * 0.28 + 0.34); }
+      },
       item: function () { tone(660, 0.08, "triangle", 0.05); tone(990, 0.12, "triangle", 0.05, 0.07); noise(0.12, 0.05, 0.04, 3000, 1, "highpass"); },
       loot: function () { noise(0.3, 0.06, 0, 2200, 0.8, "highpass"); [784, 988, 1175, 1568].forEach(function (f, i) { tone(f, 0.3, "sine", 0.05, 0.25 + i * 0.08); }); }
     };
@@ -813,6 +820,7 @@
     if (tickerTimer) { clearInterval(tickerTimer); tickerTimer = null; }
     seatPeekKill();
     el.innerHTML = LD.renderSeatedDesk(state, seatedUi());
+    if (LD.seatIslandSync) LD.seatIslandSync(el);
     bindSeated();
     placeSeated();
     if (from) seatDeltas(from);
@@ -3423,17 +3431,22 @@
       setTimeout(function () { door.classList.remove("knocking"); }, 700);
     } else seatKnock(sd, lv);
     if (LD.O4) LD.O4.knock(lv);
-    SFX.play("knock", lv);
+    /* the island (Now): nobody knocks, the radio crackles */
+    SFX.play(sd && LD.seatIslandEra && LD.seatIslandEra(state) ? "radio" : "knock", lv);
     KN.last = Date.now();
   }
   /* the seated desk has no office door element: the knock lands on the painted door behind the visitor's chair */
   function seatKnock(sd, lv) {
     var k = sd.querySelector(".sd-knock");
     if (!k) { k = document.createElement("span"); k.className = "sd-knock"; k.setAttribute("aria-hidden", "true"); sd.appendChild(k); k.addEventListener("animationend", function () { k.classList.remove("show"); }); }
-    k.textContent = lv >= 3 ? "BANG BANG!" : lv >= 2 ? "KNOCK KNOCK" : "tap tap";
-    k.setAttribute("data-lv", String(lv));
-    /* a set with its own painted door (Imani's rooms): the knock lands on that glass, the figure behind it flinches */
-    var S = LD.seatEraSet ? LD.seatEraSet(state) : null, dr = S && S.door, dp = dr ? [dr[0] + dr[2] / 2, dr[1] + dr[3] * 0.32] : [362, 300];
+    var isl = LD.seatIslandEra && LD.seatIslandEra(state);
+    k.textContent = isl ? LD.SEAT_RADIO[lv] : lv >= 3 ? "BANG BANG!" : lv >= 2 ? "KNOCK KNOCK" : "tap tap";
+    k.setAttribute("data-lv", String(lv)); k.classList.toggle("is-radio", !!isl);
+    /* a set with its own painted door (Imani's rooms): the knock lands on that glass, the figure behind it flinches.
+       The island (Now): no door to knock on; the radio crackle sits on the window the threat shows through */
+    var S = LD.seatEraSet ? LD.seatEraSet(state) : null, dr = isl ? null : S && S.door, iw = isl ? LD.seatIslandWin(state) : null;
+    var dp = iw ? [iw[0] + iw[2] * 0.5, iw[1] + iw[3] * 0.33] : dr ? [dr[0] + dr[2] / 2, dr[1] + dr[3] * 0.32] : [362, 300];
+    if (iw) dr = iw;
     var q = LD.seatToScreen(LD.seatFrame(window.innerWidth, window.innerHeight), dp[0], dp[1]), r = sd.getBoundingClientRect(), top = 64;
     var dn = dr && sd.querySelector(".sd-door");
     if (dn) { dn.classList.remove("is-knock"); void dn.offsetWidth; dn.classList.add("is-knock"); }
@@ -3455,6 +3468,7 @@
     if (every && Date.now() - KN.last > every) knockNow();
   }, 1000);
   LD.knockNow = knockNow;
+  LD.SEAT_RADIO = ["kssh\u2026", "kssh\u2026 kssh\u2026", "\u2026mainland\u2026 KSSH", "MAYDAY \u2014 KSSHH!"];
   function showBossCard(q, after) {
     showFy(LD.renderBossCard(state, q, "intro"), '<button class="btn btn-coral" id="fy-boss-ok">Understood</button>', function () {
       $("fy-boss-ok").addEventListener("click", function () { tick(); hideOverlay(); if (after) after(); });

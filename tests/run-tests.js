@@ -895,11 +895,11 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     /* Imani's own rooms (2026-11-30): a set per era, files ship, the door glass shows the knocker, Mara and Reid have no door */
     {
       const I = LD.SEAT_EXEC_ERA.imani;
-      ok(I && [1, 2, 3].every((e) => I[e] && I[e].door && I[e].door.length === 4 && /desk\/imani\//.test(I[e].room)), "Imani: a desk set with a door rect for every era");
+      ok(I && [1, 2].every((e) => I[e] && I[e].door && I[e].door.length === 4 && /desk\/imani\//.test(I[e].room)) && I[3] && !I[3].door && I[3].island && /desk\/imani\//.test(I[3].room), "Imani: door rects in 1978 and 2008, the island window (no door) in Now");
       [1, 2, 3].forEach((e) => { const S = I[e]; [S.room, S.roomWide.src, S.hands.rest.src, S.hands.dip.src, S.ots.src].forEach((f) => ok(fs.existsSync(path.join(ROOT, f)), "Imani era " + e + " ships " + f)); });
       ok([1, 2, 3].every((e) => !LD.SEAT_EXEC_ERA.reid[e].door) && !(LD.SEAT_ERA[2] && LD.SEAT_ERA[2].door), "Reid and Mara sets have no door layer");
       const im = LD.createRun({ seed: "seat-imani", executiveId: "imani", rating: 0, perks: [], packs: [], level: 1 });
-      [[2, "1978"], [6, "2008"], [10, "now"]].forEach(([t, k]) => {
+      [[2, "1978"], [6, "2008"]].forEach(([t, k]) => {
         const r = JSON.parse(JSON.stringify(im)); r.turn = t;
         [0, 1, 2, 3].forEach((lv) => {
           r.unrest = lv ? LD.OFFICE.DOOR[lv - 1] : 0;
@@ -908,6 +908,19 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
           ok(new RegExp("desk/imani/" + k + "-room-map\\.webp").test(h) && m && +m[1] === LD.doorLevel(r) && +m[2] === LD.SEAT_DOOR_OP[LD.doorLevel(r)], "Imani " + k + " door level " + lv + ": her room, the knocker at " + (m && m[2]));
         });
       });
+      /* the island (Now, every exec): no door figure, window stages by door level, the dolphin only at stage 3 */
+      ["imani", "mara", "reid", "julian", "soren", "cassius"].forEach((ex) => {
+        const r = LD.createRun({ seed: "isl-" + ex, executiveId: ex, rating: 0, perks: [], packs: [], level: 1 }); r.turn = 10;
+        [0, 1, 2, 3].forEach((lv) => {
+          r.unrest = lv ? LD.OFFICE.DOOR[lv - 1] : 0;
+          const h = LD.renderSeatedDesk(r, { land: false }), st = lv >= 3 ? 3 : lv >= 2 ? 2 : 1;
+          const m = h.match(/class="sd-isl st-\d (has-art|is-generic)" data-st="(\d)"/);
+          ok(!/sd-door/.test(h) && m && +m[2] === st && (ex === "imani" ? m[1] === "has-art" && /now-island-2\.webp/.test(h) && /now-island-3\.webp/.test(h) && /sd-isl-hop/.test(h) && /now-ball\.webp/.test(h) : m[1] === "is-generic" && /sd-isl-smoke/.test(h) && !/sd-isl-hop/.test(h)) && !/boat/i.test(h),
+            "Now " + ex + " level " + lv + ": island window stage " + st + ", no door figure, no boats");
+        });
+      });
+      ["now-island-2", "now-island-3", "now-ball"].forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/desk/imani/" + n + ".webp")), "Imani island layer " + n + " ships"));
+      { const r = LD.createRun({ seed: "isl-78", executiveId: "imani", rating: 0, perks: [], packs: [], level: 1 }); r.turn = 6; r.unrest = 90; ok(!/sd-isl/.test(LD.renderSeatedDesk(r, { land: false })), "no island window before Now"); }
       const rr = LD.createRun({ seed: "seat-reid-door", executiveId: "reid", rating: 0, perks: [], packs: [], level: 1 }); rr.unrest = 80;
       ok(!/sd-door/.test(LD.renderSeatedDesk(rr, { land: false })), "Reid's desk has no door figure");
       const n10 = JSON.parse(JSON.stringify(im)); n10.turn = 10;

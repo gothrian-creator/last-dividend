@@ -169,13 +169,17 @@ def game_jobs(assets, pano_1978_reid):
         J.append(("imani-now-" + k, e + "/imani/now-start-" + k + ".webp", e + "/imani/now-end.webp", e + "/imani/whip-now-" + k, None))
     for x in ("imani", "julian", "soren", "cassius"):
         J.append((x, b + "/exec/" + x + "/turn-1-clean.webp", b + "/exec/" + x + "/turn-6.webp", b + "/exec/" + x + "/whip", None))
+    for x in ("julian", "soren", "cassius"):  # their own 1978 / 2008 turns (2026-12-01): start from behind, end at the TV / video wall
+        for k in ("1978", "2008"):
+            J.append((x + "-" + k, e + "/" + x + "/" + k + "-start.webp", e + "/" + x + "/" + k + "-end.webp", e + "/" + x + "/whip-" + k, None))
     for x in ("julian", "soren", "cassius"):  # their own Now turns (2026-12-01), the island stage in the start's window
         for k in ("", "-2", "-3"):
             J.append((x + "-now" + k, e + "/" + x + "/now-start" + k + ".webp", e + "/" + x + "/now-end.webp", e + "/" + x + "/whip-now" + k, None))
     return J
 
 # per-clip options: Soren and Cassius sit at the far left of their start plates (their chairs run off its left edge)
-JOB_EXEC_LEFT = {"julian-now": 255, "soren-now": 0, "cassius-now": 0}
+JOB_EXEC_LEFT = {"julian-now": 255, "soren-now": 0, "cassius-now": 0,
+                 "julian-1978": 200, "julian-2008": 186, "soren-1978": 77, "soren-2008": 131, "cassius-1978": 102, "cassius-2008": 181}
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

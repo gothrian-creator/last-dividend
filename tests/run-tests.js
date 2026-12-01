@@ -766,7 +766,19 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const mt = LD.execTurn(m0);
     ok(!LD.eraShows(m0) && mt && mt.key === "shared" && mt.clip === "whip" && mt.dir === "assets/house/1978/", "Mara with no era block: the shared room's whip " + JSON.stringify(mt));
     const ot = LD.execTurn(oth);
-    ok(ot && ot.key === "shared" && ot.clip === "whip" && ot.dir === "assets/house/1978/exec/julian/" && !ot.start && !ot.end && !ot.screen && !ot.fg && !/era\/julian/.test(ho), "Julian 2008 (and 1978): still the shared-room whip from his own frames " + JSON.stringify(ot));
+    ok(ot && ot.key === "2008" && ot.clip === "whip-2008" && ot.dir === "assets/house/era/julian/" && /era\/julian\/2008-start\.webp/.test(ho) && /era\/julian\/2008-end\.webp/.test(ho) && /hv-fg" src="[^"]*era\/julian\/2008-end-fg\.webp/.test(ho), "Julian 2008: his own turn now (not the shared room) " + JSON.stringify(ot && ot.clip));
+    ["julian", "soren", "cassius"].forEach((ex) => ["1978", "2008"].forEach((k, i) => {
+      const q = houseRun(); q.executiveId = ex; q.turn = [2, 6][i];
+      const hq = LD.renderHouseStage(q, { mode: "after" }), tq = LD.execTurn(q), fg = k === "2008" && ex !== "soren";
+      ok(tq && tq.key === k && tq.clip === "whip-" + k && tq.dir === "assets/house/era/" + ex + "/" && new RegExp("era/" + ex + "/" + k + "-start\\.webp").test(hq) && new RegExp("era/" + ex + "/" + k + "-end\\.webp").test(hq) &&
+        !/era\/mara/.test(hq) && /matrix3d/.test(hq) && (k !== "2008" || /hv-screen[^"]*is-cells/.test(hq)) && (!fg || new RegExp('hv-fg" src="[^"]*era/' + ex + "/2008-end-fg\\.webp").test(hq)) && !/1978\/exec\/[a-z]+\/turn-/.test(hq),
+        ex + " " + k + ": his own turn plates, whip and screen quad (no shared TV room) " + JSON.stringify(tq && tq.clip));
+      ["start", "end"].concat(fg ? ["end-fg"] : []).forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/" + ex + "/" + k + "-" + n + ".webp")), ex + " turn plate " + k + "-" + n + " ships"));
+      ["mp4", "webm"].forEach((x) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/" + ex + "/whip-" + k + "." + x)), ex + " whip-" + k + "." + x + " ships"));
+      const S = LD.SEAT_EXEC_ERA[ex][i + 1];
+      ok(S && S.room === "assets/house/desk/" + ex + "/" + k + "-room-map.webp" && S.tplate === "assets/house/era/" + ex + "/" + k + "-start.webp" && S.fit && S.ots && S.door && S.win && /1978\/exec\/[a-z]+\/sd-hands-rest/.test(S.hands.rest.src) &&
+        ["room-map", "wide-map", "ots"].every((n) => fs.existsSync(path.join(ROOT, "assets/house/desk/" + ex + "/" + k + "-" + n + ".webp"))), ex + " " + k + " desk: own room, wide, ots, door, window, fit and tplate (shared hands)");
+    }));
     ["1978", "2008", "now"].forEach((k, i) => {
       const ir = houseRun(); ir.executiveId = "imani"; ir.turn = [2, 6, 9][i];
       const hi = LD.renderHouseStage(ir, { mode: "after" }), it = LD.execTurn(ir);
@@ -950,7 +962,8 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
         ok(S && S.room.endsWith("desk/" + ex + "/now-room-map.webp") && S !== LD.SEAT_ERA[3] && !S.door && S.island && S.roomWide.stages && /exec\/[a-z]+\/sd-hands-rest\.webp/.test(S.hands.rest.src) &&
           ["now-room-map", "now-wide-map", "now-wide-map-2", "now-wide-map-3", "now-island-2", "now-island-3"].every((n) => fs.existsSync(path.join(ROOT, "assets/house/desk/" + ex + "/" + n + ".webp"))),
           ex + " Now: his own island room (not Mara's), no door, the stand-in hands");
-        const j2 = houseRun(); j2.executiveId = ex; j2.turn = 6; ok(!LD.seatEraSet(j2), ex + " 2008/1978 keep the shared desk");
+        const j2 = houseRun(); j2.executiveId = ex; j2.turn = 6; const S2 = LD.seatEraSet(j2), j1 = houseRun(); j1.executiveId = ex; j1.turn = 2; const S1 = LD.seatEraSet(j1);
+        ok(S2 && S2.room.endsWith("desk/" + ex + "/2008-room-map.webp") && S1 && S1.room.endsWith("desk/" + ex + "/1978-room-map.webp") && S1.door && S2.door, ex + " 2008/1978: his own desk rooms (with the door glass)");
       });
       { const r = LD.createRun({ seed: "isl-78", executiveId: "imani", rating: 0, perks: [], packs: [], level: 1 }); r.turn = 6; r.unrest = 90; ok(!/sd-isl/.test(LD.renderSeatedDesk(r, { land: false })), "no island window before Now"); }
       const rr = LD.createRun({ seed: "seat-reid-door", executiveId: "reid", rating: 0, perks: [], packs: [], level: 1 }); rr.unrest = 80;

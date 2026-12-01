@@ -357,21 +357,36 @@
         stages: { 2: { start: IMANI_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: IMANI_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[52, 194], [546, 251], [546, 682], [52, 712]], size: [900, 860], gap: 10, r: 0 }, keep: [190, 715], keepX: 30 }
     } },
-    /* Julian, Soren and Cassius (2026-12-01): their own Now turn only (1978 / 2008 keep the shared TV room). Start: from behind in his
+    /* Julian, Soren and Cassius (2026-12-01): their own turn every era. 1978: from behind in the red swivel chair, turned to the
+       console TV (its glass one screen, like Reid's); 2008: turned to a 2x2 video wall on a credenza (cols / rows = its four panels,
+       the gaps its bezels); Julian's chair back and Cassius's decanter overlap the wall's lower right, so those are cut out as fg.
+       Now: start from behind in his
        own chair, the island stage in the window; end: turned to a wall of four CCTV monitors, the feed's four cells one per glass
        (cols / rows / gap measured off the painted glasses, mapped through the bank's perspective quad). Julian's head overlaps the
        lower right bezel, so his is cut out as fg. */
     julian: { dir: JULIAN_DIR, eras: {
+      1978: { start: JULIAN_DIR + "1978-start.webp", end: JULIAN_DIR + "1978-end.webp", clip: "whip-1978",
+        screen: { quad: [[113, 596], [366, 590], [363, 770], [113, 790]], size: [277, 206], gap: 2, r: 14 }, keep: [580, 800], keepX: 105 },
+      2008: { start: JULIAN_DIR + "2008-start.webp", end: JULIAN_DIR + "2008-end.webp", clip: "whip-2008", fg: JULIAN_DIR + "2008-end-fg.webp",
+        screen: { quad: [[44, 420], [467, 430], [467, 770], [44, 792]], size: [529, 445], gap: "16px 6px", cols: "214fr 204fr", rows: "172fr 171fr", cellR: 2, clear: true }, keep: [410, 802], keepX: 36 },
       now: { start: JULIAN_DIR + "now-start.webp", end: JULIAN_DIR + "now-end.webp", clip: "whip-now", fg: JULIAN_DIR + "now-end-fg.webp",
         stages: { 2: { start: JULIAN_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: JULIAN_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[137, 242], [490, 250], [490, 540], [137, 544]], size: [706, 592], gap: "90px 78px", cols: "319fr 309fr", rows: "253fr 249fr", cellR: 36, clear: true }, keep: [232, 585], keepX: 130 }
     } },
     soren: { dir: SOREN_DIR, eras: {
+      1978: { start: SOREN_DIR + "1978-start.webp", end: SOREN_DIR + "1978-end.webp", clip: "whip-1978",
+        screen: { quad: [[100, 561], [321, 549], [318, 710], [100, 729]], size: [242, 180], gap: 2, r: 14 }, keep: [539, 739], keepX: 92 },
+      2008: { start: SOREN_DIR + "2008-start.webp", end: SOREN_DIR + "2008-end.webp", clip: "whip-2008",
+        screen: { quad: [[37, 486], [460, 478], [460, 743], [38, 788]], size: [528, 355], gap: "5px 5px", cols: "211fr 207fr", rows: "143fr 137fr", cellR: 2, clear: true }, keep: [468, 798], keepX: 29 },
       now: { start: SOREN_DIR + "now-start.webp", end: SOREN_DIR + "now-end.webp", clip: "whip-now",
         stages: { 2: { start: SOREN_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: SOREN_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[116, 285], [450, 293], [450, 575], [115, 578]], size: [669, 575], gap: "96px 88px", cols: "296fr 285fr", rows: "242fr 237fr", cellR: 6, clear: true }, keep: [275, 600], keepX: 108 }
     } },
     cassius: { dir: CASSIUS_DIR, eras: {
+      1978: { start: CASSIUS_DIR + "1978-start.webp", end: CASSIUS_DIR + "1978-end.webp", clip: "whip-1978",
+        screen: { quad: [[127, 575], [355, 571], [347, 749], [129, 755]], size: [245, 197], gap: 2, r: 14 }, keep: [561, 765], keepX: 119 },
+      2008: { start: CASSIUS_DIR + "2008-start.webp", end: CASSIUS_DIR + "2008-end.webp", clip: "whip-2008", fg: CASSIUS_DIR + "2008-end-fg.webp",
+        screen: { quad: [[44, 423], [461, 439], [461, 747], [44, 788]], size: [521, 420], gap: "8px 6px", cols: "206fr 206fr", rows: "168fr 162fr", cellR: 2, clear: true }, keep: [413, 798], keepX: 36 },
       now: { start: CASSIUS_DIR + "now-start.webp", end: CASSIUS_DIR + "now-end.webp", clip: "whip-now",
         stages: { 2: { start: CASSIUS_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: CASSIUS_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[131, 240], [473, 250], [472, 540], [131, 545]], size: [683, 595], gap: "91px 77px", cols: "307fr 298fr", rows: "253fr 250fr", cellR: 36, clear: true }, keep: [230, 585], keepX: 124 }

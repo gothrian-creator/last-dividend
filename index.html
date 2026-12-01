@@ -5249,6 +5249,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .desk.sd .sd-rig { --pull: inherit; }
 .sd-rig > img { position: absolute; display: block; pointer-events: none; max-width: none; }
 .sd-room { left: 0; top: 0; width: 720px; height: 1280px; }
+.sd-trig { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; transform-origin: 0 0; pointer-events: none; opacity: 0; will-change: opacity, transform; }
+.sd-trig > img { position: absolute; display: block; max-width: none; pointer-events: none; }
 .sd-mara { opacity: 0; transform-origin: 339px -139px; will-change: transform, opacity, filter; } /* anchor (520,250) in plate space, relative to the layer box */
 .sd-hands { opacity: var(--ha, 1); will-change: transform, opacity; transition: opacity 0.22s ease, transform 0.26s cubic-bezier(.3,.7,.2,1); }
 .desk.sd.is-pulling .sd-hands { transition: none; }
@@ -5689,6 +5691,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 #door.disc-mode.sd-rw .rw-item { border-radius: 0; background: #faf3e2; border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px #faf3e2, inset 0 0 0 4px var(--gold-dk), 5px 7px 0 rgba(20, 12, 8, 0.45); }
 /* landscape: the wider room behind the side panels, replacing the stretched edge smears */
 .sd-bg .sd-wide { position: absolute; left: 0; top: 0; width: 2000px; height: 1280px; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.sd-bg .sd-wide-st { position: absolute; left: 0; top: 0; width: 2000px; height: 1280px; transform-origin: 0 0; pointer-events: none; }
+.sd-wide-st > img { position: absolute; left: 0; top: 0; width: 2000px; height: 1280px; max-width: none; opacity: 0; transition: opacity 2.4s ease; }
+.sd-wide-st.st-2 .sd-wide-p2, .sd-wide-st.st-3 .sd-wide-p2, .sd-wide-st.st-3 .sd-wide-p3 { opacity: 1; }
 .sd.is-land .sd-bg::after, #door.sd-fight.is-land .sd-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(40, 24, 12, 0.28), rgba(40, 24, 12, 0) 22%, rgba(40, 24, 12, 0) 78%, rgba(40, 24, 12, 0.28)); }
 /* landscape: the right panel runs the full height like the dossier; the networks by name fill its foot */
 .desk.sd.is-land .sd-quarter { bottom: 24px; display: flex; flex-direction: column; overflow: hidden; }
@@ -5921,6 +5926,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   background: #0e1011; box-shadow: none; border-radius: 0;
 }
 .hv-root.is-now-panel .hv-cell { background: #0e1011; }
+/* an exec's bank of separate glasses (Imani's 1978 CRTs): no backing, the bezels show through the gaps, each cell rounded like its glass */
+.hv-screen.is-cells { background: transparent; box-shadow: none; overflow: visible; }
+.hv-screen.is-cells.hv-era.is-tv .hv-eslot, .hv-screen.is-cells .hv-cell { border-radius: var(--cell-r, 0); overflow: hidden; }
 .hv-fg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .hv-root.is-after .hv-fg { opacity: 1; }
 /* the visitor behind the door glass (sets with a painted door rect): a blurred dark head and shoulders, clipped to the glass,
@@ -12132,7 +12140,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   LD.houseFeedBase = feedBase;
   /* Per-exec Now bunkers: an exec listed here has his own on/dark feeds under now/feed/<id>/; the kinds not painted for him
      (the empty rooms) and Lila keep the shared feed; `only` limits it to the rooms painted for her (Imani: her hydroponics, food) */
-  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 }, imani: { on: 1, dark: 1, only: ["food"] } };
+  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 }, imani: { on: 1, dark: 1 } };
   function feedSrc(state, systemId, kind) {
     var x = LD.HOUSE_EXEC_FEED[state && state.executiveId], now = LD.eraAct && LD.eraAct(state) === 3;
     var own = now && x && x[kind] && (!x.only || x.only.indexOf(systemId) >= 0);
@@ -12341,6 +12349,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
      Execs with no row (and Mara with no era block) keep the shared 1978 TV room and its six frames; LD.SHARED_TURN gives that turn its
      whip, frame 1 -> frame 6, one clip per exec in every era. */
   var REID_DIR = ERA_ART + "reid/";
+  var IMANI_DIR = ERA_ART + "imani/";
   LD.EXEC_TURN = {
     mara: { dir: MARA_DIR, eraOnly: true, eras: LD.MARA_TURN },
     reid: { dir: REID_DIR, eras: {
@@ -12352,6 +12361,19 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       /* Now: the bunker wall panel; his head overlaps its right edge */
       now: { start: REID_DIR + "now-start.webp", end: REID_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: REID_DIR + "now-end-fg.webp",
         screen: { quad: [[100, 209], [540, 231], [540, 635], [100, 651]], size: [880, 846], gap: 10, r: 0 }, keep: [200, 660] }
+    } },
+    /* Imani Okoye (2026-12-01): her own turn plates every era (start / end, the whip between them, her head and shoulders cut out as fg).
+       1978: a 2x2 bank of four CRTs, one era cell per glass (cols / rows = the four glasses, the gaps the bezels, clear = no backing
+       so the cabinets show between them); 2008: the wall screen; Now: the bunker wall panel. Her head overlaps each screen's lower right. */
+    imani: { dir: IMANI_DIR, eras: {
+      1978: { start: IMANI_DIR + "1978-start.webp", end: IMANI_DIR + "1978-end.webp", clip: "whip-1978", fg: IMANI_DIR + "1978-end-fg.webp",
+        screen: { quad: [[31, 305], [487, 320], [487, 746], [31, 761]], size: [456, 456], gap: "85px 52px", cols: "222fr 182fr", rows: "189fr 182fr", cellR: 18, clear: true }, keep: [295, 770], keepX: 30 },
+      2008: { start: IMANI_DIR + "2008-start.webp", end: IMANI_DIR + "2008-end.webp", clip: "whip-2008", fg: IMANI_DIR + "2008-end-fg.webp",
+        screen: { quad: [[40, 231], [531, 267], [531, 662], [40, 692]], size: [540, 470], gap: 8, r: 0 }, keep: [225, 700], keepX: 30 },
+      /* Now: the start plate's window shows the island stage too (2 smoke off the far city, 3 the city burning), with its own whip */
+      now: { start: IMANI_DIR + "now-start.webp", end: IMANI_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: IMANI_DIR + "now-end-fg.webp",
+        stages: { 2: { start: IMANI_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: IMANI_DIR + "now-start-3.webp", clip: "whip-now-3" } },
+        screen: { quad: [[52, 194], [546, 251], [546, 682], [52, 712]], size: [900, 860], gap: 10, r: 0 }, keep: [190, 715], keepX: 30 }
     } }
   };
   /* the shared 1978 TV room's turn (frame 1 -> frame 6 of the exec's own six frames): its whip clip, per exec */
@@ -12363,6 +12385,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     var key = act === 1 ? "1978" : act === 2 ? "2008" : "now";
     var c = x && !(x.eraOnly && act < 3 && !LD.eraShows(state)) ? x.eras[key] : null; /* eraOnly with no era block: the shared turn */
     if (!c) return sd ? { key: "shared", start: null, end: null, clip: "whip", cls: "", fg: null, dir: sd, screen: null, keep: null, keepX: 0 } : null;
+    var sg = c.stages && key === "now" && LD.seatIslandStage ? c.stages[LD.seatIslandStage(state)] : null; /* the island stage in the window */
+    if (sg) c = { start: sg.start || c.start, end: c.end, clip: sg.clip || c.clip, cls: c.cls, fg: c.fg, screen: c.screen, keep: c.keep, keepX: c.keepX };
     return { key: key, start: c.start || null, end: c.end || null, clip: c.clip || null, cls: c.cls || "", fg: c.fg || null, dir: x.dir, screen: c.screen || null, keep: c.keep || null, keepX: c.keepX || 0 };
   };
   /* portrait phones crop the plate's left edge (the shared framing keeps the right side, where the exec sits); a screen painted
@@ -12389,9 +12413,11 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     var m = [X[0], X[3], 0, X[6], X[1], X[4], 0, X[7], 0, 0, 1, 0, X[2], X[5], 0, 1];
     return "matrix3d(" + m.map(function (n) { return +n.toPrecision(8); }).join(", ") + ")";
   };
+  /* sc.gap: px or a "row col" string; cols / rows: grid tracks (separate glasses); cellR: each cell's corner radius; clear: no backing */
   function screenStyle(sc) {
     return "left:0;top:0;width:" + sc.size[0] + "px;height:" + sc.size[1] + "px;transform-origin:0 0;transform:" + LD.quadMatrix(sc.size[0], sc.size[1], sc.quad) +
-      ";gap:" + (sc.gap || 0) + "px;border-radius:" + (sc.r || 0) + "px";
+      ";gap:" + (typeof sc.gap === "string" ? sc.gap : (sc.gap || 0) + "px") + ";border-radius:" + (sc.r || 0) + "px" +
+      (sc.cols ? ";grid-template-columns:" + sc.cols : "") + (sc.rows ? ";grid-template-rows:" + sc.rows : "") + (sc.cellR ? ";--cell-r:" + sc.cellR + "px" : "");
   }
   /* the six plate srcs for this turn */
   LD.housePlates = function (state) {
@@ -12614,7 +12640,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     if (showSet) {
       var scr = eraOn ? LD.renderEraScreen(state, ui) : LD.renderHouseFeed(state, ui);
       /* an exec's own painted screen: the same layer, mapped onto his glass */
-      if (turn && turn.screen) scr = scr.replace('<div class="hv-screen', '<div style="' + screenStyle(turn.screen) + '" class="hv-screen');
+      if (turn && turn.screen) scr = scr.replace('<div class="hv-screen', '<div style="' + screenStyle(turn.screen) + '" class="hv-screen' + (turn.screen.clear ? " is-cells" : ""));
       h += scr;
     }
     /* his foreground (head / shoulder cut out of the end plate) over the screen layer; Mara's is the Now panel only */
@@ -16872,13 +16898,20 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do.
      ots: Reid cut out of his own turn start plate (frame 1), placed in desk px; fit: [s, tx, ty] desk px = s * turn px + t (his desk
      plates were fitted to the shared map oval, ~0.93x his turn plates), so the pull-back lands exactly on the turn's first frame. */
-  var IMANI_OTS = { src: DESK + "imani/ots.webp", box: [77, 303, 643, 977] };
   /* Imani's Now window (2026-12-01): her island seen through the glass. Stage 1 is the room plate itself (calm sea, the volleyball
      cut out so it can bob); stages 2 (thin smoke from the distant city) and 3 (the city burning) are window-only layers registered
      onto it and masked to the glass, the grow tower in front kept. ball: plate box; reflect: the fire reflection the dolphin
      hops through, [x0, waterline y, run, size] in plate px. */
   var IMANI_ISLAND = { win: [485, 0, 235, 454], plates: { 2: DESK + "imani/now-island-2.webp", 3: DESK + "imani/now-island-3.webp" },
     ball: { src: DESK + "imani/now-ball.webp", box: [623, 376, 18, 18] }, reflect: [601, 360, 40, 34], cue: [600, 150] };
+  /* Imani's own turn plates (2026-12-01): painted from a camera ~1.155x further back than her desk rooms, so fit maps them onto the desk by
+     the map oval; tplate = that era's start plate (the pull-back fades to it); the Now wide carries the island stages past the plate. */
+  function imaniSet(era, S, k) {
+    S.tplate = ERA_ART_DESK + "imani/" + k + "-start.webp";
+    if (era === 3) { S.roomWide.stages = { 2: DESK + "imani/now-wide-map-2.webp", 3: DESK + "imani/now-wide-map-3.webp" }; S.tplateStages = { 2: ERA_ART_DESK + "imani/now-start-2.webp", 3: ERA_ART_DESK + "imani/now-start-3.webp" }; }
+    return S;
+  }
+  var ERA_ART_DESK = "assets/house/era/";
   LD.SEAT_EXEC_ERA = {
     reid: {
       1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], { src: DESK + "reid/1978-ots.webp", box: [254, 326, 439, 863] }, [0.9308, 20.758, -3.372]),
@@ -16887,14 +16920,13 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     },
     /* Imani Okoye (2026-11-30): her own painted rooms, fitted to the map oval the same way (1978 x1.005, 2008 x0.969, Now x0.834 with
        the edges stretched out). Table front edge 1978 ~y888, 2008 ~y925, Now ~y920. Hands: her camel-suit hands per era (2026-12-01),
-       keyed and boxed like Reid's, rest / dip set off her table edge the way his are. ots: the camel-suit cut-out, head over the shared turn frame 1 figure's head (no fit: the
-       pull-back lands on the shared 1978 turn frames). door: the door glass rect (plate px) the knocking visitor shows through. */
+       keyed and boxed like Reid's, rest / dip set off her table edge the way his are. ots: her figure cut out of each era's own turn start plate (2026-12-01), placed by fit
+       (desk = s * turn + t, from the map ovals), so the pull-back lands on her turn's first frame. door: the door glass rect (plate px) the knocking visitor shows through. */
     imani: {
-      1: execSet("imani", "1978", [534, 0, 186, 453], [75, 773, 871, 670, 377], IMANI_OTS, null, [315, 46, 94, 294]),
-      2: execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], IMANI_OTS, null, [235, 28, 153, 360]),
-      3: execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], IMANI_OTS, null, null, IMANI_ISLAND)
-    }
-  };
+      1: imaniSet(1, execSet("imani", "1978", [534, 0, 186, 453], [75, 773, 871, 670, 377], { src: DESK + "imani/1978-ots.webp", box: [253, 276, 467, 1004] }, [1.158, -2.2, -179.0], [315, 46, 94, 294]), "1978"),
+      2: imaniSet(2, execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], { src: DESK + "imani/2008-ots.webp", box: [152, 282, 568, 942] }, [1.157, -17.4, -259.7], [235, 28, 153, 360]), "2008"),
+      3: imaniSet(3, execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], { src: DESK + "imani/now-ots.webp", box: [199, 326, 521, 954] }, [1.146, 15.0, -146.1], null, IMANI_ISLAND), "now")
+    }  };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
      door level climbs (tap tap .25, KNOCK KNOCK .55, BANG BANG .9; nobody at level 0). Only sets with a painted door rect. */
   LD.SEAT_DOOR_OP = [0, 0.25, 0.55, 0.9];
@@ -16955,7 +16987,10 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   LD.seatFitFrame = function (b, f) { return { s: b.s / f[0], tx: b.tx - b.s * f[1] / f[0], ty: b.ty - b.s * f[2] / f[0], land: b.land }; };
   LD.seatEraSet = function (state) {
     var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId, x = LD.SEAT_EXEC_ERA[id];
-    if (x) return x[e] || null;
+    if (x) {
+      var r = x[e] || null, st = r && r.tplateStages && LD.seatIslandStage ? LD.seatIslandStage(state) : 1;
+      return r && st > 1 && r.tplateStages[st] ? Object.assign({}, r, { tplate: r.tplateStages[st] }) : r;
+    }
     var s = LD.SEAT_ERA[e];
     return s && id === "mara" ? s : null;
   };
@@ -16970,7 +17005,11 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       if (S.ots) hh += img("sd-mara", S.ots);
       var you2 = o.youId ? ' id="' + o.youId + '"' : "";
       hh += img("sd-hands sd-hands-rest", S.hands.rest) + img("sd-hands sd-hands-dip", S.hands.dip).replace("<img ", "<img" + you2 + " ");
-      return hh + "</div></div>";
+      hh += "</div>";
+      /* an exec whose turn plates were painted from another camera: the turn's start plate itself, fitted onto the desk (fit), fades
+         in over the last half of the pull-back so the cut to the turn is seamless (seatApplyPose); its own layer over the rig (same transform, no edge mask): the plate reaches past the desk plate's top and sides */
+      if (S.tplate && S.fit) hh += '<div class="sd-trig" aria-hidden="true">' + img("sd-tplate", { src: S.tplate, box: [S.fit[1], S.fit[2], +(720 * S.fit[0]).toFixed(2), +(1280 * S.fit[0]).toFixed(2)] }) + "</div>";
+      return hh + "</div>";
     }
     var h = '<div class="sd-clip"><div class="sd-rig" aria-hidden="true">';
     h += '<img class="sd-room" src="' + SEAT.room + '" alt="" draggable="false">';
@@ -19035,6 +19074,18 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     im.style.display = "";
     im.style.transform = "translate(" + (f.tx - X0 * f.s).toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
     im.style.opacity = String(Math.max(0, 1 - (t || 0) * 1.4).toFixed(3));
+    /* Now: a wide painted with island stages carries the window's smoke / fire on past the plate (crossfaded like .sd-isl) */
+    var ws = bg.querySelector(".sd-wide-st"), ST = RW.stages, isl = ST && LD.seatIslandEra && LD.seatIslandEra(state);
+    if (!isl) { if (ws) ws.style.display = "none"; return; }
+    if (!ws || ws.getAttribute("data-src") !== RW.src) {
+      if (ws) ws.parentNode.removeChild(ws);
+      ws = document.createElement("div"); ws.className = "sd-wide-st"; ws.setAttribute("data-src", RW.src);
+      [2, 3].forEach(function (k) { if (ST[k]) { var x = document.createElement("img"); x.className = "sd-wide-p" + k; x.alt = ""; x.draggable = false; x.src = ST[k]; ws.appendChild(x); } });
+      bg.appendChild(ws);
+    }
+    var st = LD.seatIslandStage(state), cls = "sd-wide-st st-" + st;
+    if (ws.className !== cls) { if (!ws.getAttribute("data-st")) ws.className = cls; else requestAnimationFrame(function () { ws.className = cls; }); ws.setAttribute("data-st", st); }
+    ws.style.display = ""; ws.style.transform = im.style.transform; ws.style.opacity = im.style.opacity;
   }
   /* Pose of the desk rig: t 0 = first person, 1 = the turn rig's frame 1 (Mara in, hands out). */
   function seatApplyPose(root, t) {
@@ -19048,6 +19099,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     var rig = root.querySelector(".sd-rig"); if (!rig) return;
     rig.style.transform = "translate(" + f.tx.toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
     seatWide(root, { land: a.land, tx: f.tx, ty: f.ty, s: f.s }, t);
+    var tr = root.querySelector(".sd-trig");
+    if (tr) { var tu = Math.max(0, Math.min(1, (t - 0.5) / 0.45)); tr.style.transform = rig.style.transform; tr.style.opacity = (tu * tu * (3 - 2 * tu)).toFixed(3); }
     var m = rig.querySelector(".sd-mara"), hs = rig.querySelectorAll(".sd-hands");
     if (m) {
       if (P.mara.a <= 0.001) { m.style.opacity = "0"; m.style.transform = ""; m.style.filter = ""; }

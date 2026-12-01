@@ -6206,6 +6206,138 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   @keyframes sdTokenRm { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
   .sd-fcap.show { animation: none; opacity: 1; }
 }
+
+/* ===================== The Card File (MG-14 phase 1, 2026-12-01) =====================
+   Lounge paper on teal; the cards are the game's own .dc faces. Tap only, targets >= 44px. */
+body:has(#screen-cardfile.on) { height: 100dvh; overflow: hidden; }
+body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overflow: hidden; box-sizing: border-box; width: min(1280px, 100%) !important; max-width: none !important; padding: 0 !important; }
+#screen-cardfile.on { height: 100%; overflow: hidden; }
+#screen-cardfile .page.cardfile { position: relative; height: 100%; min-height: 0; overflow: hidden; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--jy-ink);
+  background: var(--jy-teal-deep); background-image: var(--jy-grain), radial-gradient(120% 80% at 50% 0%, #2a5f5c 0%, #163c3e 60%, #10292b 100%); }
+#screen-cardfile .page.cardfile::before, #screen-cardfile .page.cardfile::after { display: none; }
+.cf-inner { height: 100%; box-sizing: border-box; padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: hidden; }
+.cf-head { flex: none; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; padding: 6px 8px; background: var(--jy-paper); background-image: var(--jy-grain); border: 2.5px solid var(--jy-ink); border-radius: 6px; box-shadow: var(--jy-shadow); }
+.cf-title { min-width: 0; text-align: center; }
+.cf-title h2 { margin: 0; font: 800 clamp(18px, 3vh, 30px)/1 var(--font-serif); letter-spacing: 0.04em; text-transform: uppercase; color: var(--jy-ink) !important; }
+.cf-title small { display: block; margin-top: 2px; font: 700 12px/1.1 var(--font-sans); color: var(--jy-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-back, .cf-reset, .cf-chip, .cf-ex, .cf-btn, .cf-x, .cf-swap-x { font: inherit; cursor: pointer; color: var(--jy-ink); -webkit-tap-highlight-color: transparent; }
+.cf-back { min-height: 44px; min-width: 44px; padding: 0 10px; border: 2px solid var(--jy-ink); border-radius: 4px; background: var(--jy-cream); font-weight: 800; }
+.cf-reset { min-height: 44px; padding: 0 12px; border: 2px solid var(--jy-ink); border-radius: 4px; background: var(--jy-terra); color: var(--jy-cream); font: 800 13px/1.05 var(--font-sans); box-shadow: 2px 2px 0 rgba(20, 32, 33, 0.5); }
+.cf-reset[disabled] { opacity: 0.45; box-shadow: none; cursor: default; }
+.cf-bal { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 8px; border: 2px solid var(--jy-ink); border-radius: 4px; background: var(--jy-cream); font: 800 15px/1 var(--font-sans); }
+.cf-bal .tok { width: 22px; height: 22px; }
+.cf-execs { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 2px 3px; }
+.cf-execs::-webkit-scrollbar, .cf-chips::-webkit-scrollbar { display: none; }
+.cf-ex { position: relative; flex: none; min-height: 44px; min-width: 64px; padding: 0 14px; border: 2px solid var(--jy-ink); border-radius: 999px; background: rgba(248, 238, 219, 0.9); font: 800 14px/1 var(--font-sans); }
+.cf-ex.on { background: var(--jy-ochre); box-shadow: inset 0 0 0 2px var(--jy-paper); }
+.cf-dot { position: absolute; top: 4px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--jy-terra); border: 1.5px solid var(--jy-ink); }
+.cf-plaque { margin: 0 0 6px; display: flex; align-items: baseline; justify-content: center; gap: 8px; flex-wrap: wrap; font: 800 13px/1.1 var(--font-sans); letter-spacing: 0.16em; text-transform: uppercase; color: var(--jy-ink); }
+.cf-plaque small { letter-spacing: 0.04em; text-transform: none; font-weight: 700; opacity: 0.7; }
+.cf-deck, .cf-coll { background: var(--jy-paper); background-image: var(--jy-grain); border: 2.5px solid var(--jy-ink); border-radius: 6px; box-shadow: var(--jy-shadow); padding: 8px; box-sizing: border-box; min-width: 0; }
+.cf-deck { flex: none; }
+.cf-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cf-slot { min-width: 0; position: relative; }
+.cf-slot .dc, .cf-cell .dc { width: 100%; min-height: 0; box-sizing: border-box; }
+.cf-strip .dc { height: clamp(78px, 11.5vh, 128px); }
+.cf-strip .dc .dc-txt, .cf-strip .dc .dc-type { display: none; }
+.cf-strip .dc .dc-name { font-size: 10.5px; line-height: 1.05; padding: 2px 3px 2px 20px; min-height: 2.1em; display: flex; align-items: center; justify-content: center; overflow: hidden; overflow-wrap: normal; word-break: normal; }
+.cf-strip .dc .dc-cost { transform: rotate(45deg) scale(0.56); left: -9px; top: -9px; }
+.cf-strip .dc-stats i { min-width: 18px; height: 18px; font-size: 11px; padding: 0 3px; }
+.cf-slot.locked .dc { filter: saturate(0.55); --rim: #6f7774; --rim2: #b9bfbd; }
+.cf-lock { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); padding: 1px 6px; border-radius: 3px; background: var(--jy-ink); color: var(--jy-cream); font: 800 9px/1.4 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.cf-deck.swapping .cf-slot.swap .dc { outline: 3px dashed var(--jy-terra); outline-offset: 1px; animation: cf-pulse 1.2s ease-in-out infinite; }
+@keyframes cf-pulse { 50% { outline-color: rgba(184, 85, 58, 0.35); } }
+.cf-swap-q { display: flex; align-items: center; gap: 4px; font: 700 12px/1.2 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--jy-terra-deep); font-style: normal; }
+.cf-swap-x { min-height: 44px; padding: 0 8px; border: 0; background: none; text-decoration: underline; font-weight: 800; color: var(--jy-terra-deep); }
+.cf-sum { margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 6px; border-top: 1.5px solid rgba(31, 46, 47, 0.3); font: 700 13px/1.15 var(--font-sans); }
+.cf-curve { display: flex; align-items: flex-end; gap: 5px; }
+.cf-curve > small { align-self: flex-start; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.75; }
+.cf-bar { width: 22px; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.cf-tr { display: flex; align-items: flex-end; justify-content: center; width: 100%; height: 26px; border-bottom: 1.5px solid var(--jy-ink); }
+.cf-bar i { display: block; width: 14px; min-height: 0; background: var(--jy-terra); border: 1.5px solid var(--jy-ink); border-bottom: 0; box-sizing: border-box; }
+.cf-bar b { font: 800 11px/1 var(--font-sans); } .cf-bar em { font: 800 10px/1 var(--font-sans); font-style: normal; text-align: center; }
+.cf-tot, .cf-rar { display: flex; flex-direction: column; gap: 3px; }
+.cf-p b { color: var(--terra); } .cf-d b { color: #1f6a5c; }
+.cf-rar .full b { color: var(--jy-terra-deep); text-decoration: underline; }
+.cf-chips { flex: none; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 1px 2px 3px; }
+.cf-chip { flex: none; min-height: 44px; padding: 0 13px; border: 2px solid var(--jy-ink); border-radius: 999px; background: rgba(248, 238, 219, 0.92); font: 800 13px/1 var(--font-sans); white-space: nowrap; }
+.cf-chip.on { background: var(--jy-ochre); }
+.cf-chip.sort { background: var(--jy-ink); color: var(--jy-cream); }
+.cf-coll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.cf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; }
+.cf-cell { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cf-cell .dc { height: clamp(150px, 22vh, 210px); }
+.cf-cell.sel .dc { box-shadow: inset 0 0 0 2px var(--paper-c), inset 0 0 0 3px var(--rim2), 0 0 0 3px var(--terra), 3px 4px 0 rgba(0, 0, 0, 0.42); }
+.cf-cell.k-unseen .dc { filter: grayscale(1) contrast(0.85); opacity: 0.55; }
+.cf-lockface { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); font-size: 26px; filter: drop-shadow(1px 1px 0 #fff8); }
+.cf-foot { text-align: center; font: 700 12px/1.2 var(--font-sans); color: var(--jy-ink-soft); }
+.cf-foot b { color: var(--jy-ink); }
+.cf-buy { display: inline-block; padding: 1px 8px; border-radius: 3px; background: #3d6b2f; color: #fff4d6; font-weight: 800; }
+.cf-empty { text-align: center; font: 700 14px var(--font-sans); opacity: 0.7; grid-column: 1 / -1; }
+.cf-toast { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30; max-width: calc(100% - 32px); margin: 0; padding: 8px 14px; background: var(--jy-ink); color: var(--jy-cream); border-radius: 4px; font: 700 13px/1.25 var(--font-sans); box-shadow: var(--jy-shadow); pointer-events: none; animation: cf-toast 2.6s ease forwards; }
+@keyframes cf-toast { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.cf-scrim { position: absolute; inset: 0; z-index: 40; background: rgba(10, 22, 24, 0.6); }
+.cf-sheet { position: absolute; left: 50%; bottom: 0; z-index: 41; transform: translateX(-50%); width: min(680px, 100%); box-sizing: border-box; max-height: 72%; overflow-y: auto;
+  display: grid; grid-template-columns: minmax(118px, 34%) 1fr; gap: 12px; padding: 14px 14px calc(14px + env(safe-area-inset-bottom)); background: var(--jy-paper); background-image: var(--jy-grain);
+  border: 2.5px solid var(--jy-ink); border-bottom: 0; border-radius: 10px 10px 0 0; box-shadow: 0 -4px 0 rgba(20, 32, 33, 0.4); animation: cf-up 0.22s ease-out; }
+@keyframes cf-up { from { transform: translate(-50%, 24px); opacity: 0; } }
+.cf-sh-card .dc { width: 100%; height: 100%; min-height: 170px; box-sizing: border-box; }
+.cf-sh-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 36px; }
+.cf-sh-name { font: 800 20px/1.1 var(--font-serif); }
+.cf-sh-type { align-self: flex-start; padding: 2px 8px; background: var(--jy-ink); color: var(--gold-hi); font: 700 11px/1.4 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; border-radius: 2px; }
+.cf-sh-txt { margin: 0; font: 600 15px/1.3 var(--font-sans); }
+.cf-sh-own { margin: 0; font: 700 13px/1.3 var(--font-sans); color: var(--jy-ink-soft); }
+.cf-sh-own b { color: var(--jy-ink); }
+.cf-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.cf-btn { flex: 1 1 130px; min-height: 52px; padding: 4px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border: 2.5px solid var(--jy-ink); border-radius: 6px; box-shadow: 2px 3px 0 rgba(20, 32, 33, 0.5); }
+.cf-btn b { font: 800 15px/1.05 var(--font-serif); letter-spacing: 0.06em; text-transform: uppercase; }
+.cf-btn small { font: 700 11px/1.1 var(--font-sans); opacity: 0.85; }
+.cf-btn.add { background: var(--jy-teal); color: var(--jy-cream); }
+.cf-btn.rem { background: var(--jy-terra); color: var(--jy-cream); }
+.cf-btn.buy { background: #3d6b2f; color: #fff4d6; }
+.cf-btn[disabled] { opacity: 0.4; box-shadow: none; cursor: default; }
+.cf-why { margin: 0; padding: 6px 8px; border-left: 3px solid var(--jy-terra); background: rgba(184, 85, 58, 0.1); font: 700 13px/1.3 var(--font-sans); }
+.cf-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 2px solid var(--jy-ink); border-radius: 50%; background: var(--jy-cream); font: 800 22px/1 var(--font-sans); }
+.cx-packs.cx-deck { min-height: 44px; min-width: 44px; }
+.cx-deck.edited { background: var(--jy-ochre, #c9942a); }
+#screen-cardfile .page p { color: var(--jy-ink); }
+#screen-cardfile .cf-toast { color: var(--jy-cream); }
+@media (max-width: 420px) {
+  .cf-inner { padding: 6px 6px 8px; gap: 6px; }
+  .cf-head { grid-template-columns: auto 1fr auto; grid-template-areas: "back title bal" "reset reset reset"; gap: 6px; padding: 5px 6px; }
+  .cf-back { grid-area: back; } .cf-title { grid-area: title; } .cf-bal { grid-area: bal; }
+  .cf-reset { grid-area: reset; min-height: 44px; }
+  .cf-back span { display: none; }
+  .cf-back { font-size: 20px; }
+  .cf-sum { font-size: 11px; gap: 6px; }
+  .cf-bar { width: 18px; } .cf-curve { gap: 3px; }
+  .cf-strip .dc .dc-cost { display: none; }
+  .cf-strip .dc .dc-name { font-size: 10px; padding: 2px 2px; }
+  .cf-grid { gap: 8px 6px; }
+  .cf-cell .dc { height: 150px; }
+  .cf-sheet { grid-template-columns: 112px 1fr; gap: 10px; padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); max-height: 82%; }
+  .cf-sh-card .dc { min-height: 150px; }
+  .cf-sh-name { font-size: 18px; } .cf-sh-txt { font-size: 14px; }
+  .cf-btn { flex-basis: 100%; min-height: 48px; }
+}
+@media (min-width: 700px) {
+  .cf-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .cf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 700px) and (min-height: 1000px) {
+  .cf-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cf-strip .dc { height: 128px; }
+  .cf-strip .dc .dc-name { font-size: 12.5px; }
+}
+@media (orientation: landscape) and (min-width: 1000px) {
+  .cf-inner { display: grid; grid-template-columns: minmax(380px, 40%) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "head head" "execs chips" "deck coll" "deck coll"; }
+  .cf-head { grid-area: head; } .cf-execs { grid-area: execs; } .cf-chips { grid-area: chips; } .cf-deck { grid-area: deck; align-self: start; } .cf-coll { grid-area: coll; }
+  .cf-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .cf-strip .dc { height: 118px; }
+  .cf-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .cf-cell .dc { height: 190px; }
+}
+@media (prefers-reduced-motion: reduce) { .cf-sheet, .cf-toast, .cf-deck.swapping .cf-slot.swap .dc { animation: none; } }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -6243,6 +6375,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     <section id="screen-end" class="screen" aria-label="Run result"></section>
     <section id="screen-history" class="screen" aria-label="Run history"></section>
     <section id="screen-boardroom" class="screen" aria-label="The Boardroom"></section>
+    <section id="screen-cardfile" class="screen" aria-label="The Card File"></section>
   </div>
   <div id="door" class="door-screen" role="dialog" aria-modal="true" aria-label="At the door" hidden></div>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" hidden></div>
@@ -8651,6 +8784,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       }
     });
     meta.equipped = meta.equipped.filter(function (id) { return meta.owned.indexOf("perk:" + id) !== -1; }).slice(0, perkSlots(meta));
+    migrateCards(meta);
     return meta;
   }
 
@@ -8678,7 +8812,15 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       if (!meta.bestRating) meta.bestRating = {};
       meta.bestRating[state.executiveId] = Math.max(meta.bestRating[state.executiveId] == null ? -1 : meta.bestRating[state.executiveId], r);
     }
+    var mandateFirst = !!(payout.mandateMet && meta.mandatesDone.indexOf(state.mandate) === -1);
     if (payout.mandateMet && meta.mandatesDone.indexOf(state.mandate) === -1) meta.mandatesDone.push(state.mandate);
+    /* The Card File: offered cards are seen, picks are filed, a first mandate files its Rare. */
+    var cardsFiled = fileRun(meta, state, payout);
+    if (mandateFirst && CF.MANDATE_CARD[state.mandate]) {
+      var mr = fileCard(meta, CF.MANDATE_CARD[state.mandate]);
+      if (mr === "filed") cardsFiled.filed.push(CF.MANDATE_CARD[state.mandate]); else if (mr === "dup") cardsFiled.dups.push(CF.MANDATE_CARD[state.mandate]);
+      cardsFiled.mandate = CF.MANDATE_CARD[state.mandate];
+    }
     /* First clear (one-time per executive × rating) and executive XP. */
     var tier = state.rating | 0, ex = state.executiveId;
     var xpGain = LD.runXp ? LD.runXp(state) : 0;
@@ -8706,8 +8848,169 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     var after = LD.levelFromXp(meta.xp[ex]);
     var newPerks = LD.LEVEL_PERKS.filter(function (p) { return p.lv > before.level && p.lv <= after.level; });
     var xpInfo = { exec: ex, gain: xpGain, before: before, after: after, total: meta.xp[ex], newPerks: newPerks, levelUp: after.level > before.level };
-    return { meta: meta, payout: payout, newRating: newRating, xp: xpInfo };
+    return { meta: meta, payout: payout, newRating: newRating, xp: xpInfo, cards: cardsFiled };
   }
+
+  /* ---------- The Card File (MG-14 phase 1, 2026-12-01) ----------
+     A collection that lasts between runs, plus a fixed 10-card starting deck per executive:
+     the signature fixer's 2 cards (locked) + 8 slots from the shared pool.
+     meta.cards {id: copies} · meta.cardSeen {id: 1} · meta.decks {execId: [8 ids]} · meta.cardDups {id: n} (phase 3 upgrade fuel).
+     Hooks for later phases: CF.GRADE (upgrades), CF.EXEC_ONLY (exec cards), CF.power (Board Scrutiny). */
+  var CF = LD.CF = {
+    v: 1,
+    SLOTS: 8,
+    PRICE: { C: 40, U: 90, R: 180 },
+    COPY_CAP: { S: 4, C: 2, U: 1, R: 1 },
+    RARITY_CAP: { U: 3, R: 1 },
+    TYPES: ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"],
+    DEFAULT: ["talking", "talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment"],
+    MANDATE_CARD: { early: "revolving", "public": "crisiscomms", empire: "boardseat", calm: "longterm", sound: "played", lean: "margincall" },
+    GRADE: null, EXEC_ONLY: null
+  };
+  function cfDef(id) { return LD.cardDef ? LD.cardDef(id) : null; }
+  /* Can this card ever sit in a pre-run deck? No curses, era cards, room or private cards. */
+  function cfEligible(id) {
+    var d = cfDef(id);
+    return !!(d && CF.TYPES.indexOf(d.t) !== -1 && CF.COPY_CAP[d.r] != null && !d.era && !d.liability);
+  }
+  function cfPool() { return (LD.CARDS || []).filter(function (c) { return cfEligible(c.id); }).map(function (c) { return c.id; }); }
+  function cfCap(id) { var d = cfDef(id); return d ? CF.COPY_CAP[d.r] | 0 : 0; }
+  function cfDefaultOwned() {
+    var o = { talking: 4, nocomment: 4 };
+    cfPool().forEach(function (id) { var d = cfDef(id); if (d.r === "C" && (d.t === "Shared" || d.t === "Silent")) o[id] = 2; });
+    return o;
+  }
+  /* Starters first, then by id: the same 8 cards always build the same deck (and today's default exactly). */
+  function cfCanon(list) {
+    var rank = { talking: 0, nocomment: 1 };
+    return list.slice().sort(function (a, b) {
+      var ra = rank[a] != null ? rank[a] : 2, rb = rank[b] != null ? rank[b] : 2;
+      return ra - rb || (a < b ? -1 : a > b ? 1 : 0);
+    });
+  }
+  function migrateCards(meta) {
+    if (!LD.CARDS || !LD.cardDef) return meta;
+    if (!meta.cards || typeof meta.cards !== "object" || Array.isArray(meta.cards)) {
+      meta.cards = cfDefaultOwned();
+      /* Players from before the Card File: the Commons of every signature-fixer type they have played, once they have a win. */
+      if ((meta.lifetime && meta.lifetime.wins | 0) >= 1 && LD.FIXERS) {
+        var types = {};
+        Object.keys(meta.xp || {}).forEach(function (ex) {
+          if (!(meta.xp[ex] > 0)) return;
+          var fx = LD.FIXERS.filter(function (x) { return x.sig === ex; })[0]; if (fx) types[fx.t] = 1;
+        });
+        cfPool().forEach(function (id) { var d = cfDef(id); if (d.r === "C" && types[d.t] && !meta.cards[id]) meta.cards[id] = 1; });
+      }
+    }
+    Object.keys(meta.cards).forEach(function (id) {
+      var n = meta.cards[id] | 0;
+      if (!cfEligible(id) || n <= 0) delete meta.cards[id]; else meta.cards[id] = Math.min(n, cfCap(id));
+    });
+    if (!meta.cardSeen || typeof meta.cardSeen !== "object") meta.cardSeen = {};
+    if (!meta.cardDups || typeof meta.cardDups !== "object") meta.cardDups = {};
+    if (!meta.decks || typeof meta.decks !== "object" || Array.isArray(meta.decks)) meta.decks = {};
+    meta.cardsV = CF.v;
+    return meta;
+  }
+  function cfOwned(meta, id) { return (meta && meta.cards && meta.cards[id]) | 0; }
+  function cfSeen(meta, id) { return !!(cfOwned(meta, id) || (meta && meta.cardSeen && meta.cardSeen[id])); }
+  /* What is wrong with an 8-card slot list for this save? [] when legal. */
+  function deckProblems(meta, list) {
+    var out = [];
+    if (!Array.isArray(list) || list.length !== CF.SLOTS) { out.push("The deck needs exactly " + CF.SLOTS + " cards besides the fixer's two."); return out; }
+    var n = {}, rar = { U: 0, R: 0 };
+    list.forEach(function (id) { n[id] = (n[id] | 0) + 1; var d = cfDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
+    Object.keys(n).forEach(function (id) {
+      var d = cfDef(id);
+      if (!cfEligible(id)) out.push((d ? d.name : id) + " can't start a run.");
+      else if (n[id] > cfCap(id)) out.push("At most " + cfCap(id) + " " + d.name + ".");
+      else if (n[id] > cfOwned(meta, id)) out.push("You own " + cfOwned(meta, id) + " " + d.name + ".");
+    });
+    if (rar.U > CF.RARITY_CAP.U) out.push("At most " + CF.RARITY_CAP.U + " Uncommons.");
+    if (rar.R > CF.RARITY_CAP.R) out.push("At most " + CF.RARITY_CAP.R + " Rare.");
+    return out;
+  }
+  /* The 8 slots a run starts with: the saved deck when it is legal, else today's starter. */
+  function deckFor(meta, execId) {
+    var s = meta && meta.decks && meta.decks[execId];
+    if (Array.isArray(s) && !deckProblems(meta, s).length) return cfCanon(s);
+    return CF.DEFAULT.slice();
+  }
+  function isDefaultDeck(list) { return cfCanon(list).join() === CF.DEFAULT.join(); }
+  /* Which starter fills a freed slot: Talking Points for Pressure cards, No Comment otherwise, within the 4 owned. */
+  function fillerFor(id, list) {
+    var d = cfDef(id), pref = d && (d.p || 0) >= (d.d || 0) && d.p ? "talking" : "nocomment", alt = pref === "talking" ? "nocomment" : "talking";
+    var cnt = function (x) { return list.filter(function (y) { return y === x; }).length; };
+    return cnt(pref) < 4 ? pref : cnt(alt) < 4 ? alt : pref;
+  }
+  /* Edit an executive's deck. op: add (replaces a like starter, or slot ix when given), remove (slot ix or id), reset. Pure. */
+  function editDeck(meta, execId, op) {
+    meta = migrateMeta(clone(meta));
+    var list = deckFor(meta, execId).slice();
+    if (op.kind === "reset") { delete meta.decks[execId]; return { ok: true, meta: meta, deck: CF.DEFAULT.slice() }; }
+    if (op.kind === "add") {
+      var id = op.id, d = cfDef(id);
+      if (!cfEligible(id)) return { ok: false, error: (d ? d.name : "That card") + " can't start a run.", meta: meta };
+      var ix = op.slot != null ? op.slot | 0 : -1;
+      if (ix < 0) {
+        var want = d.p && (d.p || 0) >= (d.d || 0) ? "talking" : "nocomment", other = want === "talking" ? "nocomment" : "talking";
+        ix = list.indexOf(want); if (ix < 0) ix = list.indexOf(other);
+        if (ix < 0) return { ok: false, error: "No starter left to replace. Tap a deck card to swap.", meta: meta, needSlot: true };
+      }
+      if (ix >= list.length) return { ok: false, error: "No such slot.", meta: meta };
+      var next = list.slice(); next[ix] = id;
+      var bad = deckProblems(meta, next);
+      if (bad.length) return { ok: false, error: bad[0], meta: meta };
+      list = next;
+    } else if (op.kind === "remove") {
+      var ri = op.slot != null ? op.slot | 0 : list.lastIndexOf(op.id);
+      if (ri < 0 || ri >= list.length) return { ok: false, error: "That card isn't in the deck.", meta: meta };
+      var rid = list[ri];
+      if (rid === "talking" || rid === "nocomment") {
+        var swap = rid === "talking" ? "nocomment" : "talking";
+        if (list.filter(function (x) { return x === swap; }).length >= 4) return { ok: false, error: "Starters fill empty slots. Add a card to replace it.", meta: meta };
+        list[ri] = swap;
+      } else list[ri] = fillerFor(rid, list.filter(function (_, k) { return k !== ri; }));
+    } else return { ok: false, error: "Unknown edit.", meta: meta };
+    list = cfCanon(list);
+    if (isDefaultDeck(list)) delete meta.decks[execId]; else meta.decks[execId] = list;
+    return { ok: true, meta: meta, deck: list };
+  }
+  function cardPrice(id) { var d = cfDef(id); return d ? CF.PRICE[d.r] || 0 : 0; }
+  function buyCard(meta, id) {
+    meta = migrateMeta(clone(meta));
+    var d = cfDef(id), price = cardPrice(id);
+    if (!cfEligible(id) || !price) return { ok: false, error: "Not for sale.", meta: meta };
+    if (!cfSeen(meta, id)) return { ok: false, error: "Find it in a run first.", meta: meta };
+    if (cfOwned(meta, id) >= cfCap(id)) return { ok: false, error: "You have all the copies a deck can hold.", meta: meta };
+    if (meta.dividends < price) return { ok: false, error: "The board wants " + price + " ◈. You have " + meta.dividends + ".", meta: meta };
+    meta.dividends -= price; meta.spent += price;
+    meta.cards[id] = cfOwned(meta, id) + 1;
+    return { ok: true, meta: meta, card: d, price: price };
+  }
+  /* File one copy (or a duplicate past the cap). Returns "filed" | "dup" | null. */
+  function fileCard(meta, id) {
+    if (!cfEligible(id)) return null;
+    meta.cardSeen[id] = 1;
+    if (cfOwned(meta, id) < cfCap(id)) { meta.cards[id] = cfOwned(meta, id) + 1; return "filed"; }
+    meta.cardDups[id] = (meta.cardDups[id] | 0) + 1; return "dup";
+  }
+  /* Run end: offered cards become seen; picked cards are filed (Rares only from a boss pick or a win); a first mandate files its Rare. */
+  function fileRun(meta, state, payout) {
+    var f = state.fy || {}, res = { filed: [], dups: [] };
+    (f.cardSeen || []).forEach(function (id) { if (cfEligible(id)) meta.cardSeen[id] = 1; });
+    (f.filed || []).forEach(function (p) {
+      var d = cfDef(p.id); if (!d || !cfEligible(p.id)) return;
+      if (d.r === "R" && !p.rare && !payout.win) return;
+      var r = fileCard(meta, p.id); if (r === "filed") res.filed.push(p.id); else if (r === "dup") res.dups.push(p.id);
+    });
+    return res;
+  }
+  /* Hook for phase 5 (Board Scrutiny): a deck's power, 0 for today's starter. */
+  CF.power = function (list) { var P = { S: 0, C: 1, U: 2, R: 4 }; return (list || []).reduce(function (s, id) { var d = cfDef(id); return s + (d ? P[d.r] | 0 : 0); }, 0); };
+  LD.cfEligible = cfEligible; LD.cfPool = cfPool; LD.cfCap = cfCap; LD.cfOwned = cfOwned; LD.cfSeen = cfSeen; LD.cfCanon = cfCanon;
+  LD.deckProblems = deckProblems; LD.deckFor = deckFor; LD.isDefaultDeck = isDefaultDeck; LD.editDeck = editDeck;
+  LD.cardPrice = cardPrice; LD.buyCard = buyCard; LD.fileCard = fileCard; LD.fileRun = fileRun; LD.cfDefaultOwned = cfDefaultOwned;
 
   /* ---------- The Boardroom (shop) ---------- */
   function shopItems() {
@@ -9302,7 +9605,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     if (lv >= 2) state.cash += 3;
     if (lv >= 7) state.cash += 3;
     if (lv >= 6) state.collapse = Math.max(0, state.collapse - 2);
-    initDeck(state);
+    initDeck(state, opts.loadout);
     if (rules.startCollapse) state.collapse += rules.startCollapse;
     if (rules.startCurse) { addDeckCard(state, "c_class", null, 0); state.log.unshift({ turn: state.turn, text: "Inherited lawsuit: a Class Action curse is in your deck." }); }
     rebuildMods(state);
@@ -10666,6 +10969,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     }
     return out;
   }
+  /* The Card File: remember what was offered (buyable later) without touching the run. */
+  function noteSeen(f, ids) { if (!f.cardSeen) f.cardSeen = []; (ids || []).forEach(function (id) { if (f.cardSeen.indexOf(id) === -1) f.cardSeen.push(id); }); }
   function makeReward(state) {
     var f = fy(state), lf = f.lastFight;
     if (!lf || lf.rewarded || lf.q < state.turn - 1) return null;
@@ -10674,6 +10979,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     var rare = !!(f.beatNow || f.nextRare);
     var n = !lf.win && !lf.settled ? 2 : 3;
     var cards = rollCards(state, n, rare, rng);
+    noteSeen(f, cards);
     var asset = null;
     var actOpen = (lf.q === 1 || lf.q === 4 || lf.q === 8);
     if (f.beatNow || f.assetNext || actOpen) asset = drawAssets(state, 3, !!(f.beatNow || f.assetNext), rng);
@@ -10732,6 +11038,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       if (r.cardDone || !(f.rerolls > 0)) return { ok: false, error: "No rerolls left.", state: state };
       f.rerolls -= 1; f.rerolled = (f.rerolled || 0) + 1;
       r.cards = rollCards(state, r.cards.length, r.rare, fyRng(state, "reward:" + state.turn + ":" + f.rerolled));
+      noteSeen(f, r.cards);
       return out;
     }
     if (a.kind === "card" || a.kind === "shred" || a.kind === "skip") {
@@ -10742,6 +11049,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
         state.log.unshift({ turn: state.turn, text: "Added " + CARD_BY[a.id].name + " to your deck." });
         if (r.rider) { addCurse(state, r.rider, "the activist's rider"); out.rider = r.rider; }
         r.picked = a.id;
+        (f.filed = f.filed || []).push({ id: a.id, rare: !!r.rare, q: state.turn });
       } else if (a.kind === "shred") {
         var sb = LD.shredBlock(state, a.u); if (sb) return { ok: false, error: sb, state: state };
         var cost = LD.shredCost(state), sc = deckCard(state, a.u);
@@ -10809,16 +11117,22 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   };
 
   /* Starter deck: 4 Talking Points, 4 No Comment, and the signature fixer's two cards. */
-  function initDeck(state) {
+  function initDeck(state, loadout) {
     var f = fy(state);
     f.v = 2; f.deck = []; f.uid = 0; f.fixers = []; f.shreds = 0; f.freeShreds = 0; f.upTokens = 0; f.fight = null; f.reward = null; f.lastFight = null;
     f.fights = { won: 0, lost: 0, settled: 0 }; f.roomCards = {}; f.hearing = null; f.bill = 0; f.lootNext = null;
-    for (var i = 0; i < 4; i++) addDeckCard(state, "talking", null, 0);
-    for (var j = 0; j < 4; j++) addDeckCard(state, "nocomment", null, 0);
+    /* The Card File: a legal 8-card loadout replaces the 4 Talking Points + 4 No Comment (same order rules, so the default is today's deck). */
+    var lo = Array.isArray(loadout) && loadout.length === 8 && loadout.every(function (id) { return CARD_BY[id] && (!LD.cfEligible || LD.cfEligible(id)); }) ? (LD.cfCanon ? LD.cfCanon(loadout) : loadout.slice()) : null;
+    if (lo && LD.isDefaultDeck && LD.isDefaultDeck(lo)) lo = null;
+    if (lo) { lo.forEach(function (id) { addDeckCard(state, id, null, 0); }); f.loadout = lo.slice(); }
+    else {
+      for (var i = 0; i < 4; i++) addDeckCard(state, "talking", null, 0);
+      for (var j = 0; j < 4; j++) addDeckCard(state, "nocomment", null, 0);
+    }
     var sig = sigFixer(state.executiveId);
     hire(state, sig.id, true);
     if (f.level >= 3) addDeckCard(state, sig.cards[0], sig.id, 0);
-    if (f.level >= 9) { var tp = f.deck.filter(function (c) { return c.id === "talking"; })[0]; if (tp) tp.up = 1; }
+    if (f.level >= 9) { var tp = f.deck.filter(function (c) { return c.id === "talking"; })[0] || f.deck.filter(function (c) { var d = CARD_BY[c.id]; return d && d.r === "S" && !c.fx; })[0]; if (tp) tp.up = 1; }
   }
   LD.fyInitDeck = initDeck;
   /* Saves from before the card layer: build the starter deck, Liabilities become curses, fixtures go on the wall. */
@@ -14147,6 +14461,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
         '<button class="cx-tip-x" id="cx-tip-x" aria-label="Close">×</button></div>';
     }
     var packsOwned = (LD.PACKS || []).filter(function (p) { return meta.owned.indexOf("pack:" + p.id) !== -1; });
+    if (open && LD.deckFor) { var dkEd = !LD.isDefaultDeck(LD.deckFor(meta, selected)); html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkEd ? " ·" : "") + ' ✎</button>'; }
     if (packsOwned.length) html += '<button class="cx-packs" id="btn-loadout">Prospectus ' + packsOwned.filter(function (p) { return meta.packsOff.indexOf(p.id) === -1; }).length + "/" + packsOwned.length + " ▸</button>";
     html += "</div></section>";
     /* Hidden loadout content for the Prospectus sheet (old logic, unchanged) */
@@ -14231,8 +14546,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
         rows.packs.push({ key: it.key, row: "packs", name: it.name, short: it.name.split(" ")[0], price: it.price, text: it.text, lg: pid, pack: pid });
       }
     });
-    rows.packs.push({ key: "rolodex", row: "packs", name: "The Card File", short: "Cards", price: 0, soon: true,
-      text: "Card unlocks are coming to the Lounge: cards you earn by winning, beating bosses and meeting mandates will be filed here." });
+    var cfOwnN = LD.cfPool ? LD.cfPool().filter(function (id) { return LD.cfOwned(meta, id); }).length : 0, cfAll = LD.cfPool ? LD.cfPool().length : 0;
+    rows.packs.push({ key: "rolodex", row: "packs", name: "The Card File", short: "Cards", price: 0, free: true, cardfile: true, firm: cfOwnN + "/" + cfAll + " cards filed",
+      text: "Every card you pick in a run is filed here. Build each executive's 10-card starting deck from it, and buy copies of cards you have seen with Dividends." });
     LD.COSMETIC_SLOTS.forEach(function (sl) {
       LD.COSMETICS.forEach(function (c) {
         if (c.slot !== sl[0]) return;
@@ -14257,7 +14573,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   }
   function lgArt(o, big) {
     if (o.exec) return '<span class="lt-port' + (big ? " big" : "") + '"><img src="' + o.img + (o.state === "short" || o.state === "earn" ? "-locked" : "") + '.webp" alt="" draggable="false" loading="lazy"></span>';
-    if (o.soon) return '<span class="lt-rolo"><img src="assets/journey/lounge-rolodex.webp" alt="" draggable="false"></span>';
+    if (o.soon || o.cardfile) return '<span class="lt-rolo"><img src="assets/journey/lounge-rolodex.webp" alt="" draggable="false"></span>';
     return o.icon ? ico(o.icon) : lgIco(o.lg);
   }
   function lgTag(o, sel, bought) {
@@ -14284,7 +14600,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     }
     if (o.alt && !o.owned && !o.earnOnly) h += '<p class="lg-alt">' + escapeHtml(o.alt.charAt(0).toUpperCase() + o.alt.slice(1)) + ", and the seat is yours for free.</p>";
     h += '</div><div class="lg-l-act">';
-    if (o.soon) h += '<span class="lg-note">Coming soon</span>';
+    if (o.cardfile) h += '<button type="button" class="lg-sign" data-cardfile="1"><b>Open the Card File</b><small>Decks · buy cards</small></button>';
+    else if (o.soon) h += '<span class="lg-note">Coming soon</span>';
     else if (o.earnOnly && !o.owned) h += '<span class="lg-note">' + escapeHtml(o.alt) + "</span>";
     else if (!o.owned) {
       h += '<button type="button" class="lg-sign" id="lg-sign" data-buy="' + o.key + '"' + (o.afford ? "" : " disabled") + "><b>" + (o.afford ? "Sign for it" : "The board wants " + o.price + " ◈") + "</b><small>" + (o.afford ? tok("div") + o.price + " · leaves " + (meta.dividends - o.price) : "You have " + meta.dividends + " ◈") + "</small></button>";
@@ -16558,6 +16875,134 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';
   };
 
+  /* ---------- The Card File (MG-14 phase 1) ----------
+     Deck strip on top (2 locked fixer cards + 8 slots), cost curve and rarity counts, sort + filter chips,
+     the collection grid, and a bottom sheet with Add / Remove / Buy. Tap only: no hover, no drag. */
+  var CF_SORTS = [["cost", "Cost"], ["type", "Type"], ["rarity", "Rarity"], ["name", "Name"], ["pressure", "Pressure"]];
+  var CF_FILTERS = [["all", "All"], ["t:Shared", "Shared"], ["t:Silent", "Silent"], ["t:Lobbyist", "Lobbyist"], ["t:Lawyer", "Lawyer"], ["t:PR", "PR"], ["t:Fellow", "Fellow"],
+    ["r:C", "Common"], ["r:U", "Uncommon"], ["r:R", "Rare"], ["deck", "In deck"], ["buy", "To buy"]];
+  var CF_RANK = { S: 0, C: 1, U: 2, R: 3 }, CF_TORD = ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"];
+  function cfCost(id) { var o = LD.cardValues(id, 0); return o.cash ? 9 : o.cost | 0; }
+  function cfSigCards(execId) { var x = LD.FIXERS.filter(function (f) { return f.sig === execId; })[0] || LD.FIXERS[0]; return { fixer: x, cards: x.cards.slice(0, 2) }; }
+  LD.cfSigCards = cfSigCards;
+  function cfCurve(ids) {
+    var b = { "0": 0, "1": 0, "2": 0, "3": 0, "$": 0 }, P = 0, D = 0;
+    ids.forEach(function (id) { var o = LD.cardValues(id, 0); if (!o) return; if (o.cash) b.$++; else b[String(Math.min(3, o.cost | 0))]++; P += o.p || 0; D += o.d || 0; });
+    return { b: b, p: P, d: D };
+  }
+  function cfSummary(slots, locked) {
+    var c = cfCurve(locked.concat(slots)), mx = 1, rar = { U: 0, R: 0 };
+    Object.keys(c.b).forEach(function (k) { mx = Math.max(mx, c.b[k]); });
+    slots.forEach(function (id) { var d = LD.cardDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
+    var h = '<div class="cf-sum"><div class="cf-curve" role="img" aria-label="Cost curve: ' + ["0", "1", "2", "3"].map(function (k) { return c.b[k] + " at " + k + (k === "3" ? "+" : "") + "◆"; }).join(", ") + ", " + c.b.$ + ' cost cash"><small>Cost</small>';
+    ["0", "1", "2", "3", "$"].forEach(function (k) { h += '<span class="cf-bar"><b>' + c.b[k] + '</b><span class="cf-tr"><i style="height:' + Math.round(c.b[k] * 100 / mx) + '%"></i></span><em>' + (k === "$" ? "$" : k === "3" ? "3+" : k + "◆") + "</em></span>"; });
+    h += "</div>";
+    h += '<div class="cf-tot"><span class="cf-p">Pressure <b>' + c.p + '</b></span><span class="cf-d">Deniability <b>' + c.d + "</b></span></div>";
+    h += '<div class="cf-rar"><span class="cf-r' + (rar.R >= LD.CF.RARITY_CAP.R ? " full" : "") + '">Rare <b>' + rar.R + "/" + LD.CF.RARITY_CAP.R + '</b></span><span class="cf-u' + (rar.U >= LD.CF.RARITY_CAP.U ? " full" : "") + '">Uncommon <b>' + rar.U + "/" + LD.CF.RARITY_CAP.U + "</b></span></div></div>";
+    return h;
+  }
+  function cfMatches(meta, id, filt, inDeck) {
+    var d = LD.cardDef(id);
+    if (!filt || filt === "all") return true;
+    if (filt === "deck") return inDeck[id] > 0;
+    if (filt === "buy") return LD.cfSeen(meta, id) && LD.cfOwned(meta, id) < LD.cfCap(id) && LD.cardPrice(id) > 0;
+    if (filt.indexOf("t:") === 0) return d.t === filt.slice(2);
+    if (filt.indexOf("r:") === 0) return d.r === filt.slice(2) || (filt === "r:C" && d.r === "S");
+    return true;
+  }
+  function cfSort(ids, sort) {
+    var name = function (id) { return LD.cardDef(id).name; };
+    return ids.slice().sort(function (a, b) {
+      var A = LD.cardDef(a), B = LD.cardDef(b), k = 0;
+      if (sort === "type") k = CF_TORD.indexOf(A.t) - CF_TORD.indexOf(B.t);
+      else if (sort === "rarity") k = (CF_RANK[A.r] | 0) - (CF_RANK[B.r] | 0);
+      else if (sort === "pressure") { var pa = LD.cardPressure(a) || "zz", pb = LD.cardPressure(b) || "zz"; k = pa < pb ? -1 : pa > pb ? 1 : 0; }
+      else if (sort === "cost") k = cfCost(a) - cfCost(b);
+      return k || name(a).localeCompare(name(b));
+    });
+  }
+  function cfSheet(meta, ui, execId, slots, locked) {
+    var id = ui.sel; if (!id || !LD.cardDef(id)) return "";
+    var d = LD.cardDef(id), isLocked = ui.selSlot != null && ui.selSlot < 0;
+    var own = LD.cfOwned(meta, id), cap = LD.cfCap(id), used = slots.filter(function (x) { return x === id; }).length, price = LD.cardPrice(id), seen = LD.cfSeen(meta, id);
+    var h = '<div class="cf-scrim" data-cf-close="1" aria-hidden="true"></div><section class="cf-sheet" role="dialog" aria-label="' + esc(d.name) + '">';
+    h += '<button type="button" class="cf-x" data-cf-close="1" aria-label="Close">×</button>';
+    h += '<div class="cf-sh-card">' + cardFace(id, 0, { tag: "div" }) + "</div><div class=\"cf-sh-body\">";
+    h += '<b class="cf-sh-name">' + esc(d.name) + "</b><span class=\"cf-sh-type\">" + esc((LD.PRESSURE_LABEL[LD.cardPressure(id)] ? LD.PRESSURE_LABEL[LD.cardPressure(id)] + " · " : "") + d.t + " · " + (RAR_NAME[d.r] || "")) + "</span>";
+    h += '<p class="cf-sh-txt">' + esc(LD.cardText(id, 0)) + "</p>";
+    var why = "";
+    if (isLocked) {
+      var sg = cfSigCards(execId);
+      h += '<p class="cf-sh-own">🔒 Comes with ' + esc(sg.fixer.name) + ", " + esc(LD.execById(execId).name.replace(/^Dr\.\s*/, "").split(" ")[0]) + "'s signature fixer. Always in the deck.</p>";
+    } else {
+      h += '<p class="cf-sh-own"><b>' + used + "/" + own + "</b> in deck · you own " + own + " · max " + cap + " per deck</p>";
+      var acts = "";
+      var canAdd = own > used && used < cap;
+      if (!LD.cfEligible(id)) why = "This card only turns up during a run.";
+      else if (!own && !seen) why = "Not filed yet: pick it from a reward in a run, then buy more copies here.";
+      if (LD.cfEligible(id) && (own || seen)) {
+        var tryAdd = canAdd ? LD.editDeck(meta, execId, { kind: "add", id: id }) : null;
+        var addWhy = !canAdd ? (own ? "All your copies are in the deck." : "") : (!tryAdd.ok && !tryAdd.needSlot ? tryAdd.error : "");
+        acts += '<button type="button" class="cf-btn add" data-cf-add="' + id + '"' + (canAdd && !addWhy ? "" : " disabled") + "><b>+ Add to deck</b>" + (tryAdd && tryAdd.needSlot ? "<small>then tap a card to swap</small>" : "") + "</button>";
+        acts += '<button type="button" class="cf-btn rem" data-cf-rem="' + id + '"' + (used && d.r !== "S" ? "" : " disabled") + "><b>− Remove</b>" + (used ? "<small>" + (d.r === "S" ? "starters fill free slots" : "a starter takes the slot") + "</small>" : "") + "</button>";
+        if (own < cap && price) acts += '<button type="button" class="cf-btn buy" data-cf-buy="' + id + '"' + (meta.dividends >= price ? "" : " disabled") + "><b>Buy ◈" + price + "</b><small>" + (meta.dividends >= price ? "copy " + (own + 1) + " of " + cap : "you have ◈" + meta.dividends) + "</small></button>";
+        if (addWhy && !why) why = addWhy;
+        h += '<div class="cf-acts">' + acts + "</div>";
+      }
+    }
+    if (ui.notice) h += '<p class="cf-why" role="status">' + esc(ui.notice) + "</p>";
+    else if (why) h += '<p class="cf-why">' + esc(why) + "</p>";
+    return h + "</div></section>";
+  }
+  LD.renderCardFile = function (opts) {
+    opts = opts || {};
+    var meta = LD.migrateMeta(opts.meta || {}), ui = opts.ui || {};
+    var execId = LD.execById(ui.exec) ? ui.exec : "mara", ex = LD.execById(execId);
+    var slots = LD.deckFor(meta, execId), sig = cfSigCards(execId), locked = sig.cards;
+    var inDeck = {}; slots.forEach(function (id) { inDeck[id] = (inDeck[id] | 0) + 1; });
+    var first = ex.name.replace(/^Dr\.\s*/, "").split(" ")[0];
+    var h = '<div class="page cardfile"><div class="cf-inner">';
+    h += '<header class="cf-head"><button type="button" class="cf-back" id="btn-cf-back" aria-label="Back">◂ <span>' + esc(ui.from === "lounge" ? "Lounge" : "Gate") + "</span></button>" +
+      '<div class="cf-title"><h2>The Card File</h2><small>' + esc(first) + " · deck for next run</small></div>" +
+      '<span class="cf-bal" aria-label="' + meta.dividends + ' Dividends">' + (LD.tok ? LD.tok("div") : "◈") + "<b>" + meta.dividends + "</b></span>" +
+      '<button type="button" class="cf-reset" id="btn-cf-reset"' + (LD.isDefaultDeck(slots) ? " disabled" : "") + ">Reset to default</button></header>";
+    h += '<nav class="cf-execs" aria-label="Executive">';
+    LD.EXECUTIVES.forEach(function (e) {
+      if (!LD.isExecutiveUnlocked(e.id, meta)) return;
+      h += '<button type="button" class="cf-ex' + (e.id === execId ? " on" : "") + '" data-cf-exec="' + e.id + '" aria-pressed="' + (e.id === execId) + '">' + esc(e.name.replace(/^Dr\.\s*/, "").split(" ")[0]) + (LD.isDefaultDeck(LD.deckFor(meta, e.id)) ? "" : '<i class="cf-dot" aria-label="edited"></i>') + "</button>";
+    });
+    h += "</nav>";
+    h += '<section class="cf-deck' + (ui.swap ? " swapping" : "") + '"><h3 class="cf-plaque"><span>Your deck ' + (slots.length + locked.length) + "/" + (LD.CF.SLOTS + 2) + "</span>" + (ui.swap ? '<em class="cf-swap-q">Tap a card to swap for ' + esc(LD.cardDef(ui.swap).name) + ' · <button type="button" class="cf-swap-x" data-cf-close="1">cancel</button></em>' : "") + '</h3><div class="cf-strip">';
+    locked.forEach(function (id, i) { h += '<div class="cf-slot locked">' + cardFace(id, 0, { attrs: ' data-cf-lock="' + id + '"', cls: "mini" }).replace(/<\/button>$/, '<span class="cf-lock" aria-hidden="true">🔒 Fixer</span></button>') + "</div>"; });
+    slots.forEach(function (id, i) { h += '<div class="cf-slot' + (ui.swap ? " swap" : "") + (ui.sel === id && ui.selSlot === i ? " sel" : "") + '">' + cardFace(id, 0, { attrs: ' data-cf-slot="' + i + '"', cls: "mini" }) + "</div>"; });
+    h += "</div>" + cfSummary(slots, locked) + "</section>";
+    var sort = ui.sort || "cost", filt = ui.filt || "all";
+    h += '<div class="cf-chips" role="toolbar" aria-label="Sort and filter"><button type="button" class="cf-chip sort" id="btn-cf-sort" aria-label="Sort by ' + esc(CF_SORTS.filter(function (s) { return s[0] === sort; })[0][1]) + ', tap to change">Sort: ' + esc(CF_SORTS.filter(function (s) { return s[0] === sort; })[0][1]) + " ▾</button>";
+    CF_FILTERS.forEach(function (f) { h += '<button type="button" class="cf-chip' + (f[0] === filt ? " on" : "") + '" data-cf-filt="' + f[0] + '" aria-pressed="' + (f[0] === filt) + '">' + esc(f[1]) + "</button>"; });
+    h += "</div>";
+    var pool = LD.cfPool().filter(function (id) { return cfMatches(meta, id, filt, inDeck); });
+    var owned = cfSort(pool.filter(function (id) { return LD.cfOwned(meta, id); }), sort);
+    var seen = cfSort(pool.filter(function (id) { return !LD.cfOwned(meta, id) && LD.cfSeen(meta, id); }), sort);
+    var rest = cfSort(pool.filter(function (id) { return !LD.cfSeen(meta, id); }), sort);
+    h += '<section class="cf-coll"><h3 class="cf-plaque"><span>Owned cards</span><small>' + LD.cfPool().filter(function (id) { return LD.cfOwned(meta, id); }).length + "/" + LD.cfPool().length + " filed</small></h3><div class=\"cf-grid\">";
+    function cell(id, kind) {
+      var own = LD.cfOwned(meta, id), foot;
+      if (kind === "own") foot = "<b>" + (inDeck[id] | 0) + "/" + own + "</b> in deck";
+      else if (kind === "seen") foot = '<span class="cf-buy">Buy ◈' + LD.cardPrice(id) + "</span>";
+      else foot = "Find it in a run";
+      return '<div class="cf-cell k-' + kind + (ui.sel === id && ui.selSlot == null ? " sel" : "") + '">' + cardFace(id, 0, { attrs: ' data-cf="' + id + '"', cls: "mini" }).replace(/<\/button>$/, (kind === "unseen" ? '<span class="cf-lockface" aria-hidden="true">🔒</span>' : "") + "</button>") + '<span class="cf-foot">' + foot + "</span></div>";
+    }
+    owned.forEach(function (id) { h += cell(id, "own"); });
+    seen.forEach(function (id) { h += cell(id, "seen"); });
+    rest.forEach(function (id) { h += cell(id, "unseen"); });
+    if (!pool.length) h += '<p class="cf-empty">Nothing here yet.</p>';
+    h += "</div></section>";
+    h += "</div>";
+    if (ui.sel) h += cfSheet(meta, ui, execId, slots, locked);
+    else if (ui.notice) h += '<p class="cf-toast" role="status">' + esc(ui.notice) + "</p>";
+    h += "</div>";
+    return h;
+  };
   LD.renderDraft = renderDraft;
   LD.renderPortfolio = renderPortfolio;
   LD.actChip = actChip;
@@ -17996,7 +18441,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     if (!list.length) list = [{ kind: "goal", name: d.xp && d.xp.after && d.xp.after.need ? (d.xp.after.need - d.xp.after.into) + " XP to Lv " + (d.xp.after.level + 1) : "Climb again", text: "Nothing new unlocked this time" }];
     var h = '<ul class="rc-tags">';
     list.forEach(function (u, i) {
-      h += '<li class="k-' + esc(u.kind) + '" style="--gd:' + (500 + i * 180) + 'ms"><i class="rc-hole" aria-hidden="true"></i><small>' + esc({ seat: "New seat", rating: "New challenge", perk: "Level perk", mandate: "Mandate met", afford: "Within reach", goal: "Next goal", bonus: "Seal bonus" }[u.kind] || "Unlocked") + "</small><b>" + esc(u.name) + "</b>" + (u.text ? "<em>" + esc(u.text) + "</em>" : "") + "</li>";
+      h += '<li class="k-' + esc(u.kind) + '" style="--gd:' + (500 + i * 180) + 'ms"><i class="rc-hole" aria-hidden="true"></i><small>' + esc({ seat: "New seat", rating: "New challenge", perk: "Level perk", mandate: "Mandate met", afford: "Within reach", goal: "Next goal", bonus: "Seal bonus", card: "Card filed" }[u.kind] || "Unlocked") + "</small><b>" + esc(u.name) + "</b>" + (u.text ? "<em>" + esc(u.text) + "</em>" : "") + "</li>";
     });
     return h + "</ul>";
   }
@@ -18336,6 +18781,11 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       var md = (LD.MANDATES || []).filter(function (m) { return m.id === st.mandate; })[0];
       if (md) out.push({ kind: "mandate", name: md.text, text: "Board mandate" });
     }
+    if (applied.cards) {
+      var cfN = applied.cards.filed || [];
+      cfN.slice(0, 2).forEach(function (id) { var d = LD.cardDef(id); if (d) out.push({ kind: "card", name: d.name, text: id === applied.cards.mandate ? "Mandate Rare · in the Card File" : "Filed in the Card File" }); });
+      if (cfN.length > 2) out.push({ kind: "card", name: "+" + (cfN.length - 2) + " more", text: "Filed in the Card File" });
+    }
     try {
       var n = 0;
       LD.shopItems().forEach(function (it) {
@@ -18505,7 +18955,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     if (typeof PN !== "undefined" && PN.on && (name !== "desk" || PN.mode === "tip")) pennyStop();
     screen = name;
     document.body.classList.toggle("on-desk", name === "desk");
-    ["title", "tutorial", "exec", "deal", "bunker", "desk", "end", "history", "boardroom"].forEach(function (id) {
+    ["title", "tutorial", "exec", "deal", "bunker", "desk", "end", "history", "boardroom", "cardfile"].forEach(function (id) {
       var el = $("screen-" + id);
       if (!el) return;
       el.classList.toggle("on", id === name);
@@ -18691,6 +19141,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
         renderBoardroom(true);
       });
     });
+    var cfo = root.querySelector("[data-cardfile]");
+    if (cfo) cfo.addEventListener("click", function () { tick(); goCardFile("lounge", selectedExec); });
     Array.prototype.forEach.call(root.querySelectorAll("[data-pack-toggle]"), function (b) {
       b.addEventListener("click", function () {
         tick();
@@ -18711,6 +19163,51 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       if (boardBack === "exec") goExec();
       else if (boardBack === "end" && state && state.ended) showEnd();
       else { show("title"); renderTitle(); }
+    });
+  }
+
+  /* ---------- The Card File screen (MG-14 phase 1) ---------- */
+  var cfUi = { exec: null, sort: "cost", filt: "all", sel: null, selSlot: null, swap: null, notice: "", from: "exec" };
+  function goCardFile(from, execId) {
+    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = "";
+    show("cardfile");
+    renderCardFile();
+  }
+  function renderCardFile(keep) {
+    var root = $("screen-cardfile"); if (!root) return;
+    var grid = root.querySelector(".cf-coll"), st = keep && grid ? grid.scrollTop : 0, ch = root.querySelector(".cf-chips"), sl = keep && ch ? ch.scrollLeft : 0;
+    var pg = root.querySelector(".cf-inner"), pst = keep && pg ? pg.scrollTop : 0;
+    root.innerHTML = LD.renderCardFile({ meta: loadMeta(), ui: cfUi });
+    if (keep) { var g2 = root.querySelector(".cf-coll"); if (g2) g2.scrollTop = st; var c2 = root.querySelector(".cf-chips"); if (c2) c2.scrollLeft = sl; var p2 = root.querySelector(".cf-inner"); if (p2) p2.scrollTop = pst; }
+    function on(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), function (b) { b.addEventListener("click", function (ev) { ev.stopPropagation(); tick(); fn(b); }); }); }
+    function edit(op) {
+      var res = LD.editDeck(loadMeta(), cfUi.exec, op);
+      if (!res.ok) { if (res.needSlot) { cfUi.swap = op.id; cfUi.sel = null; cfUi.notice = ""; } else cfUi.notice = res.error; renderCardFile(true); return false; }
+      saveMeta(res.meta); return true;
+    }
+    on("#btn-cf-back", function () { if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); } else goExec(); });
+    on("#btn-cf-reset", function () { edit({ kind: "reset" }); cfUi.sel = null; cfUi.swap = null; cfUi.notice = "Back to the starter deck."; renderCardFile(true); });
+    on("[data-cf-exec]", function (b) { cfUi.exec = b.getAttribute("data-cf-exec"); cfUi.sel = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("#btn-cf-sort", function () { var S = ["cost", "type", "rarity", "name", "pressure"]; cfUi.sort = S[(S.indexOf(cfUi.sort) + 1) % S.length]; renderCardFile(true); });
+    on("[data-cf-filt]", function (b) { cfUi.filt = b.getAttribute("data-cf-filt"); renderCardFile(true); });
+    on("[data-cf]", function (b) { cfUi.sel = b.getAttribute("data-cf"); cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-lock]", function (b) { cfUi.sel = b.getAttribute("data-cf-lock"); cfUi.selSlot = -1; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-slot]", function (b) {
+      var ix = +b.getAttribute("data-cf-slot");
+      if (cfUi.swap) { var id = cfUi.swap; cfUi.swap = null; if (edit({ kind: "add", id: id, slot: ix })) { cfUi.sel = null; cfUi.notice = LD.cardDef(id).name + " is in the deck."; } renderCardFile(true); return; }
+      cfUi.sel = LD.deckFor(loadMeta(), cfUi.exec)[ix]; cfUi.selSlot = ix; cfUi.notice = ""; renderCardFile(true);
+    });
+    on("[data-cf-close]", function () { cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-add]", function (b) { var id = b.getAttribute("data-cf-add"); if (edit({ kind: "add", id: id })) { cfUi.notice = LD.cardDef(id).name + " is in the deck."; } renderCardFile(true); });
+    on("[data-cf-rem]", function (b) {
+      var id = b.getAttribute("data-cf-rem"), list = LD.deckFor(loadMeta(), cfUi.exec);
+      var ix = cfUi.selSlot != null && cfUi.selSlot >= 0 && list[cfUi.selSlot] === id ? cfUi.selSlot : list.lastIndexOf(id);
+      if (edit({ kind: "remove", slot: ix })) { cfUi.notice = LD.cardDef(id).name + " is out. A starter took the slot."; cfUi.selSlot = null; } renderCardFile(true);
+    });
+    on("[data-cf-buy]", function (b) {
+      var res = LD.buyCard(loadMeta(), b.getAttribute("data-cf-buy"));
+      if (!res.ok) { cfUi.notice = res.error; renderCardFile(true); return; }
+      saveMeta(res.meta); SFX.play && SFX.play("stamp"); cfUi.notice = "Filed: " + res.card.name + " (◈" + res.price + ")."; renderCardFile(true);
     });
   }
 
@@ -18882,6 +19379,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
     var tx = $("cx-tip-x"); if (tx) tx.addEventListener("click", function () { tick(); perkFocus = null; renderExecSide(); });
     bindLoadoutChips($("cx-side"), false);
     bindExplain($("screen-exec"), null, { rating: currentRating(meta) });
+    var dk = $("btn-deck");
+    if (dk) dk.addEventListener("click", function () { tick(); goCardFile("exec", selectedExec); });
     var lo = $("btn-loadout");
     if (lo) lo.addEventListener("click", function () { tick(); openLoadoutSheet(); });
     $("btn-boardroom2").addEventListener("click", function () { tick(); openBoardroom("exec"); });
@@ -18935,7 +19434,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   function startRun() {
     var meta = loadMeta();
     var rating = currentRating(meta);
-    state = LD.createRun({ seed: seedDraft, executiveId: selectedExec, rating: rating, perks: meta.equipped.slice(0, LD.perkSlots(meta, rating)), packs: LD.activePacks(meta), level: LD.execLevel ? LD.execLevel(meta, selectedExec) : 1 });
+    state = LD.createRun({ seed: seedDraft, executiveId: selectedExec, rating: rating, perks: meta.equipped.slice(0, LD.perkSlots(meta, rating)), packs: LD.activePacks(meta), level: LD.execLevel ? LD.execLevel(meta, selectedExec) : 1, loadout: LD.deckFor ? LD.deckFor(meta, selectedExec) : null });
     if (state.fy) state.fy.actIntro = 1;
     lastEnd = null;
     crisisOpen = null;

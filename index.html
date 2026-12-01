@@ -5500,8 +5500,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-fdock { position: absolute; z-index: 14; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: stretch; pointer-events: none; }
 .sd-acts { display: flex; align-items: center; gap: 8px; padding: 0 10px 8px; pointer-events: auto; }
 .sd-acts .sd-btn { flex: 1; min-width: 0; }
-.sd-pile { position: relative; flex: none; width: 40px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
-.sd-pile img { width: 100%; height: 100%; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--gold), 2px 3px 0 rgba(20, 12, 8, 0.4); }
+.sd-pile { position: relative; flex: none; width: 44px; height: 56px; padding: 0; border: 0; background: none; cursor: pointer; }
+.sd-pile img { display: block; width: 40px; height: 100%; margin: 0 auto; border-radius: 4px; box-shadow: 0 0 0 1.5px var(--gold), 2px 3px 0 rgba(20, 12, 8, 0.4); }
 .sd-pile em { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--teal-dk); color: #faf3e2; border: 2px solid #faf3e2; font: 700 12px/18px var(--font-sans); font-style: normal; text-align: center; }
 .sd-inf { flex: none; display: flex; align-items: center; gap: 3px; padding: 6px 8px; background: rgba(250, 243, 226, 0.94); border: 1px solid var(--gold); }
 .sd-inf i { width: 11px; height: 11px; transform: rotate(45deg); background: #e4d8c4; box-shadow: inset 0 0 0 1px var(--gold-dk); } .sd-inf i.on { background: var(--teal); }
@@ -6419,6 +6419,60 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   .cf-up-c .dc { height: 250px; }
 }
 @media (prefers-reduced-motion: reduce) { .cf-upsheet, .cf-pips i.new, .cf-stamped { animation: none; } }
+
+/* ===================== MG-14 P4/P5: resistances (rule-tag badges + tap sheet), hand numbers, Board Scrutiny (2026-12-01) ===================== */
+.rz-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; box-sizing: border-box; }
+.rz-hard { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 3px; background: #9e3a24; color: #fbf0dc; border: 1.5px solid #5a1d10; font: 800 10px/1.1 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.rz-row.k-boss .rz-hard { background: #1f2e2f; border-color: #000; }
+.rz-b { flex: none; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px 3px 4px; border-radius: 22px; text-align: left; border: 1.5px solid var(--ink-line, #1f2e2f); background: #faf3e2; color: var(--ink, #1f2e2f); font: inherit; cursor: pointer; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.3); }
+.rz-b i { width: 30px; height: 30px; flex: none; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 15px; background: #6d7775; border: 2px solid #f1dba0; box-shadow: 0 0 0 1.5px var(--ink-line, #1f2e2f); }
+.rz-b.k-weak i { background: #b4442a; } .rz-b.k-im i { background: #111; } .rz-b.k-tsk i { background: #7a5a33; } .rz-b.k-ry i { background: #2a6b64; }
+.rz-b > span { display: flex; flex-direction: column; gap: 1px; }
+.rz-b b { font: 800 12px/1.05 var(--font-sans); white-space: nowrap; }
+.rz-b small { font: 700 10.5px/1 var(--font-sans); color: var(--ink2, #44514f); white-space: nowrap; }
+.rz-b.k-weak small { color: #9e3a24; }
+.rz-b.on { background: #f3dfa6; }
+.rz-scrim { position: absolute; inset: 0; z-index: 40; background: rgba(8, 16, 18, 0.55); }
+.rz-sheet { position: absolute; z-index: 41; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(420px, calc(100% - 24px)); box-sizing: border-box; padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 8px;
+  background: #faf3e2; color: var(--ink, #1f2e2f); border: 2px solid var(--gold, #c9942a); box-shadow: inset 0 0 0 4px #faf3e2, inset 0 0 0 5px var(--gold-dk, #8a6320), 4px 5px 0 rgba(20, 12, 8, 0.4); }
+.rz-sheet b { display: flex; align-items: center; gap: 8px; font: 700 18px/1.15 var(--font-serif); }
+.rz-sheet b i { font-style: normal; font-size: 22px; }
+.rz-sheet b small { margin-left: auto; font: 800 12px/1 var(--font-sans); color: var(--gold-dk, #8a6320); }
+.rz-sheet p { margin: 0; font: 600 14px/1.35 var(--font-sans); color: var(--ink, #1f2e2f) !important; }
+.rz-x { align-self: flex-end; min-height: 44px; min-width: 96px; padding: 0 16px; border: 2px solid var(--ink-line, #1f2e2f); background: #e0583c; color: #fff; font: 800 14px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+/* seated desk: the badges are the last row of the name plate (the plate's height frames the visitor and the Next move) */
+.sd-fhead .rz-row { grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 1px 0 0; }
+.sd-fhead .rz-row::-webkit-scrollbar { display: none; }
+.sd-who em .rz-hard { font-style: normal; font-size: 9px; padding: 1px 5px; min-height: 0; margin-right: 3px; vertical-align: 1px; }
+.sd-who em .rz-hard + * { font-weight: 700; }
+#door.sd-fight.is-land .sd-fhead.has-rz { grid-template-areas: "who round" "gal gal" "rz rz"; }
+#door.sd-fight.is-land .sd-fhead .rz-row { grid-area: rz; flex-wrap: wrap; margin-top: 8px; }
+#door.sd-fight .rz-scrim, #door.sd-fight .rz-sheet { position: fixed; }
+/* classic door fight: a row in the column under the header */
+#door.fb-mode .rz-row { padding: 4px 8px; background: linear-gradient(180deg, #13233a, #0d1a2b); border: 1.5px solid rgba(201, 148, 42, .75); border-radius: 12px; }
+#door.fb-mode .rz-sheet { position: fixed; }
+#door.fb-mode .rz-scrim { position: fixed; }
+/* hand cards: the number that lands, the face value struck */
+.dc-stats i s { font-size: 9px; font-weight: 700; opacity: 0.8; margin-right: 2px; text-decoration-thickness: 1.5px; }
+.dc-stats i.rz-dn { background: #8b918e !important; color: #fff !important; }
+.dc-stats i.rz-up { background: #2f7d4f !important; color: #fff !important; box-shadow: 0 0 0 2px #bfe3c4, 1px 1px 0 2px rgba(0, 0, 0, 0.4); }
+.dc-why.dc-rz { color: #e9eeec; }
+.dc-why.dc-rz.rz-up { background: rgba(28, 82, 52, 0.92); color: #e6f6e8; }
+.dc-why.dc-rz.rz-mix { background: rgba(60, 60, 40, 0.92); color: #f6efcf; }
+/* Board Scrutiny: the gate line and the Card File meter */
+.cx-bs { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 2px 8px; margin-left: 6px; border-radius: 3px; border: 1.5px solid var(--jy-ink, #1f2e2f); background: var(--jy-cream, #f6ecd4); color: var(--jy-ink, #1f2e2f); font: 700 12px/1.1 var(--font-sans); white-space: nowrap; }
+.cx-bs b { color: #9e3a24; } .cx-bs.bs0 b { color: var(--jy-ink, #1f2e2f); }
+.cf-sum { flex-wrap: wrap; }
+.cf-bs { flex: 1 1 100%; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; border-top: 1.5px dashed rgba(31, 46, 47, 0.3); }
+.cf-bs-k { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font: 700 13px/1.15 var(--font-sans); }
+.cf-bs-t b { color: #9e3a24; } .cf-bs.bs0 .cf-bs-t b { color: inherit; }
+.cf-bs-bar { position: relative; height: 12px; margin: 0 0 12px; border: 1.5px solid var(--jy-ink, #1f2e2f); border-radius: 3px; background: rgba(31, 46, 47, 0.12); }
+.cf-bs-bar > i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #c9942a, #9e3a24); }
+.cf-bs-bar em { position: absolute; top: 100%; transform: translateX(-50%); font: 800 9px/1.3 var(--font-sans); font-style: normal; color: rgba(31, 46, 47, 0.5); }
+.cf-bs-bar em::before { content: ""; position: absolute; left: 50%; bottom: calc(100% + 1px); width: 1.5px; height: 12px; background: rgba(31, 46, 47, 0.45); }
+.cf-bs-bar em.on { color: #9e3a24; }
+.cf-bs-n { font: 600 11.5px/1.3 var(--font-sans); color: var(--jy-ink-soft, #44514f); }
+@media (max-width: 420px) { .rz-row { gap: 4px; } .rz-b { padding-right: 7px; gap: 4px; } .rz-b b { font-size: 11px; } .rz-b i { width: 26px; height: 26px; font-size: 13px; } .cf-bs-k { font-size: 11.5px; } }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -8832,8 +8886,12 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var rating = state.rating | 0;
     var bm = ratingBaseMult(rating), wm = ratingMultiplier(rating);
     var total = Math.round(baseSub * bm + winSub * wm);
-    return { lines: lines, subtotal: baseSub + winSub, baseSubtotal: baseSub, winSubtotal: winSub, baseMult: bm, winMult: wm,
+    var out = { lines: lines, subtotal: baseSub + winSub, baseSubtotal: baseSub, winSubtotal: winSub, baseMult: bm, winMult: wm,
       rating: rating, multiplier: wm, total: total, win: win, mandateMet: met };
+    /* Board Scrutiny pays: +6% per tier on the whole payout (MG-14 P5). Absent at BS 0. */
+    var bs = state.fy && state.fy.bs | 0;
+    if (bs > 0 && LD.BS) { var bsb = Math.round(total * LD.BS.PAY * bs); lines.push({ label: "Board Scrutiny ▲" + bs, amount: bsb, note: "+" + Math.round(LD.BS.PAY * bs * 100) + "% for the deck you brought in", kind: "bs" }); out.bs = bs; out.bsBonus = bsb; out.total = total + bsb; }
+    return out;
   }
 
   /* ---------- Save data ---------- */
@@ -9106,7 +9164,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var c = CF.GRADE.COST[d.r][next];
     q.div = c[0]; q.dups = c[1]; q.useDups = Math.min(q.have, q.dups); q.buyDups = q.dups - q.useDups;
     q.total = q.div + q.buyDups * CF.GRADE.DUP_PRICE;
-    if ((meta.dividends | 0) < q.total) { q.error = "The board wants " + q.total + " ◈. You have " + (meta.dividends | 0) + "."; return q; }
+    if ((meta.dividends | 0) < q.total) { q.need = q.total - (meta.dividends | 0); q.error = "Need " + q.need + " ◈ more: the board wants " + q.total + " ◈, you have " + (meta.dividends | 0) + "."; return q; }
     q.ok = true; return q;
   }
   function upgradeCard(meta, id) {
@@ -9120,6 +9178,12 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   }
   /* The run's grade map (only ★2+), handed to createRun. */
   function gradesFor(meta) { var o = {}; Object.keys((meta && meta.grades) || {}).forEach(function (id) { if (meta.grades[id] > 1 && cfEligible(id)) o[id] = meta.grades[id]; }); return o; }
+  /* MG-14 P5: the Board Scrutiny a deck brings (same count the run makes: the 8 slots + the 2 signature-fixer cards, with Grades). */
+  LD.deckBS = function (meta, execId) {
+    if (!LD.deckPower) return { dp: 0, bs: 0, pay: 0 };
+    var fx = LD.sigFixer ? LD.sigFixer(execId) : null, ids = deckFor(meta, execId).concat(fx ? fx.cards : []), dp = LD.deckPower(ids, gradesFor(meta)), bs = LD.bsOfDp(dp);
+    return { dp: dp, bs: bs, pay: Math.round(LD.BS.PAY * bs * 100) };
+  };
   LD.cardGrade = cardGrade; LD.upgradeQuote = upgradeQuote; LD.upgradeCard = upgradeCard; LD.gradesFor = gradesFor;
   /* Hook for phase 5 (Board Scrutiny): a deck's power, 0 for today's starter; Grades add ★2 +1, ★3 +2. */
   CF.power = function (list, grades) { var P = { S: 0, C: 1, U: 2, R: 4 }; return (list || []).reduce(function (s, id) { var d = cfDef(id), g = grades && grades[id] | 0; return s + (d ? P[d.r] | 0 : 0) + (g > 1 ? g - 1 : 0); }, 0); };
@@ -9720,7 +9784,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (lv >= 2) state.cash += 3;
     if (lv >= 7) state.cash += 3;
     if (lv >= 6) state.collapse = Math.max(0, state.collapse - 2);
-    initDeck(state, opts.loadout, opts.grades);
+    initDeck(state, opts.loadout, opts.grades, opts.bs);
     if (rules.startCollapse) state.collapse += rules.startCollapse;
     if (rules.startCurse) { addDeckCard(state, "c_class", null, 0); state.log.unshift({ turn: state.turn, text: "Inherited lawsuit: a Class Action curse is in your deck." }); }
     rebuildMods(state);
@@ -10421,6 +10485,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (!c) return null;
     if (c.ex) return "ex";
     if (!c.cash && (c.cost | 0) >= 2) return "cost";
+    if (GRADE_FX[c.id] && GRADE_FX[c.id].g) return "draw";   /* Polling Data: its Grade already moves the Gallery; ★3 draws instead of stacking Gallery */
     if (c.draw || GRADE_FX[c.id] && GRADE_FX[c.id].draw) return "gal";
     if (c.cash || !(c.cost | 0)) return "gal";
     return "draw";
@@ -10687,6 +10752,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (E.boss) n += 2;
     if (E.elite) n += 1;
     n *= tierMult(state);
+    var bsI = fy(state).bs | 0; if (bsI && state.turn > 1) n *= LD.BS.INT[bsI] || 1;   /* Board Scrutiny: the Board's people hit harder */
     if (E.boss) n *= fy(state).rules.bossMult;
     var st = LD.cityStage(state); if (st >= 2) n *= 1 + 0.1 * (st - 1);
     if (I.mult) n *= I.mult;
@@ -10786,6 +10852,13 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       /* A rumour planted last round turns real. */
       var rb = fg.scrut; fg.scrut = Math.max(0, fg.scrut - fg.rumour); tally(fg, "rumour", rb - fg.scrut); fg.flags.rumLanded = rb - fg.scrut; fg.rumour = 0;
     }
+    if (fg.res) {
+      fg.tskLeft = fg.res.tsk | 0;
+      if (fg.res.ry) {
+        if (fg.round > 1) { var ryb = null, ryn = 0; Object.keys(fg.famR || {}).forEach(function (k) { if (fg.famR[k] > ryn) { ryn = fg.famR[k]; ryb = k; } }); fg.res.ryk = ryb ? "f:" + ryb : null; }
+        fg.famR = {};
+      }
+    }
     fg.intent = intentFor(state, fg, fg.round);
     fg.flags.oath = !!LD.INTENTS[fg.intent.k].oath;
     drawN(state, fg, handSize(state));
@@ -10824,6 +10897,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     fg.scrut = fg.max = scrutinyFor(state, enc);
     if (fg.cb && fg.cb.mod.scrutMult) fg.scrut = fg.max = Math.max(4, Math.round(fg.max * fg.cb.mod.scrutMult));
     if (fg.cb && fg.cb.mod.cash) { var cc = Math.min(state.cash, fg.cb.mod.cash); state.cash -= cc; fg.leaks.cash += cc; }
+    if (f.bs) bsFight(state, fg, E);
     fg.rs = Math.floor(r() * 4294967295) >>> 0 || 7;
     var rr = frng(fg); fg.draw = rr.shuffle(f.deck.map(function (c) { return c.u; })); fg.rs = rr.state();
     if (state.turn === 1) {
@@ -10838,6 +10912,115 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     startRound(state, fg);
     state.log.unshift({ turn: state.turn, text: "A knock at the door: " + fg.name + " (Scrutiny " + fg.max + ", " + fg.rounds + " round" + (fg.rounds === 1 ? "" : "s") + ")." });
     return fg;
+  }
+  /* ---------- MG-14 P4/P5: Board Scrutiny (BS 0–5) and resistances ----------
+     The deck you bring in has a power (DP); its band is the Board Scrutiny tier. BS 0 changes nothing.
+     Rule tags on a fight (fg.res): r = Resist keys (×0.5 Pressure), w = the one Weak (×1.5), im = Immune (×0, bosses only),
+     tsk = Thick Skin (the first n Pressure each round is ignored), ry = Read You (from round 2, resists the family you played most last round).
+     Keys: "f:money|public|law" (pressure family), "t:<card type>", "p:<pressure>", "d" (Deniability itself). */
+  LD.BS = { BANDS: [6, 12, 18, 24, 30], HARD: [0, 0.25, 0.5, 0.5, 0.75, 1], SCRUT: [1, 1, 1.05, 1.05, 1.05, 1.05], INT: [1, 1.05, 1.1, 1.25, 1.3, 1.5], PAY: 0.06, THICK: 2, THICK_AT: 5, R2_AT: 6, MAX_DP: 36,
+    DP: { S: 0, C: 1, U: 2, R: 4, E: 2 }, RES: 0.5, WEAK: 1.5 };
+  function bsOfDp(dp) { var b = 0; LD.BS.BANDS.forEach(function (x) { if (dp >= x) b++; }); return b; }
+  LD.bsOfDp = bsOfDp;
+  LD.deckPower = function (ids, grades) {
+    return (ids || []).reduce(function (s, id) { var d = CARD_BY[id]; if (!d || isCurse(id)) return s; var g = grades ? grades[id] | 0 : 0; return s + (LD.BS.DP[d.r] | 0) + (g > 1 ? Math.min(3, g) - 1 : 0); }, 0);
+  };
+  LD.fyBS = function (state) { var f = fy(state); return f ? f.bs | 0 : 0; };
+  /* Hardened variants of existing faces (same art): a title, Resists and exactly one Weak. */
+  LD.HARDENED = {
+    dunn: { t: "Internal Affairs", r: ["f:money"], w: "f:public" },
+    moretti: { t: "Fourteen Lawyers", r: ["f:public"], w: "t:Lawyer" },
+    june: { t: "Strike Committee", r: ["p:status"], w: "p:precarity" },
+    mickey: { t: "Made Man", r: ["t:Lobbyist"], w: "p:legal" },
+    odell: { t: "Block Captain", r: ["f:public"], w: "p:solidarity" },
+    benny: { t: "Neighbourhood Watch", r: ["f:public"], w: "p:kinship" },
+    grace: { t: "Head Librarian", r: ["p:info"], w: "p:legal" },
+    pops: { t: "Week Ten", r: ["f:money"], w: "p:solidarity" },
+    delacroix: { t: "Machine Boss", r: ["t:Lobbyist"], w: "p:shame" },
+    okafor: { t: "Pulitzer Shortlist", r: ["t:PR"], w: "t:Lawyer" },
+    hale: { t: "Captured No More", r: ["f:public"], w: "p:legal" },
+    harrow: { t: "Hedge Fund Queen", r: ["f:money"], w: "p:precarity" },
+    gray: { t: "Riot Command", r: ["f:public"], w: "p:obligation" },
+    gil: { t: "HOA Enforcer", r: ["f:public"], w: "p:rumour" },
+    pip: { t: "Kingmaker", r: ["p:info"], w: "p:kinship" },
+    dana: { t: "Union Rep", r: ["f:money"], w: "p:solidarity" },
+    crowe: { t: "Monopoly Board", r: ["f:money"], w: "p:legal" },
+    rosa: { t: "Mass Movement", r: ["f:public"], w: "p:obligation" },
+    sorel: { t: "Short Interest", r: ["t:Fellow"], w: "t:Lawyer" },
+    ashby: { t: "Guidance Desk", r: ["d"], w: "p:precarity" },
+    mina: { t: "Rider Union", r: ["p:info"], w: "p:kinship" },
+    honoria: { t: "Old Money", r: ["t:PR"], w: "f:money" },
+    theo: { t: "Sea Wall Chair", r: ["f:public"], w: "t:Silent" }
+  };
+  LD.RES_ELITE = { t: "Select Committee", r: ["f:law"], w: "p:shame" };
+  LD.RES_BOSS = {
+    earnings: { im: "t:PR", w: "p:legal" }, shortseller: { im: "t:Lobbyist", w: "p:shame" }, strike: { im: "t:Lobbyist", w: "p:solidarity" },
+    bid: { im: "f:money", w: "t:Lawyer" }, crash: { im: "t:Silent", r: ["d"], w: "t:Fellow" }
+  };
+  var RES_FAM = { money: "Money", public: "Public", law: "Law" };
+  var RES_FAM_WHAT = { money: "Debt, Patronage and Favour cards", public: "Shame, Rumour, Info, Crowd and Snub cards", law: "Legal and Precarity cards" };
+  function resKeys(id) {
+    var d = CARD_BY[id]; if (!d) return [];
+    var p = presOf(id), fam = p && LD.PRESSURE_FAMILY ? LD.PRESSURE_FAMILY[p] : null, k = ["t:" + d.t];
+    if (p) k.push("p:" + p); if (fam) k.push("f:" + fam);
+    return k;
+  }
+  LD.resKeys = resKeys;
+  function resLabel(k) {
+    if (!k) return ""; if (k === "d") return "Deniability";
+    var m = k.split(":"); return m[0] === "f" ? RES_FAM[m[1]] || m[1] : m[0] === "p" ? (LD.PRESSURE_LABEL && LD.PRESSURE_LABEL[m[1]]) || m[1] : m[1];
+  }
+  function resWhat(k) {
+    if (k === "d") return "your Deniability";
+    var m = k.split(":"); return m[0] === "f" ? RES_FAM_WHAT[m[1]] || m[1] : resLabel(k) + " cards";
+  }
+  LD.resLabel = resLabel; LD.resWhat = resWhat;
+  /* The badges a fight shows, in order: Immune, Resists, Weak, Thick Skin, Read You. Each has a one-line tap text. */
+  LD.resBadges = function (fg) {
+    var R = fg && fg.res; if (!R) return [];
+    var out = [];
+    if (R.im) out.push({ k: "im", key: R.im, ico: "⛔", label: "Immune: " + resLabel(R.im), short: "×0", text: "Immune to " + resLabel(R.im) + ": " + resWhat(R.im) + " deal no Pressure here." });
+    (R.r || []).forEach(function (k) { out.push(k === "d" ? { k: "res", key: k, ico: "🛡", label: "Sees through you", short: "D ×0.5", text: "Sees through you: your Deniability blocks half (rounded up)." } :
+      { k: "res", key: k, ico: "🛡", label: "Resists " + resLabel(k), short: "×0.5", text: "Resists " + resLabel(k) + ": " + resWhat(k) + " deal half Pressure (rounded up)." }); });
+    if (R.ry) out.push({ k: "ry", key: R.ryk || null, ico: "👁", label: R.ryk ? "Read you: " + resLabel(R.ryk) : "Reads you", short: R.ryk ? "×0.5" : "round 2+",
+      text: R.ryk ? "They read you: this round they resist " + resLabel(R.ryk) + ", the family you played most last round. " + resWhat(R.ryk) + " deal half Pressure." : "From round 2 they resist the pressure family you played most the round before. Mix it up." });
+    if (R.w) out.push({ k: "weak", key: R.w, ico: "💥", label: "Weak: " + resLabel(R.w), short: "×1.5", text: "Weak to " + resLabel(R.w) + ": " + resWhat(R.w) + " deal half again (×1.5 Pressure, rounded up)." });
+    if (R.tsk) out.push({ k: "tsk", key: null, ico: "🦏", label: "Thick Skin " + R.tsk, short: (fg.tskLeft | 0) + " left", text: "Thick Skin " + R.tsk + ": the first " + R.tsk + " Pressure you deal each round is ignored (" + (fg.tskLeft | 0) + " left this round)." });
+    return out;
+  };
+  /* How a card's Pressure ("p") or Deniability ("d") is scaled by this fight's rule tags. */
+  function resMult(fg, id, stat) {
+    var R = fg && fg.res; if (!R) return 1;
+    var ks = resKeys(id), has = function (k) { return !!k && ks.indexOf(k) !== -1; };
+    /* Family/type tags change the Pressure a card deals; only "Sees through you" (Resist D) touches Deniability. */
+    if (stat === "d") return (R.r || []).indexOf("d") !== -1 ? LD.BS.RES : 1;
+    if (has(R.im)) return 0;
+    var m = 1, rs = (R.r || []).concat(R.ryk ? [R.ryk] : []);
+    if (rs.some(function (k) { return k !== "d" && has(k); })) m *= LD.BS.RES;
+    if (has(R.w)) m *= LD.BS.WEAK;
+    return m;
+  }
+  LD.resMult = resMult;
+  LD.bsFightForTest = function (state, fg, E) { bsFight(state, fg, E); return fg; };
+  function bsFight(state, fg, E) {
+    var f = fy(state), bs = f.bs | 0, B = LD.BS; if (!bs) return;
+    var sm = B.SCRUT[bs] || 1; if (sm !== 1) fg.scrut = fg.max = Math.max(4, Math.round(fg.max * sm));
+    if (state.turn === 1) return;   /* the tutorial knock stays plain */
+    var roll = fyRng(state, "hard:" + state.turn + ":" + fg.enc)(), R = null;
+    if (E.boss) { if (bs >= 4 && LD.RES_BOSS[fg.enc]) { R = clone(LD.RES_BOSS[fg.enc]); R.kind = "boss"; if (bs >= 5) R.ry = true; } }
+    else if (E.elite) { if (bs >= 3) { R = clone(LD.RES_ELITE); R.kind = "elite"; if (bs >= 5) R.ry = true; } }
+    else if (fg.opp && LD.HARDENED[fg.opp] && roll < (B.HARD[bs] || 0)) { R = clone(LD.HARDENED[fg.opp]); R.kind = "hard"; }
+    if (!R) return;
+    R.r = R.r || [];
+    if (R.kind === "hard" && bs >= B.THICK_AT && B.THICK) R.tsk = B.THICK;
+    if (R.kind === "hard" && bs >= B.R2_AT) {
+      /* the Board's people come prepared: a second Resist, on a pressure family the face doesn't already resist or fall for */
+      var fams = ["f:public", "f:money", "f:law"], famOf = function (k) { var m = /^([fp]):(.+)$/.exec(k || ""); return !m ? null : m[1] === "f" ? "f:" + m[2] : LD.PRESSURE_FAMILY && LD.PRESSURE_FAMILY[m[2]] ? "f:" + LD.PRESSURE_FAMILY[m[2]] : null; };
+      var taken = R.r.map(famOf).concat([famOf(R.w)]), st0 = LD.hashString("r2:" + fg.opp) % 3;
+      for (var fi = 0; fi < 3; fi++) { var fk = fams[(st0 + fi) % 3]; if (taken.indexOf(fk) === -1) { R.r = R.r.concat([fk]); break; } }
+    }
+    fg.res = R; fg.tskLeft = R.tsk | 0;
+    if (R.t) fg.hard = R.t;
   }
   function costNow(state, fg, o) {
     if (o.unplay) return null;
@@ -10867,7 +11050,17 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (o.solo && !fg.rp) pp += o.solo;
     if (pp && (pres === "shame" || pres === "rumour") && trait(state, "passion")) pp += 1;
     if (pp && pres === "shame" && O && O.shameless) pp = Math.ceil(pp / 2);
-    return { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
+    var info = { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
+    if (fg.res) {
+      /* Resistances: the numbers on the card in hand are the numbers that land. p0/d0 keep the face value for the "15→8" display. */
+      var mp = resMult(fg, c.id, "p"), md = resMult(fg, c.id, "d");
+      info.p0 = pp; info.d0 = dd; info.tsk = 0;
+      if (pp && mp !== 1) pp = Math.ceil(pp * mp);
+      if (dd && md !== 1) dd = Math.ceil(dd * md);
+      if (pp && fg.tskLeft > 0) { info.tsk = Math.min(pp, fg.tskLeft); pp -= info.tsk; }
+      info.p = pp; info.d = dd; info.pm = mp; info.dm = md;
+    }
+    return info;
   };
   function fightCheck(state) {
     var f = fy(state); if (!f) return "No fight.";
@@ -10894,6 +11087,11 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (c && CARD_BY[c.id] && CARD_BY[c.id].t === "Lobbyist") fg.lobby = (fg.lobby || 0) + 1;
     fg.hand.splice(ix, 1);
     fg.played += 1; fg.rp = (fg.rp || 0) + 1;
+    if (fg.res) {
+      if (info.tsk) fg.tskLeft = Math.max(0, (fg.tskLeft | 0) - info.tsk);
+      var rfam = info.pres && LD.PRESSURE_FAMILY ? LD.PRESSURE_FAMILY[info.pres] : null;
+      if (fg.res.ry && rfam) { fg.famR = fg.famR || {}; fg.famR[rfam] = (fg.famR[rfam] || 0) + 1; }
+    }
     var before = fg.scrut;
     if (info.p) { fg.scrut = Math.max(0, fg.scrut - info.p); }
     if (o.sp === "cut40") fg.scrut = Math.max(0, fg.scrut - Math.round(fg.scrut * 0.4));
@@ -11277,7 +11475,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   };
 
   /* Starter deck: 4 Talking Points, 4 No Comment, and the signature fixer's two cards. */
-  function initDeck(state, loadout, grades) {
+  function initDeck(state, loadout, grades, bsOpt) {
     var f = fy(state);
     /* Card File Grades: every copy of a graded card this run (start deck, fixers, drafts) carries its ★. */
     var gm = null; if (grades && typeof grades === "object") Object.keys(grades).forEach(function (id) { var g = grades[id] | 0; if (g > 1 && CARD_BY[id] && !isCurse(id)) { gm = gm || {}; gm[id] = Math.min(3, g); } });
@@ -11294,6 +11492,9 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     }
     var sig = sigFixer(state.executiveId);
     hire(state, sig.id, true);
+    /* Board Scrutiny: the power of the 10 cards you chose (before the Lv3 bonus copy). Stored only above 0, so BS 0 runs are today's runs. */
+    var dp = LD.deckPower(f.deck.map(function (c) { return c.id; }), f.grades), bsv = bsOpt != null ? Math.max(0, Math.min(5, bsOpt | 0)) : bsOfDp(dp);
+    if (bsv > 0) { f.bs = bsv; f.dp = dp; } else { delete f.bs; delete f.dp; }
     if (f.level >= 3) addDeckCard(state, sig.cards[0], sig.id, 0);
     if (f.level >= 9) { var tp = f.deck.filter(function (c) { return c.id === "talking"; })[0] || f.deck.filter(function (c) { var d = CARD_BY[c.id]; return d && d.r === "S" && !c.fx; })[0]; if (tp) tp.up = 1; }
   }
@@ -14625,7 +14826,8 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     }
     var packsOwned = (LD.PACKS || []).filter(function (p) { return meta.owned.indexOf("pack:" + p.id) !== -1; });
     if (open && LD.deckFor) { var dkEd = !LD.isDefaultDeck(LD.deckFor(meta, selected)), dkB = LD.cfBonus && LD.cfBonus(meta, selected), dkG = LD.gradesFor ? Object.keys(LD.gradesFor(meta)).length : 0;
-      html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkB ? " plus 1 from level 3" : "") + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkB ? ' <b class="cx-plus">+1</b>' : "") + (dkEd ? " ·" : "") + (dkG ? ' <i class="cx-star">★</i>' : "") + ' ✎</button>'; }
+      html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkB ? " plus 1 from level 3" : "") + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkB ? ' <b class="cx-plus">+1</b>' : "") + (dkEd ? " ·" : "") + (dkG ? ' <i class="cx-star">★</i>' : "") + ' ✎</button>';
+      if (LD.deckBS) { var dkS = LD.deckBS(meta, selected); html += '<span class="cx-bs bs' + dkS.bs + '" id="cx-bs" aria-label="Board Scrutiny ' + dkS.bs + (dkS.pay ? ", plus " + dkS.pay + " percent Dividends" : "") + '">Board Scrutiny <b>▲' + dkS.bs + "</b> · " + (dkS.pay ? "+" + dkS.pay + "% Dividends" : "no bonus") + "</span>"; } }
     if (packsOwned.length) html += '<button class="cx-packs" id="btn-loadout">Prospectus ' + packsOwned.filter(function (p) { return meta.packsOff.indexOf(p.id) === -1; }).length + "/" + packsOwned.length + " ▸</button>";
     html += "</div></section>";
     /* Hidden loadout content for the Prospectus sheet (old logic, unchanged) */
@@ -14847,7 +15049,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     } else {
       html += '<section class="letter" aria-label="Shareholder letter"><div class="letter-head"><div class="kicker">Shareholder Letter</div><p>\u201cThe board thanks you for your service. Whatever happened out there.\u201d</p></div><table>';
       pay.lines.forEach(function (l) {
-        if (!l.amount || l.kind === "win") return;
+        if (!l.amount || l.kind === "win" || l.kind === "bs") return;
         html += "<tr><th>" + escapeHtml(l.label) + "<small>" + escapeHtml(l.note) + "</small></th><td>+" + l.amount + "</td></tr>";
       });
       html += '<tr class="sub"><th>Operations · ' + escapeHtml(LD.ratingName(pay.rating)) + " \u00d7" + (pay.baseMult || 1).toFixed(1) + "</th><td>" + Math.round((pay.baseSubtotal || 0) * (pay.baseMult || 1)) + "</td></tr>";
@@ -14858,6 +15060,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
         });
         html += '<tr class="sub"><th>Exit · ' + escapeHtml(LD.ratingName(pay.rating)) + " \u00d7" + pay.winMult.toFixed(1) + "</th><td>" + Math.round(pay.winSubtotal * pay.winMult) + "</td></tr>";
       }
+      if (pay.bsBonus) html += '<tr class="fc bs"><th>Board Scrutiny ▲' + pay.bs + "<small>+" + Math.round(LD.BS.PAY * pay.bs * 100) + "% for the deck you brought in</small></th><td>+" + pay.bsBonus + "</td></tr>";
       if (pay.firstClear) html += '<tr class="fc"><th>First clear · ' + escapeHtml(LD.ratingName(pay.rating)) + "<small>One time per executive and rating</small></th><td>+" + pay.firstClear.div + "</td></tr>";
       html += '<tr class="total"><th>Dividends paid</th><td>\u25c8 ' + pay.total + "</td></tr></table>";
       if (opts.meta) html += '<p class="letter-foot">Balance \u25c8 ' + opts.meta.dividends + " \u00b7 lifetime \u25c8 " + opts.meta.lifetime.dividends + "</p>";
@@ -16669,9 +16872,12 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var attrs = (opts.attrs || "") + (tag === "button" ? ' type="button"' : "") + (opts.why && tag === "button" ? ' aria-disabled="true"' : "");
     var cost = o.unplay ? "—" : (o.cash ? "$" + o.cash + "M" + (opts.cost ? "+" + opts.cost + "◆" : "") : (opts.cost != null ? opts.cost : o.cost || 0) + "◆");
     var stats = "";
-    if (opts.p || o.p) stats += '<i class="dc-p' + (o.gup === "p" ? " gup" : "") + '" title="Pressure"><small>P</small>' + (opts.p != null ? opts.p : o.p) + "</i>";
-    if (opts.d || o.d) stats += '<i class="dc-d' + (o.gup === "d" ? " gup" : "") + '" title="Deniability"><small>D</small>' + (opts.d != null ? opts.d : o.d) + "</i>";
-    var label = (d.name + (up ? "+" : "")) + (gr > 1 ? " ★" + gr : "") + ". " + cost + ". " + LD.cardText(id, up, gr) + (opts.why ? " " + opts.why : "");
+    /* MG-14 P4: in a fight with rule tags the number that lands is shown, the face value struck through (15→8), green up / grey down. */
+    var rzN = function (v, v0) { return v0 != null && v0 !== v ? "<s>" + v0 + "</s>" + v : v; }, rzC = function (v, v0) { return v0 != null && v0 !== v ? (v > v0 ? " rz-up" : " rz-dn") : ""; };
+    var pv = opts.p != null ? opts.p : o.p, dv = opts.d != null ? opts.d : o.d;
+    if (opts.p || o.p || opts.p0) stats += '<i class="dc-p' + (o.gup === "p" ? " gup" : "") + rzC(pv, opts.p0) + '" title="Pressure"><small>P</small>' + rzN(pv, opts.p0) + "</i>";
+    if (opts.d || o.d || opts.d0) stats += '<i class="dc-d' + (o.gup === "d" ? " gup" : "") + rzC(dv, opts.d0) + '" title="Deniability"><small>D</small>' + rzN(dv, opts.d0) + "</i>";
+    var label = (d.name + (up ? "+" : "")) + (gr > 1 ? " ★" + gr : "") + ". " + cost + ". " + LD.cardText(id, up, gr) + (opts.rz ? " " + opts.rz.aria : "") + (opts.why ? " " + opts.why : "");
     var art = CARD_ART[id];
     return "<" + tag + ' class="' + cls + '"' + attrs + ' aria-label="' + esc(label) + '">' +
       '<span class="dc-cost' + (o.cash ? " cash" : "") + '"><em>' + esc(cost) + "</em></span>" +
@@ -16680,7 +16886,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + (gr > 1 ? '<span class="dc-gr" aria-hidden="true">' + "★★★".slice(0, gr) + '<i>' + "☆☆☆".slice(0, 3 - gr) + "</i></span>" : "") + "</span>" +
       '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? " · " + (RAR_NAME[d.r] || "") : "") + "</span>" +
       '<span class="dc-txt">' + esc(LD.cardText(id, up, gr)) + "</span>" +
-      (opts.why ? '<span class="dc-why">' + esc(opts.why) + "</span>" : "") +
+      (opts.why ? '<span class="dc-why">' + esc(opts.why) + "</span>" : opts.rz ? '<span class="dc-why dc-rz ' + opts.rz.cls + '">' + esc(opts.rz.t) + "</span>" : "") +
       "</" + tag + ">";
   }
   LD.cardFace = cardFace;
@@ -16798,6 +17004,44 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     return h + '</span><small>You</small><b>' + (g >= 2 ? "The room is with you" : g <= -2 ? "The room is with them" : g > 0 ? "Gallery leans your way" : g < 0 ? "Gallery leans their way" : "Gallery: undecided") + "</b></div>";
   }
   LD.galHtml = galHtml;
+  /* ---------- MG-14 P4: rule-tag badges (tap for one line), the hand card note ---------- */
+  function rzNote(ci) {
+    if (!ci || ci.p0 == null) return null;
+    var bits = [], dn = false, upx = false;
+    if (ci.pm === 0 || ci.dm === 0) { bits.push("Immune ×0"); dn = true; }
+    else {
+      if ((ci.pm && ci.pm < 1 && ci.p0) || (ci.dm && ci.dm < 1 && ci.d0)) { bits.push("Resisted ×½"); dn = true; }
+      if ((ci.pm > 1 && ci.p0) || (ci.dm > 1 && ci.d0)) { bits.push("Weak ×1.5"); upx = true; }
+    }
+    if (ci.tsk) { bits.push("Thick Skin −" + ci.tsk); dn = true; }
+    if (!bits.length) return null;
+    var aria = (ci.p0 !== ci.p ? "Pressure " + ci.p0 + " becomes " + ci.p + ". " : "") + (ci.d0 !== ci.d ? "Deniability " + ci.d0 + " becomes " + ci.d + ". " : "") + bits.join(", ") + ".";
+    return { t: bits.join(" · "), cls: upx && !dn ? "rz-up" : upx ? "rz-mix" : "rz-dn", aria: aria };
+  }
+  function handOpts(ci, extra) {
+    var o = { gr: ci.gr, why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d };
+    if (ci.p0 != null) { o.p0 = ci.p0; o.d0 = ci.d0; o.rz = rzNote(ci); }
+    Object.keys(extra || {}).forEach(function (k) { o[k] = extra[k]; });
+    return o;
+  }
+  LD.fightHandOpts = handOpts;
+  function rzTagText(fg) { var R = fg && fg.res; return !R ? "" : R.kind === "boss" ? "Boss rules" : "Hardened"; }
+  /* badges only (tag:false) for the seated name plate; with the tag for the classic door header */
+  function rzRow(fg, ui, tag) {
+    var B = LD.resBadges ? LD.resBadges(fg) : []; if (!B.length) return "";
+    var R = fg.res, tt = rzTagText(fg) + (R.t ? " · " + R.t : "");
+    var h = '<div class="rz-row k-' + R.kind + '" role="group" aria-label="' + esc(tt) + ': rule tags, tap one for details">' + (tag === false ? "" : '<span class="rz-hard">' + esc(tt) + "</span>");
+    B.forEach(function (b, i) {
+      h += '<button type="button" class="rz-b k-' + b.k + (ui && ui.rz === i ? " on" : "") + '" data-rz="' + i + '" aria-label="' + esc(b.label + ", " + b.short + ". Tap for details") + '"><i aria-hidden="true">' + b.ico + "</i><span><b>" + esc(b.label.replace(/^(Resists|Immune:|Weak:|Read you:) ?/, "")) + "</b><small>" + esc(b.short) + "</small></span></button>";
+    });
+    return h + "</div>";
+  }
+  function rzSheet(fg, ui) {
+    var B = LD.resBadges ? LD.resBadges(fg) : []; if (!ui || ui.rz == null || !B[ui.rz]) return "";
+    var b = B[ui.rz];
+    return '<div class="rz-scrim" data-rz-x="1" aria-hidden="true"></div><div class="rz-sheet k-' + b.k + '" role="dialog" aria-label="' + esc(b.label) + '"><b><i aria-hidden="true">' + b.ico + "</i> " + esc(b.label) + " <small>" + esc(b.short) + "</small></b><p>" + esc(b.text) + '</p><button type="button" class="rz-x" data-rz-x="1">Got it</button></div>';
+  }
+  LD.rzRow = rzRow;
   LD.renderFight = function (state, ui) {
     ui = ui || {};
     var f = state.fy, fg = f.fight; if (!fg) return "";
@@ -16812,6 +17056,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       '<div class="df-goal">' + (fg.done ? "" : "Pressure to 0 to win · " + esc(LD.ENCOUNTERS[fg.enc].win)) + "</div></div>" + galHtml(fg) +
       '<div class="df-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small> ' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></div>" +
       '<button class="icon-btn df-help" id="df-help" aria-label="How fights work">?</button></header>';
+    h += rzRow(fg, ui) + rzSheet(fg, ui);
     h += sceneHtml(state, fg, ui);
     h += "</div>";
     if (it) {
@@ -16854,7 +17099,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       h += '<div class="df-hand" role="group" aria-label="Your hand">';
       fg.hand.forEach(function (u) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;
-        h += cardFace(ci.id, ci.up, { gr: ci.gr, attrs: ' data-u="' + u + '"', why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d, cls: ui.flashU === u ? "pop" : "" });
+        h += cardFace(ci.id, ci.up, handOpts(ci, { attrs: ' data-u="' + u + '"', cls: ui.flashU === u ? "pop" : "" }));
       });
       if (!fg.hand.length) h += '<p class="df-empty">No cards left. End the round.</p>';
       h += "</div></div>";
@@ -16885,8 +17130,11 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var g = Math.max(-3, Math.min(3, fg.gal | 0)), gal = '<span class="df-gal sd-gal" role="meter" aria-label="Gallery ' + (g > 0 ? "+" : "") + g + '" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="' + g + '"><small>Them</small>';
     for (var gi = -3; gi <= 3; gi++) gal += '<i class="' + (gi === 0 ? "mid " : "") + (gi === g ? "on" : (gi < 0 && g <= gi) || (gi > 0 && g >= gi) ? "lit" : "") + '"></i>';
     gal += "<small>You</small></span>";
-    h += '<div class="sd-fhead"><span class="sd-who"><small>' + esc(fg.boss ? "Boss" : fg.elite ? "Hearing" : "At your desk") + "</small><b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b><em>" + esc(F.role) + "</em></span>" + gal +
-      '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b></span></div>";
+    var rzOn = fg.res && !fg.done;
+    h += '<div class="sd-fhead' + (rzOn ? " has-rz" : "") + '"><span class="sd-who"><small>' + esc(fg.boss ? "Boss" : fg.elite ? "Hearing" : "At your desk") + "</small><b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b><em>" +
+      (rzOn ? '<i class="rz-hard">' + esc(rzTagText(fg)) + "</i> " + esc(fg.res.t || F.role) : esc(F.role)) + "</em></span>" + gal +
+      '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b></span>" + (rzOn ? rzRow(fg, ui, false) : "") + "</div>";
+    if (rzOn) h += rzSheet(fg, ui);
     var bt = F.opp && !(ui.cap && ui.cap.t && !fg.done) ? bubbleText(state, fg, ui) : null;
     var capT = "";
     if (fg.cb && !fg.done && fg.round === 1 && !fg.played && !ui.cbHide) {
@@ -16937,7 +17185,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;
-        h += cardFace(ci.id, ci.up, { gr: ci.gr, attrs: ' data-u="' + u + '" style="--c:' + k + '"', why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d, cls: ui.flashU === u ? "pop" : "" });
+        h += cardFace(ci.id, ci.up, handOpts(ci, { attrs: ' data-u="' + u + '" style="--c:' + k + '"', cls: ui.flashU === u ? "pop" : "" }));
       });
       if (!fg.hand.length) h += '<p class="sd-empty">No cards left. End the round.</p>';
       h += "</div>";
@@ -17066,9 +17314,20 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     ["0", "1", "2", "3", "$"].forEach(function (k) { h += '<span class="cf-bar"><b>' + c.b[k] + '</b><span class="cf-tr"><i style="height:' + Math.round(c.b[k] * 100 / mx) + '%"></i></span><em>' + (k === "$" ? "$" : k === "3" ? "3+" : k + "◆") + "</em></span>"; });
     h += "</div>";
     h += '<div class="cf-tot"><span class="cf-p">Pressure <b>' + c.p + '</b></span><span class="cf-d">Deniability <b>' + c.d + "</b></span></div>";
-    h += '<div class="cf-rar"><span class="cf-r' + (rar.R >= LD.CF.RARITY_CAP.R ? " full" : "") + '">Rare <b>' + rar.R + "/" + LD.CF.RARITY_CAP.R + '</b></span><span class="cf-u' + (rar.U >= LD.CF.RARITY_CAP.U ? " full" : "") + '">Uncommon <b>' + rar.U + "/" + LD.CF.RARITY_CAP.U + "</b></span></div></div>";
+    h += '<div class="cf-rar"><span class="cf-r' + (rar.R >= LD.CF.RARITY_CAP.R ? " full" : "") + '">Rare <b>' + rar.R + "/" + LD.CF.RARITY_CAP.R + '</b></span><span class="cf-u' + (rar.U >= LD.CF.RARITY_CAP.U ? " full" : "") + '">Uncommon <b>' + rar.U + "/" + LD.CF.RARITY_CAP.U + "</b></span></div>" + cfPower(meta, slots, locked) + "</div>";
     return h;
   }
+  /* MG-14 P5: deck power meter and the Board Scrutiny it brings (bands from LD.BS). */
+  function cfPower(meta, slots, locked) {
+    if (!LD.deckPower || !LD.BS) return "";
+    var dp = LD.deckPower(locked.concat(slots), LD.gradesFor ? LD.gradesFor(meta) : {}), bs = LD.bsOfDp(dp), mx = LD.BS.MAX_DP, pay = Math.round(LD.BS.PAY * bs * 100);
+    var h = '<div class="cf-bs bs' + bs + '"><div class="cf-bs-k"><span>Deck power <b>' + dp + '</b></span><span class="cf-bs-t">Board Scrutiny <b>▲' + bs + "</b>" + (pay ? " · +" + pay + "% Dividends" : " · no bonus") + "</span></div>" +
+      '<div class="cf-bs-bar" role="meter" aria-label="Deck power ' + dp + ", Board Scrutiny " + bs + '" aria-valuemin="0" aria-valuemax="' + mx + '" aria-valuenow="' + Math.min(dp, mx) + '"><i style="width:' + Math.round(100 * Math.min(dp, mx) / mx) + '%"></i>';
+    LD.BS.BANDS.forEach(function (x, k) { h += '<em style="left:' + Math.round(100 * x / mx) + '%" class="' + (bs > k ? "on" : "") + '">▲' + (k + 1) + "</em>"; });
+    h += "</div><small class=\"cf-bs-n\">" + esc(bs ? "Stronger decks meet hardened faces with resistances, and pay more." : "Today's Board. Upgrades and rarer cards raise Board Scrutiny.") + "</small></div>";
+    return h;
+  }
+  LD.cfPower = cfPower;
   function cfMatches(meta, id, filt, inDeck) {
     var d = LD.cardDef(id);
     if (!filt || filt === "all") return true;
@@ -17145,8 +17404,8 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
         (q.buyDups ? '<em>+' + q.buyDups * LD.CF.GRADE.DUP_PRICE + " ◈ for " + (q.buyDups > 1 ? q.buyDups + " missing copies" : "the missing copy") + "</em>" : "") + "</span></div>";
     }
     if (ui.notice) h += '<p class="cf-why" role="status">' + esc(ui.notice) + "</p>";
-    else if (!q.ok && !q.max) h += '<p class="cf-why">' + esc(q.error) + "</p>";
-    h += '<div class="cf-up-acts"><button type="button" class="cf-btn gold" id="btn-cf-upgo" data-cf-upgo="' + id + '"' + (q.ok ? "" : " disabled") + "><b>Upgrade</b>" + (q.ok ? "<small>" + q.total + " ◈ total</small>" : "") + '</button><button type="button" class="cf-btn rem" data-cf-upx="1"><b>Close</b></button></div>';
+    if (!q.ok && !q.max && (!ui.notice || q.need)) h += '<p class="cf-why' + (q.need ? " cf-need" : "") + '">' + esc(q.error) + "</p>";
+    h += '<div class="cf-up-acts"><button type="button" class="cf-btn gold" id="btn-cf-upgo" data-cf-upgo="' + id + '"' + (q.ok ? "" : " disabled") + "><b>Upgrade</b>" + (q.ok ? "<small>" + q.total + " ◈ total</small>" : q.need ? "<small>Need " + q.need + " ◈ more</small>" : "") + '</button><button type="button" class="cf-btn rem" data-cf-upx="1"><b>Close</b></button></div>';
     return h + "</section>";
   }
   /* 1280×800 side column: what can be graded now, and the deck rules. */
@@ -20387,6 +20646,8 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       d.style.setProperty("--tbot", Math.round(tbb + 8) + "px");
     } else if (it) {
       /* landscape: the intent stands under the speech in the left panel column */
+      var fhr = d.querySelector(".sd-fhead.has-rz");
+      if (talk) talk.style.top = fhr ? Math.round(fhr.getBoundingClientRect().bottom + 10) + "px" : "";
       var tb2 = talk && talk.children.length ? talk.getBoundingClientRect().bottom : (d.querySelector(".sd-fhead") || d).getBoundingClientRect().bottom;
       it.style.top = Math.round(tb2 + 10) + "px";
       d.style.setProperty("--tbot", Math.round(it.getBoundingClientRect().bottom + 10) + "px");
@@ -22136,7 +22397,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (!state || !state.fy || !state.fy.fight || FI.on) return;
     hideOverlay();
     if (!DF.start) DF.start = state;
-    DF.busy = false; DF.arm = 0; DF.say = null; DF.cbHide = false; DF.cap = null; DF.reacted = {};
+    DF.busy = false; DF.arm = 0; DF.say = null; DF.cbHide = false; DF.cap = null; DF.reacted = {}; DF.rz = null;
     DF.deal = true;
     paintFight(null, true);
     SFX.play("knock", Math.max(1, LD.doorLevel(state)));
@@ -22146,7 +22407,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     if (state && state.fy && state.fy.fight && state.fy.fight.done && PN.mode === "tip") pennyCloseTip();
     var seat = LD.seatedOn && LD.seatedOn(state), fgp = state.fy && state.fy.fight;
     if (seat && fgp && !(fgp.rp > 0)) DF.lastCard = null;
-    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing };
+    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing, rz: DF.rz };
     showDoor(seat ? LD.renderSeatedFight(state, fui) : LD.renderFight(state, fui), "df-mode");
     var root = doorEl();
     if (!seat) { adoptScene(DF.settle); placeBubble(); }
@@ -22167,6 +22428,9 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var c = $("df-close"); if (c) { c.addEventListener("click", function () { tick(); closeFight(); }); try { c.focus({ preventScroll: true }); } catch (x) {} }
     var hp = $("df-help"); if (hp) hp.addEventListener("click", function () { tick(); showFy(LD.fightHelpHtml(state), '<button class="btn btn-coral" id="fy-ex-back">Back to the door</button>', function () { $("fy-ex-back").addEventListener("click", function () { tick(); hideOverlay(); }); }, true); });
     var dk = $("df-deck"); if (dk) dk.addEventListener("click", function () { tick(); openDeck(); });
+    /* MG-14 P4: rule-tag badges open a one-line sheet; Got it / the scrim closes it. */
+    Array.prototype.forEach.call(root.querySelectorAll("[data-rz]"), function (b) { b.addEventListener("click", function () { tick(); var i = +b.getAttribute("data-rz"); DF.rz = DF.rz === i ? null : i; paintFight(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-rz-x]"), function (b) { b.addEventListener("click", function () { tick(); DF.rz = null; paintFight(); }); });
     var caps = root.querySelector(".sd-caps"); if (caps) caps.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest(".sd-cap"); if (c) { tick(); c.classList.toggle("open"); } });
   }
   function playCard(u) {
@@ -22177,6 +22441,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       var bn = document.querySelector('.df-hand [data-u="' + u + '"]'); if (bn) { bn.classList.remove("shake"); void bn.offsetWidth; bn.classList.add("shake"); }
       return;
     }
+    DF.rz = null;
     var prev = state, fg0 = state.fy.fight, s0 = fg0.scrut, b0 = fg0.block;
     var cardEl = document.querySelector('.df-hand [data-u="' + u + '"]');
     var cardRect = cardEl ? cardEl.getBoundingClientRect() : null, cardHtml = cardEl ? cardEl.outerHTML : "";

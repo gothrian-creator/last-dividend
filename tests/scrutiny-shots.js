@@ -67,7 +67,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await shot(vp, "01-gate-board-scrutiny");
     /* Card File: deck power meter, then an upgrade it can't afford */
     await must(vp, "#btn-deck"); await page.waitForSelector("#screen-cardfile.on .cfb-book"); await ready();
-    await page.evaluate(() => { const b = document.querySelector(".cf-bs"); if (b) b.scrollIntoView({ block: "center" }); });
+    if (vw <= 500 && await page.$(".cfb.dr-closed")) { await must(vp, "#btn-cf-drawer"); await sleep(200); }
+    await page.evaluate(() => { const b = document.querySelector(".cf-bs"); if (b) b.scrollIntoView({ block: "nearest" }); document.documentElement.scrollTop = document.body.scrollTop = 0; const sc = document.getElementById("screen-cardfile"); if (sc) sc.scrollTop = 0; });
     const mt = await page.evaluate(() => (document.querySelector(".cf-bs") || {}).textContent || "");
     if (!/Deck power 22/.test(mt) || !/▲3/.test(mt)) errors.push(vp + " meter text " + mt.slice(0, 80));
     await shot(vp, "02-cardfile-deck-power"); await audit(vp, "cardfile", "#screen-cardfile", ".cfb-top, .cfb-drawer, .cf-bs");

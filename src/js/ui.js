@@ -465,14 +465,17 @@
   }
 
   /* ---------- The Card File book (MG-14) ---------- */
-  var cfUi = { exec: null, sel: null, selSlot: null, swap: null, up: null, notice: "", from: "exec", pg: 0, q: "", cost: null, own: "all", drawer: "open", turn: null, flash: null };
+  var cfUi = { exec: null, sel: null, selSlot: null, swap: null, up: null, notice: "", from: "exec", pg: 0, q: "", cost: null, own: "all", drawer: "open", turn: null, flash: null, perPage: 8, qOpen: false };
+  function cfPhone() { return typeof window !== "undefined" && window.innerWidth <= 500; }
   function goCardFile(from, execId) {
-    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = ""; cfUi.pg = 0; cfUi.turn = null; cfUi.flash = null;
+    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = ""; cfUi.pg = 0; cfUi.turn = null; cfUi.flash = null; cfUi.qOpen = false;
+    cfUi.perPage = cfPhone() ? 4 : 8; cfUi.drawer = cfPhone() ? "closed" : "open";
     show("cardfile");
     renderCardFile();
   }
   function renderCardFile(keep) {
     var root = $("screen-cardfile"); if (!root) return;
+    cfUi.perPage = cfPhone() ? 4 : 8;
     var bars = root.querySelector(".cfb-bars"), bst = keep && bars ? bars.scrollTop : 0, tl = root.querySelector(".cfb-tools"), tsl = keep && tl ? tl.scrollLeft : 0;
     var qf = document.activeElement && document.activeElement.id === "cf-q", qpos = qf ? document.activeElement.selectionStart : 0;
     root.innerHTML = LD.renderCardFile({ meta: loadMeta(), ui: cfUi });
@@ -499,8 +502,10 @@
     on("[data-cf-tab]", function (b) { var t = LD.cfBook(loadMeta(), cfUi.exec, cfUi).tabs[b.getAttribute("data-cf-tab")]; if (t != null) turnTo(t); });
     on("[data-cf-cost]", function (b) { var k = b.getAttribute("data-cf-cost"); cfUi.cost = String(cfUi.cost) === k ? null : k; cfUi.pg = 0; renderCardFile(true); });
     on("#btn-cf-own", function () { var O = ["all", "owned", "buy"]; cfUi.own = O[(O.indexOf(cfUi.own || "all") + 1) % O.length]; cfUi.pg = 0; renderCardFile(true); });
-    on("#btn-cf-clear", function () { cfUi.q = ""; cfUi.cost = null; cfUi.own = "all"; cfUi.pg = 0; renderCardFile(true); });
-    if (qi) qi.addEventListener("input", function () { cfUi.q = qi.value; cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-clear", function () { cfUi.q = ""; cfUi.cost = null; cfUi.own = "all"; cfUi.qOpen = false; cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-q", function () { cfUi.qOpen = true; renderCardFile(true); var q = $("cf-q"); if (q) q.focus(); });
+    on("#btn-cf-qhide", function () { cfUi.qOpen = false; renderCardFile(true); });
+    if (qi) qi.addEventListener("input", function () { cfUi.q = qi.value; cfUi.pg = 0; cfUi.qOpen = true; renderCardFile(true); });
     /* tap a card in the book: add it (the editor's own swap rules); a card you don't own yet opens its Buy sheet */
     on("[data-cf-pick]", function (b) {
       var id = b.getAttribute("data-cf-pick"), m = loadMeta();

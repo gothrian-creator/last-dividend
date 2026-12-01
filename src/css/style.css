@@ -6652,9 +6652,9 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   .cfb-head h2 { flex: 0 0 calc(50% - 20px); text-align: center; }
   .cfb-head h2::after { display: none; }
   .cfb-tools { flex: 0 0 calc(50% - 20px); flex-wrap: nowrap; border: 0; }
-  .cfb-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 56px; }
+  .cfb-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 28px; }
   .cfb-spread.turn-next { transform-origin: 50% 50%; } .cfb-spread.turn-prev { transform-origin: 50% 50%; }
-  .cfb-leaf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px 10px; min-height: 0; }
+  .cfb-leaf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 8px; min-height: 0; }
   .cfb-leaf.solo { display: flex; }
   .cfb.dr-open .cfb-drawer { max-height: 30%; }
   .cfb-dbody { grid-template-columns: minmax(0, 1fr) 300px; }
@@ -6670,3 +6670,74 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .cfb-note:not(.swap) { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: calc(100% + 6px); margin: 0; background: rgba(28, 16, 9, 0.94); border: 1.5px solid #8f6a2a; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); pointer-events: none; text-align: center; animation: cfbNote 3.2s ease forwards; }
 @keyframes cfbNote { 0% { opacity: 0; transform: translateY(6px); } 8%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cfb-note:not(.swap) { animation: none; } }
+
+.cfb-qbtn, .cfb-qhide { display: none; }
+.cfb-own .sh { display: none; }
+.cfb-dbs-sm { display: none; }
+
+/* ===================== Card File book, phones (≤500px) =====================
+   2×2 cards a page, ~140–160px wide at 360; filters on one row; drawer starts as a slim
+   bar and opens as a bottom sheet over the book; tabs stay narrow so they don't steal card width. */
+@media (max-width: 500px) {
+  .cfb-top { gap: 4px; padding: calc(env(safe-area-inset-top, 0px) + 4px) 6px 2px; }
+  .cfb-back { padding: 0; width: 44px; }
+  .cfb-top .cf-bal { padding: 0 8px; min-height: 36px; font-size: 13px; }
+  /* portraits scroll in one row; hide the selected name so six execs almost fit; fade hints overflow */
+  .cfb-execs { gap: 3px; mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 10px), transparent); }
+  .cfb-ex { min-width: 44px; width: 44px; height: 44px; border-radius: 22px; }
+  .cfb-ex img { width: 40px; height: 40px; }
+  .cfb-ex.on { padding-right: 0; width: 44px; }
+  .cfb-ex b { display: none; }
+  .cfb-ex .cf-dot { left: 30px; top: 2px; }
+  /* give the page to the cards: slimmer tabs, tighter desk padding */
+  .cfb-desk { padding: 4px 38px 8px 6px; }
+  .cfb-book { padding: 6px 6px 8px 8px; }
+  .cfb-paper { padding: 4px 6px 0 8px; }
+  .cfb-tabs { right: -36px; width: 44px; top: 26px; bottom: 18px; gap: 3px; }
+  .cfb-tab { width: 44px; min-width: 44px; min-height: 44px; flex: 0 1 52px; padding: 0; border-radius: 0 8px 8px 0; }
+  .cfb-tab span { font-size: 9.5px; letter-spacing: 0.03em; }
+  .cfb-tab.tab-exec { flex-basis: 62px; gap: 2px; }
+  .cfb-tab.tab-exec img { width: 22px; height: 22px; }
+  .cfb-tab.on { transform: translateX(3px); }
+  .cfb-head { gap: 2px; }
+  .cfb-head h2 { font-size: 15px; letter-spacing: 0.06em; }
+  .cfb-head h2::after { display: none; }
+  /* one row of filters: search icon, cost pills, All/Own/Buy. Opening search swaps in the field. */
+  .cfb-tools { flex-wrap: nowrap; justify-content: flex-start; gap: 0 2px; padding-bottom: 2px; overflow: hidden; }
+  .cfb-q { display: none; flex: 1 1 auto; min-width: 0; max-width: none; }
+  .cfb-q input { height: 44px; padding: 0 36px 0 12px; font-size: 16px; }
+  .cfb-qbtn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid #a88b5c; border-radius: 22px; background: #fbf5e6; color: #4a3318; font: 400 18px/1 var(--font-sans); }
+  .cfb-qhide { display: none; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid #a88b5c; border-radius: 22px; background: #fbf5e6; color: #4a3318; font: 400 22px/1 var(--font-sans); }
+  .cfb-tools.q-open .cfb-q { display: block; }
+  .cfb-tools.q-open .cfb-qbtn, .cfb-tools.q-open .cfb-pills, .cfb-tools.q-open .cfb-own { display: none; }
+  .cfb-tools.q-open .cfb-qhide { display: grid; }
+  .cfb-pills { gap: 0; }
+  .cfb-own { padding: 0 10px; min-width: 44px; }
+  .cfb-own .lg { display: none; }
+  .cfb-own .sh { display: inline; }
+  /* 2×2 page */
+  .cfb-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  .cfb-cell > .dc .dc-txt { -webkit-line-clamp: 3; display: -webkit-box; }
+  .cfb-cell > .dc .dc-type { display: block; }
+  @container (max-width: 96px) { .cfb-cell > .dc .dc-txt { display: -webkit-box; } .cfb-cell > .dc .dc-type { display: block; } }
+  /* arrows already sit by the page number from the 599px rule */
+  /* slim collapsed bar; expanded, a bottom sheet over the book (max 60%) */
+  .cfb-drawer { margin: 0 6px calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  .cfb.dr-open .cfb-drawer { position: absolute; left: 6px; right: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); max-height: 60%; margin: 0; z-index: 20; border-radius: 14px 14px 10px 10px; box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55); }
+  .cfb-dbs { display: none; }
+  .cfb-dbs-sm { display: inline; flex: none; margin-left: 6px; font: 800 12px/1 var(--font-sans); color: #f3d88e; letter-spacing: 0; text-transform: none; }
+  .cfb-dt { font-size: 13px; letter-spacing: 0.04em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cfb.dr-closed .cfb-who { display: none; }
+  .cfb.dr-open .cfb-drawer { overflow: hidden; }
+  .cfb.dr-open .cfb-dbody { min-height: 0; overflow: hidden; }
+  .cfb-dbody { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .cfb-bars { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .cfb-dside { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; align-items: stretch; gap: 4px 8px; }
+  .cfb-dside .cfb-curve { grid-column: 1; grid-row: 1; min-width: 0; }
+  .cfb-dside .cf-bs { grid-column: 2; grid-row: 1; min-width: 0; padding: 4px 6px; border-top: 0; padding-top: 4px; }
+  .cfb-dside .cf-bs-k { font-size: 11px; }
+  .cfb-dside .cf-bs-bar { margin-bottom: 10px; }
+  .cfb-dside .cfb-rar { grid-column: 1 / -1; grid-row: 2; }
+  .cfb-dside .cfb-dacts { grid-column: 1 / -1; grid-row: 3; }
+  .cfb-note:not(.swap) { left: 8px; right: 8px; }
+}

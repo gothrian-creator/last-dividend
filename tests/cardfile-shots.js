@@ -70,12 +70,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await shot(vp, "02-gate-deck-chip");
     await must(vp, "#btn-deck"); await page.waitForSelector("#screen-cardfile.on .cfb-book"); await ready(); await sleep(300);
     const pgText = () => page.evaluate(() => (document.querySelector(".cfb-pgno") || {}).textContent || "");
+    const phone = vw <= 500, want = phone ? 4 : 8;
     const cells = await page.evaluate(() => document.querySelectorAll(".cfb-cell").length);
-    if (cells !== 8) errors.push(vp + " first page has " + cells + " cards, want 8");
+    if (cells !== want) errors.push(vp + " first page has " + cells + " cards, want " + want);
+    if (phone) {
+      const open = await page.evaluate(() => document.querySelector(".cfb.dr-open"));
+      if (open) errors.push(vp + " phone drawer should start collapsed");
+      const wrap = await page.evaluate(() => { const t = document.querySelector(".cfb-tools"); if (!t) return "no tools"; const r = t.getBoundingClientRect(), kids = [...t.children].filter((n) => getComputedStyle(n).display !== "none" && n.offsetParent !== null); const overflow = t.scrollWidth > t.clientWidth + 1 || r.bottom - r.top > 52; return overflow ? ("wrap " + Math.round(t.scrollWidth) + "x" + Math.round(r.height) + " vis " + kids.map((n) => n.className).join(",")) : ""; });
+      if (wrap) errors.push(vp + " filters not one row: " + wrap);
+    }
     if (!/Page 1 \/ \d+/.test(await pgText())) errors.push(vp + " page number " + (await pgText()));
     await shot(vp, "03-book"); await audit(vp, "book", "#screen-cardfile");
     /* index tab → the Lawyer family; Injunction is seen but not owned: greyed, padlock, Buy */
     await must(vp, '[data-cf-tab="Lawyer"]'); await sleep(450); await ready();
+    for (let k = 0; k < 8 && !(await page.$('[data-cf-pick="injunction"]')); k++) { await must(vp, ".cfb-arr.next"); await sleep(200); }
     const lk = await page.evaluate(() => { const c = document.querySelector('[data-cf-pick="injunction"]'); return c ? (c.querySelector(".cfb-lock b") || {}).textContent : null; });
     if (!lk || !/^Buy \d+/.test(lk)) errors.push(vp + " injunction not shown locked with Buy: " + lk);
     if (!(await page.$(".cfb-cell.k-unseen .cfb-cback img"))) errors.push(vp + " no unseen card backs on the Lawyer page");
@@ -104,6 +112,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await must(vp, '[data-cf-pick="externalize"]'); await sleep(250);
     deck = await page.evaluate(() => { const m = JSON.parse(localStorage.getItem("lastDividend.v1")); return (m.decks && m.decks.mara) || []; });
     if (deck.indexOf("externalize") === -1) errors.push(vp + " tap-to-add did not save " + JSON.stringify(deck));
+    if (phone) { await shot(vp, "07-tap-added-collapsed"); await must(vp, "#btn-cf-drawer"); await sleep(200); }
     if (!(await page.$('[data-cf-bar="externalize"]'))) errors.push(vp + " no Externalize bar in the drawer");
     await shot(vp, "07-tap-added"); await audit(vp, "added", "#screen-cardfile");
     /* tap its deck bar to take it out */
@@ -131,6 +140,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const fo = await page.evaluate(() => [document.querySelectorAll("[data-cf-pick]").length, (document.getElementById("btn-cf-own") || {}).textContent]);
     if (!fo[0] || !/Owned/.test(fo[1])) errors.push(vp + " filter cost 1 + owned " + JSON.stringify(fo));
     await must(vp, '[data-cf-cost="1"]'); await must(vp, "#btn-cf-own"); await must(vp, "#btn-cf-own");
+    if (phone) {
+      if (await page.$(".cfb.dr-open")) { await must(vp, "#btn-cf-drawer"); await sleep(200); }
+      await must(vp, "#btn-cf-q"); await sleep(200);
+    }
     await page.focus("#cf-q"); await page.keyboard.type("money"); await sleep(300);
     const qn = await page.evaluate(() => [...document.querySelectorAll("[data-cf-pick]")].map((b) => b.getAttribute("data-cf-pick")));
     if (!qn.length) errors.push(vp + " search found nothing");
@@ -144,7 +157,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await must(vp, "#btn-cf-back"); await page.waitForSelector("#screen-exec.on");
     const t2 = await page.evaluate(() => (document.getElementById("btn-deck") || {}).textContent || "");
     if (!/·/.test(t2)) errors.push(vp + " chip not marked edited: " + t2);
-    await must(vp, "#btn-deck"); await must(vp, "#btn-cf-reset");
+    await must(vp, "#btn-deck");
+    if (vw <= 500 && await page.$(".cfb.dr-closed")) { await must(vp, "#btn-cf-drawer"); await sleep(200); }
+    await must(vp, "#btn-cf-reset");
     deck = await page.evaluate(() => { const m = JSON.parse(localStorage.getItem("lastDividend.v1")); return m.decks && m.decks.mara; });
     if (deck) errors.push(vp + " reset left a saved deck");
     if (vp === "412x915") {

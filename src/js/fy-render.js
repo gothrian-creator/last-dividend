@@ -917,11 +917,12 @@
   function cfBook(meta, execId, ui) {
     ui = ui || {};
     var pool = LD.cfPool().filter(function (id) { return cfbMatch(meta, id, ui); }), pages = [], tabs = {};
+    var per = (ui.perPage | 0) === 4 ? 4 : 8;
     CFB_FAMS.forEach(function (f) {
       var ids = cfSort(meta, pool.filter(function (id) { return LD.cardDef(id).t === f; }), "cost");
       if (!ids.length) return;
       tabs[f] = pages.length;
-      for (var i = 0; i < ids.length; i += 8) pages.push({ fam: f, ids: ids.slice(i, i + 8), n: i / 8 + 1, of: Math.ceil(ids.length / 8) });
+      for (var i = 0; i < ids.length; i += per) pages.push({ fam: f, ids: ids.slice(i, i + per), n: i / per + 1, of: Math.ceil(ids.length / per) });
     });
     if (!pages.length) pages.push({ fam: "none", ids: [], n: 1, of: 1 });
     tabs.exec = pages.length; pages.push({ fam: "exec", ids: [], n: 1, of: 1 });
@@ -980,12 +981,15 @@
     /* the book */
     h += '<div class="cfb-desk"><div class="cfb-book"><i class="cfb-corner c1"></i><i class="cfb-corner c2"></i><i class="cfb-corner c3"></i><i class="cfb-corner c4"></i><i class="cfb-ribbon" aria-hidden="true"></i>';
     h += '<div class="cfb-paper"><div class="cfb-head"><h2>The Card File</h2>';
-    h += '<div class="cfb-tools" role="toolbar" aria-label="Search and filter"><label class="cfb-q"><span class="sr">Search cards</span><input type="search" id="cf-q" placeholder="Search" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q || "") + '"><i aria-hidden="true">⌕</i></label>';
+    var qOpen = !!(ui.qOpen || (ui.q && String(ui.q).trim()));
+    h += '<div class="cfb-tools' + (qOpen ? " q-open" : "") + '" role="toolbar" aria-label="Search and filter"><button type="button" class="cfb-qbtn" id="btn-cf-q" aria-label="Search cards" aria-expanded="' + qOpen + '">⌕</button>';
+    h += '<label class="cfb-q"><span class="sr">Search cards</span><input type="search" id="cf-q" placeholder="Search" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q || "") + '"><i aria-hidden="true">⌕</i></label>';
+    h += '<button type="button" class="cfb-qhide" id="btn-cf-qhide" aria-label="Close search">×</button>';
     h += '<span class="cfb-pills" role="group" aria-label="Cost">';
     ["0", "1", "2", "3"].forEach(function (k) { var on = String(ui.cost) === k && ui.cost !== "" && ui.cost != null; h += '<button type="button" class="cfb-pill' + (on ? " on" : "") + '" data-cf-cost="' + k + '" aria-pressed="' + on + '" aria-label="Cost ' + k + (k === "3" ? " or more" : "") + '"><em><b>' + (k === "3" ? "3+" : k) + "</b></em></button>"; });
     h += "</span>";
     var own = ui.own || "all", ownL = CFB_OWN.filter(function (o) { return o[0] === own; })[0] || CFB_OWN[0];
-    h += '<button type="button" class="cfb-own' + (own !== "all" ? " on" : "") + '" id="btn-cf-own" aria-label="Show: ' + ownL[1] + ', tap to change">' + esc(ownL[1]) + " ▾</button></div></div>";
+    h += '<button type="button" class="cfb-own' + (own !== "all" ? " on" : "") + '" id="btn-cf-own" aria-label="Show: ' + ownL[1] + ', tap to change"><span class="lg">' + esc(ownL[1]) + ' ▾</span><span class="sh">' + esc(ownL[1] === "To buy" ? "Buy" : ownL[1] === "Owned" ? "Own" : "All") + "</span></button></div></div>";
     h += '<div class="cfb-pages" id="cfb-pages"><button type="button" class="cfb-arr prev" data-cf-pg="' + (pg - 1) + '" aria-label="Previous page"' + (pg <= 0 ? " disabled" : "") + '>‹</button>';
     h += '<div class="cfb-spread fam-' + page.fam.toLowerCase() + (ui.turn ? " turn-" + ui.turn : "") + '" data-pg="' + pg + '">';
     if (page.fam === "exec") h += '<div class="cfb-leaf solo">' + cfbExecPage(meta, execId) + "</div>";
@@ -1010,8 +1014,8 @@
     cfSort(meta, slots.slice(), "cost").forEach(function (id) { if (seenG[id]) return; seenG[id] = 1; groups.push(id); });
     var total = slots.length + locked.length;
     h += '<section class="cfb-drawer" aria-label="' + esc(first) + "'s deck\">";
-    h += '<button type="button" class="cfb-dh" id="btn-cf-drawer" aria-expanded="' + open + '"><span class="cfb-dt">' + esc(first) + "’s deck <b>" + total + "/" + (LD.CF.SLOTS + 2) + "</b>" + (bonus ? ' <i class="cx-plus">(+1)</i>' : "") + "</span>" +
-      '<span class="cfb-dbs">' + (function () { var b = LD.deckBS ? LD.deckBS(meta, execId) : { bs: 0, pay: 0 }; return "Board Scrutiny <b>▲" + b.bs + "</b>" + (b.pay ? " · +" + b.pay + "%" : ""); })() + '</span><i class="cfb-chev" aria-hidden="true">' + (open ? "▾" : "▴") + "</i></button>";
+    h += '<button type="button" class="cfb-dh" id="btn-cf-drawer" aria-expanded="' + open + '"><span class="cfb-dt"><span class="cfb-who">' + esc(first) + "’s </span>deck <b>" + total + "/" + (LD.CF.SLOTS + 2) + "</b>" + (bonus ? ' <i class="cx-plus">(+1)</i>' : "") + "</span>" +
+      (function () { var b = LD.deckBS ? LD.deckBS(meta, execId) : { bs: 0, pay: 0 }; return '<span class="cfb-dbs">Board Scrutiny <b>▲' + b.bs + "</b>" + (b.pay ? " · +" + b.pay + "%" : "") + '</span><span class="cfb-dbs-sm">BS <b>▲' + b.bs + "</b></span>"; })() + '<i class="cfb-chev" aria-hidden="true">' + (open ? "▾" : "▴") + "</i></button>";
     if (ui.swap) h += '<p class="cfb-note swap" role="status">Tap a deck card to swap out for <b>' + esc(LD.cardDef(ui.swap).name) + '</b> <button type="button" class="cfb-swapx" data-cf-close="1">Cancel</button></p>';
     else if (ui.notice && !ui.sel && !ui.up) h += '<p class="cfb-note" role="status">' + esc(ui.notice) + "</p>";
     if (open) {

@@ -464,36 +464,59 @@
     });
   }
 
-  /* ---------- The Card File screen (MG-14 phase 1) ---------- */
-  var cfUi = { exec: null, sort: "cost", filt: "all", sel: null, selSlot: null, swap: null, up: null, notice: "", from: "exec" };
+  /* ---------- The Card File book (MG-14) ---------- */
+  var cfUi = { exec: null, sel: null, selSlot: null, swap: null, up: null, notice: "", from: "exec", pg: 0, q: "", cost: null, own: "all", drawer: "open", turn: null, flash: null };
   function goCardFile(from, execId) {
-    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = "";
+    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = ""; cfUi.pg = 0; cfUi.turn = null; cfUi.flash = null;
     show("cardfile");
     renderCardFile();
   }
   function renderCardFile(keep) {
     var root = $("screen-cardfile"); if (!root) return;
-    var grid = root.querySelector(".cf-coll"), st = keep && grid ? grid.scrollTop : 0, ch = root.querySelector(".cf-chips"), sl = keep && ch ? ch.scrollLeft : 0;
-    var pg = root.querySelector(".cf-inner"), pst = keep && pg ? pg.scrollTop : 0;
+    var bars = root.querySelector(".cfb-bars"), bst = keep && bars ? bars.scrollTop : 0, tl = root.querySelector(".cfb-tools"), tsl = keep && tl ? tl.scrollLeft : 0;
+    var qf = document.activeElement && document.activeElement.id === "cf-q", qpos = qf ? document.activeElement.selectionStart : 0;
     root.innerHTML = LD.renderCardFile({ meta: loadMeta(), ui: cfUi });
-    if (keep) { var g2 = root.querySelector(".cf-coll"); if (g2) g2.scrollTop = st; var c2 = root.querySelector(".cf-chips"); if (c2) c2.scrollLeft = sl; var p2 = root.querySelector(".cf-inner"); if (p2) p2.scrollTop = pst; }
-    function on(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), function (b) { b.addEventListener("click", function (ev) { ev.stopPropagation(); tick(); fn(b); }); }); }
+    cfUi.turn = null; cfUi.flash = null;
+    if (keep) { var b2 = root.querySelector(".cfb-bars"); if (b2) b2.scrollTop = bst; var t2 = root.querySelector(".cfb-tools"); if (t2) t2.scrollLeft = tsl; }
+    var qi = $("cf-q");
+    if (qf && qi) { qi.focus(); try { qi.setSelectionRange(qpos, qpos); } catch (e) {} }
+    var lpDone = 0; /* a long-press or a swipe swallows the click that follows */
+    function on(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), function (b) { b.addEventListener("click", function (ev) { ev.stopPropagation(); if (Date.now() - lpDone < 450) return; tick(); fn(b); }); }); }
     function edit(op) {
       var res = LD.editDeck(loadMeta(), cfUi.exec, op);
-      if (!res.ok) { if (res.needSlot) { cfUi.swap = op.id; cfUi.sel = null; cfUi.notice = ""; } else cfUi.notice = res.error; renderCardFile(true); return false; }
+      if (!res.ok) { if (res.needSlot) { cfUi.swap = op.id; cfUi.sel = null; cfUi.notice = ""; cfUi.drawer = "open"; } else cfUi.notice = res.error; renderCardFile(true); return false; }
       saveMeta(res.meta); return true;
     }
-    on("#btn-cf-back", function () { if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); } else goExec(); });
+    function bookN() { return LD.cfBook(loadMeta(), cfUi.exec, cfUi).pages.length; }
+    function turnTo(p) { var n = bookN(); p = Math.max(0, Math.min(n - 1, p)); if (p === (cfUi.pg | 0)) return; cfUi.turn = p > (cfUi.pg | 0) ? "next" : "prev"; cfUi.pg = p; renderCardFile(true); }
+    function openSheet(id) { cfUi.sel = id; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); }
+    var back = function () { if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); } else goExec(); };
+    on("#btn-cf-back", back); on("#btn-cf-done", back);
     on("#btn-cf-reset", function () { edit({ kind: "reset" }); cfUi.sel = null; cfUi.swap = null; cfUi.notice = "Back to the starter deck."; renderCardFile(true); });
-    on("[data-cf-exec]", function (b) { cfUi.exec = b.getAttribute("data-cf-exec"); cfUi.sel = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
-    on("#btn-cf-sort", function () { var S = ["cost", "type", "rarity", "name", "pressure", "grade"]; cfUi.sort = S[(S.indexOf(cfUi.sort) + 1) % S.length]; renderCardFile(true); });
-    on("[data-cf-filt]", function (b) { cfUi.filt = b.getAttribute("data-cf-filt"); renderCardFile(true); });
-    on("[data-cf]", function (b) { cfUi.sel = b.getAttribute("data-cf"); cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-exec]", function (b) { cfUi.exec = b.getAttribute("data-cf-exec"); cfUi.sel = null; cfUi.swap = null; cfUi.notice = ""; var n = bookN(); if (cfUi.pg >= n) cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-drawer", function () { cfUi.drawer = cfUi.drawer === "closed" ? "open" : "closed"; renderCardFile(true); });
+    on("[data-cf-pg]", function (b) { turnTo(+b.getAttribute("data-cf-pg")); });
+    on("[data-cf-tab]", function (b) { var t = LD.cfBook(loadMeta(), cfUi.exec, cfUi).tabs[b.getAttribute("data-cf-tab")]; if (t != null) turnTo(t); });
+    on("[data-cf-cost]", function (b) { var k = b.getAttribute("data-cf-cost"); cfUi.cost = String(cfUi.cost) === k ? null : k; cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-own", function () { var O = ["all", "owned", "buy"]; cfUi.own = O[(O.indexOf(cfUi.own || "all") + 1) % O.length]; cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-clear", function () { cfUi.q = ""; cfUi.cost = null; cfUi.own = "all"; cfUi.pg = 0; renderCardFile(true); });
+    if (qi) qi.addEventListener("input", function () { cfUi.q = qi.value; cfUi.pg = 0; renderCardFile(true); });
+    /* tap a card in the book: add it (the editor's own swap rules); a card you don't own yet opens its Buy sheet */
+    on("[data-cf-pick]", function (b) {
+      var id = b.getAttribute("data-cf-pick"), m = loadMeta();
+      if (!LD.cfOwned(m, id)) { openSheet(id); return; }
+      if (cfUi.swap) cfUi.swap = null;
+      if (edit({ kind: "add", id: id })) { cfUi.notice = LD.cardDef(id).name + " is in the deck."; cfUi.flash = id; renderCardFile(true); }
+    });
+    on("[data-cf-unseen]", function () { cfUi.notice = "Not found yet: pick it from a reward in a run to file it."; renderCardFile(true); });
+    on("[data-cf-info]", function (b) { openSheet(b.getAttribute("data-cf-info")); });
     on("[data-cf-lock]", function (b) { cfUi.sel = b.getAttribute("data-cf-lock"); cfUi.selSlot = -1; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
-    on("[data-cf-slot]", function (b) {
-      var ix = +b.getAttribute("data-cf-slot");
-      if (cfUi.swap) { var id = cfUi.swap; cfUi.swap = null; if (edit({ kind: "add", id: id, slot: ix })) { cfUi.sel = null; cfUi.notice = LD.cardDef(id).name + " is in the deck."; } renderCardFile(true); return; }
-      cfUi.sel = LD.deckFor(loadMeta(), cfUi.exec)[ix]; cfUi.selSlot = ix; cfUi.notice = ""; renderCardFile(true);
+    /* tap a deck bar: take one copy out, or (while swapping) put the waiting card in its place */
+    on("[data-cf-bar]", function (b) {
+      var id = b.getAttribute("data-cf-bar"), ix = +b.getAttribute("data-cf-slot");
+      if (cfUi.swap) { var nid = cfUi.swap; cfUi.swap = null; if (edit({ kind: "add", id: nid, slot: ix })) { cfUi.notice = LD.cardDef(nid).name + " is in, " + LD.cardDef(id).name + " is out."; cfUi.flash = nid; } renderCardFile(true); return; }
+      if (LD.cardDef(id).r === "S") { cfUi.notice = "Starters fill the free slots. Tap a card in the book to replace one."; renderCardFile(true); return; }
+      if (edit({ kind: "remove", slot: ix })) { cfUi.notice = LD.cardDef(id).name + " is out. A starter took the slot."; } renderCardFile(true);
     });
     on("[data-cf-close]", function () { cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = ""; renderCardFile(true); });
     on("[data-cf-add]", function (b) { var id = b.getAttribute("data-cf-add"); if (edit({ kind: "add", id: id })) { cfUi.notice = LD.cardDef(id).name + " is in the deck."; } renderCardFile(true); });
@@ -516,6 +539,25 @@
       if (!res.ok) { cfUi.notice = res.error; renderCardFile(true); return; }
       saveMeta(res.meta); SFX.play && SFX.play("stamp"); cfUi.notice = "Filed: " + res.card.name + " (◈" + res.price + ")."; renderCardFile(true);
     });
+    /* swipe the pages left / right; long-press a card for the big view */
+    var pgs = $("cfb-pages");
+    if (pgs) {
+      var sx = 0, sy = 0, st = 0, lpT = null, lpId = null, moved = false;
+      pgs.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        sx = ev.clientX; sy = ev.clientY; st = Date.now(); moved = false;
+        var c = ev.target.closest && ev.target.closest("[data-cf-lp]"); lpId = c ? c.getAttribute("data-cf-lp") : null;
+        clearTimeout(lpT); if (lpId) lpT = setTimeout(function () { lpT = null; if (moved) return; lpDone = Date.now(); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} openSheet(lpId); }, 480);
+      });
+      pgs.addEventListener("pointermove", function (ev) { if (Math.abs(ev.clientX - sx) > 10 || Math.abs(ev.clientY - sy) > 10) { moved = true; clearTimeout(lpT); } });
+      pgs.addEventListener("pointercancel", function () { clearTimeout(lpT); });
+      pgs.addEventListener("pointerup", function (ev) {
+        clearTimeout(lpT);
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4 && Date.now() - st < 900) { lpDone = Date.now(); tick(); turnTo((cfUi.pg | 0) + (dx < 0 ? 1 : -1)); }
+      });
+      pgs.addEventListener("contextmenu", function (ev) { if (ev.target.closest && ev.target.closest("[data-cf-lp]")) ev.preventDefault(); });
+    }
   }
 
   function applyCosmetics() {

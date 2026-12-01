@@ -66,12 +66,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (!bsT || !/Board Scrutiny ▲3 · \+18% Dividends/.test(bsT.t)) errors.push(vp + " gate BS line " + JSON.stringify(bsT)); else if (!bsT.vis || bsT.r > vw + 1) errors.push(vp + " gate BS line off screen");
     await shot(vp, "01-gate-board-scrutiny");
     /* Card File: deck power meter, then an upgrade it can't afford */
-    await must(vp, "#btn-deck"); await page.waitForSelector("#screen-cardfile.on .cf-grid"); await ready();
+    await must(vp, "#btn-deck"); await page.waitForSelector("#screen-cardfile.on .cfb-book"); await ready();
     await page.evaluate(() => { const b = document.querySelector(".cf-bs"); if (b) b.scrollIntoView({ block: "center" }); });
     const mt = await page.evaluate(() => (document.querySelector(".cf-bs") || {}).textContent || "");
     if (!/Deck power 22/.test(mt) || !/▲3/.test(mt)) errors.push(vp + " meter text " + mt.slice(0, 80));
-    await shot(vp, "02-cardfile-deck-power"); await audit(vp, "cardfile", "#screen-cardfile", ".cf-head, .cf-deck, .cf-bs");
-    await must(vp, '[data-cf="externalize"]'); await must(vp, '[data-cf-up="externalize"]'); await ready();
+    await shot(vp, "02-cardfile-deck-power"); await audit(vp, "cardfile", "#screen-cardfile", ".cfb-top, .cfb-drawer, .cf-bs");
+    for (let k = 0; k < 12 && !(await page.$('[data-cf-info="externalize"]')); k++) await must(vp, ".cfb-arr.next");
+    await must(vp, '[data-cf-info="externalize"]'); await must(vp, '[data-cf-up="externalize"]'); await ready();
     const nd = await page.evaluate(() => { const s = document.querySelector(".cf-upsheet"); return s ? s.textContent : ""; });
     if (!/Need 60 ◈ more/.test(nd)) errors.push(vp + " upgrade need-more text " + nd.slice(0, 160));
     await shot(vp, "03-upgrade-need-more"); await audit(vp, "upsheet", "#screen-cardfile", ".cf-upsheet");

@@ -1077,9 +1077,30 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   } else ok(false, "mandate test setup did not meet the mandate");
   /* screens */
   const cfh = LD.renderCardFile({ meta: Object.assign({}, seenM, { owned: ["exec:julian"] }), ui: { exec: "julian", sel: "injunction" } });
-  ok((cfh.match(/data-cf-slot="/g) || []).length === 8 && (cfh.match(/data-cf-lock="/g) || []).length === 2 && /Your deck 10\/10/.test(cfh) && /data-cf-buy="injunction"/.test(cfh) && /class="dc /.test(cfh) && /cf-curve/.test(cfh) && /Rare <b>0\/1/.test(cfh) && /Uncommon <b>0\/3/.test(cfh) && /Julian · deck for next run/.test(cfh),
-    "Card File renders: 8 slots + 2 locked fixer cards on the game's .dc faces, cost curve, rarity counts, and a Buy sheet for a seen card");
-  ok(/data-cf-filt="t:Lawyer"/.test(cfh) && /id="btn-cf-sort"/.test(cfh) && /id="btn-cf-reset"[^>]*disabled/.test(cfh) && !/onmouseover|:hover/.test(cfh) && !/draggable="true"/.test(cfh), "sort + filter chips, Reset disabled on the default deck, no hover or drag");
+  ok((cfh.match(/class="cfb-cell /g) || []).length === 8 && (cfh.match(/data-cf-lock="/g) || []).length === 2 && /Julian’s deck <b>10\/10<\/b>/.test(cfh) && /data-cf-buy="injunction"/.test(cfh) && /class="dc /.test(cfh) && /cfb-curve/.test(cfh) && /Rare <b>0\/1/.test(cfh) && /Uncommon <b>0\/3/.test(cfh) && /Page 1 \/ \d+/.test(cfh) && /cfb-book/.test(cfh) && /cfb-ribbon/.test(cfh) && (cfh.match(/cfb-corner/g) || []).length === 4,
+    "Card File book renders: 8 real card faces a page, the deck drawer (2 locked fixer bars, 10/10, cost curve, rarity counts), Page n / N, ribbon and brass corners, and a Buy sheet for a seen card");
+  ok(["Shared", "Lobbyist", "Lawyer", "PR", "Fellow", "Silent", "exec"].every((t) => cfh.indexOf('data-cf-tab="' + t + '"') !== -1) && ["0", "1", "2", "3"].every((k) => cfh.indexOf('data-cf-cost="' + k + '"') !== -1) && /id="cf-q"/.test(cfh) && /id="btn-cf-own"/.test(cfh) && /id="btn-cf-reset"[^>]*disabled/.test(cfh) && /id="btn-cf-drawer"/.test(cfh) && /id="btn-cf-done"/.test(cfh) && !/onmouseover|:hover/.test(cfh) && !/draggable="true"/.test(cfh),
+    "index tabs (6 families + the exec), search, cost pills 0–3+, owned/to-buy filter, Reset disabled on the default deck, drawer toggle and Done; no hover or drag");
+  {
+    const bm = LD.migrateMeta(Object.assign({}, seenM, { owned: ["exec:julian"] })), bk = LD.cfBook(bm, "julian", {}), all = [].concat(...bk.pages.map((p) => p.ids));
+    const fams = ["Shared", "Lobbyist", "Lawyer", "PR", "Fellow", "Silent"];
+    ok(bk.pages.every((p) => p.ids.length <= 8) && all.length === LD.cfPool().length && new Set(all).size === all.length && bk.pages[bk.pages.length - 1].fam === "exec" && fams.every((f) => bk.pages[bk.tabs[f]].fam === f && bk.pages[bk.tabs[f]].n === 1) &&
+      bk.pages.every((p) => p.fam === "exec" || p.ids.every((id) => LD.cardDef(id).t === p.fam)), "book pages: ≤8 cards each, every card once, each family starts a fresh page that its tab jumps to, the exec's page last");
+    const c2 = LD.cfBook(bm, "julian", { cost: "2" }), ow = LD.cfBook(bm, "julian", { own: "owned" }), tb = LD.cfBook(bm, "julian", { own: "buy" }), qq = LD.cfBook(bm, "julian", { q: "injunc" });
+    const flat = (b) => [].concat(...b.pages.map((p) => p.ids));
+    ok(flat(c2).length && flat(c2).every((id) => (LD.cardValues(id, 0).cost | 0) === 2 && !LD.cardValues(id, 0).cash) && flat(ow).every((id) => LD.cfOwned(bm, id) > 0) && flat(tb).indexOf("injunction") !== -1 && flat(tb).every((id) => !LD.cfOwned(bm, id) || LD.cfOwned(bm, id) < LD.cfCap(id)) && J(flat(qq)) === J(["injunction"]),
+      "book filters: cost pill, owned / to buy, and search narrow the pages");
+    const lp = LD.renderCardFile({ meta: bm, ui: { exec: "julian", pg: bk.tabs.Lawyer } });
+    ok(/data-cf-pick="injunction"[^>]*>[\s\S]*?cfb-lock[\s\S]*?Buy \d+/.test(lp) && /cfb-cell k-seen/.test(lp) && /class="cfb-cell k-unseen"[\s\S]*?card-back\.webp/.test(lp) && /data-cf-info="injunction"/.test(lp) && /cfb-tab tab-lawyer on/.test(lp),
+      "a seen card is greyed with a padlock and Buy, unseen cards are card backs, each card has an ⓘ, the Lawyer tab is lit");
+    const last = LD.renderCardFile({ meta: bm, ui: { exec: "julian", pg: 999, turn: "next" } });
+    ok(/Exec cards coming/.test(last) && /Page (\d+) \/ \1/.test(last) && /cfb-spread fam-exec turn-next/.test(last) && /class="cfb-arr next"[^>]*disabled/.test(last), "the last page is the exec's 'cards coming' page; the page index clamps; the page turn animates");
+    const closed = LD.renderCardFile({ meta: bm, ui: { exec: "julian", drawer: "closed" } }), sw = LD.renderCardFile({ meta: bm, ui: { exec: "julian", swap: "oped" } });
+    ok(!/data-cf-bar=/.test(closed) && /aria-expanded="false"/.test(closed) && /id="btn-cf-done"/.test(closed) && /Tap a deck card to swap out for <b>Op-ed/.test(sw) && /cfb swapping|swapping"/.test(sw),
+      "the drawer collapses (Done stays) and the swap prompt shows while a card waits for a slot");
+    const none = LD.renderCardFile({ meta: bm, ui: { exec: "julian", q: "zzzz" } });
+    ok(/No cards match/.test(none) && /id="btn-cf-clear"/.test(none) && /Page 1 \/ 2/.test(none), "a search with no match says so and offers Clear filters");
+  }
   const lgh = LD.renderBoardroom({ meta: { dividends: 0 }, sel: "rolodex" });
   ok(/data-lt="rolodex"/.test(lgh) && /data-cardfile/.test(lgh) && !/data-lt="rolodex"[\s\S]{0,600}coming soon/.test(lgh), "Lounge: the Card File tag is live and opens the Card File");
   const sideH = LD.renderExecSide({ meta: fresh, selectedExec: "mara", rating: 0 });
@@ -1137,7 +1158,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(/Dividends/.test(uh) && /duplicate/.test(uh), "upgrade sheet shows the price in Dividends and duplicates");
   const sh = LD.renderCardFile({ meta: mg, ui: { exec: "julian", sel: "talking" } });
   ok(/class="dc[^"]* g3/.test(sh) && /dc-gr/.test(sh) && /class="dc-p gup"/.test(sh), "a ★3 card shows pips, the gold rim and its improved number");
-  ok(/cf-slot locked bonus/.test(sh) && /\+1 Lv3/.test(sh) && /cf-side/.test(sh), "Lv3+: the strip shows the bonus signature card (10 +1); the wide-screen side panel renders");
+  ok(/cfb-bar t-[a-z]+ locked bonus/.test(sh) && /\(\+1\)/.test(sh), "Lv3+: the drawer shows the bonus signature card bar and (+1)");
   ok(/id="btn-deck"[^>]*>Deck 10\/10 <b class="cx-plus">\+1<\/b>/.test(LD.renderExecSide({ meta: mg, selectedExec: "julian", rating: 0 })), "the gate chip reads Deck 10/10 +1 at Lv3");
   ok(LD.CF.power(LD.CF.DEFAULT, { talking: 3 }) > LD.CF.power(LD.CF.DEFAULT), "deck power counts Grades");
 }

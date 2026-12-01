@@ -79,6 +79,11 @@
       var md = (LD.MANDATES || []).filter(function (m) { return m.id === st.mandate; })[0];
       if (md) out.push({ kind: "mandate", name: md.text, text: "Board mandate" });
     }
+    if (applied.cards) {
+      var cfN = applied.cards.filed || [];
+      cfN.slice(0, 2).forEach(function (id) { var d = LD.cardDef(id); if (d) out.push({ kind: "card", name: d.name, text: id === applied.cards.mandate ? "Mandate Rare · in the Card File" : "Filed in the Card File" }); });
+      if (cfN.length > 2) out.push({ kind: "card", name: "+" + (cfN.length - 2) + " more", text: "Filed in the Card File" });
+    }
     try {
       var n = 0;
       LD.shopItems().forEach(function (it) {
@@ -248,7 +253,7 @@
     if (typeof PN !== "undefined" && PN.on && (name !== "desk" || PN.mode === "tip")) pennyStop();
     screen = name;
     document.body.classList.toggle("on-desk", name === "desk");
-    ["title", "tutorial", "exec", "deal", "bunker", "desk", "end", "history", "boardroom"].forEach(function (id) {
+    ["title", "tutorial", "exec", "deal", "bunker", "desk", "end", "history", "boardroom", "cardfile"].forEach(function (id) {
       var el = $("screen-" + id);
       if (!el) return;
       el.classList.toggle("on", id === name);
@@ -434,6 +439,8 @@
         renderBoardroom(true);
       });
     });
+    var cfo = root.querySelector("[data-cardfile]");
+    if (cfo) cfo.addEventListener("click", function () { tick(); goCardFile("lounge", selectedExec); });
     Array.prototype.forEach.call(root.querySelectorAll("[data-pack-toggle]"), function (b) {
       b.addEventListener("click", function () {
         tick();
@@ -454,6 +461,51 @@
       if (boardBack === "exec") goExec();
       else if (boardBack === "end" && state && state.ended) showEnd();
       else { show("title"); renderTitle(); }
+    });
+  }
+
+  /* ---------- The Card File screen (MG-14 phase 1) ---------- */
+  var cfUi = { exec: null, sort: "cost", filt: "all", sel: null, selSlot: null, swap: null, notice: "", from: "exec" };
+  function goCardFile(from, execId) {
+    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = "";
+    show("cardfile");
+    renderCardFile();
+  }
+  function renderCardFile(keep) {
+    var root = $("screen-cardfile"); if (!root) return;
+    var grid = root.querySelector(".cf-coll"), st = keep && grid ? grid.scrollTop : 0, ch = root.querySelector(".cf-chips"), sl = keep && ch ? ch.scrollLeft : 0;
+    var pg = root.querySelector(".cf-inner"), pst = keep && pg ? pg.scrollTop : 0;
+    root.innerHTML = LD.renderCardFile({ meta: loadMeta(), ui: cfUi });
+    if (keep) { var g2 = root.querySelector(".cf-coll"); if (g2) g2.scrollTop = st; var c2 = root.querySelector(".cf-chips"); if (c2) c2.scrollLeft = sl; var p2 = root.querySelector(".cf-inner"); if (p2) p2.scrollTop = pst; }
+    function on(sel, fn) { Array.prototype.forEach.call(root.querySelectorAll(sel), function (b) { b.addEventListener("click", function (ev) { ev.stopPropagation(); tick(); fn(b); }); }); }
+    function edit(op) {
+      var res = LD.editDeck(loadMeta(), cfUi.exec, op);
+      if (!res.ok) { if (res.needSlot) { cfUi.swap = op.id; cfUi.sel = null; cfUi.notice = ""; } else cfUi.notice = res.error; renderCardFile(true); return false; }
+      saveMeta(res.meta); return true;
+    }
+    on("#btn-cf-back", function () { if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); } else goExec(); });
+    on("#btn-cf-reset", function () { edit({ kind: "reset" }); cfUi.sel = null; cfUi.swap = null; cfUi.notice = "Back to the starter deck."; renderCardFile(true); });
+    on("[data-cf-exec]", function (b) { cfUi.exec = b.getAttribute("data-cf-exec"); cfUi.sel = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("#btn-cf-sort", function () { var S = ["cost", "type", "rarity", "name", "pressure"]; cfUi.sort = S[(S.indexOf(cfUi.sort) + 1) % S.length]; renderCardFile(true); });
+    on("[data-cf-filt]", function (b) { cfUi.filt = b.getAttribute("data-cf-filt"); renderCardFile(true); });
+    on("[data-cf]", function (b) { cfUi.sel = b.getAttribute("data-cf"); cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-lock]", function (b) { cfUi.sel = b.getAttribute("data-cf-lock"); cfUi.selSlot = -1; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-slot]", function (b) {
+      var ix = +b.getAttribute("data-cf-slot");
+      if (cfUi.swap) { var id = cfUi.swap; cfUi.swap = null; if (edit({ kind: "add", id: id, slot: ix })) { cfUi.sel = null; cfUi.notice = LD.cardDef(id).name + " is in the deck."; } renderCardFile(true); return; }
+      cfUi.sel = LD.deckFor(loadMeta(), cfUi.exec)[ix]; cfUi.selSlot = ix; cfUi.notice = ""; renderCardFile(true);
+    });
+    on("[data-cf-close]", function () { cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); });
+    on("[data-cf-add]", function (b) { var id = b.getAttribute("data-cf-add"); if (edit({ kind: "add", id: id })) { cfUi.notice = LD.cardDef(id).name + " is in the deck."; } renderCardFile(true); });
+    on("[data-cf-rem]", function (b) {
+      var id = b.getAttribute("data-cf-rem"), list = LD.deckFor(loadMeta(), cfUi.exec);
+      var ix = cfUi.selSlot != null && cfUi.selSlot >= 0 && list[cfUi.selSlot] === id ? cfUi.selSlot : list.lastIndexOf(id);
+      if (edit({ kind: "remove", slot: ix })) { cfUi.notice = LD.cardDef(id).name + " is out. A starter took the slot."; cfUi.selSlot = null; } renderCardFile(true);
+    });
+    on("[data-cf-buy]", function (b) {
+      var res = LD.buyCard(loadMeta(), b.getAttribute("data-cf-buy"));
+      if (!res.ok) { cfUi.notice = res.error; renderCardFile(true); return; }
+      saveMeta(res.meta); SFX.play && SFX.play("stamp"); cfUi.notice = "Filed: " + res.card.name + " (◈" + res.price + ")."; renderCardFile(true);
     });
   }
 
@@ -625,6 +677,8 @@
     var tx = $("cx-tip-x"); if (tx) tx.addEventListener("click", function () { tick(); perkFocus = null; renderExecSide(); });
     bindLoadoutChips($("cx-side"), false);
     bindExplain($("screen-exec"), null, { rating: currentRating(meta) });
+    var dk = $("btn-deck");
+    if (dk) dk.addEventListener("click", function () { tick(); goCardFile("exec", selectedExec); });
     var lo = $("btn-loadout");
     if (lo) lo.addEventListener("click", function () { tick(); openLoadoutSheet(); });
     $("btn-boardroom2").addEventListener("click", function () { tick(); openBoardroom("exec"); });
@@ -678,7 +732,7 @@
   function startRun() {
     var meta = loadMeta();
     var rating = currentRating(meta);
-    state = LD.createRun({ seed: seedDraft, executiveId: selectedExec, rating: rating, perks: meta.equipped.slice(0, LD.perkSlots(meta, rating)), packs: LD.activePacks(meta), level: LD.execLevel ? LD.execLevel(meta, selectedExec) : 1 });
+    state = LD.createRun({ seed: seedDraft, executiveId: selectedExec, rating: rating, perks: meta.equipped.slice(0, LD.perkSlots(meta, rating)), packs: LD.activePacks(meta), level: LD.execLevel ? LD.execLevel(meta, selectedExec) : 1, loadout: LD.deckFor ? LD.deckFor(meta, selectedExec) : null });
     if (state.fy) state.fy.actIntro = 1;
     lastEnd = null;
     crisisOpen = null;

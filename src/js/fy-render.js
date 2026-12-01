@@ -718,6 +718,134 @@
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';
   };
 
+  /* ---------- The Card File (MG-14 phase 1) ----------
+     Deck strip on top (2 locked fixer cards + 8 slots), cost curve and rarity counts, sort + filter chips,
+     the collection grid, and a bottom sheet with Add / Remove / Buy. Tap only: no hover, no drag. */
+  var CF_SORTS = [["cost", "Cost"], ["type", "Type"], ["rarity", "Rarity"], ["name", "Name"], ["pressure", "Pressure"]];
+  var CF_FILTERS = [["all", "All"], ["t:Shared", "Shared"], ["t:Silent", "Silent"], ["t:Lobbyist", "Lobbyist"], ["t:Lawyer", "Lawyer"], ["t:PR", "PR"], ["t:Fellow", "Fellow"],
+    ["r:C", "Common"], ["r:U", "Uncommon"], ["r:R", "Rare"], ["deck", "In deck"], ["buy", "To buy"]];
+  var CF_RANK = { S: 0, C: 1, U: 2, R: 3 }, CF_TORD = ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"];
+  function cfCost(id) { var o = LD.cardValues(id, 0); return o.cash ? 9 : o.cost | 0; }
+  function cfSigCards(execId) { var x = LD.FIXERS.filter(function (f) { return f.sig === execId; })[0] || LD.FIXERS[0]; return { fixer: x, cards: x.cards.slice(0, 2) }; }
+  LD.cfSigCards = cfSigCards;
+  function cfCurve(ids) {
+    var b = { "0": 0, "1": 0, "2": 0, "3": 0, "$": 0 }, P = 0, D = 0;
+    ids.forEach(function (id) { var o = LD.cardValues(id, 0); if (!o) return; if (o.cash) b.$++; else b[String(Math.min(3, o.cost | 0))]++; P += o.p || 0; D += o.d || 0; });
+    return { b: b, p: P, d: D };
+  }
+  function cfSummary(slots, locked) {
+    var c = cfCurve(locked.concat(slots)), mx = 1, rar = { U: 0, R: 0 };
+    Object.keys(c.b).forEach(function (k) { mx = Math.max(mx, c.b[k]); });
+    slots.forEach(function (id) { var d = LD.cardDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
+    var h = '<div class="cf-sum"><div class="cf-curve" role="img" aria-label="Cost curve: ' + ["0", "1", "2", "3"].map(function (k) { return c.b[k] + " at " + k + (k === "3" ? "+" : "") + "◆"; }).join(", ") + ", " + c.b.$ + ' cost cash"><small>Cost</small>';
+    ["0", "1", "2", "3", "$"].forEach(function (k) { h += '<span class="cf-bar"><b>' + c.b[k] + '</b><span class="cf-tr"><i style="height:' + Math.round(c.b[k] * 100 / mx) + '%"></i></span><em>' + (k === "$" ? "$" : k === "3" ? "3+" : k + "◆") + "</em></span>"; });
+    h += "</div>";
+    h += '<div class="cf-tot"><span class="cf-p">Pressure <b>' + c.p + '</b></span><span class="cf-d">Deniability <b>' + c.d + "</b></span></div>";
+    h += '<div class="cf-rar"><span class="cf-r' + (rar.R >= LD.CF.RARITY_CAP.R ? " full" : "") + '">Rare <b>' + rar.R + "/" + LD.CF.RARITY_CAP.R + '</b></span><span class="cf-u' + (rar.U >= LD.CF.RARITY_CAP.U ? " full" : "") + '">Uncommon <b>' + rar.U + "/" + LD.CF.RARITY_CAP.U + "</b></span></div></div>";
+    return h;
+  }
+  function cfMatches(meta, id, filt, inDeck) {
+    var d = LD.cardDef(id);
+    if (!filt || filt === "all") return true;
+    if (filt === "deck") return inDeck[id] > 0;
+    if (filt === "buy") return LD.cfSeen(meta, id) && LD.cfOwned(meta, id) < LD.cfCap(id) && LD.cardPrice(id) > 0;
+    if (filt.indexOf("t:") === 0) return d.t === filt.slice(2);
+    if (filt.indexOf("r:") === 0) return d.r === filt.slice(2) || (filt === "r:C" && d.r === "S");
+    return true;
+  }
+  function cfSort(ids, sort) {
+    var name = function (id) { return LD.cardDef(id).name; };
+    return ids.slice().sort(function (a, b) {
+      var A = LD.cardDef(a), B = LD.cardDef(b), k = 0;
+      if (sort === "type") k = CF_TORD.indexOf(A.t) - CF_TORD.indexOf(B.t);
+      else if (sort === "rarity") k = (CF_RANK[A.r] | 0) - (CF_RANK[B.r] | 0);
+      else if (sort === "pressure") { var pa = LD.cardPressure(a) || "zz", pb = LD.cardPressure(b) || "zz"; k = pa < pb ? -1 : pa > pb ? 1 : 0; }
+      else if (sort === "cost") k = cfCost(a) - cfCost(b);
+      return k || name(a).localeCompare(name(b));
+    });
+  }
+  function cfSheet(meta, ui, execId, slots, locked) {
+    var id = ui.sel; if (!id || !LD.cardDef(id)) return "";
+    var d = LD.cardDef(id), isLocked = ui.selSlot != null && ui.selSlot < 0;
+    var own = LD.cfOwned(meta, id), cap = LD.cfCap(id), used = slots.filter(function (x) { return x === id; }).length, price = LD.cardPrice(id), seen = LD.cfSeen(meta, id);
+    var h = '<div class="cf-scrim" data-cf-close="1" aria-hidden="true"></div><section class="cf-sheet" role="dialog" aria-label="' + esc(d.name) + '">';
+    h += '<button type="button" class="cf-x" data-cf-close="1" aria-label="Close">×</button>';
+    h += '<div class="cf-sh-card">' + cardFace(id, 0, { tag: "div" }) + "</div><div class=\"cf-sh-body\">";
+    h += '<b class="cf-sh-name">' + esc(d.name) + "</b><span class=\"cf-sh-type\">" + esc((LD.PRESSURE_LABEL[LD.cardPressure(id)] ? LD.PRESSURE_LABEL[LD.cardPressure(id)] + " · " : "") + d.t + " · " + (RAR_NAME[d.r] || "")) + "</span>";
+    h += '<p class="cf-sh-txt">' + esc(LD.cardText(id, 0)) + "</p>";
+    var why = "";
+    if (isLocked) {
+      var sg = cfSigCards(execId);
+      h += '<p class="cf-sh-own">🔒 Comes with ' + esc(sg.fixer.name) + ", " + esc(LD.execById(execId).name.replace(/^Dr\.\s*/, "").split(" ")[0]) + "'s signature fixer. Always in the deck.</p>";
+    } else {
+      h += '<p class="cf-sh-own"><b>' + used + "/" + own + "</b> in deck · you own " + own + " · max " + cap + " per deck</p>";
+      var acts = "";
+      var canAdd = own > used && used < cap;
+      if (!LD.cfEligible(id)) why = "This card only turns up during a run.";
+      else if (!own && !seen) why = "Not filed yet: pick it from a reward in a run, then buy more copies here.";
+      if (LD.cfEligible(id) && (own || seen)) {
+        var tryAdd = canAdd ? LD.editDeck(meta, execId, { kind: "add", id: id }) : null;
+        var addWhy = !canAdd ? (own ? "All your copies are in the deck." : "") : (!tryAdd.ok && !tryAdd.needSlot ? tryAdd.error : "");
+        acts += '<button type="button" class="cf-btn add" data-cf-add="' + id + '"' + (canAdd && !addWhy ? "" : " disabled") + "><b>+ Add to deck</b>" + (tryAdd && tryAdd.needSlot ? "<small>then tap a card to swap</small>" : "") + "</button>";
+        acts += '<button type="button" class="cf-btn rem" data-cf-rem="' + id + '"' + (used && d.r !== "S" ? "" : " disabled") + "><b>− Remove</b>" + (used ? "<small>" + (d.r === "S" ? "starters fill free slots" : "a starter takes the slot") + "</small>" : "") + "</button>";
+        if (own < cap && price) acts += '<button type="button" class="cf-btn buy" data-cf-buy="' + id + '"' + (meta.dividends >= price ? "" : " disabled") + "><b>Buy ◈" + price + "</b><small>" + (meta.dividends >= price ? "copy " + (own + 1) + " of " + cap : "you have ◈" + meta.dividends) + "</small></button>";
+        if (addWhy && !why) why = addWhy;
+        h += '<div class="cf-acts">' + acts + "</div>";
+      }
+    }
+    if (ui.notice) h += '<p class="cf-why" role="status">' + esc(ui.notice) + "</p>";
+    else if (why) h += '<p class="cf-why">' + esc(why) + "</p>";
+    return h + "</div></section>";
+  }
+  LD.renderCardFile = function (opts) {
+    opts = opts || {};
+    var meta = LD.migrateMeta(opts.meta || {}), ui = opts.ui || {};
+    var execId = LD.execById(ui.exec) ? ui.exec : "mara", ex = LD.execById(execId);
+    var slots = LD.deckFor(meta, execId), sig = cfSigCards(execId), locked = sig.cards;
+    var inDeck = {}; slots.forEach(function (id) { inDeck[id] = (inDeck[id] | 0) + 1; });
+    var first = ex.name.replace(/^Dr\.\s*/, "").split(" ")[0];
+    var h = '<div class="page cardfile"><div class="cf-inner">';
+    h += '<header class="cf-head"><button type="button" class="cf-back" id="btn-cf-back" aria-label="Back">◂ <span>' + esc(ui.from === "lounge" ? "Lounge" : "Gate") + "</span></button>" +
+      '<div class="cf-title"><h2>The Card File</h2><small>' + esc(first) + " · deck for next run</small></div>" +
+      '<span class="cf-bal" aria-label="' + meta.dividends + ' Dividends">' + (LD.tok ? LD.tok("div") : "◈") + "<b>" + meta.dividends + "</b></span>" +
+      '<button type="button" class="cf-reset" id="btn-cf-reset"' + (LD.isDefaultDeck(slots) ? " disabled" : "") + ">Reset to default</button></header>";
+    h += '<nav class="cf-execs" aria-label="Executive">';
+    LD.EXECUTIVES.forEach(function (e) {
+      if (!LD.isExecutiveUnlocked(e.id, meta)) return;
+      h += '<button type="button" class="cf-ex' + (e.id === execId ? " on" : "") + '" data-cf-exec="' + e.id + '" aria-pressed="' + (e.id === execId) + '">' + esc(e.name.replace(/^Dr\.\s*/, "").split(" ")[0]) + (LD.isDefaultDeck(LD.deckFor(meta, e.id)) ? "" : '<i class="cf-dot" aria-label="edited"></i>') + "</button>";
+    });
+    h += "</nav>";
+    h += '<section class="cf-deck' + (ui.swap ? " swapping" : "") + '"><h3 class="cf-plaque"><span>Your deck ' + (slots.length + locked.length) + "/" + (LD.CF.SLOTS + 2) + "</span>" + (ui.swap ? '<em class="cf-swap-q">Tap a card to swap for ' + esc(LD.cardDef(ui.swap).name) + ' · <button type="button" class="cf-swap-x" data-cf-close="1">cancel</button></em>' : "") + '</h3><div class="cf-strip">';
+    locked.forEach(function (id, i) { h += '<div class="cf-slot locked">' + cardFace(id, 0, { attrs: ' data-cf-lock="' + id + '"', cls: "mini" }).replace(/<\/button>$/, '<span class="cf-lock" aria-hidden="true">🔒 Fixer</span></button>') + "</div>"; });
+    slots.forEach(function (id, i) { h += '<div class="cf-slot' + (ui.swap ? " swap" : "") + (ui.sel === id && ui.selSlot === i ? " sel" : "") + '">' + cardFace(id, 0, { attrs: ' data-cf-slot="' + i + '"', cls: "mini" }) + "</div>"; });
+    h += "</div>" + cfSummary(slots, locked) + "</section>";
+    var sort = ui.sort || "cost", filt = ui.filt || "all";
+    h += '<div class="cf-chips" role="toolbar" aria-label="Sort and filter"><button type="button" class="cf-chip sort" id="btn-cf-sort" aria-label="Sort by ' + esc(CF_SORTS.filter(function (s) { return s[0] === sort; })[0][1]) + ', tap to change">Sort: ' + esc(CF_SORTS.filter(function (s) { return s[0] === sort; })[0][1]) + " ▾</button>";
+    CF_FILTERS.forEach(function (f) { h += '<button type="button" class="cf-chip' + (f[0] === filt ? " on" : "") + '" data-cf-filt="' + f[0] + '" aria-pressed="' + (f[0] === filt) + '">' + esc(f[1]) + "</button>"; });
+    h += "</div>";
+    var pool = LD.cfPool().filter(function (id) { return cfMatches(meta, id, filt, inDeck); });
+    var owned = cfSort(pool.filter(function (id) { return LD.cfOwned(meta, id); }), sort);
+    var seen = cfSort(pool.filter(function (id) { return !LD.cfOwned(meta, id) && LD.cfSeen(meta, id); }), sort);
+    var rest = cfSort(pool.filter(function (id) { return !LD.cfSeen(meta, id); }), sort);
+    h += '<section class="cf-coll"><h3 class="cf-plaque"><span>Owned cards</span><small>' + LD.cfPool().filter(function (id) { return LD.cfOwned(meta, id); }).length + "/" + LD.cfPool().length + " filed</small></h3><div class=\"cf-grid\">";
+    function cell(id, kind) {
+      var own = LD.cfOwned(meta, id), foot;
+      if (kind === "own") foot = "<b>" + (inDeck[id] | 0) + "/" + own + "</b> in deck";
+      else if (kind === "seen") foot = '<span class="cf-buy">Buy ◈' + LD.cardPrice(id) + "</span>";
+      else foot = "Find it in a run";
+      return '<div class="cf-cell k-' + kind + (ui.sel === id && ui.selSlot == null ? " sel" : "") + '">' + cardFace(id, 0, { attrs: ' data-cf="' + id + '"', cls: "mini" }).replace(/<\/button>$/, (kind === "unseen" ? '<span class="cf-lockface" aria-hidden="true">🔒</span>' : "") + "</button>") + '<span class="cf-foot">' + foot + "</span></div>";
+    }
+    owned.forEach(function (id) { h += cell(id, "own"); });
+    seen.forEach(function (id) { h += cell(id, "seen"); });
+    rest.forEach(function (id) { h += cell(id, "unseen"); });
+    if (!pool.length) h += '<p class="cf-empty">Nothing here yet.</p>';
+    h += "</div></section>";
+    h += "</div>";
+    if (ui.sel) h += cfSheet(meta, ui, execId, slots, locked);
+    else if (ui.notice) h += '<p class="cf-toast" role="status">' + esc(ui.notice) + "</p>";
+    h += "</div>";
+    return h;
+  };
   LD.renderDraft = renderDraft;
   LD.renderPortfolio = renderPortfolio;
   LD.actChip = actChip;

@@ -92,7 +92,7 @@ ok(/si-firm">Meridian Capital</.test(htmlCass) && /Engineers are outsourced/.tes
   ok(tags === expect, "lounge shows every item on the rack without paging, tags=" + tags + " expect=" + expect);
   ok(!/br-pager|data-br-page|data-br-tab/.test(lgAll), "lounge has no tabs or pager");
   ok(/lt-owned[\s\S]{0,2500}lt-stamp"[^>]*>Yours/.test(lgAll), "owned items carry a YOURS stamp");
-  ok(/data-lt="rolodex"[\s\S]{0,600}coming soon/.test(lgAll), "Rolodex card file placeholder is on the rack");
+  ok(/data-lt="rolodex"[\s\S]{0,900}Cards</.test(lgAll) && !/data-lt="rolodex"[\s\S]{0,600}coming soon/.test(lgAll), "The Card File tag is on the rack (live, not a placeholder)");
   ok(/class="lt lt-afford[^"]*" data-lt="perk:media"/.test(lgAll) && /class="lt lt-short[^"]*" data-lt="perk:offshore"/.test(lgAll), "affordable vs short states split at the balance");
   ok(/The board wants 140/.test(LD.renderBoardroom({ meta: { dividends: 130 }, sel: "perk:offshore" })), "short ledger says what the board wants");
   ok(/Sign for it/.test(LD.renderBoardroom({ meta: { dividends: 130 }, sel: "perk:media" })), "affordable ledger offers Sign for it");
@@ -983,6 +983,109 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const shopHtml = LD.renderDesk ? LD.renderDesk(LD.createRun({ seed: "seat-shop2", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 }), {}) : "";
     if (shopHtml) ok(!/class="desk sd/.test(shopHtml) && !/sd-hud/.test(shopHtml), "shop desk render is the old desk");
   }
+
+/* ---------- The Card File (MG-14 phase 1) ---------- */
+{
+  const J = (o) => JSON.stringify(o);
+  const fresh = LD.migrateMeta({});
+  const pool = LD.cfPool();
+  ok(fresh.cards.talking === 4 && fresh.cards.nocomment === 4 && fresh.cards.externalize === 2 && fresh.cards.glance === 2 && !fresh.cards.darkmoney && !fresh.cards.injunction && J(fresh.decks) === "{}",
+    "Card File: a new save owns 4 Talking Points, 4 No Comment and 2 of each Shared/Silent Common, nothing else, and no saved decks");
+  ok(pool.length > 40 && pool.every((id) => { const d = LD.cardDef(id); return ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"].includes(d.t) && !d.era && ["S", "C", "U", "R"].includes(d.r); }) &&
+    !pool.includes("c_class") && !pool.includes("backup") && !pool.includes("privsec") && !pool.includes("stoop") && !pool.includes("deepfake"),
+    "Card File pool: no curses, room, private or era cards (" + pool.length + " cards)");
+  const vet = LD.migrateMeta({ lifetime: { wins: 2, runs: 5, dividends: 300, quarters: 40 }, xp: { julian: 60, soren: 0 } });
+  const lawC = pool.filter((id) => LD.cardDef(id).t === "Lawyer" && LD.cardDef(id).r === "C"), prC = pool.filter((id) => LD.cardDef(id).t === "PR" && LD.cardDef(id).r === "C");
+  ok(lawC.every((id) => vet.cards[id] === 1) && prC.every((id) => !vet.cards[id]) && J(LD.migrateMeta({ xp: { julian: 60 } }).cards) === J(fresh.cards),
+    "Card File migration: a player with a win gets the Commons of the fixer types they have played (Julian: Lawyer), no win gets the defaults");
+  ok(J(LD.migrateMeta(JSON.parse(J(vet))).cards) === J(vet.cards) && J(LD.migrateMeta({ cards: { talking: 9, c_class: 1, darkmoney: 3 } }).cards) === J({ talking: 4, darkmoney: 1 }),
+    "Card File migration is stable and clamps bad counts / drops ineligible ids");
+  /* default deck = today's run, for every executive, level and rating */
+  let same = true, bad = "";
+  LD.EXECUTIVES.forEach((ex) => [1, 3, 9].forEach((lv) => [0, 6].forEach((rt) => {
+    const o = { seed: "cf-gold-" + ex.id, executiveId: ex.id, rating: rt, perks: [], packs: [], level: lv };
+    const a = LD.createRun(o), b = LD.createRun(Object.assign({}, o, { loadout: LD.deckFor(fresh, ex.id) })), c = LD.createRun(Object.assign({}, o, { loadout: ["nocomment", "talking", "nocomment", "talking", "nocomment", "talking", "nocomment", "talking"] }));
+    if (J(a) !== J(b) || J(a) !== J(c)) { same = false; bad = ex.id + lv + ":" + rt; }
+  })));
+  ok(same, "Card File: the default deck (in any order) builds a run identical to today's, every exec × Lv1/3/9 × rating " + bad);
+  ok(LD.deckFor(fresh, "mara").join() === LD.CF.DEFAULT.join() && LD.isDefaultDeck(LD.CF.DEFAULT), "deckFor: no saved deck means the starter 8");
+  /* custom loadout */
+  const lo = ["talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "externalize", "glance"];
+  const r1 = LD.createRun({ seed: "cf-lo", executiveId: "julian", rating: 0, perks: [], packs: [], level: 1, loadout: lo });
+  const ids1 = r1.fy.deck.map((c) => c.id);
+  ok(ids1.length === 10 && ids1.slice(0, 8).join() === LD.cfCanon(lo).join() && ids1.slice(8).join() === "discovery,billable" && r1.fy.deck.slice(8).every((c) => c.fx === "ines") && r1.fy.deck.slice(0, 8).every((c) => c.fx === null) && J(r1.fy.loadout) === J(LD.cfCanon(lo)),
+    "a saved loadout starts the run: 8 slots (fx none) + Julian's 2 locked Ines cards = 10");
+  const r3 = LD.createRun({ seed: "cf-lo", executiveId: "julian", rating: 0, perks: [], packs: [], level: 9, loadout: ["externalize", "externalize", "glance", "glance", "golden", "golden", "codb", "codb"] });
+  ok(r3.fy.deck.length === 11 && r3.fy.deck.filter((c) => c.id === "discovery").length === 2 && r3.fy.deck.filter((c) => c.up).length === 0, "Lv3+ still adds the signature card on top (11); Lv9 with no starter in the slots upgrades nothing extra");
+  const r9 = LD.createRun({ seed: "cf-lo", executiveId: "mara", rating: 0, perks: [], packs: [], level: 9, loadout: lo });
+  ok(r9.fy.deck.filter((c) => c.up).length === 1 && r9.fy.deck.find((c) => c.up).id === "talking", "Lv9 still upgrades a Talking Points from a custom deck");
+  ok(LD.createRun({ seed: "cf-x", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1, loadout: ["c_class", "talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment"] }).fy.deck.filter((c) => c.id === "talking").length === 4,
+    "an illegal loadout (curse) falls back to the starter deck at run creation");
+  /* rules */
+  const Us = pool.filter((id) => LD.cardDef(id).r === "U" && id !== "injunction").slice(0, 3);
+  const rich = LD.migrateMeta({ cards: Object.assign({}, fresh.cards, { darkmoney: 1, revolving: 1, injunction: 1, oped: 2, carveout: 2 }, Object.fromEntries(Us.map((id) => [id, 1]))) });
+  const P = (l) => LD.deckProblems(rich, l);
+  ok(!P(["talking", "talking", "nocomment", "nocomment", "darkmoney", "injunction", "oped", "oped"]).length &&
+    /Rare/.test(P(["talking", "talking", "nocomment", "nocomment", "darkmoney", "revolving", "oped", "oped"]).join()) &&
+    /Uncommons/.test(P(["talking", "talking", "nocomment", "nocomment", "injunction"].concat(Us)).join()) && !P(["talking", "talking", "nocomment", "nocomment", "nocomment", "injunction"].concat(Us.slice(0, 2))).length &&
+    /At most 2/.test(P(["talking", "talking", "nocomment", "nocomment", "externalize", "externalize", "externalize", "oped"]).join()) &&
+    /You own 0/.test(P(["talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment", "longterm", "oped"]).join()) &&
+    /can't start/.test(P(["talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment", "stoop", "oped"]).join()) &&
+    /exactly 8/.test(P(["talking"]).join()), "deck rules: 1 Rare, 3 Uncommons, copy caps, ownership, no era cards, exactly 8 slots");
+  let e1 = LD.editDeck(rich, "mara", { kind: "add", id: "darkmoney" });
+  ok(e1.ok && e1.deck.filter((x) => x === "talking").length === 3 && e1.deck.includes("darkmoney") && e1.meta.decks.mara.length === 8, "Add replaces a like starter (a Pressure card takes a Talking Points slot)");
+  let e2 = LD.editDeck(e1.meta, "mara", { kind: "add", id: "injunction" });
+  ok(e2.ok && e2.deck.filter((x) => x === "nocomment").length === 3, "a Deniability card takes a No Comment slot");
+  const full = LD.migrateMeta(Object.assign({}, rich, { decks: { mara: ["externalize", "externalize", "glance", "glance", "golden", "golden", "codb", "codb"] } }));
+  const e3 = LD.editDeck(full, "mara", { kind: "add", id: "oped" });
+  ok(!e3.ok && e3.needSlot && LD.editDeck(full, "mara", { kind: "add", id: "oped", slot: 0 }).ok, "with no starters left, Add asks for a slot to swap; a slot swap works");
+  const e4 = LD.editDeck(e2.meta, "mara", { kind: "remove", id: "darkmoney" });
+  ok(e4.ok && !e4.deck.includes("darkmoney") && e4.deck.filter((x) => x === "talking").length === 4, "Remove puts a starter back in the slot");
+  const e5 = LD.editDeck(e4.meta, "mara", { kind: "remove", id: "injunction" });
+  ok(e5.ok && !e5.meta.decks.mara && LD.isDefaultDeck(e5.deck), "back to the starter 8 clears the saved deck");
+  ok(LD.editDeck(e2.meta, "mara", { kind: "reset" }).ok && !LD.editDeck(e2.meta, "mara", { kind: "reset" }).meta.decks.mara && J(LD.editDeck(e2.meta, "reid", { kind: "add", id: "glance" }).meta.decks.mara) === J(e2.meta.decks.mara),
+    "Reset to default clears one exec; each exec keeps its own deck");
+  ok(!LD.editDeck(rich, "mara", { kind: "add", id: "c_class" }).ok && !LD.editDeck(rich, "mara", { kind: "add", id: "longterm" }).ok, "can't add curses or cards you don't own");
+  const bad2 = LD.migrateMeta(Object.assign({}, fresh, { decks: { mara: ["darkmoney", "talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment"] } }));
+  ok(LD.deckFor(bad2, "mara").join() === LD.CF.DEFAULT.join(), "a saved deck that is no longer legal (card not owned) starts the starter deck");
+  /* shop */
+  const b0 = LD.buyCard(Object.assign({}, fresh, { dividends: 500 }), "injunction");
+  const seenM = LD.migrateMeta(Object.assign({}, fresh, { dividends: 500, cardSeen: { injunction: 1, darkmoney: 1, oped: 1 } }));
+  const b1 = LD.buyCard(seenM, "injunction"), b2 = LD.buyCard(b1.meta, "injunction"), b3 = LD.buyCard(b1.meta, "darkmoney"), b4 = LD.buyCard(Object.assign({}, seenM, { dividends: 30 }), "oped");
+  const b5 = LD.buyCard(LD.buyCard(seenM, "oped").meta, "oped"), b6 = LD.buyCard(b5.meta, "oped");
+  ok(!b0.ok && /Find it/.test(b0.error) && b1.ok && b1.meta.dividends === 410 && b1.meta.spent === 90 && b1.meta.cards.injunction === 1 && !b2.ok && b3.ok && b3.meta.dividends === 230 && !b4.ok && /board wants 40/.test(b4.error) && b5.ok && b5.meta.cards.oped === 2 && !b6.ok,
+    "buy: only seen cards, C 40 / U 90 / R 180 ◈, up to the copy cap, needs the Dividends");
+  ok(LD.CF.PRICE.C === 40 && LD.CF.PRICE.U === 90 && LD.CF.PRICE.R === 180 && LD.cardPrice("talking") === 0 && !LD.buyCard(seenM, "talking").ok, "starters are not for sale");
+  /* filing at run end */
+  const st = LD.createRun({ seed: "cf-file", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 });
+  st.fy.reward = { q: st.turn, cards: ["oped", "darkmoney", "externalize"], rare: false, asset: null, item: null, rider: null, cardDone: false, assetDone: true, itemDone: true, picked: null };
+  const pk = LD.fyReward(st, { kind: "card", id: "oped" });
+  ok(pk.ok && J(pk.state.fy.filed.map((p) => p.id)) === J(["oped"]) && pk.state.fy.filed[0].rare === false, "picking a reward card records it to file");
+  const s2 = pk.state; s2.fy.cardSeen = ["oped", "darkmoney", "externalize", "injunction"]; s2.fy.filed.push({ id: "darkmoney", rare: false }, { id: "externalize", rare: false }, { id: "revolving", rare: true });
+  s2.ending = { kind: "lose", reason: "unrest", title: "x", body: "" };
+  const ap = LD.applyRunEnd(fresh, s2);
+  ok(ap.meta.cards.oped === 1 && !ap.meta.cards.darkmoney && ap.meta.cards.revolving === 1 && ap.meta.cards.externalize === 2 && ap.meta.cardDups.externalize === 1 && ap.meta.cardSeen.injunction && ap.meta.cardSeen.darkmoney &&
+    J(ap.cards.filed) === J(["oped", "revolving"]) && J(ap.cards.dups) === J(["externalize"]),
+    "run end files picks; a Rare needs a boss pick or a win; past the cap it is a duplicate; offered cards become buyable");
+  const s3 = JSON.parse(J(s2)); s3.ending = { kind: "win", reason: "evacuated", title: "x", body: "" };
+  ok(LD.applyRunEnd(fresh, s3).meta.cards.darkmoney === 1, "a win files the Rare you picked");
+  const s4 = LD.createRun({ seed: "cf-mand", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 }); s4.mandate = "early"; s4.turn = 5; s4.ending = { kind: "win", reason: "evacuated", title: "x", body: "" };
+  const pm = LD.computeDividends(s4);
+  if (pm.mandateMet) {
+    const am = LD.applyRunEnd(fresh, s4), am2 = LD.applyRunEnd(am.meta, s4);
+    ok(am.meta.cards.revolving === 1 && am.cards.mandate === "revolving" && !am2.cards.mandate, "a first mandate (Seal before Q7) files its Rare, Revolving Door, once");
+  } else ok(false, "mandate test setup did not meet the mandate");
+  /* screens */
+  const cfh = LD.renderCardFile({ meta: Object.assign({}, seenM, { owned: ["exec:julian"] }), ui: { exec: "julian", sel: "injunction" } });
+  ok((cfh.match(/data-cf-slot="/g) || []).length === 8 && (cfh.match(/data-cf-lock="/g) || []).length === 2 && /Your deck 10\/10/.test(cfh) && /data-cf-buy="injunction"/.test(cfh) && /class="dc /.test(cfh) && /cf-curve/.test(cfh) && /Rare <b>0\/1/.test(cfh) && /Uncommon <b>0\/3/.test(cfh) && /Julian · deck for next run/.test(cfh),
+    "Card File renders: 8 slots + 2 locked fixer cards on the game's .dc faces, cost curve, rarity counts, and a Buy sheet for a seen card");
+  ok(/data-cf-filt="t:Lawyer"/.test(cfh) && /id="btn-cf-sort"/.test(cfh) && /id="btn-cf-reset"[^>]*disabled/.test(cfh) && !/onmouseover|:hover/.test(cfh) && !/draggable="true"/.test(cfh), "sort + filter chips, Reset disabled on the default deck, no hover or drag");
+  const lgh = LD.renderBoardroom({ meta: { dividends: 0 }, sel: "rolodex" });
+  ok(/data-lt="rolodex"/.test(lgh) && /data-cardfile/.test(lgh) && !/data-lt="rolodex"[\s\S]{0,600}coming soon/.test(lgh), "Lounge: the Card File tag is live and opens the Card File");
+  const sideH = LD.renderExecSide({ meta: fresh, selectedExec: "mara", rating: 0 });
+  ok(/id="btn-deck"[^>]*>Deck 10\/10 ✎</.test(sideH) && /id="btn-deck"[^>]*>Deck 10\/10 · ✎</.test(LD.renderExecSide({ meta: e1.meta, selectedExec: "mara", rating: 0 })), "the gate shows a Deck 10/10 chip, marked when edited");
+  ok(LD.CF.power(LD.CF.DEFAULT) === 0 && LD.CF.power(["darkmoney"]) === 4 && "GRADE" in LD.CF && "EXEC_ONLY" in LD.CF, "hooks for later phases: deck power, grades, exec-only cards");
+}
 
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");
 process.exit(failed ? 1 : 0);

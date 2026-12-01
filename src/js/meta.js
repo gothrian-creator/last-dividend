@@ -207,6 +207,7 @@
       }
     });
     meta.equipped = meta.equipped.filter(function (id) { return meta.owned.indexOf("perk:" + id) !== -1; }).slice(0, perkSlots(meta));
+    migrateCards(meta);
     return meta;
   }
 
@@ -234,7 +235,15 @@
       if (!meta.bestRating) meta.bestRating = {};
       meta.bestRating[state.executiveId] = Math.max(meta.bestRating[state.executiveId] == null ? -1 : meta.bestRating[state.executiveId], r);
     }
+    var mandateFirst = !!(payout.mandateMet && meta.mandatesDone.indexOf(state.mandate) === -1);
     if (payout.mandateMet && meta.mandatesDone.indexOf(state.mandate) === -1) meta.mandatesDone.push(state.mandate);
+    /* The Card File: offered cards are seen, picks are filed, a first mandate files its Rare. */
+    var cardsFiled = fileRun(meta, state, payout);
+    if (mandateFirst && CF.MANDATE_CARD[state.mandate]) {
+      var mr = fileCard(meta, CF.MANDATE_CARD[state.mandate]);
+      if (mr === "filed") cardsFiled.filed.push(CF.MANDATE_CARD[state.mandate]); else if (mr === "dup") cardsFiled.dups.push(CF.MANDATE_CARD[state.mandate]);
+      cardsFiled.mandate = CF.MANDATE_CARD[state.mandate];
+    }
     /* First clear (one-time per executive × rating) and executive XP. */
     var tier = state.rating | 0, ex = state.executiveId;
     var xpGain = LD.runXp ? LD.runXp(state) : 0;
@@ -262,8 +271,169 @@
     var after = LD.levelFromXp(meta.xp[ex]);
     var newPerks = LD.LEVEL_PERKS.filter(function (p) { return p.lv > before.level && p.lv <= after.level; });
     var xpInfo = { exec: ex, gain: xpGain, before: before, after: after, total: meta.xp[ex], newPerks: newPerks, levelUp: after.level > before.level };
-    return { meta: meta, payout: payout, newRating: newRating, xp: xpInfo };
+    return { meta: meta, payout: payout, newRating: newRating, xp: xpInfo, cards: cardsFiled };
   }
+
+  /* ---------- The Card File (MG-14 phase 1, 2026-12-01) ----------
+     A collection that lasts between runs, plus a fixed 10-card starting deck per executive:
+     the signature fixer's 2 cards (locked) + 8 slots from the shared pool.
+     meta.cards {id: copies} · meta.cardSeen {id: 1} · meta.decks {execId: [8 ids]} · meta.cardDups {id: n} (phase 3 upgrade fuel).
+     Hooks for later phases: CF.GRADE (upgrades), CF.EXEC_ONLY (exec cards), CF.power (Board Scrutiny). */
+  var CF = LD.CF = {
+    v: 1,
+    SLOTS: 8,
+    PRICE: { C: 40, U: 90, R: 180 },
+    COPY_CAP: { S: 4, C: 2, U: 1, R: 1 },
+    RARITY_CAP: { U: 3, R: 1 },
+    TYPES: ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"],
+    DEFAULT: ["talking", "talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment"],
+    MANDATE_CARD: { early: "revolving", "public": "crisiscomms", empire: "boardseat", calm: "longterm", sound: "played", lean: "margincall" },
+    GRADE: null, EXEC_ONLY: null
+  };
+  function cfDef(id) { return LD.cardDef ? LD.cardDef(id) : null; }
+  /* Can this card ever sit in a pre-run deck? No curses, era cards, room or private cards. */
+  function cfEligible(id) {
+    var d = cfDef(id);
+    return !!(d && CF.TYPES.indexOf(d.t) !== -1 && CF.COPY_CAP[d.r] != null && !d.era && !d.liability);
+  }
+  function cfPool() { return (LD.CARDS || []).filter(function (c) { return cfEligible(c.id); }).map(function (c) { return c.id; }); }
+  function cfCap(id) { var d = cfDef(id); return d ? CF.COPY_CAP[d.r] | 0 : 0; }
+  function cfDefaultOwned() {
+    var o = { talking: 4, nocomment: 4 };
+    cfPool().forEach(function (id) { var d = cfDef(id); if (d.r === "C" && (d.t === "Shared" || d.t === "Silent")) o[id] = 2; });
+    return o;
+  }
+  /* Starters first, then by id: the same 8 cards always build the same deck (and today's default exactly). */
+  function cfCanon(list) {
+    var rank = { talking: 0, nocomment: 1 };
+    return list.slice().sort(function (a, b) {
+      var ra = rank[a] != null ? rank[a] : 2, rb = rank[b] != null ? rank[b] : 2;
+      return ra - rb || (a < b ? -1 : a > b ? 1 : 0);
+    });
+  }
+  function migrateCards(meta) {
+    if (!LD.CARDS || !LD.cardDef) return meta;
+    if (!meta.cards || typeof meta.cards !== "object" || Array.isArray(meta.cards)) {
+      meta.cards = cfDefaultOwned();
+      /* Players from before the Card File: the Commons of every signature-fixer type they have played, once they have a win. */
+      if ((meta.lifetime && meta.lifetime.wins | 0) >= 1 && LD.FIXERS) {
+        var types = {};
+        Object.keys(meta.xp || {}).forEach(function (ex) {
+          if (!(meta.xp[ex] > 0)) return;
+          var fx = LD.FIXERS.filter(function (x) { return x.sig === ex; })[0]; if (fx) types[fx.t] = 1;
+        });
+        cfPool().forEach(function (id) { var d = cfDef(id); if (d.r === "C" && types[d.t] && !meta.cards[id]) meta.cards[id] = 1; });
+      }
+    }
+    Object.keys(meta.cards).forEach(function (id) {
+      var n = meta.cards[id] | 0;
+      if (!cfEligible(id) || n <= 0) delete meta.cards[id]; else meta.cards[id] = Math.min(n, cfCap(id));
+    });
+    if (!meta.cardSeen || typeof meta.cardSeen !== "object") meta.cardSeen = {};
+    if (!meta.cardDups || typeof meta.cardDups !== "object") meta.cardDups = {};
+    if (!meta.decks || typeof meta.decks !== "object" || Array.isArray(meta.decks)) meta.decks = {};
+    meta.cardsV = CF.v;
+    return meta;
+  }
+  function cfOwned(meta, id) { return (meta && meta.cards && meta.cards[id]) | 0; }
+  function cfSeen(meta, id) { return !!(cfOwned(meta, id) || (meta && meta.cardSeen && meta.cardSeen[id])); }
+  /* What is wrong with an 8-card slot list for this save? [] when legal. */
+  function deckProblems(meta, list) {
+    var out = [];
+    if (!Array.isArray(list) || list.length !== CF.SLOTS) { out.push("The deck needs exactly " + CF.SLOTS + " cards besides the fixer's two."); return out; }
+    var n = {}, rar = { U: 0, R: 0 };
+    list.forEach(function (id) { n[id] = (n[id] | 0) + 1; var d = cfDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
+    Object.keys(n).forEach(function (id) {
+      var d = cfDef(id);
+      if (!cfEligible(id)) out.push((d ? d.name : id) + " can't start a run.");
+      else if (n[id] > cfCap(id)) out.push("At most " + cfCap(id) + " " + d.name + ".");
+      else if (n[id] > cfOwned(meta, id)) out.push("You own " + cfOwned(meta, id) + " " + d.name + ".");
+    });
+    if (rar.U > CF.RARITY_CAP.U) out.push("At most " + CF.RARITY_CAP.U + " Uncommons.");
+    if (rar.R > CF.RARITY_CAP.R) out.push("At most " + CF.RARITY_CAP.R + " Rare.");
+    return out;
+  }
+  /* The 8 slots a run starts with: the saved deck when it is legal, else today's starter. */
+  function deckFor(meta, execId) {
+    var s = meta && meta.decks && meta.decks[execId];
+    if (Array.isArray(s) && !deckProblems(meta, s).length) return cfCanon(s);
+    return CF.DEFAULT.slice();
+  }
+  function isDefaultDeck(list) { return cfCanon(list).join() === CF.DEFAULT.join(); }
+  /* Which starter fills a freed slot: Talking Points for Pressure cards, No Comment otherwise, within the 4 owned. */
+  function fillerFor(id, list) {
+    var d = cfDef(id), pref = d && (d.p || 0) >= (d.d || 0) && d.p ? "talking" : "nocomment", alt = pref === "talking" ? "nocomment" : "talking";
+    var cnt = function (x) { return list.filter(function (y) { return y === x; }).length; };
+    return cnt(pref) < 4 ? pref : cnt(alt) < 4 ? alt : pref;
+  }
+  /* Edit an executive's deck. op: add (replaces a like starter, or slot ix when given), remove (slot ix or id), reset. Pure. */
+  function editDeck(meta, execId, op) {
+    meta = migrateMeta(clone(meta));
+    var list = deckFor(meta, execId).slice();
+    if (op.kind === "reset") { delete meta.decks[execId]; return { ok: true, meta: meta, deck: CF.DEFAULT.slice() }; }
+    if (op.kind === "add") {
+      var id = op.id, d = cfDef(id);
+      if (!cfEligible(id)) return { ok: false, error: (d ? d.name : "That card") + " can't start a run.", meta: meta };
+      var ix = op.slot != null ? op.slot | 0 : -1;
+      if (ix < 0) {
+        var want = d.p && (d.p || 0) >= (d.d || 0) ? "talking" : "nocomment", other = want === "talking" ? "nocomment" : "talking";
+        ix = list.indexOf(want); if (ix < 0) ix = list.indexOf(other);
+        if (ix < 0) return { ok: false, error: "No starter left to replace. Tap a deck card to swap.", meta: meta, needSlot: true };
+      }
+      if (ix >= list.length) return { ok: false, error: "No such slot.", meta: meta };
+      var next = list.slice(); next[ix] = id;
+      var bad = deckProblems(meta, next);
+      if (bad.length) return { ok: false, error: bad[0], meta: meta };
+      list = next;
+    } else if (op.kind === "remove") {
+      var ri = op.slot != null ? op.slot | 0 : list.lastIndexOf(op.id);
+      if (ri < 0 || ri >= list.length) return { ok: false, error: "That card isn't in the deck.", meta: meta };
+      var rid = list[ri];
+      if (rid === "talking" || rid === "nocomment") {
+        var swap = rid === "talking" ? "nocomment" : "talking";
+        if (list.filter(function (x) { return x === swap; }).length >= 4) return { ok: false, error: "Starters fill empty slots. Add a card to replace it.", meta: meta };
+        list[ri] = swap;
+      } else list[ri] = fillerFor(rid, list.filter(function (_, k) { return k !== ri; }));
+    } else return { ok: false, error: "Unknown edit.", meta: meta };
+    list = cfCanon(list);
+    if (isDefaultDeck(list)) delete meta.decks[execId]; else meta.decks[execId] = list;
+    return { ok: true, meta: meta, deck: list };
+  }
+  function cardPrice(id) { var d = cfDef(id); return d ? CF.PRICE[d.r] || 0 : 0; }
+  function buyCard(meta, id) {
+    meta = migrateMeta(clone(meta));
+    var d = cfDef(id), price = cardPrice(id);
+    if (!cfEligible(id) || !price) return { ok: false, error: "Not for sale.", meta: meta };
+    if (!cfSeen(meta, id)) return { ok: false, error: "Find it in a run first.", meta: meta };
+    if (cfOwned(meta, id) >= cfCap(id)) return { ok: false, error: "You have all the copies a deck can hold.", meta: meta };
+    if (meta.dividends < price) return { ok: false, error: "The board wants " + price + " ◈. You have " + meta.dividends + ".", meta: meta };
+    meta.dividends -= price; meta.spent += price;
+    meta.cards[id] = cfOwned(meta, id) + 1;
+    return { ok: true, meta: meta, card: d, price: price };
+  }
+  /* File one copy (or a duplicate past the cap). Returns "filed" | "dup" | null. */
+  function fileCard(meta, id) {
+    if (!cfEligible(id)) return null;
+    meta.cardSeen[id] = 1;
+    if (cfOwned(meta, id) < cfCap(id)) { meta.cards[id] = cfOwned(meta, id) + 1; return "filed"; }
+    meta.cardDups[id] = (meta.cardDups[id] | 0) + 1; return "dup";
+  }
+  /* Run end: offered cards become seen; picked cards are filed (Rares only from a boss pick or a win); a first mandate files its Rare. */
+  function fileRun(meta, state, payout) {
+    var f = state.fy || {}, res = { filed: [], dups: [] };
+    (f.cardSeen || []).forEach(function (id) { if (cfEligible(id)) meta.cardSeen[id] = 1; });
+    (f.filed || []).forEach(function (p) {
+      var d = cfDef(p.id); if (!d || !cfEligible(p.id)) return;
+      if (d.r === "R" && !p.rare && !payout.win) return;
+      var r = fileCard(meta, p.id); if (r === "filed") res.filed.push(p.id); else if (r === "dup") res.dups.push(p.id);
+    });
+    return res;
+  }
+  /* Hook for phase 5 (Board Scrutiny): a deck's power, 0 for today's starter. */
+  CF.power = function (list) { var P = { S: 0, C: 1, U: 2, R: 4 }; return (list || []).reduce(function (s, id) { var d = cfDef(id); return s + (d ? P[d.r] | 0 : 0); }, 0); };
+  LD.cfEligible = cfEligible; LD.cfPool = cfPool; LD.cfCap = cfCap; LD.cfOwned = cfOwned; LD.cfSeen = cfSeen; LD.cfCanon = cfCanon;
+  LD.deckProblems = deckProblems; LD.deckFor = deckFor; LD.isDefaultDeck = isDefaultDeck; LD.editDeck = editDeck;
+  LD.cardPrice = cardPrice; LD.buyCard = buyCard; LD.fileCard = fileCard; LD.fileRun = fileRun; LD.cfDefaultOwned = cfDefaultOwned;
 
   /* ---------- The Boardroom (shop) ---------- */
   function shopItems() {

@@ -398,7 +398,7 @@
     if (lv >= 2) state.cash += 3;
     if (lv >= 7) state.cash += 3;
     if (lv >= 6) state.collapse = Math.max(0, state.collapse - 2);
-    initDeck(state);
+    initDeck(state, opts.loadout);
     if (rules.startCollapse) state.collapse += rules.startCollapse;
     if (rules.startCurse) { addDeckCard(state, "c_class", null, 0); state.log.unshift({ turn: state.turn, text: "Inherited lawsuit: a Class Action curse is in your deck." }); }
     rebuildMods(state);
@@ -1762,6 +1762,8 @@
     }
     return out;
   }
+  /* The Card File: remember what was offered (buyable later) without touching the run. */
+  function noteSeen(f, ids) { if (!f.cardSeen) f.cardSeen = []; (ids || []).forEach(function (id) { if (f.cardSeen.indexOf(id) === -1) f.cardSeen.push(id); }); }
   function makeReward(state) {
     var f = fy(state), lf = f.lastFight;
     if (!lf || lf.rewarded || lf.q < state.turn - 1) return null;
@@ -1770,6 +1772,7 @@
     var rare = !!(f.beatNow || f.nextRare);
     var n = !lf.win && !lf.settled ? 2 : 3;
     var cards = rollCards(state, n, rare, rng);
+    noteSeen(f, cards);
     var asset = null;
     var actOpen = (lf.q === 1 || lf.q === 4 || lf.q === 8);
     if (f.beatNow || f.assetNext || actOpen) asset = drawAssets(state, 3, !!(f.beatNow || f.assetNext), rng);
@@ -1828,6 +1831,7 @@
       if (r.cardDone || !(f.rerolls > 0)) return { ok: false, error: "No rerolls left.", state: state };
       f.rerolls -= 1; f.rerolled = (f.rerolled || 0) + 1;
       r.cards = rollCards(state, r.cards.length, r.rare, fyRng(state, "reward:" + state.turn + ":" + f.rerolled));
+      noteSeen(f, r.cards);
       return out;
     }
     if (a.kind === "card" || a.kind === "shred" || a.kind === "skip") {
@@ -1838,6 +1842,7 @@
         state.log.unshift({ turn: state.turn, text: "Added " + CARD_BY[a.id].name + " to your deck." });
         if (r.rider) { addCurse(state, r.rider, "the activist's rider"); out.rider = r.rider; }
         r.picked = a.id;
+        (f.filed = f.filed || []).push({ id: a.id, rare: !!r.rare, q: state.turn });
       } else if (a.kind === "shred") {
         var sb = LD.shredBlock(state, a.u); if (sb) return { ok: false, error: sb, state: state };
         var cost = LD.shredCost(state), sc = deckCard(state, a.u);
@@ -1905,16 +1910,22 @@
   };
 
   /* Starter deck: 4 Talking Points, 4 No Comment, and the signature fixer's two cards. */
-  function initDeck(state) {
+  function initDeck(state, loadout) {
     var f = fy(state);
     f.v = 2; f.deck = []; f.uid = 0; f.fixers = []; f.shreds = 0; f.freeShreds = 0; f.upTokens = 0; f.fight = null; f.reward = null; f.lastFight = null;
     f.fights = { won: 0, lost: 0, settled: 0 }; f.roomCards = {}; f.hearing = null; f.bill = 0; f.lootNext = null;
-    for (var i = 0; i < 4; i++) addDeckCard(state, "talking", null, 0);
-    for (var j = 0; j < 4; j++) addDeckCard(state, "nocomment", null, 0);
+    /* The Card File: a legal 8-card loadout replaces the 4 Talking Points + 4 No Comment (same order rules, so the default is today's deck). */
+    var lo = Array.isArray(loadout) && loadout.length === 8 && loadout.every(function (id) { return CARD_BY[id] && (!LD.cfEligible || LD.cfEligible(id)); }) ? (LD.cfCanon ? LD.cfCanon(loadout) : loadout.slice()) : null;
+    if (lo && LD.isDefaultDeck && LD.isDefaultDeck(lo)) lo = null;
+    if (lo) { lo.forEach(function (id) { addDeckCard(state, id, null, 0); }); f.loadout = lo.slice(); }
+    else {
+      for (var i = 0; i < 4; i++) addDeckCard(state, "talking", null, 0);
+      for (var j = 0; j < 4; j++) addDeckCard(state, "nocomment", null, 0);
+    }
     var sig = sigFixer(state.executiveId);
     hire(state, sig.id, true);
     if (f.level >= 3) addDeckCard(state, sig.cards[0], sig.id, 0);
-    if (f.level >= 9) { var tp = f.deck.filter(function (c) { return c.id === "talking"; })[0]; if (tp) tp.up = 1; }
+    if (f.level >= 9) { var tp = f.deck.filter(function (c) { return c.id === "talking"; })[0] || f.deck.filter(function (c) { var d = CARD_BY[c.id]; return d && d.r === "S" && !c.fx; })[0]; if (tp) tp.up = 1; }
   }
   LD.fyInitDeck = initDeck;
   /* Saves from before the card layer: build the starter deck, Liabilities become curses, fixtures go on the wall. */

@@ -275,7 +275,7 @@
     if (!list.length) list = [{ kind: "goal", name: d.xp && d.xp.after && d.xp.after.need ? (d.xp.after.need - d.xp.after.into) + " XP to Lv " + (d.xp.after.level + 1) : "Climb again", text: "Nothing new unlocked this time" }];
     var h = '<ul class="rc-tags">';
     list.forEach(function (u, i) {
-      h += '<li class="k-' + esc(u.kind) + '" style="--gd:' + (500 + i * 180) + 'ms"><i class="rc-hole" aria-hidden="true"></i><small>' + esc({ seat: "New seat", rating: "New challenge", perk: "Level perk", mandate: "Mandate met", afford: "Within reach", goal: "Next goal", bonus: "Seal bonus" }[u.kind] || "Unlocked") + "</small><b>" + esc(u.name) + "</b>" + (u.text ? "<em>" + esc(u.text) + "</em>" : "") + "</li>";
+      h += '<li class="k-' + esc(u.kind) + '" style="--gd:' + (500 + i * 180) + 'ms"><i class="rc-hole" aria-hidden="true"></i><small>' + esc({ seat: "New seat", rating: "New challenge", perk: "Level perk", mandate: "Mandate met", afford: "Within reach", goal: "Next goal", bonus: "Seal bonus", card: "Card filed" }[u.kind] || "Unlocked") + "</small><b>" + esc(u.name) + "</b>" + (u.text ? "<em>" + esc(u.text) + "</em>" : "") + "</li>";
     });
     return h + "</ul>";
   }

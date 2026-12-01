@@ -344,6 +344,7 @@
         '<button class="cx-tip-x" id="cx-tip-x" aria-label="Close">×</button></div>';
     }
     var packsOwned = (LD.PACKS || []).filter(function (p) { return meta.owned.indexOf("pack:" + p.id) !== -1; });
+    if (open && LD.deckFor) { var dkEd = !LD.isDefaultDeck(LD.deckFor(meta, selected)); html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkEd ? " ·" : "") + ' ✎</button>'; }
     if (packsOwned.length) html += '<button class="cx-packs" id="btn-loadout">Prospectus ' + packsOwned.filter(function (p) { return meta.packsOff.indexOf(p.id) === -1; }).length + "/" + packsOwned.length + " ▸</button>";
     html += "</div></section>";
     /* Hidden loadout content for the Prospectus sheet (old logic, unchanged) */
@@ -428,8 +429,9 @@
         rows.packs.push({ key: it.key, row: "packs", name: it.name, short: it.name.split(" ")[0], price: it.price, text: it.text, lg: pid, pack: pid });
       }
     });
-    rows.packs.push({ key: "rolodex", row: "packs", name: "The Card File", short: "Cards", price: 0, soon: true,
-      text: "Card unlocks are coming to the Lounge: cards you earn by winning, beating bosses and meeting mandates will be filed here." });
+    var cfOwnN = LD.cfPool ? LD.cfPool().filter(function (id) { return LD.cfOwned(meta, id); }).length : 0, cfAll = LD.cfPool ? LD.cfPool().length : 0;
+    rows.packs.push({ key: "rolodex", row: "packs", name: "The Card File", short: "Cards", price: 0, free: true, cardfile: true, firm: cfOwnN + "/" + cfAll + " cards filed",
+      text: "Every card you pick in a run is filed here. Build each executive's 10-card starting deck from it, and buy copies of cards you have seen with Dividends." });
     LD.COSMETIC_SLOTS.forEach(function (sl) {
       LD.COSMETICS.forEach(function (c) {
         if (c.slot !== sl[0]) return;
@@ -454,7 +456,7 @@
   }
   function lgArt(o, big) {
     if (o.exec) return '<span class="lt-port' + (big ? " big" : "") + '"><img src="' + o.img + (o.state === "short" || o.state === "earn" ? "-locked" : "") + '.webp" alt="" draggable="false" loading="lazy"></span>';
-    if (o.soon) return '<span class="lt-rolo"><img src="assets/journey/lounge-rolodex.webp" alt="" draggable="false"></span>';
+    if (o.soon || o.cardfile) return '<span class="lt-rolo"><img src="assets/journey/lounge-rolodex.webp" alt="" draggable="false"></span>';
     return o.icon ? ico(o.icon) : lgIco(o.lg);
   }
   function lgTag(o, sel, bought) {
@@ -481,7 +483,8 @@
     }
     if (o.alt && !o.owned && !o.earnOnly) h += '<p class="lg-alt">' + escapeHtml(o.alt.charAt(0).toUpperCase() + o.alt.slice(1)) + ", and the seat is yours for free.</p>";
     h += '</div><div class="lg-l-act">';
-    if (o.soon) h += '<span class="lg-note">Coming soon</span>';
+    if (o.cardfile) h += '<button type="button" class="lg-sign" data-cardfile="1"><b>Open the Card File</b><small>Decks · buy cards</small></button>';
+    else if (o.soon) h += '<span class="lg-note">Coming soon</span>';
     else if (o.earnOnly && !o.owned) h += '<span class="lg-note">' + escapeHtml(o.alt) + "</span>";
     else if (!o.owned) {
       h += '<button type="button" class="lg-sign" id="lg-sign" data-buy="' + o.key + '"' + (o.afford ? "" : " disabled") + "><b>" + (o.afford ? "Sign for it" : "The board wants " + o.price + " ◈") + "</b><small>" + (o.afford ? tok("div") + o.price + " · leaves " + (meta.dividends - o.price) : "You have " + meta.dividends + " ◈") + "</small></button>";

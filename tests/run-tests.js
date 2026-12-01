@@ -923,7 +923,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
           r.unrest = lv ? LD.OFFICE.DOOR[lv - 1] : 0;
           const h = LD.renderSeatedDesk(r, { land: false }), st = lv >= 3 ? 3 : lv >= 2 ? 2 : 1;
           const m = h.match(/class="sd-isl st-\d (has-art|is-generic)" data-st="(\d)"/);
-          ok(!/sd-door/.test(h) && m && +m[2] === st && (ex === "imani" || ex === "mara" || ex === "reid" ? m[1] === "has-art" && new RegExp("desk/" + ex + "/now-island-2\\.webp").test(h) && new RegExp("desk/" + ex + "/now-island-3\\.webp").test(h) && /sd-isl-hop/.test(h) && /now-ball\.webp/.test(h) && !/sd-isl-smoke/.test(h) : m[1] === "is-generic" && /sd-isl-smoke/.test(h) && !/sd-isl-hop/.test(h)) && !/boat/i.test(h),
+          ok(!/sd-door/.test(h) && m && +m[2] === st && (true ? m[1] === "has-art" && new RegExp("desk/" + ex + "/now-island-2\\.webp").test(h) && new RegExp("desk/" + ex + "/now-island-3\\.webp").test(h) && /sd-isl-hop/.test(h) && /now-ball\.webp/.test(h) && !/sd-isl-smoke/.test(h) : m[1] === "is-generic" && /sd-isl-smoke/.test(h) && !/sd-isl-hop/.test(h)) && !/boat/i.test(h),
             "Now " + ex + " level " + lv + ": island window stage " + st + ", no door figure, no boats");
         });
       });
@@ -938,7 +938,13 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
             ex + " Now stage " + st + ": the island in the turn's start plate, its whip, the desk's island set");
         });
       });
-      { const j = houseRun(); j.executiveId = "julian"; j.turn = 10; ok(!LD.seatEraSet(j), "the shared Now island set stays Mara's alone"); }
+      ["julian", "soren", "cassius"].forEach((ex) => {
+        const j = houseRun(); j.executiveId = ex; j.turn = 10; const S = LD.seatEraSet(j);
+        ok(S && S.room.endsWith("desk/" + ex + "/now-room-map.webp") && S !== LD.SEAT_ERA[3] && !S.door && S.island && S.roomWide.stages && /exec\/[a-z]+\/sd-hands-rest\.webp/.test(S.hands.rest.src) &&
+          ["now-room-map", "now-wide-map", "now-wide-map-2", "now-wide-map-3", "now-island-2", "now-island-3"].every((n) => fs.existsSync(path.join(ROOT, "assets/house/desk/" + ex + "/" + n + ".webp"))),
+          ex + " Now: his own island room (not Mara's), no door, the stand-in hands");
+        const j2 = houseRun(); j2.executiveId = ex; j2.turn = 6; ok(!LD.seatEraSet(j2), ex + " 2008/1978 keep the shared desk");
+      });
       { const r = LD.createRun({ seed: "isl-78", executiveId: "imani", rating: 0, perks: [], packs: [], level: 1 }); r.turn = 6; r.unrest = 90; ok(!/sd-isl/.test(LD.renderSeatedDesk(r, { land: false })), "no island window before Now"); }
       const rr = LD.createRun({ seed: "seat-reid-door", executiveId: "reid", rating: 0, perks: [], packs: [], level: 1 }); rr.unrest = 80;
       ok(!/sd-door/.test(LD.renderSeatedDesk(rr, { land: false })), "Reid's desk has no door figure");

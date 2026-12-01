@@ -118,7 +118,7 @@
   LD.houseFeedBase = feedBase;
   /* Per-exec Now bunkers: an exec listed here has his own on/dark feeds under now/feed/<id>/; the kinds not painted for him
      (the empty rooms) and Lila keep the shared feed; `only` limits it to the rooms painted for her (Imani: her hydroponics, food) */
-  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 }, imani: { on: 1, dark: 1, only: ["food"] } };
+  LD.HOUSE_EXEC_FEED = { reid: { on: 1, dark: 1 }, imani: { on: 1, dark: 1 } };
   function feedSrc(state, systemId, kind) {
     var x = LD.HOUSE_EXEC_FEED[state && state.executiveId], now = LD.eraAct && LD.eraAct(state) === 3;
     var own = now && x && x[kind] && (!x.only || x.only.indexOf(systemId) >= 0);
@@ -327,6 +327,7 @@
      Execs with no row (and Mara with no era block) keep the shared 1978 TV room and its six frames; LD.SHARED_TURN gives that turn its
      whip, frame 1 -> frame 6, one clip per exec in every era. */
   var REID_DIR = ERA_ART + "reid/";
+  var IMANI_DIR = ERA_ART + "imani/";
   LD.EXEC_TURN = {
     mara: { dir: MARA_DIR, eraOnly: true, eras: LD.MARA_TURN },
     reid: { dir: REID_DIR, eras: {
@@ -338,6 +339,19 @@
       /* Now: the bunker wall panel; his head overlaps its right edge */
       now: { start: REID_DIR + "now-start.webp", end: REID_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: REID_DIR + "now-end-fg.webp",
         screen: { quad: [[100, 209], [540, 231], [540, 635], [100, 651]], size: [880, 846], gap: 10, r: 0 }, keep: [200, 660] }
+    } },
+    /* Imani Okoye (2026-12-01): her own turn plates every era (start / end, the whip between them, her head and shoulders cut out as fg).
+       1978: a 2x2 bank of four CRTs, one era cell per glass (cols / rows = the four glasses, the gaps the bezels, clear = no backing
+       so the cabinets show between them); 2008: the wall screen; Now: the bunker wall panel. Her head overlaps each screen's lower right. */
+    imani: { dir: IMANI_DIR, eras: {
+      1978: { start: IMANI_DIR + "1978-start.webp", end: IMANI_DIR + "1978-end.webp", clip: "whip-1978", fg: IMANI_DIR + "1978-end-fg.webp",
+        screen: { quad: [[31, 305], [487, 320], [487, 746], [31, 761]], size: [456, 456], gap: "85px 52px", cols: "222fr 182fr", rows: "189fr 182fr", cellR: 18, clear: true }, keep: [295, 770], keepX: 30 },
+      2008: { start: IMANI_DIR + "2008-start.webp", end: IMANI_DIR + "2008-end.webp", clip: "whip-2008", fg: IMANI_DIR + "2008-end-fg.webp",
+        screen: { quad: [[40, 231], [531, 267], [531, 662], [40, 692]], size: [540, 470], gap: 8, r: 0 }, keep: [225, 700], keepX: 30 },
+      /* Now: the start plate's window shows the island stage too (2 smoke off the far city, 3 the city burning), with its own whip */
+      now: { start: IMANI_DIR + "now-start.webp", end: IMANI_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: IMANI_DIR + "now-end-fg.webp",
+        stages: { 2: { start: IMANI_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: IMANI_DIR + "now-start-3.webp", clip: "whip-now-3" } },
+        screen: { quad: [[52, 194], [546, 251], [546, 682], [52, 712]], size: [900, 860], gap: 10, r: 0 }, keep: [190, 715], keepX: 30 }
     } }
   };
   /* the shared 1978 TV room's turn (frame 1 -> frame 6 of the exec's own six frames): its whip clip, per exec */
@@ -349,6 +363,8 @@
     var key = act === 1 ? "1978" : act === 2 ? "2008" : "now";
     var c = x && !(x.eraOnly && act < 3 && !LD.eraShows(state)) ? x.eras[key] : null; /* eraOnly with no era block: the shared turn */
     if (!c) return sd ? { key: "shared", start: null, end: null, clip: "whip", cls: "", fg: null, dir: sd, screen: null, keep: null, keepX: 0 } : null;
+    var sg = c.stages && key === "now" && LD.seatIslandStage ? c.stages[LD.seatIslandStage(state)] : null; /* the island stage in the window */
+    if (sg) c = { start: sg.start || c.start, end: c.end, clip: sg.clip || c.clip, cls: c.cls, fg: c.fg, screen: c.screen, keep: c.keep, keepX: c.keepX };
     return { key: key, start: c.start || null, end: c.end || null, clip: c.clip || null, cls: c.cls || "", fg: c.fg || null, dir: x.dir, screen: c.screen || null, keep: c.keep || null, keepX: c.keepX || 0 };
   };
   /* portrait phones crop the plate's left edge (the shared framing keeps the right side, where the exec sits); a screen painted
@@ -375,9 +391,11 @@
     var m = [X[0], X[3], 0, X[6], X[1], X[4], 0, X[7], 0, 0, 1, 0, X[2], X[5], 0, 1];
     return "matrix3d(" + m.map(function (n) { return +n.toPrecision(8); }).join(", ") + ")";
   };
+  /* sc.gap: px or a "row col" string; cols / rows: grid tracks (separate glasses); cellR: each cell's corner radius; clear: no backing */
   function screenStyle(sc) {
     return "left:0;top:0;width:" + sc.size[0] + "px;height:" + sc.size[1] + "px;transform-origin:0 0;transform:" + LD.quadMatrix(sc.size[0], sc.size[1], sc.quad) +
-      ";gap:" + (sc.gap || 0) + "px;border-radius:" + (sc.r || 0) + "px";
+      ";gap:" + (typeof sc.gap === "string" ? sc.gap : (sc.gap || 0) + "px") + ";border-radius:" + (sc.r || 0) + "px" +
+      (sc.cols ? ";grid-template-columns:" + sc.cols : "") + (sc.rows ? ";grid-template-rows:" + sc.rows : "") + (sc.cellR ? ";--cell-r:" + sc.cellR + "px" : "");
   }
   /* the six plate srcs for this turn */
   LD.housePlates = function (state) {
@@ -600,7 +618,7 @@
     if (showSet) {
       var scr = eraOn ? LD.renderEraScreen(state, ui) : LD.renderHouseFeed(state, ui);
       /* an exec's own painted screen: the same layer, mapped onto his glass */
-      if (turn && turn.screen) scr = scr.replace('<div class="hv-screen', '<div style="' + screenStyle(turn.screen) + '" class="hv-screen');
+      if (turn && turn.screen) scr = scr.replace('<div class="hv-screen', '<div style="' + screenStyle(turn.screen) + '" class="hv-screen' + (turn.screen.clear ? " is-cells" : ""));
       h += scr;
     }
     /* his foreground (head / shoulder cut out of the end plate) over the screen layer; Mara's is the Now panel only */

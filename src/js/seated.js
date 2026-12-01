@@ -292,13 +292,20 @@
   /* Reid Holtz (2026-11-29): table front edge 1978 ~y880, 2008 ~y974, Now ~y978; hands sit off it the way the era hands do.
      ots: Reid cut out of his own turn start plate (frame 1), placed in desk px; fit: [s, tx, ty] desk px = s * turn px + t (his desk
      plates were fitted to the shared map oval, ~0.93x his turn plates), so the pull-back lands exactly on the turn's first frame. */
-  var IMANI_OTS = { src: DESK + "imani/ots.webp", box: [77, 303, 643, 977] };
   /* Imani's Now window (2026-12-01): her island seen through the glass. Stage 1 is the room plate itself (calm sea, the volleyball
      cut out so it can bob); stages 2 (thin smoke from the distant city) and 3 (the city burning) are window-only layers registered
      onto it and masked to the glass, the grow tower in front kept. ball: plate box; reflect: the fire reflection the dolphin
      hops through, [x0, waterline y, run, size] in plate px. */
   var IMANI_ISLAND = { win: [485, 0, 235, 454], plates: { 2: DESK + "imani/now-island-2.webp", 3: DESK + "imani/now-island-3.webp" },
     ball: { src: DESK + "imani/now-ball.webp", box: [623, 376, 18, 18] }, reflect: [601, 360, 40, 34], cue: [600, 150] };
+  /* Imani's own turn plates (2026-12-01): painted from a camera ~1.155x further back than her desk rooms, so fit maps them onto the desk by
+     the map oval; tplate = that era's start plate (the pull-back fades to it); the Now wide carries the island stages past the plate. */
+  function imaniSet(era, S, k) {
+    S.tplate = ERA_ART_DESK + "imani/" + k + "-start.webp";
+    if (era === 3) { S.roomWide.stages = { 2: DESK + "imani/now-wide-map-2.webp", 3: DESK + "imani/now-wide-map-3.webp" }; S.tplateStages = { 2: ERA_ART_DESK + "imani/now-start-2.webp", 3: ERA_ART_DESK + "imani/now-start-3.webp" }; }
+    return S;
+  }
+  var ERA_ART_DESK = "assets/house/era/";
   LD.SEAT_EXEC_ERA = {
     reid: {
       1: execSet("reid", "1978", [520, 0, 200, 486], [75, 765, 863, 670, 377], { src: DESK + "reid/1978-ots.webp", box: [254, 326, 439, 863] }, [0.9308, 20.758, -3.372]),
@@ -307,14 +314,13 @@
     },
     /* Imani Okoye (2026-11-30): her own painted rooms, fitted to the map oval the same way (1978 x1.005, 2008 x0.969, Now x0.834 with
        the edges stretched out). Table front edge 1978 ~y888, 2008 ~y925, Now ~y920. Hands: her camel-suit hands per era (2026-12-01),
-       keyed and boxed like Reid's, rest / dip set off her table edge the way his are. ots: the camel-suit cut-out, head over the shared turn frame 1 figure's head (no fit: the
-       pull-back lands on the shared 1978 turn frames). door: the door glass rect (plate px) the knocking visitor shows through. */
+       keyed and boxed like Reid's, rest / dip set off her table edge the way his are. ots: her figure cut out of each era's own turn start plate (2026-12-01), placed by fit
+       (desk = s * turn + t, from the map ovals), so the pull-back lands on her turn's first frame. door: the door glass rect (plate px) the knocking visitor shows through. */
     imani: {
-      1: execSet("imani", "1978", [534, 0, 186, 453], [75, 773, 871, 670, 377], IMANI_OTS, null, [315, 46, 94, 294]),
-      2: execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], IMANI_OTS, null, [235, 28, 153, 360]),
-      3: execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], IMANI_OTS, null, null, IMANI_ISLAND)
-    }
-  };
+      1: imaniSet(1, execSet("imani", "1978", [534, 0, 186, 453], [75, 773, 871, 670, 377], { src: DESK + "imani/1978-ots.webp", box: [253, 276, 467, 1004] }, [1.158, -2.2, -179.0], [315, 46, 94, 294]), "1978"),
+      2: imaniSet(2, execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], { src: DESK + "imani/2008-ots.webp", box: [152, 282, 568, 942] }, [1.157, -17.4, -259.7], [235, 28, 153, 360]), "2008"),
+      3: imaniSet(3, execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], { src: DESK + "imani/now-ots.webp", box: [199, 326, 521, 954] }, [1.146, 15.0, -146.1], null, IMANI_ISLAND), "now")
+    }  };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
      door level climbs (tap tap .25, KNOCK KNOCK .55, BANG BANG .9; nobody at level 0). Only sets with a painted door rect. */
   LD.SEAT_DOOR_OP = [0, 0.25, 0.55, 0.9];
@@ -375,7 +381,10 @@
   LD.seatFitFrame = function (b, f) { return { s: b.s / f[0], tx: b.tx - b.s * f[1] / f[0], ty: b.ty - b.s * f[2] / f[0], land: b.land }; };
   LD.seatEraSet = function (state) {
     var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId, x = LD.SEAT_EXEC_ERA[id];
-    if (x) return x[e] || null;
+    if (x) {
+      var r = x[e] || null, st = r && r.tplateStages && LD.seatIslandStage ? LD.seatIslandStage(state) : 1;
+      return r && st > 1 && r.tplateStages[st] ? Object.assign({}, r, { tplate: r.tplateStages[st] }) : r;
+    }
     var s = LD.SEAT_ERA[e];
     return s && id === "mara" ? s : null;
   };
@@ -390,7 +399,11 @@
       if (S.ots) hh += img("sd-mara", S.ots);
       var you2 = o.youId ? ' id="' + o.youId + '"' : "";
       hh += img("sd-hands sd-hands-rest", S.hands.rest) + img("sd-hands sd-hands-dip", S.hands.dip).replace("<img ", "<img" + you2 + " ");
-      return hh + "</div></div>";
+      hh += "</div>";
+      /* an exec whose turn plates were painted from another camera: the turn's start plate itself, fitted onto the desk (fit), fades
+         in over the last half of the pull-back so the cut to the turn is seamless (seatApplyPose); its own layer over the rig (same transform, no edge mask): the plate reaches past the desk plate's top and sides */
+      if (S.tplate && S.fit) hh += '<div class="sd-trig" aria-hidden="true">' + img("sd-tplate", { src: S.tplate, box: [S.fit[1], S.fit[2], +(720 * S.fit[0]).toFixed(2), +(1280 * S.fit[0]).toFixed(2)] }) + "</div>";
+      return hh + "</div>";
     }
     var h = '<div class="sd-clip"><div class="sd-rig" aria-hidden="true">';
     h += '<img class="sd-room" src="' + SEAT.room + '" alt="" draggable="false">';

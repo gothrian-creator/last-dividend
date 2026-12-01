@@ -5237,6 +5237,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .desk.sd .sd-rig { --pull: inherit; }
 .sd-rig > img { position: absolute; display: block; pointer-events: none; max-width: none; }
 .sd-room { left: 0; top: 0; width: 720px; height: 1280px; }
+.sd-trig { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; transform-origin: 0 0; pointer-events: none; opacity: 0; will-change: opacity, transform; }
+.sd-trig > img { position: absolute; display: block; max-width: none; pointer-events: none; }
 .sd-mara { opacity: 0; transform-origin: 339px -139px; will-change: transform, opacity, filter; } /* anchor (520,250) in plate space, relative to the layer box */
 .sd-hands { opacity: var(--ha, 1); will-change: transform, opacity; transition: opacity 0.22s ease, transform 0.26s cubic-bezier(.3,.7,.2,1); }
 .desk.sd.is-pulling .sd-hands { transition: none; }
@@ -5677,6 +5679,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 #door.disc-mode.sd-rw .rw-item { border-radius: 0; background: #faf3e2; border: 2px solid var(--gold); box-shadow: inset 0 0 0 3px #faf3e2, inset 0 0 0 4px var(--gold-dk), 5px 7px 0 rgba(20, 12, 8, 0.45); }
 /* landscape: the wider room behind the side panels, replacing the stretched edge smears */
 .sd-bg .sd-wide { position: absolute; left: 0; top: 0; width: 2000px; height: 1280px; max-width: none; transform-origin: 0 0; pointer-events: none; }
+.sd-bg .sd-wide-st { position: absolute; left: 0; top: 0; width: 2000px; height: 1280px; transform-origin: 0 0; pointer-events: none; }
+.sd-wide-st > img { position: absolute; left: 0; top: 0; width: 2000px; height: 1280px; max-width: none; opacity: 0; transition: opacity 2.4s ease; }
+.sd-wide-st.st-2 .sd-wide-p2, .sd-wide-st.st-3 .sd-wide-p2, .sd-wide-st.st-3 .sd-wide-p3 { opacity: 1; }
 .sd.is-land .sd-bg::after, #door.sd-fight.is-land .sd-bg::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(40, 24, 12, 0.28), rgba(40, 24, 12, 0) 22%, rgba(40, 24, 12, 0) 78%, rgba(40, 24, 12, 0.28)); }
 /* landscape: the right panel runs the full height like the dossier; the networks by name fill its foot */
 .desk.sd.is-land .sd-quarter { bottom: 24px; display: flex; flex-direction: column; overflow: hidden; }
@@ -5909,6 +5914,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
   background: #0e1011; box-shadow: none; border-radius: 0;
 }
 .hv-root.is-now-panel .hv-cell { background: #0e1011; }
+/* an exec's bank of separate glasses (Imani's 1978 CRTs): no backing, the bezels show through the gaps, each cell rounded like its glass */
+.hv-screen.is-cells { background: transparent; box-shadow: none; overflow: visible; }
+.hv-screen.is-cells.hv-era.is-tv .hv-eslot, .hv-screen.is-cells .hv-cell { border-radius: var(--cell-r, 0); overflow: hidden; }
 .hv-fg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .hv-root.is-after .hv-fg { opacity: 1; }
 /* the visitor behind the door glass (sets with a painted door rect): a blurred dark head and shoulders, clipped to the glass,

@@ -82,9 +82,12 @@ const plates=p=>p.evaluate(()=>[...document.querySelectorAll("#house-root .hv-pl
   ok(!!(await p.$("#hv-back"))&&!(await p.$("#house-root .hv-vid")),"reduced: instant, no clip");ok(!p.errs.length,"reduced: no page errors");await ctx.close();}
  // another exec with no turn row (Imani): the shared plates, her whip (frame 1 -> 6 of her own frames)
 async function plays(p){for(let i=0;i<40;i++){if(await p.$("#house-root .hv-vid.is-on"))return true;await p.waitForTimeout(80);}return false;}
-{const p=await H.page(env,412,915);await seed(p,O,6,{exec:"imani"});const c=await ready(p);ok(c.key==="shared"&&c.clip==="whip"&&c.ready,"imani: her shared-room whip preloaded "+JSON.stringify(c));
-  await peek(p);ok(await plays(p),"imani: whip plays");ok(await after(p),"imani: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s))&&pl[0].endsWith("/exec/imani/turn-1-clean.webp")&&pl[5].endsWith("/exec/imani/turn-6.webp"),"imani: her own six frames "+pl.join());
+{const p=await H.page(env,412,915);await seed(p,O,6,{exec:"imani"});const c=await ready(p);ok(c.key==="2008"&&c.clip==="whip-2008"&&c.ready,"imani: her own 2008 whip preloaded "+JSON.stringify(c));
+  await peek(p);ok(await plays(p),"imani: whip plays");ok(await after(p),"imani: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s))&&pl[0].endsWith("/era/imani/2008-start.webp")&&pl[5].endsWith("/era/imani/2008-end.webp"),"imani: her own 2008 start / end plates "+pl.join());
   const c2=await p.evaluate(()=>LD.houseUi.clip());ok(c2.played===1&&c2.fell===0,"imani: played once, no fallback "+JSON.stringify(c2));ok(!p.errs.length,"imani: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
+{const p=await H.page(env,412,915);await seed(p,O,6,{exec:"julian"});const c=await ready(p);ok(c.key==="shared"&&c.clip==="whip"&&c.ready,"julian: his shared-room whip preloaded "+JSON.stringify(c));
+  await peek(p);ok(await plays(p),"julian: whip plays");ok(await after(p),"julian: lands");const pl=await plates(p);ok(!pl.some(s=>/era\/(mara|reid)/.test(s))&&pl[0].endsWith("/exec/julian/turn-1-clean.webp")&&pl[5].endsWith("/exec/julian/turn-6.webp"),"julian: his own six frames "+pl.join());
+  const c2=await p.evaluate(()=>LD.houseUi.clip());ok(c2.played===1&&c2.fell===0,"julian: played once, no fallback "+JSON.stringify(c2));ok(!p.errs.length,"julian: no page errors "+p.errs.slice(0,2));await p.ctx.close();}
 // Reid: his own rows, his whips, his plates and his screen quad
 for(const [t,key] of [[2,"1978"],[6,"2008"],[10,"now"]]){const p=await H.page(env,412,915);await seed(p,O,t,{exec:"reid"});const c=await ready(p);ok(c.key===key&&c.clip==="whip-"+key&&c.ready,"reid "+key+": his whip preloaded "+JSON.stringify(c));
   await peek(p);ok(await plays(p),"reid "+key+": whip plays");ok(await after(p),"reid "+key+": lands");const pl=await plates(p);

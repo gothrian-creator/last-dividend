@@ -745,7 +745,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const html = LD.renderHouseStage(now9, { mode: "after" });
     ok(/era\/mara\/now-start\.webp/.test(html) && /era\/mara\/now-end\.webp/.test(html) && !/turn-6-after\.webp/.test(html) && (html.match(/class="hv-plate"/g) || []).length === 6 && /is-now-panel/.test(html) && /class="hv-fg"/.test(html) && /house\/now\/feed\//.test(html) && !/1978\/feed\//.test(html),
       "Now (Mara): her Now plates, the wall panel, her foreground over it and the present-day feeds (no old TV, no 1978 feeds)");
-    const oth = houseRun(); oth.turn = 9; oth.executiveId = "imani";
+    const oth = houseRun(); oth.turn = 9; oth.executiveId = "julian";
     const ho = LD.renderHouseStage(oth, { mode: "after" });
     ok((ho.match(/class="hv-plate"/g) || []).length === 6 && !/era\/mara/.test(ho) && !/is-now-panel/.test(ho) && /house\/now\/feed\//.test(ho) && !/matrix3d/.test(ho),
       "Now (other execs): the shared six turn plates, present-day feeds on their TV");
@@ -759,7 +759,15 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const mt = LD.execTurn(m0);
     ok(!LD.eraShows(m0) && mt && mt.key === "shared" && mt.clip === "whip" && mt.dir === "assets/house/1978/", "Mara with no era block: the shared room's whip " + JSON.stringify(mt));
     const ot = LD.execTurn(oth);
-    ok(ot && ot.key === "shared" && ot.clip === "whip" && ot.dir === "assets/house/1978/exec/imani/" && !ot.start && !ot.end && !ot.screen && !ot.fg, "other execs: the shared-room whip from their own frames " + JSON.stringify(ot));
+    ok(ot && ot.key === "shared" && ot.clip === "whip" && ot.dir === "assets/house/1978/exec/julian/" && !ot.start && !ot.end && !ot.screen && !ot.fg, "other execs: the shared-room whip from their own frames " + JSON.stringify(ot));
+    ["1978", "2008", "now"].forEach((k, i) => {
+      const ir = houseRun(); ir.executiveId = "imani"; ir.turn = [2, 6, 9][i];
+      const hi = LD.renderHouseStage(ir, { mode: "after" }), it = LD.execTurn(ir);
+      ok(it && it.key === k && it.clip === "whip-" + k && it.dir === "assets/house/era/imani/" && new RegExp("era/imani/" + k + "-start\\.webp").test(hi) && new RegExp("era/imani/" + k + "-end\\.webp").test(hi) && new RegExp('hv-fg" src="[^"]*era/imani/' + k + "-end-fg\\.webp").test(hi) && /matrix3d/.test(hi) && (k !== "1978" || /hv-screen[^"]*is-cells/.test(hi) && /grid-template-columns:222fr 182fr/.test(hi) && /--cell-r:18px/.test(hi)) && (k !== "now" || /is-now-panel/.test(hi)),
+        "Imani " + k + ": her own turn plates, whip, screen quad and foreground " + JSON.stringify(it && it.clip));
+      ["start", "end", "end-fg"].forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/imani/" + k + "-" + n + ".webp")), "Imani turn plate " + k + "-" + n + " ships"));
+      ["mp4", "webm"].forEach((x) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/imani/whip-" + k + "." + x)), "Imani whip " + k + "." + x + " ships"));
+    });
     if (LD.seatUseExec) LD.seatUseExec("mara");
     ok(/hv-screen/.test(html) && /feed\/water-empty\.webp/.test(html) && /feed\/power-dark\.webp/.test(html),
       "feed maps Mara's empty-running Water and the dark rooms");
@@ -924,8 +932,16 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
       const rr = LD.createRun({ seed: "seat-reid-door", executiveId: "reid", rating: 0, perks: [], packs: [], level: 1 }); rr.unrest = 80;
       ok(!/sd-door/.test(LD.renderSeatedDesk(rr, { land: false })), "Reid's desk has no door figure");
       const n10 = JSON.parse(JSON.stringify(im)); n10.turn = 10;
-      ok(/now\/feed\/imani\/food-on\.webp|now\/feed\/imani\/food-dark\.webp/.test(LD.houseFeedSrc(n10, "food", "on") + LD.houseFeedSrc(n10, "food", "dark")) && !/imani/.test(LD.houseFeedSrc(n10, "power", "on")) && !/imani/.test(LD.houseFeedSrc(n10, "water", "dark")), "Imani Now: her own food feed, the shared power/water/air feeds");
-      ["food-on", "food-dark"].forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/now/feed/imani/" + n + ".webp")), "Imani feed " + n + " ships"));
+      ok(["food", "power", "water", "air"].every((k) => new RegExp("now/feed/imani/" + k + "-on\\.webp").test(LD.houseFeedSrc(n10, k, "on")) && new RegExp("now/feed/imani/" + k + "-dark\\.webp").test(LD.houseFeedSrc(n10, k, "dark"))), "Imani Now: her own four feeds");
+      ["food", "power", "water", "air"].forEach((k) => ["on", "dark"].forEach((v) => ok(fs.existsSync(path.join(ROOT, "assets/house/now/feed/imani/" + k + "-" + v + ".webp")), "Imani feed " + k + "-" + v + " ships")));
+      const I3 = LD.SEAT_EXEC_ERA.imani;
+      ok([1, 2, 3].every((e) => I3[e].fit && I3[e].fit.length === 3 && /era\/imani\/(1978|2008|now)-start\.webp/.test(I3[e].tplate) && /desk\/imani\/(1978|2008|now)-ots\.webp/.test(I3[e].ots.src) && fs.existsSync(path.join(ROOT, I3[e].ots.src)) && fs.existsSync(path.join(ROOT, I3[e].roomWide.src))) && I3[3].roomWide.stages && [2, 3].every((k) => fs.existsSync(path.join(ROOT, I3[3].roomWide.stages[k]))),
+        "Imani desk: per-era ots + fit from her turn plates, the start plate to fade to, Now wide island stages");
+      ok(/class="sd-tplate"/.test(LD.renderSeatedDesk(n10, { land: false })), "Imani's desk carries her turn start plate for the pull-back");
+      { const s3 = JSON.parse(JSON.stringify(n10)); s3.unrest = LD.OFFICE.DOOR[2]; const h3 = LD.renderSeatedDesk(s3, { land: false });
+        const r3 = houseRun(); r3.executiveId = "imani"; r3.turn = 10; r3.unrest = LD.OFFICE.DOOR[2]; const t3 = LD.execTurn(r3);
+        ok(LD.seatIslandStage(s3) === 3 && t3 && /now-start-3\.webp/.test(t3.start) && t3.clip === "whip-now-3" && /era\/imani\/now-start-3\.webp/.test(h3) && ["now-start-3.webp", "whip-now-3.mp4", "whip-now-3.webm", "now-start-2.webp", "whip-now-2.mp4"].every((n) => fs.existsSync(path.join(ROOT, "assets/house/era/imani/" + n))),
+          "Imani Now stage 3: the burning city in her turn's start plate, its whip and the desk's pull-back plate"); }
     }
     const shopHtml = LD.renderDesk ? LD.renderDesk(LD.createRun({ seed: "seat-shop2", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 }), {}) : "";
     if (shopHtml) ok(!/class="desk sd/.test(shopHtml) && !/sd-hud/.test(shopHtml), "shop desk render is the old desk");

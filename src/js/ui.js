@@ -902,6 +902,18 @@
     im.style.display = "";
     im.style.transform = "translate(" + (f.tx - X0 * f.s).toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
     im.style.opacity = String(Math.max(0, 1 - (t || 0) * 1.4).toFixed(3));
+    /* Now: a wide painted with island stages carries the window's smoke / fire on past the plate (crossfaded like .sd-isl) */
+    var ws = bg.querySelector(".sd-wide-st"), ST = RW.stages, isl = ST && LD.seatIslandEra && LD.seatIslandEra(state);
+    if (!isl) { if (ws) ws.style.display = "none"; return; }
+    if (!ws || ws.getAttribute("data-src") !== RW.src) {
+      if (ws) ws.parentNode.removeChild(ws);
+      ws = document.createElement("div"); ws.className = "sd-wide-st"; ws.setAttribute("data-src", RW.src);
+      [2, 3].forEach(function (k) { if (ST[k]) { var x = document.createElement("img"); x.className = "sd-wide-p" + k; x.alt = ""; x.draggable = false; x.src = ST[k]; ws.appendChild(x); } });
+      bg.appendChild(ws);
+    }
+    var st = LD.seatIslandStage(state), cls = "sd-wide-st st-" + st;
+    if (ws.className !== cls) { if (!ws.getAttribute("data-st")) ws.className = cls; else requestAnimationFrame(function () { ws.className = cls; }); ws.setAttribute("data-st", st); }
+    ws.style.display = ""; ws.style.transform = im.style.transform; ws.style.opacity = im.style.opacity;
   }
   /* Pose of the desk rig: t 0 = first person, 1 = the turn rig's frame 1 (Mara in, hands out). */
   function seatApplyPose(root, t) {
@@ -915,6 +927,8 @@
     var rig = root.querySelector(".sd-rig"); if (!rig) return;
     rig.style.transform = "translate(" + f.tx.toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
     seatWide(root, { land: a.land, tx: f.tx, ty: f.ty, s: f.s }, t);
+    var tr = root.querySelector(".sd-trig");
+    if (tr) { var tu = Math.max(0, Math.min(1, (t - 0.5) / 0.45)); tr.style.transform = rig.style.transform; tr.style.opacity = (tu * tu * (3 - 2 * tu)).toFixed(3); }
     var m = rig.querySelector(".sd-mara"), hs = rig.querySelectorAll(".sd-hands");
     if (m) {
       if (P.mara.a <= 0.001) { m.style.opacity = "0"; m.style.transform = ""; m.style.filter = ""; }

@@ -344,7 +344,8 @@
         '<button class="cx-tip-x" id="cx-tip-x" aria-label="Close">×</button></div>';
     }
     var packsOwned = (LD.PACKS || []).filter(function (p) { return meta.owned.indexOf("pack:" + p.id) !== -1; });
-    if (open && LD.deckFor) { var dkEd = !LD.isDefaultDeck(LD.deckFor(meta, selected)); html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkEd ? " ·" : "") + ' ✎</button>'; }
+    if (open && LD.deckFor) { var dkEd = !LD.isDefaultDeck(LD.deckFor(meta, selected)), dkB = LD.cfBonus && LD.cfBonus(meta, selected), dkG = LD.gradesFor ? Object.keys(LD.gradesFor(meta)).length : 0;
+      html += '<button class="cx-packs cx-deck' + (dkEd ? " edited" : "") + '" id="btn-deck" aria-label="Deck, 10 of 10 cards' + (dkB ? " plus 1 from level 3" : "") + (dkEd ? ", edited" : "") + ', open the Card File">Deck 10/10' + (dkB ? ' <b class="cx-plus">+1</b>' : "") + (dkEd ? " ·" : "") + (dkG ? ' <i class="cx-star">★</i>' : "") + ' ✎</button>'; }
     if (packsOwned.length) html += '<button class="cx-packs" id="btn-loadout">Prospectus ' + packsOwned.filter(function (p) { return meta.packsOff.indexOf(p.id) === -1; }).length + "/" + packsOwned.length + " ▸</button>";
     html += "</div></section>";
     /* Hidden loadout content for the Prospectus sheet (old logic, unchanged) */

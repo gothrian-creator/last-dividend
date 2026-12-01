@@ -1087,5 +1087,60 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.CF.power(LD.CF.DEFAULT) === 0 && LD.CF.power(["darkmoney"]) === 4 && "GRADE" in LD.CF && "EXEC_ONLY" in LD.CF, "hooks for later phases: deck power, grades, exec-only cards");
 }
 
+/* ---------- The Card File (MG-14 phase 2: Grades ★2/★3) ---------- */
+{
+  const J = JSON.stringify, CV = (id, up, g) => LD.cardValues(id, up, g);
+  ok(CV("talking", 0, 2).p === 5 && CV("talking", 0, 3).p === 6 && CV("talking", 0, 3).draw === 1 && !CV("talking", 0, 2).draw && CV("talking", 0, 3).gperk === "draw",
+    "grade: Talking Points 4 → 5 (★2) → 6 + Draw 1 (★3)");
+  ok(CV("injunction", 0, 2).d === 14 && CV("injunction", 0, 3).d === 16 && CV("injunction", 0, 3).cost === CV("injunction", 0, 1).cost - 1 && CV("injunction", 0, 2).cost === CV("injunction", 0, 1).cost,
+    "grade: Injunction 12 → 14 → 16, and ★3 costs 1◆ less");
+  ok(CV("darkmoney", 0, 2).p === 17 && CV("darkmoney", 0, 3).p === 19 && CV("darkmoney", 0, 3).gperk === "gal" && /Gallery −1/.test(LD.cardText("darkmoney", 0, 2)) && !/Gallery −1/.test(LD.cardText("darkmoney", 0, 3)),
+    "grade: Dark Money 15 → 17 → 19 cash card, ★3 adds Gallery +1");
+  ok(CV("glance", 0, 2).down === CV("glance", 0, 1).down + 1 && CV("glance", 0, 3).down === CV("glance", 0, 1).down + 2 && CV("codb", 0, 3).mult === 1.3 && CV("codb", 0, 1).mult === undefined && CV("revolving", 0, 3).gperk === "ex" && !CV("revolving", 0, 3).ex,
+    "grade: effect-only cards improve their effect (Glance, CoDB), exhaust cards lose Exhausts at ★3");
+  ok(CV("talking", 1, 2).p === CV("talking", 1, 1).p + 1 && CV("talking", 1, 3).p === CV("talking", 1, 1).p + 2, "grade stacks under the in-run '+' upgrade");
+  let same = true; LD.CARDS.forEach((c) => { if (J(CV(c.id, 0)) !== J(CV(c.id, 0, 1)) || J(CV(c.id, 1)) !== J(CV(c.id, 1, 0))) same = false; });
+  ok(same, "no grade (or ★1) leaves every card's numbers as today");
+  /* upgrades */
+  const m0 = LD.migrateMeta({ dividends: 1000 });
+  const q1 = LD.upgradeQuote(m0, "talking");
+  ok(q1.ok && q1.next === 2 && q1.div === 50 && q1.dups === 1 && q1.buyDups === 1 && q1.total === 90, "quote: Starter ★2 = 50◈ + 1 duplicate (none owned → bought at 40◈)");
+  const u1 = LD.upgradeCard(m0, "talking"), u2 = LD.upgradeCard(u1.meta, "talking"), u3 = LD.upgradeCard(u2.meta, "talking");
+  ok(u1.ok && u1.meta.grades.talking === 2 && u1.meta.dividends === 910 && u2.ok && u2.meta.grades.talking === 3 && u2.meta.dividends === 710 && !u3.ok && /★3/.test(u3.error) && !m0.grades.talking,
+    "upgrade: ★2 then ★3 (120◈ + 2 dups bought), max ★3, the input save is untouched");
+  const md = LD.migrateMeta({ dividends: 200, cardSeen: { injunction: 1 }, cards: Object.assign({}, m0.cards, { injunction: 1 }), cardDups: { injunction: 2 } });
+  const qd = LD.upgradeQuote(md, "injunction"), ud = LD.upgradeCard(md, "injunction");
+  ok(qd.ok && qd.div === 80 && qd.useDups === 1 && qd.buyDups === 0 && ud.ok && ud.meta.cardDups.injunction === 1 && ud.meta.dividends === 120 && ud.meta.grades.injunction === 2,
+    "upgrade: an Uncommon ★2 is 80◈ + 1 duplicate you own (2 → 1)");
+  ok(!LD.upgradeQuote(m0, "injunction").ok && !LD.upgradeCard(LD.migrateMeta({ dividends: 10 }), "talking").ok, "upgrade: needs the card (or a signature card) and the Dividends");
+  ok(LD.upgradeQuote(m0, "buryit").ok, "signature fixer cards can be graded without owning them");
+  ok(J(LD.migrateMeta({ grades: { talking: 9, nope: 2, nocomment: 2 } }).grades) === J({ talking: 3, nocomment: 2 }), "migration clamps grades and drops unknown cards");
+  /* runs */
+  const rg = LD.createRun({ seed: "gr", executiveId: "mara", rating: 0, perks: [], packs: [], level: 9, grades: { talking: 3, buryit: 2 } });
+  const tk = rg.fy.deck.filter((c) => c.id === "talking");
+  ok(tk.length === 4 && tk.every((c) => c.gr === 3) && tk.filter((c) => c.up).length === 1 && rg.fy.deck.filter((c) => c.id === "buryit").every((c) => c.gr === 2) && rg.fy.deck.filter((c) => c.id === "nocomment").every((c) => !c.gr),
+    "a run carries Grades onto every copy; the Lv9 upgrade still lands on a Talking Point");
+  const r0 = LD.createRun({ seed: "gr", executiveId: "mara", rating: 0, perks: [], packs: [], level: 9 });
+  ok(!("grades" in r0.fy) && r0.fy.deck.every((c) => !("gr" in c)), "no grades → no grade fields in the run (golden path)");
+  const fgt = (g) => { let st = LD.createRun({ seed: "gf", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1, grades: g });
+    for (let i = 0; i < 30 && !(st.fy && st.fy.fight) && st.phase === "deal"; i++) { const id = st.offered[0], d = LD.dealById(id), r = LD.selectDeal(st, id, d.choices ? d.choices[0].id : null); if (!r.ok) break; st = r.state; }
+    const fg = st.fy.fight; if (!fg) return null;
+    const u = fg.hand.find((x) => LD.fightCardInfo(st, x).id === "talking"), inf = LD.fightCardInfo(st, u), s0 = fg.scrut, r = LD.fightPlay(st, u); return { inf, hit: s0 - r.state.fy.fight.scrut }; };
+  const f0 = fgt(undefined), f3 = fgt({ talking: 3 });
+  ok(f0 && f3 && f0.inf.p === 4 && f0.inf.gr === 0 && f3.inf.p === 6 && f3.inf.gr === 3 && f3.hit === f0.hit + 2, "fights use the Grade: a ★3 Talking Point shows and deals 6 Pressure (fightCardInfo + fightPlay)");
+  ok(LD.cardText("talking", 0, 3) === "6 Pressure. Draw 1. Gallery +1." && LD.cardText("talking", 0) === "4 Pressure. Gallery +1.", "card text reflects the Grade");
+  /* screens */
+  const mg = Object.assign({}, u2.meta, { xp: { julian: 99999 }, owned: ["exec:julian"] });
+  const uh = LD.renderCardFile({ meta: mg, ui: { exec: "julian", up: "nocomment", sel: "nocomment" } });
+  ok(/cf-upsheet/.test(uh) && /UPGRADE · NO COMMENT/i.test(uh) && (uh.match(/class="cf-up-c( next)?"/g) || []).length === 2 && /cf-up-c next/.test(uh) && /cf-pips/.test(uh) && /★3 adds/.test(uh) && /data-cf-upgo="nocomment"/.test(uh) && /data-cf-upx/.test(uh) && /cf-scrim dark/.test(uh),
+    "upgrade sheet: title, before → after, pips, what ★3 adds, Upgrade / Close on a dark scrim");
+  ok(/Dividends/.test(uh) && /duplicate/.test(uh), "upgrade sheet shows the price in Dividends and duplicates");
+  const sh = LD.renderCardFile({ meta: mg, ui: { exec: "julian", sel: "talking" } });
+  ok(/class="dc[^"]* g3/.test(sh) && /dc-gr/.test(sh) && /class="dc-p gup"/.test(sh), "a ★3 card shows pips, the gold rim and its improved number");
+  ok(/cf-slot locked bonus/.test(sh) && /\+1 Lv3/.test(sh) && /cf-side/.test(sh), "Lv3+: the strip shows the bonus signature card (10 +1); the wide-screen side panel renders");
+  ok(/id="btn-deck"[^>]*>Deck 10\/10 <b class="cx-plus">\+1<\/b>/.test(LD.renderExecSide({ meta: mg, selectedExec: "julian", rating: 0 })), "the gate chip reads Deck 10/10 +1 at Lv3");
+  ok(LD.CF.power(LD.CF.DEFAULT, { talking: 3 }) > LD.CF.power(LD.CF.DEFAULT), "deck power counts Grades");
+}
+
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");
 process.exit(failed ? 1 : 0);

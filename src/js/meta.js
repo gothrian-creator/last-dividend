@@ -288,7 +288,9 @@
     TYPES: ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"],
     DEFAULT: ["talking", "talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment"],
     MANDATE_CARD: { early: "revolving", "public": "crisiscomms", empire: "boardseat", calm: "longterm", sound: "played", lean: "margincall" },
-    GRADE: null, EXEC_ONLY: null
+    /* Phase 2: permanent Grades. ◈ + duplicates per step; a missing duplicate can be paid for at DUP_PRICE. */
+    GRADE: { MAX: 3, DUP_PRICE: 40, COST: { S: { 2: [50, 1], 3: [120, 2] }, C: { 2: [50, 1], 3: [120, 2] }, U: { 2: [80, 1], 3: [180, 2] }, R: { 2: [150, 1], 3: [300, 2] } } },
+    EXEC_ONLY: null
   };
   function cfDef(id) { return LD.cardDef ? LD.cardDef(id) : null; }
   /* Can this card ever sit in a pre-run deck? No curses, era cards, room or private cards. */
@@ -332,6 +334,8 @@
     if (!meta.cardSeen || typeof meta.cardSeen !== "object") meta.cardSeen = {};
     if (!meta.cardDups || typeof meta.cardDups !== "object") meta.cardDups = {};
     if (!meta.decks || typeof meta.decks !== "object" || Array.isArray(meta.decks)) meta.decks = {};
+    if (!meta.grades || typeof meta.grades !== "object" || Array.isArray(meta.grades)) meta.grades = {};
+    Object.keys(meta.grades).forEach(function (id) { var g = meta.grades[id] | 0; if (!cfEligible(id) || g < 2) delete meta.grades[id]; else meta.grades[id] = Math.min(CF.GRADE.MAX, g); });
     meta.cardsV = CF.v;
     return meta;
   }
@@ -429,8 +433,38 @@
     });
     return res;
   }
-  /* Hook for phase 5 (Board Scrutiny): a deck's power, 0 for today's starter. */
-  CF.power = function (list) { var P = { S: 0, C: 1, U: 2, R: 4 }; return (list || []).reduce(function (s, id) { var d = cfDef(id); return s + (d ? P[d.r] | 0 : 0); }, 0); };
+  /* ---------- Grades (MG-14 phase 2): ★1 base, ★2, ★3. All copies of a card share its Grade. ---------- */
+  /* The signature fixers' 2 cards sit locked in an exec's deck, so they can be graded without owning a copy. */
+  function cfSigCard(id) { return !!(LD.FIXERS && LD.FIXERS.some(function (x) { return x.sig && x.cards.slice(0, 2).indexOf(id) !== -1; })); }
+  LD.cfSigCard = cfSigCard;
+  function cardGrade(meta, id) { return Math.max(1, Math.min(CF.GRADE.MAX, (meta && meta.grades && meta.grades[id]) | 0 || 1)); }
+  /* What the next Grade costs: ◈, duplicates used, and ◈ for any duplicate you don't have. */
+  function upgradeQuote(meta, id) {
+    var d = cfDef(id), g = cardGrade(meta, id), next = g + 1;
+    var q = { id: id, grade: g, next: next, ok: false, error: "", div: 0, dups: 0, have: (meta && meta.cardDups && meta.cardDups[id]) | 0, useDups: 0, buyDups: 0, total: 0 };
+    if (!d || !cfEligible(id)) { q.error = "This card can't be graded."; return q; }
+    if (g >= CF.GRADE.MAX) { q.error = "Already ★" + CF.GRADE.MAX + "."; q.max = true; return q; }
+    if (!cfOwned(meta, id) && !cfSigCard(id)) { q.error = "File or buy a copy first."; return q; }
+    var c = CF.GRADE.COST[d.r][next];
+    q.div = c[0]; q.dups = c[1]; q.useDups = Math.min(q.have, q.dups); q.buyDups = q.dups - q.useDups;
+    q.total = q.div + q.buyDups * CF.GRADE.DUP_PRICE;
+    if ((meta.dividends | 0) < q.total) { q.error = "The board wants " + q.total + " ◈. You have " + (meta.dividends | 0) + "."; return q; }
+    q.ok = true; return q;
+  }
+  function upgradeCard(meta, id) {
+    meta = migrateMeta(clone(meta));
+    var q = upgradeQuote(meta, id);
+    if (!q.ok) return { ok: false, error: q.error, meta: meta, quote: q };
+    meta.dividends -= q.total; meta.spent += q.total;
+    if (q.useDups) { meta.cardDups[id] -= q.useDups; if (!meta.cardDups[id]) delete meta.cardDups[id]; }
+    meta.grades[id] = q.next;
+    return { ok: true, meta: meta, quote: q, grade: q.next };
+  }
+  /* The run's grade map (only ★2+), handed to createRun. */
+  function gradesFor(meta) { var o = {}; Object.keys((meta && meta.grades) || {}).forEach(function (id) { if (meta.grades[id] > 1 && cfEligible(id)) o[id] = meta.grades[id]; }); return o; }
+  LD.cardGrade = cardGrade; LD.upgradeQuote = upgradeQuote; LD.upgradeCard = upgradeCard; LD.gradesFor = gradesFor;
+  /* Hook for phase 5 (Board Scrutiny): a deck's power, 0 for today's starter; Grades add ★2 +1, ★3 +2. */
+  CF.power = function (list, grades) { var P = { S: 0, C: 1, U: 2, R: 4 }; return (list || []).reduce(function (s, id) { var d = cfDef(id), g = grades && grades[id] | 0; return s + (d ? P[d.r] | 0 : 0) + (g > 1 ? g - 1 : 0); }, 0); };
   LD.cfEligible = cfEligible; LD.cfPool = cfPool; LD.cfCap = cfCap; LD.cfOwned = cfOwned; LD.cfSeen = cfSeen; LD.cfCanon = cfCanon;
   LD.deckProblems = deckProblems; LD.deckFor = deckFor; LD.isDefaultDeck = isDefaultDeck; LD.editDeck = editDeck;
   LD.cardPrice = cardPrice; LD.buyCard = buyCard; LD.fileCard = fileCard; LD.fileRun = fileRun; LD.cfDefaultOwned = cfDefaultOwned;

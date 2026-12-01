@@ -398,7 +398,7 @@
     if (lv >= 2) state.cash += 3;
     if (lv >= 7) state.cash += 3;
     if (lv >= 6) state.collapse = Math.max(0, state.collapse - 2);
-    initDeck(state, opts.loadout);
+    initDeck(state, opts.loadout, opts.grades);
     if (rules.startCollapse) state.collapse += rules.startCollapse;
     if (rules.startCurse) { addDeckCard(state, "c_class", null, 0); state.log.unshift({ turn: state.turn, text: "Inherited lawsuit: a Class Action curse is in your deck." }); }
     rebuildMods(state);
@@ -1082,12 +1082,56 @@
   LD.PRESSURE_LABEL = { shame: "Shame", obligation: "Debt", kinship: "Favour", rumour: "Rumour", legal: "Legal", solidarity: "Crowd", status: "Snub", precarity: "Precarity", patronage: "Patronage", info: "Info" };
   /* How a played card tilts the Gallery by default (a card's own g overrides). */
   var G_BY_P = { shame: 1, rumour: 1, solidarity: 1, kinship: 1, info: 1, obligation: -1, precarity: -1 };
-  /* A card's numbers after its one upgrade. */
-  function cv(id, up) {
+  /* Card File Grades (MG-14 phase 2): permanent ★2/★3 on top of the base card. Pure data.
+     ★2: the main number +1 (+2 when it is 10 or more). ★3: that step again, plus one perk.
+     Cards with no Pressure or Deniability get their own numeric step (GRADE_FX). */
+  var GRADE_FX = {
+    codb: { mult: -0.1 }, glance: { down: 1 }, poll: { g: 1 }, settle: { cash: -1 },
+    stall: { draw: 1 }, whisper: { draw: 1 }, study: { draw: 1 }, longterm: { draw: 1 }, revolving: { expose: -10 }
+  };
+  var GRADE_PERK = {
+    cost: { short: "−1◆", text: "costs 1◆ less" }, draw: { short: "Draw 1", text: "draws 1 card" },
+    gal: { short: "Gallery +1", text: "wins the Gallery +1 more" }, ex: { short: "No exhaust", text: "no longer exhausts" }
+  };
+  LD.GRADE_PERK = GRADE_PERK;
+  function gradeMain(c) { if (!c) return null; if (c.p && c.p >= (c.d || 0)) return "p"; if (c.d) return "d"; return null; }
+  function gradePerk(c) {
+    if (!c) return null;
+    if (c.ex) return "ex";
+    if (!c.cash && (c.cost | 0) >= 2) return "cost";
+    if (c.draw || GRADE_FX[c.id] && GRADE_FX[c.id].draw) return "gal";
+    if (c.cash || !(c.cost | 0)) return "gal";
+    return "draw";
+  }
+  LD.gradeMain = function (id) { return gradeMain(CARD_BY[id]); };
+  LD.gradePerk = function (id) { return gradePerk(CARD_BY[id]); };
+  function applyGrade(o, c, gr) {
+    var n = gr - 1, m = gradeMain(c), fx = GRADE_FX[c.id];
+    if (m) { var step = c[m] >= 10 ? 2 : 1; o[m] = (o[m] || 0) + step * n; o.gup = m; }
+    else if (fx) Object.keys(fx).forEach(function (k) {
+      if (k === "g") o.g = galOf(c.id, o) + fx.g * n;
+      else if (k === "mult") o.mult = Math.round(((o.mult || 1.5) + fx.mult * n) * 10) / 10;
+      else if (k === "cash") o.cash = Math.max(0, (o.cash || 0) + fx.cash * n);
+      else if (k === "expose") o.expose = Math.max(0, (o.expose || 0) + fx.expose * n);
+      else o[k] = (o[k] || 0) + fx[k] * n;
+      o.gup = k;
+    });
+    if (gr >= 3) {
+      var pk = gradePerk(c); o.gperk = pk;
+      if (pk === "cost") o.cost = Math.max(0, (o.cost | 0) - 1);
+      else if (pk === "draw") o.draw = (o.draw || 0) + 1;
+      else if (pk === "gal") o.g = galOf(c.id, o) + 1;
+      else if (pk === "ex") o.ex = false;
+    }
+    o.grade = gr;
+  }
+  /* A card's numbers after its one in-run upgrade, then its Card File Grade on top. */
+  function cv(id, up, gr) {
     var c = CARD_BY[id]; if (!c) return null;
     var o = {}; Object.keys(c).forEach(function (k) { o[k] = c[k]; });
     if (up && c.up) Object.keys(c.up).forEach(function (k) { o[k] = c.up[k]; });
     o.upgraded = !!up;
+    if ((gr | 0) > 1 && c.t !== "Curse") applyGrade(o, c, Math.min(3, gr | 0));
     return o;
   }
   LD.cardValues = cv;
@@ -1113,8 +1157,8 @@
   };
   var WIN_TEXT = { carve: "Win: a Squeeze deal pays +$3M.", zoning: "Win: the deal's region loses 1 stress.",
     permit: "Win: your next bunker work this quarter −$4M.", bury: "Win: the deal's delayed fallout −25%.", photo: "Win: city −8, a block lights back up.", cool: "Win: collapse −1." };
-  LD.cardText = function (id, up) {
-    var o = cv(id, up); if (!o) return "";
+  LD.cardText = function (id, up, gr) {
+    var o = cv(id, up, gr); if (!o) return "";
     if (CARD_BY[id] && CARD_BY[id].t === "Curse" && LD.curseText) return LD.curseText(id);
     var b = [];
     if (o.p) b.push(o.p + " Pressure");
@@ -1168,6 +1212,7 @@
   function addDeckCard(state, id, fx, up) {
     var f = fy(state); f.uid = (f.uid || 0) + 1;
     var c = { u: f.uid, id: id, up: up ? 1 : 0, fx: fx || null };
+    if (f.grades && f.grades[id] > 1 && !isCurse(id)) c.gr = Math.min(3, f.grades[id] | 0);
     f.deck.push(c);
     return c;
   }
@@ -1482,7 +1527,7 @@
   LD.fightCardInfo = function (state, u) {
     var f = fy(state), fg = f && f.fight; if (!fg || fg.done) return null;
     var c = deckCard(state, u); if (!c) return null;
-    var o = cv(c.id, c.up), cost = costNow(state, fg, o), why = null;
+    var o = cv(c.id, c.up, c.gr), cost = costNow(state, fg, o), why = null;
     var I0 = fg.intent ? LD.INTENTS[fg.intent.k] : null, cashNow = o.cash ? o.cash + (I0 && I0.cashTax ? I0.cashTax : 0) : 0;
     if (o.unplay) why = "Unplayable.";
     else if (cashNow && state.cash < cashNow) why = "Needs $" + cashNow + "M.";
@@ -1500,7 +1545,7 @@
     if (o.solo && !fg.rp) pp += o.solo;
     if (pp && (pres === "shame" || pres === "rumour") && trait(state, "passion")) pp += 1;
     if (pp && pres === "shame" && O && O.shameless) pp = Math.ceil(pp / 2);
-    return { u: u, id: c.id, up: c.up, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
+    return { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
   };
   function fightCheck(state) {
     var f = fy(state); if (!f) return "No fight.";
@@ -1514,7 +1559,7 @@
     var why = fightCheck(state); if (why) return { ok: false, error: why, state: state };
     var f = fy(state), fg = f.fight, ix = fg.hand.indexOf(u);
     if (ix === -1) return { ok: false, error: "That card is not in your hand.", state: state };
-    var c = deckCard(state, u), o = cv(c.id, c.up), info = LD.fightCardInfo(state, u), fx = [];
+    var c = deckCard(state, u), o = cv(c.id, c.up, c.gr), info = LD.fightCardInfo(state, u), fx = [];
     if (o.sp === "discardpay") {
       if (fg.inf < 1) return { ok: false, error: "Needs 1◆ to discard.", state: state };
       fg.inf -= 1; fg.hand.splice(ix, 1); fg.disc.push(u);
@@ -1910,8 +1955,11 @@
   };
 
   /* Starter deck: 4 Talking Points, 4 No Comment, and the signature fixer's two cards. */
-  function initDeck(state, loadout) {
+  function initDeck(state, loadout, grades) {
     var f = fy(state);
+    /* Card File Grades: every copy of a graded card this run (start deck, fixers, drafts) carries its ★. */
+    var gm = null; if (grades && typeof grades === "object") Object.keys(grades).forEach(function (id) { var g = grades[id] | 0; if (g > 1 && CARD_BY[id] && !isCurse(id)) { gm = gm || {}; gm[id] = Math.min(3, g); } });
+    if (gm) f.grades = gm; else delete f.grades;
     f.v = 2; f.deck = []; f.uid = 0; f.fixers = []; f.shreds = 0; f.freeShreds = 0; f.upTokens = 0; f.fight = null; f.reward = null; f.lastFight = null;
     f.fights = { won: 0, lost: 0, settled: 0 }; f.roomCards = {}; f.hearing = null; f.bill = 0; f.lootNext = null;
     /* The Card File: a legal 8-card loadout replaces the 4 Talking Points + 4 No Comment (same order rules, so the default is today's deck). */

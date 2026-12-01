@@ -88,6 +88,8 @@ function attachPromise(state, id, policy) {
 
 /* Era goals: one holdings order a quarter (separate from the house act). ERA=0 skips it (the old sim). */
 const ERA = process.env.ERA !== "0";
+const CF_GRADE = +(process.env.CF_GRADE || 0);
+function simGrades(exec, g) { const o = { talking: g, nocomment: g }; LD.sigFixer(exec).cards.forEach((id) => { o[id] = g; }); return o; }
 function playEra(state, policy) {
   if (!ERA || !state.house || !state.house.era || state.ended || state.phase !== "bunker") return state;
   if (state.house.era.actQ === state.turn || LD.eraAct(state) > 2) return state;
@@ -168,7 +170,9 @@ function playHouse(state, policy) {
 }
 
 function drive(opts) {
-  let state = LD.createRun({ seed: opts.seed, executiveId: opts.exec || "mara", rating: 0, perks: opts.perks || [], packs: [], level: 1, ruleset: "house" });
+  const ro = { seed: opts.seed, executiveId: opts.exec || "mara", rating: 0, perks: opts.perks || [], packs: [], level: 1, ruleset: "house" };
+  if (CF_GRADE) ro.grades = simGrades(ro.executiveId, CF_GRADE);   /* MG-14 phase 2: the default deck at ★CF_GRADE, plus the exec's signature cards */
+  let state = LD.createRun(ro);
   const style = opts.style || "any";
   let guard = 0;
   while (!state.ended && guard++ < 800) {

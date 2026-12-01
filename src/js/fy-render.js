@@ -340,25 +340,25 @@
   var RAR_NAME = { S: "Starter", C: "Common", U: "Uncommon", R: "Rare", M: "Fixture", X: "Curse" };
   function cardFace(id, up, opts) {
     opts = opts || {};
-    var o = LD.cardValues(id, up), d = LD.cardDef(id); if (!o || !d) return "";
+    var gr = Math.min(3, opts.gr | 0), o = LD.cardValues(id, up, gr), d = LD.cardDef(id); if (!o || !d) return "";
     var tag = opts.tag || "button";
     var rr = String(d.r || "C").toLowerCase();
     var pres = LD.cardPressure ? LD.cardPressure(id) : null, tg = d.tags || {};
-    var cls = "dc " + (TYPE_CLS[d.t] || "t-shared") + " r-" + rr + (up ? " up" : "") + (pres ? " pr-" + pres : "") + (/^silent:/.test(tg.voice || "") ? " is-silent" : "") + (opts.cls ? " " + opts.cls : "") + (opts.why ? " no" : "");
+    var cls = "dc " + (TYPE_CLS[d.t] || "t-shared") + " r-" + rr + (up ? " up" : "") + (pres ? " pr-" + pres : "") + (/^silent:/.test(tg.voice || "") ? " is-silent" : "") + (gr > 1 ? " g" + gr : "") + (opts.cls ? " " + opts.cls : "") + (opts.why ? " no" : "");
     var attrs = (opts.attrs || "") + (tag === "button" ? ' type="button"' : "") + (opts.why && tag === "button" ? ' aria-disabled="true"' : "");
     var cost = o.unplay ? "—" : (o.cash ? "$" + o.cash + "M" + (opts.cost ? "+" + opts.cost + "◆" : "") : (opts.cost != null ? opts.cost : o.cost || 0) + "◆");
     var stats = "";
-    if (opts.p || o.p) stats += '<i class="dc-p" title="Pressure"><small>P</small>' + (opts.p != null ? opts.p : o.p) + "</i>";
-    if (opts.d || o.d) stats += '<i class="dc-d" title="Deniability"><small>D</small>' + (opts.d != null ? opts.d : o.d) + "</i>";
-    var label = (d.name + (up ? "+" : "")) + ". " + cost + ". " + LD.cardText(id, up) + (opts.why ? " " + opts.why : "");
+    if (opts.p || o.p) stats += '<i class="dc-p' + (o.gup === "p" ? " gup" : "") + '" title="Pressure"><small>P</small>' + (opts.p != null ? opts.p : o.p) + "</i>";
+    if (opts.d || o.d) stats += '<i class="dc-d' + (o.gup === "d" ? " gup" : "") + '" title="Deniability"><small>D</small>' + (opts.d != null ? opts.d : o.d) + "</i>";
+    var label = (d.name + (up ? "+" : "")) + (gr > 1 ? " ★" + gr : "") + ". " + cost + ". " + LD.cardText(id, up, gr) + (opts.why ? " " + opts.why : "");
     var art = CARD_ART[id];
     return "<" + tag + ' class="' + cls + '"' + attrs + ' aria-label="' + esc(label) + '">' +
       '<span class="dc-cost' + (o.cash ? " cash" : "") + '"><em>' + esc(cost) + "</em></span>" +
       '<b class="dc-name">' + esc(d.name) + (up ? "<sup>+</sup>" : "") + "</b>" +
       '<span class="dc-art"' + (art ? ' style="background-image:url(' + art + ')"' : "") + '><span class="dc-ico" aria-hidden="true">' + (d.t === "Curse" ? IA(d) : d.icon) + "</span>" +
-      (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + "</span>" +
+      (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + (gr > 1 ? '<span class="dc-gr" aria-hidden="true">' + "★★★".slice(0, gr) + '<i>' + "☆☆☆".slice(0, 3 - gr) + "</i></span>" : "") + "</span>" +
       '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? " · " + (RAR_NAME[d.r] || "") : "") + "</span>" +
-      '<span class="dc-txt">' + esc(LD.cardText(id, up)) + "</span>" +
+      '<span class="dc-txt">' + esc(LD.cardText(id, up, gr)) + "</span>" +
       (opts.why ? '<span class="dc-why">' + esc(opts.why) + "</span>" : "") +
       "</" + tag + ">";
   }
@@ -533,7 +533,7 @@
       h += '<div class="df-hand" role="group" aria-label="Your hand">';
       fg.hand.forEach(function (u) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;
-        h += cardFace(ci.id, ci.up, { attrs: ' data-u="' + u + '"', why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d, cls: ui.flashU === u ? "pop" : "" });
+        h += cardFace(ci.id, ci.up, { gr: ci.gr, attrs: ' data-u="' + u + '"', why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d, cls: ui.flashU === u ? "pop" : "" });
       });
       if (!fg.hand.length) h += '<p class="df-empty">No cards left. End the round.</p>';
       h += "</div></div>";
@@ -555,7 +555,7 @@
     var h = '<div class="door-in sd-fin' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '">';
     h += '<div class="sd-bg" aria-hidden="true"></div>';
     var card = "";
-    if (ui.lastCard && !fg.done) card = '<div class="sd-tcard' + (ui.landing ? " is-landing" : "") + '" id="sd-tcard">' + cardFace(ui.lastCard.id, ui.lastCard.up, { cls: "sd-tc" }).replace(/^<button/, "<div").replace(/<\/button>$/, "</div>") + "</div>";
+    if (ui.lastCard && !fg.done) card = '<div class="sd-tcard' + (ui.landing ? " is-landing" : "") + '" id="sd-tcard">' + cardFace(ui.lastCard.id, ui.lastCard.up, { gr: ui.lastCard.gr, cls: "sd-tc" }).replace(/^<button/, "<div").replace(/<\/button>$/, "</div>") + "</div>";
     else card = '<div class="sd-tcard is-empty" id="sd-tcard"></div>';
     h += '<div class="df-stage sd-fstage' + (ui.enter ? " enter" : "") + '" data-venue="' + venue + '">' +
       LD.seatStage({ opp: LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])), card: card, youId: "sc-you", hands: "dip" }) + "</div>";
@@ -616,7 +616,7 @@
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;
-        h += cardFace(ci.id, ci.up, { attrs: ' data-u="' + u + '" style="--c:' + k + '"', why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d, cls: ui.flashU === u ? "pop" : "" });
+        h += cardFace(ci.id, ci.up, { gr: ci.gr, attrs: ' data-u="' + u + '" style="--c:' + k + '"', why: ci.why, cost: ci.o.cash ? (ci.cost || null) : ci.cost, p: ci.p, d: ci.d, cls: ui.flashU === u ? "pop" : "" });
       });
       if (!fg.hand.length) h += '<p class="sd-empty">No cards left. End the round.</p>';
       h += "</div>";
@@ -663,13 +663,13 @@
     h += head + "<h2>" + (r.rare ? "A rare pick" : "Add a card") + '</h2><p class="rw-sub">Deck ' + f.deck.length + " cards" + (r.rider ? " · ⚠ activist rider: taking a card adds a curse" : "") + (lf.win || lf.settled ? "" : " · lost fights offer 2") + "</p></header>";
     if (ui.shredding) {
       h += '<p class="rw-q">Shred one card for $' + LD.shredCost(state) + 'M:</p><div class="rw-deck">';
-      f.deck.forEach(function (c) { var why = LD.shredBlock(state, c.u); h += cardFace(c.id, c.up, { attrs: ' data-shred="' + c.u + '"', why: why, cls: "chip" }); });
+      f.deck.forEach(function (c) { var why = LD.shredBlock(state, c.u); h += cardFace(c.id, c.up, { gr: c.gr, attrs: ' data-shred="' + c.u + '"', why: why, cls: "chip" }); });
       h += '</div><div class="rw-foot"><button class="btn" id="rw-back">Back</button></div>';
       return h + "</div>";
     }
     if (ui.upgrading) {
       h += '<p class="rw-q">Upgrade one card (once per card):</p><div class="rw-deck">';
-      f.deck.forEach(function (c) { var why = LD.upgradeBlock(state, c.u); if (LD.isCurse(c.id)) return; h += cardFace(c.id, c.up, { attrs: ' data-upg="' + c.u + '"', why: why, cls: "chip" }); });
+      f.deck.forEach(function (c) { var why = LD.upgradeBlock(state, c.u); if (LD.isCurse(c.id)) return; h += cardFace(c.id, c.up, { gr: c.gr, attrs: ' data-upg="' + c.u + '"', why: why, cls: "chip" }); });
       h += '</div><div class="rw-foot"><button class="btn" id="rw-back">Back</button></div>';
       return h + "</div>";
     }
@@ -700,7 +700,7 @@
     var order = f.deck.slice().sort(function (a, b) { var A = LD.cardDef(a.id), B = LD.cardDef(b.id); return (A.t === "Curse") - (B.t === "Curse") || A.name.localeCompare(B.name); });
     order.forEach(function (c) {
       var why = mode === "shred" ? LD.shredBlock(state, c.u) : mode === "upgrade" ? LD.upgradeBlock(state, c.u) : null;
-      h += cardFace(c.id, c.up, { tag: mode ? "button" : "div", attrs: mode ? ' data-dk="' + c.u + '"' : "", why: why, cls: "mini" });
+      h += cardFace(c.id, c.up, { gr: c.gr, tag: mode ? "button" : "div", attrs: mode ? ' data-dk="' + c.u + '"' : "", why: why, cls: "mini" });
     });
     h += "</div></div>";
     return h;
@@ -718,23 +718,27 @@
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';
   };
 
-  /* ---------- The Card File (MG-14 phase 1) ----------
-     Deck strip on top (2 locked fixer cards + 8 slots), cost curve and rarity counts, sort + filter chips,
-     the collection grid, and a bottom sheet with Add / Remove / Buy. Tap only: no hover, no drag. */
-  var CF_SORTS = [["cost", "Cost"], ["type", "Type"], ["rarity", "Rarity"], ["name", "Name"], ["pressure", "Pressure"]];
+  /* ---------- The Card File (MG-14 phases 1–2) ----------
+     Deck strip on top (2 locked fixer cards + 8 slots, + the Lv3 signature copy), cost curve and rarity counts, sort + filter chips,
+     the collection grid, a bottom sheet with Add / Remove / Buy / Upgrade, and the upgrade sheet (before → after, ★ pips, cost).
+     Tap only: no hover, no drag. Cards are the game's own .dc faces; a Grade only adds pips, a gold rim and the coloured number. */
+  var CF_SORTS = [["cost", "Cost"], ["type", "Type"], ["rarity", "Rarity"], ["name", "Name"], ["pressure", "Pressure"], ["grade", "Grade"]];
   var CF_FILTERS = [["all", "All"], ["t:Shared", "Shared"], ["t:Silent", "Silent"], ["t:Lobbyist", "Lobbyist"], ["t:Lawyer", "Lawyer"], ["t:PR", "PR"], ["t:Fellow", "Fellow"],
-    ["r:C", "Common"], ["r:U", "Uncommon"], ["r:R", "Rare"], ["deck", "In deck"], ["buy", "To buy"]];
+    ["r:C", "Common"], ["r:U", "Uncommon"], ["r:R", "Rare"], ["deck", "In deck"], ["buy", "To buy"], ["up", "Upgradable"]];
   var CF_RANK = { S: 0, C: 1, U: 2, R: 3 }, CF_TORD = ["Shared", "Silent", "Lobbyist", "Lawyer", "PR", "Fellow"];
   function cfCost(id) { var o = LD.cardValues(id, 0); return o.cash ? 9 : o.cost | 0; }
   function cfSigCards(execId) { var x = LD.FIXERS.filter(function (f) { return f.sig === execId; })[0] || LD.FIXERS[0]; return { fixer: x, cards: x.cards.slice(0, 2) }; }
   LD.cfSigCards = cfSigCards;
-  function cfCurve(ids) {
+  /* The Lv3+ perk: a second copy of the signature card rides on top of the 10. */
+  function cfBonus(meta, execId) { return LD.execLevel && LD.execLevel(meta, execId) >= 3 ? cfSigCards(execId).cards[0] : null; }
+  LD.cfBonus = cfBonus;
+  function cfCurve(meta, ids) {
     var b = { "0": 0, "1": 0, "2": 0, "3": 0, "$": 0 }, P = 0, D = 0;
-    ids.forEach(function (id) { var o = LD.cardValues(id, 0); if (!o) return; if (o.cash) b.$++; else b[String(Math.min(3, o.cost | 0))]++; P += o.p || 0; D += o.d || 0; });
+    ids.forEach(function (id) { var o = LD.cardValues(id, 0, LD.cardGrade(meta, id)); if (!o) return; if (o.cash) b.$++; else b[String(Math.min(3, o.cost | 0))]++; P += o.p || 0; D += o.d || 0; });
     return { b: b, p: P, d: D };
   }
-  function cfSummary(slots, locked) {
-    var c = cfCurve(locked.concat(slots)), mx = 1, rar = { U: 0, R: 0 };
+  function cfSummary(meta, slots, locked) {
+    var c = cfCurve(meta, locked.concat(slots)), mx = 1, rar = { U: 0, R: 0 };
     Object.keys(c.b).forEach(function (k) { mx = Math.max(mx, c.b[k]); });
     slots.forEach(function (id) { var d = LD.cardDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
     var h = '<div class="cf-sum"><div class="cf-curve" role="img" aria-label="Cost curve: ' + ["0", "1", "2", "3"].map(function (k) { return c.b[k] + " at " + k + (k === "3" ? "+" : "") + "◆"; }).join(", ") + ", " + c.b.$ + ' cost cash"><small>Cost</small>';
@@ -749,36 +753,44 @@
     if (!filt || filt === "all") return true;
     if (filt === "deck") return inDeck[id] > 0;
     if (filt === "buy") return LD.cfSeen(meta, id) && LD.cfOwned(meta, id) < LD.cfCap(id) && LD.cardPrice(id) > 0;
+    if (filt === "up") return LD.upgradeQuote(meta, id).ok;
     if (filt.indexOf("t:") === 0) return d.t === filt.slice(2);
     if (filt.indexOf("r:") === 0) return d.r === filt.slice(2) || (filt === "r:C" && d.r === "S");
     return true;
   }
-  function cfSort(ids, sort) {
+  function cfSort(meta, ids, sort) {
     var name = function (id) { return LD.cardDef(id).name; };
     return ids.slice().sort(function (a, b) {
       var A = LD.cardDef(a), B = LD.cardDef(b), k = 0;
       if (sort === "type") k = CF_TORD.indexOf(A.t) - CF_TORD.indexOf(B.t);
       else if (sort === "rarity") k = (CF_RANK[A.r] | 0) - (CF_RANK[B.r] | 0);
+      else if (sort === "grade") k = LD.cardGrade(meta, b) - LD.cardGrade(meta, a);
       else if (sort === "pressure") { var pa = LD.cardPressure(a) || "zz", pb = LD.cardPressure(b) || "zz"; k = pa < pb ? -1 : pa > pb ? 1 : 0; }
       else if (sort === "cost") k = cfCost(a) - cfCost(b);
       return k || name(a).localeCompare(name(b));
     });
   }
+  function cfFace(meta, id, opts) { opts.gr = LD.cardGrade(meta, id); return cardFace(id, 0, opts); }
+  function cfPips(g, next) { var h = '<span class="cf-pips" aria-label="Grade ' + g + ' of 3">'; for (var i = 1; i <= 3; i++) h += '<i class="' + (i <= g ? "on" : "") + (next && i === g ? " new" : "") + '">★</i>'; return h + "</span>"; }
+  function upLine(q) { return q.max ? "★3 · fully graded" : "Upgrade to ★" + q.next; }
   function cfSheet(meta, ui, execId, slots, locked) {
     var id = ui.sel; if (!id || !LD.cardDef(id)) return "";
     var d = LD.cardDef(id), isLocked = ui.selSlot != null && ui.selSlot < 0;
-    var own = LD.cfOwned(meta, id), cap = LD.cfCap(id), used = slots.filter(function (x) { return x === id; }).length, price = LD.cardPrice(id), seen = LD.cfSeen(meta, id);
+    var own = LD.cfOwned(meta, id), cap = LD.cfCap(id), used = slots.filter(function (x) { return x === id; }).length, price = LD.cardPrice(id), seen = LD.cfSeen(meta, id), g = LD.cardGrade(meta, id);
+    var q = LD.upgradeQuote(meta, id);
     var h = '<div class="cf-scrim" data-cf-close="1" aria-hidden="true"></div><section class="cf-sheet" role="dialog" aria-label="' + esc(d.name) + '">';
     h += '<button type="button" class="cf-x" data-cf-close="1" aria-label="Close">×</button>';
-    h += '<div class="cf-sh-card">' + cardFace(id, 0, { tag: "div" }) + "</div><div class=\"cf-sh-body\">";
-    h += '<b class="cf-sh-name">' + esc(d.name) + "</b><span class=\"cf-sh-type\">" + esc((LD.PRESSURE_LABEL[LD.cardPressure(id)] ? LD.PRESSURE_LABEL[LD.cardPressure(id)] + " · " : "") + d.t + " · " + (RAR_NAME[d.r] || "")) + "</span>";
-    h += '<p class="cf-sh-txt">' + esc(LD.cardText(id, 0)) + "</p>";
-    var why = "";
+    h += '<div class="cf-sh-card">' + cfFace(meta, id, { tag: "div" }) + "</div><div class=\"cf-sh-body\">";
+    h += '<b class="cf-sh-name">' + esc(d.name) + (g > 1 ? " " + cfPips(g) : "") + "</b><span class=\"cf-sh-type\">" + esc((LD.PRESSURE_LABEL[LD.cardPressure(id)] ? LD.PRESSURE_LABEL[LD.cardPressure(id)] + " · " : "") + d.t + " · " + (RAR_NAME[d.r] || "")) + "</span>";
+    h += '<p class="cf-sh-txt">' + esc(LD.cardText(id, 0, g)) + "</p>";
+    var why = "", upBtn = "";
+    if (LD.cfEligible(id) && (own || isLocked)) upBtn = '<button type="button" class="cf-btn upg" data-cf-up="' + id + '"' + (q.max ? " disabled" : "") + "><b>" + (q.max ? "★★★" : "Upgrade ★" + q.next) + "</b><small>" + (q.max ? "fully graded" : q.total + " ◈" + (q.dups ? " · " + q.dups + " duplicate" + (q.dups > 1 ? "s" : "") : "")) + "</small></button>";
     if (isLocked) {
       var sg = cfSigCards(execId);
       h += '<p class="cf-sh-own">🔒 Comes with ' + esc(sg.fixer.name) + ", " + esc(LD.execById(execId).name.replace(/^Dr\.\s*/, "").split(" ")[0]) + "'s signature fixer. Always in the deck.</p>";
+      if (upBtn) h += '<div class="cf-acts">' + upBtn + "</div>";
     } else {
-      h += '<p class="cf-sh-own"><b>' + used + "/" + own + "</b> in deck · you own " + own + " · max " + cap + " per deck</p>";
+      h += '<p class="cf-sh-own"><b>' + used + "/" + own + "</b> in deck · you own " + own + " · max " + cap + " per deck" + ((meta.cardDups && meta.cardDups[id]) ? " · " + meta.cardDups[id] + " duplicate" + (meta.cardDups[id] > 1 ? "s" : "") : "") + "</p>";
       var acts = "";
       var canAdd = own > used && used < cap;
       if (!LD.cfEligible(id)) why = "This card only turns up during a run.";
@@ -789,6 +801,7 @@
         acts += '<button type="button" class="cf-btn add" data-cf-add="' + id + '"' + (canAdd && !addWhy ? "" : " disabled") + "><b>+ Add to deck</b>" + (tryAdd && tryAdd.needSlot ? "<small>then tap a card to swap</small>" : "") + "</button>";
         acts += '<button type="button" class="cf-btn rem" data-cf-rem="' + id + '"' + (used && d.r !== "S" ? "" : " disabled") + "><b>− Remove</b>" + (used ? "<small>" + (d.r === "S" ? "starters fill free slots" : "a starter takes the slot") + "</small>" : "") + "</button>";
         if (own < cap && price) acts += '<button type="button" class="cf-btn buy" data-cf-buy="' + id + '"' + (meta.dividends >= price ? "" : " disabled") + "><b>Buy ◈" + price + "</b><small>" + (meta.dividends >= price ? "copy " + (own + 1) + " of " + cap : "you have ◈" + meta.dividends) + "</small></button>";
+        acts += upBtn;
         if (addWhy && !why) why = addWhy;
         h += '<div class="cf-acts">' + acts + "</div>";
       }
@@ -797,11 +810,41 @@
     else if (why) h += '<p class="cf-why">' + esc(why) + "</p>";
     return h + "</div></section>";
   }
+  /* The upgrade sheet: the card now → the card at the next Grade, ★ pips, what ★3 adds, the price, Upgrade / Close. */
+  function cfUpSheet(meta, ui) {
+    var id = ui.up, d = LD.cardDef(id); if (!d) return "";
+    var q = LD.upgradeQuote(meta, id), g = q.grade, n = Math.min(3, g + 1), pk = LD.GRADE_PERK[LD.gradePerk(id)];
+    var h = '<div class="cf-scrim dark" data-cf-upx="1" aria-hidden="true"></div><section class="cf-upsheet" role="dialog" aria-label="Upgrade ' + esc(d.name) + '">';
+    h += '<header class="cf-up-h"><h3>Upgrade · ' + esc(d.name) + '</h3><span class="cf-up-bal">Balance ' + (LD.tok ? LD.tok("div") : "◈") + "<b>" + meta.dividends + "</b></span></header>";
+    h += '<div class="cf-up-cards"><div class="cf-up-c"><small>Now · ★' + g + "</small>" + cardFace(id, 0, { tag: "div", gr: g }) + '</div><span class="cf-up-arrow" aria-hidden="true">➔</span>' +
+      '<div class="cf-up-c next"><small>' + (q.max ? "Fully graded" : "After · ★" + n) + "</small>" + cardFace(id, 0, { tag: "div", gr: q.max ? g : n, cls: "next" }) + "</div></div>";
+    h += '<div class="cf-up-mid">' + cfPips(q.max ? g : n, !q.max) + '<p class="cf-up-perk">' + (pk ? "★3 adds: " + esc(d.name) + " " + esc(pk.text) + "." : "") + "</p></div>";
+    if (!q.max) {
+      h += '<div class="cf-up-cost"><span><b>' + q.div + "</b> ◈ Dividends</span><span><b>" + q.dups + "</b> duplicate" + (q.dups > 1 ? "s" : "") + " (you have " + q.have + ")" +
+        (q.buyDups ? '<em>+' + q.buyDups * LD.CF.GRADE.DUP_PRICE + " ◈ for " + (q.buyDups > 1 ? q.buyDups + " missing copies" : "the missing copy") + "</em>" : "") + "</span></div>";
+    }
+    if (ui.notice) h += '<p class="cf-why" role="status">' + esc(ui.notice) + "</p>";
+    else if (!q.ok && !q.max) h += '<p class="cf-why">' + esc(q.error) + "</p>";
+    h += '<div class="cf-up-acts"><button type="button" class="cf-btn gold" id="btn-cf-upgo" data-cf-upgo="' + id + '"' + (q.ok ? "" : " disabled") + "><b>Upgrade</b>" + (q.ok ? "<small>" + q.total + " ◈ total</small>" : "") + '</button><button type="button" class="cf-btn rem" data-cf-upx="1"><b>Close</b></button></div>';
+    return h + "</section>";
+  }
+  /* 1280×800 side column: what can be graded now, and the deck rules. */
+  function cfSide(meta, execId, slots, locked) {
+    var ids = []; locked.concat(slots).forEach(function (id) { if (ids.indexOf(id) === -1) ids.push(id); });
+    var ready = ids.filter(function (id) { return LD.upgradeQuote(meta, id).ok; });
+    var h = '<aside class="cf-side"><h3 class="cf-plaque"><span>Upgrades</span><small>' + (ready.length ? ready.length + " ready in this deck" : "none affordable yet") + "</small></h3><div class=\"cf-side-list\">";
+    ids.slice(0, 6).forEach(function (id) {
+      var q = LD.upgradeQuote(meta, id), d = LD.cardDef(id);
+      h += '<button type="button" class="cf-side-row' + (q.ok ? " ok" : "") + '" data-cf-up="' + id + '"' + (q.max ? " disabled" : "") + "><b>" + esc(d.name) + "</b>" + cfPips(q.grade) + "<em>" + (q.max ? "★3" : q.total + " ◈") + "</em></button>";
+    });
+    h += '</div><p class="cf-side-rule">10 cards: 2 from your fixer, 8 you choose. Copies: 4 starters, 2 commons, 1 uncommon or rare. At most 3 uncommons and 1 rare. A Grade lasts across runs and stacks with the run’s + upgrade.</p></aside>';
+    return h;
+  }
   LD.renderCardFile = function (opts) {
     opts = opts || {};
     var meta = LD.migrateMeta(opts.meta || {}), ui = opts.ui || {};
     var execId = LD.execById(ui.exec) ? ui.exec : "mara", ex = LD.execById(execId);
-    var slots = LD.deckFor(meta, execId), sig = cfSigCards(execId), locked = sig.cards;
+    var slots = LD.deckFor(meta, execId), sig = cfSigCards(execId), locked = sig.cards, bonus = cfBonus(meta, execId);
     var inDeck = {}; slots.forEach(function (id) { inDeck[id] = (inDeck[id] | 0) + 1; });
     var first = ex.name.replace(/^Dr\.\s*/, "").split(" ")[0];
     var h = '<div class="page cardfile"><div class="cf-inner">';
@@ -815,25 +858,27 @@
       h += '<button type="button" class="cf-ex' + (e.id === execId ? " on" : "") + '" data-cf-exec="' + e.id + '" aria-pressed="' + (e.id === execId) + '">' + esc(e.name.replace(/^Dr\.\s*/, "").split(" ")[0]) + (LD.isDefaultDeck(LD.deckFor(meta, e.id)) ? "" : '<i class="cf-dot" aria-label="edited"></i>') + "</button>";
     });
     h += "</nav>";
-    h += '<section class="cf-deck' + (ui.swap ? " swapping" : "") + '"><h3 class="cf-plaque"><span>Your deck ' + (slots.length + locked.length) + "/" + (LD.CF.SLOTS + 2) + "</span>" + (ui.swap ? '<em class="cf-swap-q">Tap a card to swap for ' + esc(LD.cardDef(ui.swap).name) + ' · <button type="button" class="cf-swap-x" data-cf-close="1">cancel</button></em>' : "") + '</h3><div class="cf-strip">';
-    locked.forEach(function (id, i) { h += '<div class="cf-slot locked">' + cardFace(id, 0, { attrs: ' data-cf-lock="' + id + '"', cls: "mini" }).replace(/<\/button>$/, '<span class="cf-lock" aria-hidden="true">🔒 Fixer</span></button>') + "</div>"; });
-    slots.forEach(function (id, i) { h += '<div class="cf-slot' + (ui.swap ? " swap" : "") + (ui.sel === id && ui.selSlot === i ? " sel" : "") + '">' + cardFace(id, 0, { attrs: ' data-cf-slot="' + i + '"', cls: "mini" }) + "</div>"; });
-    h += "</div>" + cfSummary(slots, locked) + "</section>";
+    h += '<section class="cf-deck' + (ui.swap ? " swapping" : "") + (bonus ? " has-bonus" : "") + '"><h3 class="cf-plaque"><span>Your deck ' + (slots.length + locked.length) + "/" + (LD.CF.SLOTS + 2) + (bonus ? ' <em class="cf-plus">+1 Lv3</em>' : "") + "</span>" + (ui.swap ? '<em class="cf-swap-q">Tap a card to swap for ' + esc(LD.cardDef(ui.swap).name) + ' · <button type="button" class="cf-swap-x" data-cf-close="1">cancel</button></em>' : "") + '</h3><div class="cf-strip">';
+    locked.forEach(function (id) { h += '<div class="cf-slot locked">' + cfFace(meta, id, { attrs: ' data-cf-lock="' + id + '"', cls: "mini" }).replace(/<\/button>$/, '<span class="cf-lock" aria-hidden="true">🔒<b> Fixer</b></span></button>') + "</div>"; });
+    slots.forEach(function (id, i) { h += '<div class="cf-slot' + (ui.swap ? " swap" : "") + (ui.sel === id && ui.selSlot === i ? " sel" : "") + '">' + cfFace(meta, id, { attrs: ' data-cf-slot="' + i + '"', cls: "mini" }) + "</div>"; });
+    if (bonus) h += '<div class="cf-slot locked bonus">' + cfFace(meta, bonus, { attrs: ' data-cf-lock="' + bonus + '" aria-describedby="cf-bonus-n"', cls: "mini" }).replace(/<\/button>$/, '<span class="cf-lock" aria-hidden="true">+1<b> Lv3</b></span></button>') + "</div>";
+    h += "</div>" + (bonus ? '<p class="cf-bonus-n" id="cf-bonus-n">Lv 3 perk: a second ' + esc(LD.cardDef(bonus).name) + " joins every run (11 cards).</p>" : "") + cfSummary(meta, slots, bonus ? locked.concat([bonus]) : locked) + "</section>";
+    h += cfSide(meta, execId, slots, locked);
     var sort = ui.sort || "cost", filt = ui.filt || "all";
     h += '<div class="cf-chips" role="toolbar" aria-label="Sort and filter"><button type="button" class="cf-chip sort" id="btn-cf-sort" aria-label="Sort by ' + esc(CF_SORTS.filter(function (s) { return s[0] === sort; })[0][1]) + ', tap to change">Sort: ' + esc(CF_SORTS.filter(function (s) { return s[0] === sort; })[0][1]) + " ▾</button>";
     CF_FILTERS.forEach(function (f) { h += '<button type="button" class="cf-chip' + (f[0] === filt ? " on" : "") + '" data-cf-filt="' + f[0] + '" aria-pressed="' + (f[0] === filt) + '">' + esc(f[1]) + "</button>"; });
     h += "</div>";
     var pool = LD.cfPool().filter(function (id) { return cfMatches(meta, id, filt, inDeck); });
-    var owned = cfSort(pool.filter(function (id) { return LD.cfOwned(meta, id); }), sort);
-    var seen = cfSort(pool.filter(function (id) { return !LD.cfOwned(meta, id) && LD.cfSeen(meta, id); }), sort);
-    var rest = cfSort(pool.filter(function (id) { return !LD.cfSeen(meta, id); }), sort);
+    var owned = cfSort(meta, pool.filter(function (id) { return LD.cfOwned(meta, id); }), sort);
+    var seen = cfSort(meta, pool.filter(function (id) { return !LD.cfOwned(meta, id) && LD.cfSeen(meta, id); }), sort);
+    var rest = cfSort(meta, pool.filter(function (id) { return !LD.cfSeen(meta, id); }), sort);
     h += '<section class="cf-coll"><h3 class="cf-plaque"><span>Owned cards</span><small>' + LD.cfPool().filter(function (id) { return LD.cfOwned(meta, id); }).length + "/" + LD.cfPool().length + " filed</small></h3><div class=\"cf-grid\">";
     function cell(id, kind) {
       var own = LD.cfOwned(meta, id), foot;
       if (kind === "own") foot = "<b>" + (inDeck[id] | 0) + "/" + own + "</b> in deck";
       else if (kind === "seen") foot = '<span class="cf-buy">Buy ◈' + LD.cardPrice(id) + "</span>";
       else foot = "Find it in a run";
-      return '<div class="cf-cell k-' + kind + (ui.sel === id && ui.selSlot == null ? " sel" : "") + '">' + cardFace(id, 0, { attrs: ' data-cf="' + id + '"', cls: "mini" }).replace(/<\/button>$/, (kind === "unseen" ? '<span class="cf-lockface" aria-hidden="true">🔒</span>' : "") + "</button>") + '<span class="cf-foot">' + foot + "</span></div>";
+      return '<div class="cf-cell k-' + kind + (ui.sel === id && ui.selSlot == null ? " sel" : "") + '">' + cfFace(meta, id, { attrs: ' data-cf="' + id + '"', cls: "mini" }).replace(/<\/button>$/, (kind === "unseen" ? '<span class="cf-lockface" aria-hidden="true">🔒</span>' : "") + "</button>") + '<span class="cf-foot">' + foot + "</span></div>";
     }
     owned.forEach(function (id) { h += cell(id, "own"); });
     seen.forEach(function (id) { h += cell(id, "seen"); });
@@ -841,7 +886,8 @@
     if (!pool.length) h += '<p class="cf-empty">Nothing here yet.</p>';
     h += "</div></section>";
     h += "</div>";
-    if (ui.sel) h += cfSheet(meta, ui, execId, slots, locked);
+    if (ui.up) h += cfUpSheet(meta, ui);
+    else if (ui.sel) h += cfSheet(meta, ui, execId, slots, locked);
     else if (ui.notice) h += '<p class="cf-toast" role="status">' + esc(ui.notice) + "</p>";
     h += "</div>";
     return h;

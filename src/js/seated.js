@@ -474,7 +474,7 @@
   function deckCards(state) {
     var f = state.fy; if (!f || !f.deck) return "";
     var h = "";
-    f.deck.forEach(function (c, i) { h += LD.cardFace(c.id, c.up, { attrs: ' data-deck="' + i + '"', cls: "sd-fc" }); });
+    f.deck.forEach(function (c, i) { h += LD.cardFace(c.id, c.up, { gr: c.gr, attrs: ' data-deck="' + i + '"', cls: "sd-fc" }); });
     return h;
   }
   function quarterList(state, infos, sel) {

@@ -169,7 +169,13 @@ def game_jobs(assets, pano_1978_reid):
         J.append(("imani-now-" + k, e + "/imani/now-start-" + k + ".webp", e + "/imani/now-end.webp", e + "/imani/whip-now-" + k, None))
     for x in ("imani", "julian", "soren", "cassius"):
         J.append((x, b + "/exec/" + x + "/turn-1-clean.webp", b + "/exec/" + x + "/turn-6.webp", b + "/exec/" + x + "/whip", None))
+    for x in ("julian", "soren", "cassius"):  # their own Now turns (2026-12-01), the island stage in the start's window
+        for k in ("", "-2", "-3"):
+            J.append((x + "-now" + k, e + "/" + x + "/now-start" + k + ".webp", e + "/" + x + "/now-end.webp", e + "/" + x + "/whip-now" + k, None))
     return J
+
+# per-clip options: Soren and Cassius sit at the far left of their start plates (their chairs run off its left edge)
+JOB_EXEC_LEFT = {"julian-now": 255, "soren-now": 0, "cassius-now": 0}
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -194,6 +200,8 @@ def main():
     for label, sp, ep, base, pano in jobs:
         S, E = load(sp), load(ep)
         oo = argparse.Namespace(**vars(o)); oo.pano = pano
+        el = JOB_EXEC_LEFT.get(label.rsplit("-", 1)[0] if label[-2:] in ("-2", "-3") else label)
+        if el is not None and o.game: oo.exec_left = el
         info = {"start": sp, "end": ep, "out": base}
         if pano:
             P = cv2.imread(pano); ms, ins = pano_fit(S, P, o.exec_left); me, ine = pano_fit(E, P, o.exec_left)

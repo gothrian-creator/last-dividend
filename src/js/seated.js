@@ -320,12 +320,15 @@
      vault room), fitted to the map oval like the others (one uniform scale, the oval's width onto the game's, the painted continents
      warped onto the pins). Island stages on their own glass the same way (2/3 registered to 1, the far city pulled onto stage 1's box).
      Until their own turn plates and hands are painted the 1978 stand-ins stay: the shared hands (placed off this table's front edge
-     the way they sit on the 1978 desk) and the shared ots/turn. Only Now: 1978 and 2008 keep the shared desk. */
-  function ownNow(id, win, edge, ball, reflect) {
-    var e = BASE + "exec/" + id + "/", S = execSet(id, "now", win, [100, edge - 110, edge - 1, 614, 372], { src: e + "sd-ots.webp", box: EXEC_OTS[id] }, null, null,
+     the way they sit on the 1978 desk). Their own Now turn plates (2026-12-01, painted from another camera): ots = him and his chair cut
+     out of the turn's start plate, fit = [s, tx, ty] from the map ovals, tplate = that start plate with the island stage in its window.
+     Only Now: 1978 and 2008 keep the shared desk. */
+  function ownNow(id, win, edge, ball, reflect, ots, fit) {
+    var e = BASE + "exec/" + id + "/", S = execSet(id, "now", win, [100, edge - 110, edge - 1, 614, 372], { src: DESK + id + "/now-ots.webp", box: ots }, fit, null,
       { win: win, plates: { 2: DESK + id + "/now-island-2.webp", 3: DESK + id + "/now-island-3.webp" }, ball: { src: DESK + "imani/now-ball.webp", box: ball }, reflect: reflect });
     S.hands = { rest: { src: e + "sd-hands-rest.webp", box: [100, edge - 110, 614, 372] }, dip: { src: e + "sd-hands-dip.webp", box: [100, edge - 1, 620, 263] } };
     S.roomWide.stages = { 2: DESK + id + "/now-wide-map-2.webp", 3: DESK + id + "/now-wide-map-3.webp" };
+    S.tplate = ERA_ART_DESK + id + "/now-start.webp"; S.tplateStages = { 2: ERA_ART_DESK + id + "/now-start-2.webp", 3: ERA_ART_DESK + id + "/now-start-3.webp" };
     return S;
   }
   function reidNow(S) { S.roomWide.stages = { 2: DESK + "reid/now-wide-map-2.webp", 3: DESK + "reid/now-wide-map-3.webp" }; return S; }
@@ -344,9 +347,9 @@
       2: imaniSet(2, execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], { src: DESK + "imani/2008-ots.webp", box: [152, 282, 568, 942] }, [1.157, -17.4, -259.7], [235, 28, 153, 360]), "2008"),
       3: imaniSet(3, execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], { src: DESK + "imani/now-ots.webp", box: [199, 326, 521, 954] }, [1.146, 15.0, -146.1], null, IMANI_ISLAND), "now")
     },
-    julian: { 3: ownNow("julian", [493, 0, 227, 466], 930, [606, 330, 18, 18], [595, 328, 40, 34]) },
-    soren: { 3: ownNow("soren", [481, 0, 239, 453], 945, [606, 290, 18, 18], [605, 299, 40, 34]) },
-    cassius: { 3: ownNow("cassius", [488, 0, 232, 423], 940, [606, 310, 18, 18], [600, 316, 40, 34]) }
+    julian: { 3: ownNow("julian", [493, 0, 227, 466], 930, [606, 330, 18, 18], [595, 328, 40, 34], [267, 334, 453, 886], [1.062, -2.2, -142.4]) },
+    soren: { 3: ownNow("soren", [481, 0, 239, 453], 945, [606, 290, 18, 18], [605, 299, 40, 34], [0, 360, 488, 888], [1.207, -113.6, -299.7]) },
+    cassius: { 3: ownNow("cassius", [488, 0, 232, 423], 940, [606, 310, 18, 18], [600, 316, 40, 34], [0, 368, 570, 813], [1.034, -55.3, -145.0]) }
   };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
      door level climbs (tap tap .25, KNOCK KNOCK .55, BANG BANG .9; nobody at level 0). Only sets with a painted door rect. */

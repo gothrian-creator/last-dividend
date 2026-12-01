@@ -330,6 +330,7 @@
      whip, frame 1 -> frame 6, one clip per exec in every era. */
   var REID_DIR = ERA_ART + "reid/";
   var IMANI_DIR = ERA_ART + "imani/";
+  var JULIAN_DIR = ERA_ART + "julian/", SOREN_DIR = ERA_ART + "soren/", CASSIUS_DIR = ERA_ART + "cassius/";
   LD.EXEC_TURN = {
     mara: { dir: MARA_DIR, eraOnly: true, eras: LD.MARA_TURN },
     reid: { dir: REID_DIR, eras: {
@@ -355,6 +356,25 @@
       now: { start: IMANI_DIR + "now-start.webp", end: IMANI_DIR + "now-end.webp", clip: "whip-now", cls: "is-now-panel", fg: IMANI_DIR + "now-end-fg.webp",
         stages: { 2: { start: IMANI_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: IMANI_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[52, 194], [546, 251], [546, 682], [52, 712]], size: [900, 860], gap: 10, r: 0 }, keep: [190, 715], keepX: 30 }
+    } },
+    /* Julian, Soren and Cassius (2026-12-01): their own Now turn only (1978 / 2008 keep the shared TV room). Start: from behind in his
+       own chair, the island stage in the window; end: turned to a wall of four CCTV monitors, the feed's four cells one per glass
+       (cols / rows / gap measured off the painted glasses, mapped through the bank's perspective quad). Julian's head overlaps the
+       lower right bezel, so his is cut out as fg. */
+    julian: { dir: JULIAN_DIR, eras: {
+      now: { start: JULIAN_DIR + "now-start.webp", end: JULIAN_DIR + "now-end.webp", clip: "whip-now", fg: JULIAN_DIR + "now-end-fg.webp",
+        stages: { 2: { start: JULIAN_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: JULIAN_DIR + "now-start-3.webp", clip: "whip-now-3" } },
+        screen: { quad: [[137, 242], [490, 250], [490, 540], [137, 544]], size: [706, 592], gap: "90px 78px", cols: "319fr 309fr", rows: "253fr 249fr", cellR: 36, clear: true }, keep: [232, 585], keepX: 130 }
+    } },
+    soren: { dir: SOREN_DIR, eras: {
+      now: { start: SOREN_DIR + "now-start.webp", end: SOREN_DIR + "now-end.webp", clip: "whip-now",
+        stages: { 2: { start: SOREN_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: SOREN_DIR + "now-start-3.webp", clip: "whip-now-3" } },
+        screen: { quad: [[116, 285], [450, 293], [450, 575], [115, 578]], size: [669, 575], gap: "96px 88px", cols: "296fr 285fr", rows: "242fr 237fr", cellR: 6, clear: true }, keep: [275, 600], keepX: 108 }
+    } },
+    cassius: { dir: CASSIUS_DIR, eras: {
+      now: { start: CASSIUS_DIR + "now-start.webp", end: CASSIUS_DIR + "now-end.webp", clip: "whip-now",
+        stages: { 2: { start: CASSIUS_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: CASSIUS_DIR + "now-start-3.webp", clip: "whip-now-3" } },
+        screen: { quad: [[131, 240], [473, 250], [472, 540], [131, 545]], size: [683, 595], gap: "91px 77px", cols: "307fr 298fr", rows: "253fr 250fr", cellR: 36, clear: true }, keep: [230, 585], keepX: 124 }
     } }
   };
   /* the shared 1978 TV room's turn (frame 1 -> frame 6 of the exec's own six frames): its whip clip, per exec */

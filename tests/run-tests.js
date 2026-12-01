@@ -745,10 +745,17 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const html = LD.renderHouseStage(now9, { mode: "after" });
     ok(/era\/mara\/now-start\.webp/.test(html) && /era\/mara\/now-end\.webp/.test(html) && !/turn-6-after\.webp/.test(html) && (html.match(/class="hv-plate"/g) || []).length === 6 && /is-now-panel/.test(html) && /class="hv-fg"/.test(html) && /house\/now\/feed\//.test(html) && !/1978\/feed\//.test(html),
       "Now (Mara): her Now plates, the wall panel, her foreground over it and the present-day feeds (no old TV, no 1978 feeds)");
-    const oth = houseRun(); oth.turn = 9; oth.executiveId = "julian";
+    ["julian", "soren", "cassius"].forEach((ex) => {
+      const q = houseRun(); q.turn = 9; q.executiveId = ex;
+      const hq = LD.renderHouseStage(q, { mode: "after" }), tq = LD.execTurn(q);
+      ok(tq && tq.key === "now" && tq.clip === "whip-now" && tq.dir === "assets/house/era/" + ex + "/" && new RegExp("era/" + ex + "/now-start\\.webp").test(hq) && new RegExp("era/" + ex + "/now-end\\.webp").test(hq) &&
+        !/era\/mara/.test(hq) && !/is-now-panel/.test(hq) && /hv-screen[^"]*is-cells/.test(hq) && /matrix3d/.test(hq) && /house\/now\/feed\//.test(hq) && (ex !== "julian" || /hv-fg" src="[^"]*era\/julian\/now-end-fg\.webp/.test(hq)),
+        "Now (" + ex + "): his own turn plates, the four CCTV glasses carrying the present-day feeds " + JSON.stringify(tq && tq.clip));
+      ["now-start", "now-start-2", "now-start-3", "now-end"].concat(ex === "julian" ? ["now-end-fg"] : []).forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/" + ex + "/" + n + ".webp")), ex + " turn plate " + n + " ships"));
+      ["whip-now", "whip-now-2", "whip-now-3"].forEach((n) => ["mp4", "webm"].forEach((x) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/" + ex + "/" + n + "." + x)), ex + " " + n + "." + x + " ships")));
+    });
+    const oth = houseRun(); oth.turn = 6; oth.executiveId = "julian";
     const ho = LD.renderHouseStage(oth, { mode: "after" });
-    ok((ho.match(/class="hv-plate"/g) || []).length === 6 && !/era\/mara/.test(ho) && !/is-now-panel/.test(ho) && /house\/now\/feed\//.test(ho) && !/matrix3d/.test(ho),
-      "Now (other execs): the shared six turn plates, present-day feeds on their TV");
     const rd = houseRun(); rd.turn = 9; rd.executiveId = "reid";
     const hr = LD.renderHouseStage(rd, { mode: "after" });
     ok(/era\/reid\/now-start\.webp/.test(hr) && /era\/reid\/now-end\.webp/.test(hr) && !/era\/mara/.test(hr) && /is-now-panel/.test(hr) && /hv-fg" src="[^"]*era\/reid\/now-end-fg\.webp/.test(hr) && /style="left:0;top:0;width:880px;height:846px;transform-origin:0 0;transform:matrix3d\(/.test(hr) && /now\/feed\//.test(hr),
@@ -759,7 +766,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const mt = LD.execTurn(m0);
     ok(!LD.eraShows(m0) && mt && mt.key === "shared" && mt.clip === "whip" && mt.dir === "assets/house/1978/", "Mara with no era block: the shared room's whip " + JSON.stringify(mt));
     const ot = LD.execTurn(oth);
-    ok(ot && ot.key === "shared" && ot.clip === "whip" && ot.dir === "assets/house/1978/exec/julian/" && !ot.start && !ot.end && !ot.screen && !ot.fg, "other execs: the shared-room whip from their own frames " + JSON.stringify(ot));
+    ok(ot && ot.key === "shared" && ot.clip === "whip" && ot.dir === "assets/house/1978/exec/julian/" && !ot.start && !ot.end && !ot.screen && !ot.fg && !/era\/julian/.test(ho), "Julian 2008 (and 1978): still the shared-room whip from his own frames " + JSON.stringify(ot));
     ["1978", "2008", "now"].forEach((k, i) => {
       const ir = houseRun(); ir.executiveId = "imani"; ir.turn = [2, 6, 9][i];
       const hi = LD.renderHouseStage(ir, { mode: "after" }), it = LD.execTurn(ir);

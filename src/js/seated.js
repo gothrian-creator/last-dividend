@@ -306,13 +306,13 @@
       3: execSet("reid", "now", [470, 0, 250, 470], [85, 858, 941, 650, 366], { src: DESK + "reid/now-ots.webp", box: [296, 376, 403, 785] }, [0.9347, 23.730, 17.343])
     },
     /* Imani Okoye (2026-11-30): her own painted rooms, fitted to the map oval the same way (1978 x1.005, 2008 x0.969, Now x0.834 with
-       the edges stretched out). Table front edge 1978 ~y888, 2008 ~y925, Now ~y920. Hands: her 1978 hands on one 620x372 canvas until
-       the camel-suit hands are painted. ots: the camel-suit cut-out, head over the shared turn frame 1 figure's head (no fit: the
+       the edges stretched out). Table front edge 1978 ~y888, 2008 ~y925, Now ~y920. Hands: her camel-suit hands per era (2026-12-01),
+       keyed and boxed like Reid's, rest / dip set off her table edge the way his are. ots: the camel-suit cut-out, head over the shared turn frame 1 figure's head (no fit: the
        pull-back lands on the shared 1978 turn frames). door: the door glass rect (plate px) the knocking visitor shows through. */
     imani: {
-      1: execSet("imani", "1978", [534, 0, 186, 453], [100, 778, 778, 620, 372], IMANI_OTS, null, [315, 46, 94, 294]),
-      2: execSet("imani", "2008", [504, 0, 216, 443], [100, 815, 815, 620, 372], IMANI_OTS, null, [235, 28, 153, 360]),
-      3: execSet("imani", "now", [485, 0, 235, 454], [100, 810, 810, 620, 372], IMANI_OTS, null, null, IMANI_ISLAND)
+      1: execSet("imani", "1978", [534, 0, 186, 453], [75, 773, 871, 670, 377], IMANI_OTS, null, [315, 46, 94, 294]),
+      2: execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], IMANI_OTS, null, [235, 28, 153, 360]),
+      3: execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], IMANI_OTS, null, null, IMANI_ISLAND)
     }
   };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the

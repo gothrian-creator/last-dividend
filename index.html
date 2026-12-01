@@ -16925,6 +16925,18 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
      the stage 3 city moved back onto stage 1's spot); his wide carries the stages past the plate. */
   var REID_ISLAND = { win: [470, 0, 250, 470], plates: { 2: DESK + "reid/now-island-2.webp", 3: DESK + "reid/now-island-3.webp" },
     ball: { src: DESK + "imani/now-ball.webp", box: [606, 362, 18, 18] }, reflect: [600, 384, 40, 34] };
+  /* Julian, Soren and Cassius (2026-12-01): their own Now island rooms (navy-and-brass port room, white-and-ice room, black-and-gold
+     vault room), fitted to the map oval like the others (one uniform scale, the oval's width onto the game's, the painted continents
+     warped onto the pins). Island stages on their own glass the same way (2/3 registered to 1, the far city pulled onto stage 1's box).
+     Until their own turn plates and hands are painted the 1978 stand-ins stay: the shared hands (placed off this table's front edge
+     the way they sit on the 1978 desk) and the shared ots/turn. Only Now: 1978 and 2008 keep the shared desk. */
+  function ownNow(id, win, edge, ball, reflect) {
+    var e = BASE + "exec/" + id + "/", S = execSet(id, "now", win, [100, edge - 110, edge - 1, 614, 372], { src: e + "sd-ots.webp", box: EXEC_OTS[id] }, null, null,
+      { win: win, plates: { 2: DESK + id + "/now-island-2.webp", 3: DESK + id + "/now-island-3.webp" }, ball: { src: DESK + "imani/now-ball.webp", box: ball }, reflect: reflect });
+    S.hands = { rest: { src: e + "sd-hands-rest.webp", box: [100, edge - 110, 614, 372] }, dip: { src: e + "sd-hands-dip.webp", box: [100, edge - 1, 620, 263] } };
+    S.roomWide.stages = { 2: DESK + id + "/now-wide-map-2.webp", 3: DESK + id + "/now-wide-map-3.webp" };
+    return S;
+  }
   function reidNow(S) { S.roomWide.stages = { 2: DESK + "reid/now-wide-map-2.webp", 3: DESK + "reid/now-wide-map-3.webp" }; return S; }
   LD.SEAT_EXEC_ERA = {
     reid: {
@@ -16940,7 +16952,11 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       1: imaniSet(1, execSet("imani", "1978", [534, 0, 186, 453], [75, 773, 871, 670, 377], { src: DESK + "imani/1978-ots.webp", box: [253, 276, 467, 1004] }, [1.158, -2.2, -179.0], [315, 46, 94, 294]), "1978"),
       2: imaniSet(2, execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], { src: DESK + "imani/2008-ots.webp", box: [152, 282, 568, 942] }, [1.157, -17.4, -259.7], [235, 28, 153, 360]), "2008"),
       3: imaniSet(3, execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], { src: DESK + "imani/now-ots.webp", box: [199, 326, 521, 954] }, [1.146, 15.0, -146.1], null, IMANI_ISLAND), "now")
-    }  };
+    },
+    julian: { 3: ownNow("julian", [493, 0, 227, 466], 930, [606, 330, 18, 18], [595, 328, 40, 34]) },
+    soren: { 3: ownNow("soren", [481, 0, 239, 453], 945, [606, 290, 18, 18], [605, 299, 40, 34]) },
+    cassius: { 3: ownNow("cassius", [488, 0, 232, 423], 940, [606, 310, 18, 18], [600, 316, 40, 34]) }
+  };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
      door level climbs (tap tap .25, KNOCK KNOCK .55, BANG BANG .9; nobody at level 0). Only sets with a painted door rect. */
   LD.SEAT_DOOR_OP = [0, 0.25, 0.55, 0.9];

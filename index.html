@@ -12379,21 +12379,36 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
         stages: { 2: { start: IMANI_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: IMANI_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[52, 194], [546, 251], [546, 682], [52, 712]], size: [900, 860], gap: 10, r: 0 }, keep: [190, 715], keepX: 30 }
     } },
-    /* Julian, Soren and Cassius (2026-12-01): their own Now turn only (1978 / 2008 keep the shared TV room). Start: from behind in his
+    /* Julian, Soren and Cassius (2026-12-01): their own turn every era. 1978: from behind in the red swivel chair, turned to the
+       console TV (its glass one screen, like Reid's); 2008: turned to a 2x2 video wall on a credenza (cols / rows = its four panels,
+       the gaps its bezels); Julian's chair back and Cassius's decanter overlap the wall's lower right, so those are cut out as fg.
+       Now: start from behind in his
        own chair, the island stage in the window; end: turned to a wall of four CCTV monitors, the feed's four cells one per glass
        (cols / rows / gap measured off the painted glasses, mapped through the bank's perspective quad). Julian's head overlaps the
        lower right bezel, so his is cut out as fg. */
     julian: { dir: JULIAN_DIR, eras: {
+      1978: { start: JULIAN_DIR + "1978-start.webp", end: JULIAN_DIR + "1978-end.webp", clip: "whip-1978",
+        screen: { quad: [[113, 596], [366, 590], [363, 770], [113, 790]], size: [277, 206], gap: 2, r: 14 }, keep: [580, 800], keepX: 105 },
+      2008: { start: JULIAN_DIR + "2008-start.webp", end: JULIAN_DIR + "2008-end.webp", clip: "whip-2008", fg: JULIAN_DIR + "2008-end-fg.webp",
+        screen: { quad: [[44, 420], [467, 430], [467, 770], [44, 792]], size: [529, 445], gap: "16px 6px", cols: "214fr 204fr", rows: "172fr 171fr", cellR: 2, clear: true }, keep: [410, 802], keepX: 36 },
       now: { start: JULIAN_DIR + "now-start.webp", end: JULIAN_DIR + "now-end.webp", clip: "whip-now", fg: JULIAN_DIR + "now-end-fg.webp",
         stages: { 2: { start: JULIAN_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: JULIAN_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[137, 242], [490, 250], [490, 540], [137, 544]], size: [706, 592], gap: "90px 78px", cols: "319fr 309fr", rows: "253fr 249fr", cellR: 36, clear: true }, keep: [232, 585], keepX: 130 }
     } },
     soren: { dir: SOREN_DIR, eras: {
+      1978: { start: SOREN_DIR + "1978-start.webp", end: SOREN_DIR + "1978-end.webp", clip: "whip-1978",
+        screen: { quad: [[100, 561], [321, 549], [318, 710], [100, 729]], size: [242, 180], gap: 2, r: 14 }, keep: [539, 739], keepX: 92 },
+      2008: { start: SOREN_DIR + "2008-start.webp", end: SOREN_DIR + "2008-end.webp", clip: "whip-2008",
+        screen: { quad: [[37, 486], [460, 478], [460, 743], [38, 788]], size: [528, 355], gap: "5px 5px", cols: "211fr 207fr", rows: "143fr 137fr", cellR: 2, clear: true }, keep: [468, 798], keepX: 29 },
       now: { start: SOREN_DIR + "now-start.webp", end: SOREN_DIR + "now-end.webp", clip: "whip-now",
         stages: { 2: { start: SOREN_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: SOREN_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[116, 285], [450, 293], [450, 575], [115, 578]], size: [669, 575], gap: "96px 88px", cols: "296fr 285fr", rows: "242fr 237fr", cellR: 6, clear: true }, keep: [275, 600], keepX: 108 }
     } },
     cassius: { dir: CASSIUS_DIR, eras: {
+      1978: { start: CASSIUS_DIR + "1978-start.webp", end: CASSIUS_DIR + "1978-end.webp", clip: "whip-1978",
+        screen: { quad: [[127, 575], [355, 571], [347, 749], [129, 755]], size: [245, 197], gap: 2, r: 14 }, keep: [561, 765], keepX: 119 },
+      2008: { start: CASSIUS_DIR + "2008-start.webp", end: CASSIUS_DIR + "2008-end.webp", clip: "whip-2008", fg: CASSIUS_DIR + "2008-end-fg.webp",
+        screen: { quad: [[44, 423], [461, 439], [461, 747], [44, 788]], size: [521, 420], gap: "8px 6px", cols: "206fr 206fr", rows: "168fr 162fr", cellR: 2, clear: true }, keep: [413, 798], keepX: 36 },
       now: { start: CASSIUS_DIR + "now-start.webp", end: CASSIUS_DIR + "now-end.webp", clip: "whip-now",
         stages: { 2: { start: CASSIUS_DIR + "now-start-2.webp", clip: "whip-now-2" }, 3: { start: CASSIUS_DIR + "now-start-3.webp", clip: "whip-now-3" } },
         screen: { quad: [[131, 240], [473, 250], [472, 540], [131, 545]], size: [683, 595], gap: "91px 77px", cols: "307fr 298fr", rows: "253fr 250fr", cellR: 36, clear: true }, keep: [230, 585], keepX: 124 }
@@ -16951,13 +16966,24 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
      Until their own turn plates and hands are painted the 1978 stand-ins stay: the shared hands (placed off this table's front edge
      the way they sit on the 1978 desk). Their own Now turn plates (2026-12-01, painted from another camera): ots = him and his chair cut
      out of the turn's start plate, fit = [s, tx, ty] from the map ovals, tplate = that start plate with the island stage in its window.
-     Only Now: 1978 and 2008 keep the shared desk. */
+     1978 / 2008: ownEra below. */
   function ownNow(id, win, edge, ball, reflect, ots, fit) {
     var e = BASE + "exec/" + id + "/", S = execSet(id, "now", win, [100, edge - 110, edge - 1, 614, 372], { src: DESK + id + "/now-ots.webp", box: ots }, fit, null,
       { win: win, plates: { 2: DESK + id + "/now-island-2.webp", 3: DESK + id + "/now-island-3.webp" }, ball: { src: DESK + "imani/now-ball.webp", box: ball }, reflect: reflect });
     S.hands = { rest: { src: e + "sd-hands-rest.webp", box: [100, edge - 110, 614, 372] }, dip: { src: e + "sd-hands-dip.webp", box: [100, edge - 1, 620, 263] } };
     S.roomWide.stages = { 2: DESK + id + "/now-wide-map-2.webp", 3: DESK + id + "/now-wide-map-3.webp" };
     S.tplate = ERA_ART_DESK + id + "/now-start.webp"; S.tplateStages = { 2: ERA_ART_DESK + id + "/now-start-2.webp", 3: ERA_ART_DESK + id + "/now-start-3.webp" };
+    return S;
+  }
+  /* Julian, Soren and Cassius 1978 / 2008 (2026-12-01): their own painted rooms and turn plates, built the way Reid's and Imani's are:
+     the room fitted to the map oval (one uniform scale, the painted continents warped onto the pins), win / door = the window and
+     the door glass the knock shows through (1978: the panelled door's glass; 2008: the glass partition at left), the shared hands
+     set off this table's front edge (edge = plate y), ots = him and his chair cut out of that era's start plate (painted from the
+     room's own camera), fit = [s, tx, ty] desk = s * turn + t, tplate = the start plate the pull-back fades to. */
+  function ownEra(id, k, win, edge, ots, fit, door) {
+    var e = BASE + "exec/" + id + "/", S = execSet(id, k, win, [100, edge - 110, edge - 1, 614, 372], { src: DESK + id + "/" + k + "-ots.webp", box: ots }, fit, door);
+    S.hands = { rest: { src: e + "sd-hands-rest.webp", box: [100, edge - 110, 614, 372] }, dip: { src: e + "sd-hands-dip.webp", box: [100, edge - 1, 620, 263] } };
+    S.tplate = ERA_ART_DESK + id + "/" + k + "-start.webp";
     return S;
   }
   function reidNow(S) { S.roomWide.stages = { 2: DESK + "reid/now-wide-map-2.webp", 3: DESK + "reid/now-wide-map-3.webp" }; return S; }
@@ -16976,9 +17002,15 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
       2: imaniSet(2, execSet("imani", "2008", [504, 0, 216, 443], [85, 808, 889, 650, 366], { src: DESK + "imani/2008-ots.webp", box: [152, 282, 568, 942] }, [1.157, -17.4, -259.7], [235, 28, 153, 360]), "2008"),
       3: imaniSet(3, execSet("imani", "now", [485, 0, 235, 454], [85, 800, 883, 650, 366], { src: DESK + "imani/now-ots.webp", box: [199, 326, 521, 954] }, [1.146, 15.0, -146.1], null, IMANI_ISLAND), "now")
     },
-    julian: { 3: ownNow("julian", [493, 0, 227, 466], 930, [606, 330, 18, 18], [595, 328, 40, 34], [267, 334, 453, 886], [1.062, -2.2, -142.4]) },
-    soren: { 3: ownNow("soren", [481, 0, 239, 453], 945, [606, 290, 18, 18], [605, 299, 40, 34], [0, 360, 488, 888], [1.207, -113.6, -299.7]) },
-    cassius: { 3: ownNow("cassius", [488, 0, 232, 423], 940, [606, 310, 18, 18], [600, 316, 40, 34], [0, 368, 570, 813], [1.034, -55.3, -145.0]) }
+    julian: { 1: ownEra("julian", "1978", [532, 0, 188, 464], 893, [209, 366, 503, 824], [0.976, 6.878, -61.661], [318, 77, 91, 223]),
+      2: ownEra("julian", "2008", [522, 0, 198, 478], 1000, [180, 402, 527, 828], [0.956, 15.571, 3.262], [40, 60, 150, 380]),
+      3: ownNow("julian", [493, 0, 227, 466], 930, [606, 330, 18, 18], [595, 328, 40, 34], [267, 334, 453, 886], [1.062, -2.2, -142.4]) },
+    soren: { 1: ownEra("soren", "1978", [532, 0, 188, 450], 889, [90, 315, 621, 873], [0.975, 6.608, -62.979], [318, 80, 96, 229]),
+      2: ownEra("soren", "2008", [522, 0, 198, 455], 995, [148, 388, 557, 824], [0.957, 15.476, -14.554], [44, 60, 150, 380]),
+      3: ownNow("soren", [481, 0, 239, 453], 945, [606, 290, 18, 18], [605, 299, 40, 34], [0, 360, 488, 888], [1.207, -113.6, -299.7]) },
+    cassius: { 1: ownEra("cassius", "1978", [555, 0, 165, 450], 885, [120, 369, 600, 871], [1.038, 5.952, -91.873], [325, 71, 96, 232]),
+      2: ownEra("cassius", "2008", [533, 0, 187, 490], 960, [200, 401, 503, 763], [0.943, 21.67, -14.11], [30, 345, 165, 200]),
+      3: ownNow("cassius", [488, 0, 232, 423], 940, [606, 310, 18, 18], [600, 316, 40, 34], [0, 368, 570, 813], [1.034, -55.3, -145.0]) }
   };
   /* Whoever is knocking, seen through the set's door glass: a soft dark head and shoulders, clipped to the glass, darker as the
      door level climbs (tap tap .25, KNOCK KNOCK .55, BANG BANG .9; nobody at level 0). Only sets with a painted door rect. */

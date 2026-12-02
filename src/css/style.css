@@ -6521,9 +6521,12 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .cfb-cell { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; container-type: size; }
 .cfb-cell { --cw: min(100cqw, calc((100cqh - 32px) * 0.72)); }
 .cfb-cell > .dc, .cfb-cback { flex: none; width: var(--cw); height: calc(100cqh - 32px); max-height: calc(var(--cw) * 1.62); min-height: 0; box-sizing: border-box; margin: 0 auto; }
-.cfb-cell > .dc { padding: calc(var(--cw) * 0.05); gap: calc(var(--cw) * 0.03); overflow: hidden; }
+.cfb-cell > .dc { padding: calc(var(--cw) * 0.05); gap: calc(var(--cw) * 0.03); overflow: visible; }
 .cfb-cell > .dc .dc-name { margin: 0 calc(var(--cw) * -0.05); padding: 2px 3px 2px calc(var(--cw) * 0.24); font-size: clamp(8.5px, calc(var(--cw) * 0.105), 14px); line-height: 1.05; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
-.cfb-cell > .dc .dc-cost { transform: rotate(45deg) scale(calc(var(--cw) / 150px + 0.18)); transform-origin: 30% 30%; }
+.cfb-cell > .dc .dc-cost { left: 0; top: 0; transform: rotate(45deg) scale(calc(var(--cw) / 150px + 0.18)); transform-origin: 30% 30%; }
+.cfb-cell > .dc .dc-cost.cash { left: 1px; top: 1px; }
+.cfb-cell > .dc .dc-cost.cash em { font-size: 8.5px; letter-spacing: -0.03em; }
+.cfb-cell, .cfb-spread, .cfb-leaf, .cfb-pages { overflow: visible; }
 .cfb-cell > .dc .dc-art { min-height: 0; flex: 1 1 auto; }
 .cfb-cell > .dc .dc-type { margin: 0 calc(var(--cw) * -0.05); font-size: clamp(6.5px, calc(var(--cw) * 0.062), 9px); letter-spacing: 0.06em; padding: 1px 3px; }
 .cfb-cell > .dc .dc-txt { font-size: clamp(8px, calc(var(--cw) * 0.085), 12px); line-height: 1.15; -webkit-line-clamp: 3; }
@@ -6692,7 +6695,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   /* give the page to the cards: slimmer tabs, tighter desk padding */
   .cfb-desk { padding: 4px 38px 8px 6px; }
   .cfb-book { padding: 6px 6px 8px 8px; }
-  .cfb-paper { padding: 4px 6px 0 8px; }
+  .cfb-paper { padding: 8px 6px 0 12px; }
   .cfb-tabs { right: -36px; width: 44px; top: 26px; bottom: 18px; gap: 3px; }
   .cfb-tab { width: 44px; min-width: 44px; min-height: 44px; flex: 0 1 52px; padding: 0; border-radius: 0 8px 8px 0; }
   .cfb-tab span { font-size: 9.5px; letter-spacing: 0.03em; }

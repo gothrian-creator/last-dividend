@@ -47,6 +47,29 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (r.over.length) errors.push(vp + " " + label + " overflow: " + r.over.join("; "));
     if (r.small.length) errors.push(vp + " " + label + " small targets: " + [...new Set(r.small)].slice(0, 8).join(", "));
   };
+
+  /* Cost diamonds hang off the card corner; they must stay fully on the page (no "$10M" clip). */
+  const badgeClip = async (vp, label) => {
+    const clipped = await page.evaluate(() => {
+      const out = [];
+      document.querySelectorAll(".cfb-cell .dc-cost, .cfb-cell .dc-cost em").forEach((n) => {
+        const r = n.getBoundingClientRect();
+        if (!r.width) return;
+        let p = n.parentElement;
+        while (p && p !== document.body) {
+          const cs = getComputedStyle(p), pr = p.getBoundingClientRect();
+          const clipX = cs.overflowX !== "visible", clipY = cs.overflowY !== "visible";
+          if (clipX && (r.left < pr.left - 0.75 || r.right > pr.right + 0.75)) out.push((n.textContent || n.className) + " x in " + (p.className || p.id).toString().split(" ")[0] + " " + Math.round(r.left) + ".." + Math.round(r.right) + " vs " + Math.round(pr.left) + ".." + Math.round(pr.right));
+          if (clipY && (r.top < pr.top - 0.75 || r.bottom > pr.bottom + 0.75)) out.push((n.textContent || n.className) + " y in " + (p.className || p.id).toString().split(" ")[0]);
+          p = p.parentElement;
+        }
+        if (r.left < -0.75 || r.right > innerWidth + 0.75 || r.top < -0.75) out.push((n.textContent || "") + " off viewport " + Math.round(r.left) + "," + Math.round(r.top));
+      });
+      return [...new Set(out)];
+    });
+    if (clipped.length) errors.push(vp + " " + label + " badge clip: " + clipped.slice(0, 6).join("; "));
+  };
+
   const META = { penny: { offered: true, done: true, tipsOff: true, tips: {} }, audioOff: true, seenTutorial: true, dividends: 240, finished: 3, wins: 1,
     owned: ["exec:julian"], equipped: [], cosmetics: {}, xp: { mara: 300, julian: 80 }, grades: { talking: 2 }, cardDups: { injunction: 2 }, lifetime: { dividends: 420, runs: 3, wins: 1, quarters: 21 }, history: [],
     cardSeen: { injunction: 1, darkmoney: 1, oped: 1, longterm: 1, carveout: 1 } };
@@ -80,7 +103,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       if (wrap) errors.push(vp + " filters not one row: " + wrap);
     }
     if (!/Page 1 \/ \d+/.test(await pgText())) errors.push(vp + " page number " + (await pgText()));
-    await shot(vp, "03-book"); await audit(vp, "book", "#screen-cardfile");
+    await shot(vp, "03-book"); await audit(vp, "book", "#screen-cardfile"); await badgeClip(vp, "book");
     /* index tab → the Lawyer family; Injunction is seen but not owned: greyed, padlock, Buy */
     await must(vp, '[data-cf-tab="Lawyer"]'); await sleep(450); await ready();
     for (let k = 0; k < 8 && !(await page.$('[data-cf-pick="injunction"]')); k++) { await must(vp, ".cfb-arr.next"); await sleep(200); }
@@ -147,7 +170,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.focus("#cf-q"); await page.keyboard.type("money"); await sleep(300);
     const qn = await page.evaluate(() => [...document.querySelectorAll("[data-cf-pick]")].map((b) => b.getAttribute("data-cf-pick")));
     if (!qn.length) errors.push(vp + " search found nothing");
-    await shot(vp, "12-search"); await audit(vp, "search", "#screen-cardfile");
+    await shot(vp, "12-search"); await audit(vp, "search", "#screen-cardfile"); await badgeClip(vp, "search");
     await page.evaluate(() => { const q = document.getElementById("cf-q"); q.value = ""; q.dispatchEvent(new Event("input", { bubbles: true })); }); await sleep(200);
     /* the exec's own tab, then Julian's book, then the drawer collapsed */
     await must(vp, '[data-cf-tab="exec"]'); await sleep(400); await ready(); await shot(vp, "13-exec-tab"); await audit(vp, "exec", "#screen-cardfile");

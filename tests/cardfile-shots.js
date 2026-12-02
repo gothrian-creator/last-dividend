@@ -71,7 +71,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   };
 
   const META = { penny: { offered: true, done: true, tipsOff: true, tips: {} }, audioOff: true, seenTutorial: true, dividends: 240, finished: 3, wins: 1,
-    owned: ["exec:julian"], equipped: [], cosmetics: {}, xp: { mara: 300, julian: 80 }, grades: { talking: 2 }, cardDups: { injunction: 2 }, lifetime: { dividends: 420, runs: 3, wins: 1, quarters: 21 }, history: [],
+    owned: ["exec:mara","exec:reid","exec:imani","exec:julian","exec:soren","exec:cassius"], equipped: [], cosmetics: {}, xp: { mara: 300, julian: 80 }, grades: { talking: 2 }, cardDups: { injunction: 2 }, lifetime: { dividends: 420, runs: 3, wins: 1, quarters: 21 }, history: [],
     cardSeen: { injunction: 1, darkmoney: 1, oped: 1, longterm: 1, carveout: 1 } };
   for (const [vw, vh] of (process.env.VPS || "360x800,412x915,800x1280,800x1150,1280x800").split(",").map((s) => s.split("x").map(Number))) {
     const vp = vw + "x" + vh;
@@ -104,6 +104,39 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     }
     if (!/Page 1 \/ \d+/.test(await pgText())) errors.push(vp + " page number " + (await pgText()));
     await shot(vp, "03-book"); await audit(vp, "book", "#screen-cardfile"); await badgeClip(vp, "book");
+
+    if (phone) {
+      const names = { mara: "Mara", reid: "Reid", imani: "Imani", julian: "Julian", soren: "Soren", cassius: "Cassius" };
+      for (const id of Object.keys(names)) {
+        if (!(await page.$('[data-cf-exec="' + id + '"]'))) { errors.push(vp + " missing exec tab " + id); continue; }
+        await must(vp, '[data-cf-exec="' + id + '"]'); await sleep(200);
+        if (await page.$(".cfb.dr-open")) { await must(vp, "#btn-cf-drawer"); await sleep(150); }
+        const info = await page.evaluate((want) => {
+          const dt = document.querySelector(".cfb-dt"), who = document.querySelector(".cfb-who");
+          const done = document.getElementById("btn-cf-done"), dh = document.querySelector(".cfb-dh");
+          if (!dt || !who || !done || !dh) return { err: "missing bar" };
+          const t = (dh.innerText || "").replace(/\s+/g, " ").trim();
+          const wr = who.getBoundingClientRect(), dr = done.getBoundingClientRect();
+          return {
+            text: t, who: (who.textContent || "").trim(),
+            ellipsis: dt.scrollWidth > dt.clientWidth + 1,
+            whoW: Math.round(wr.width), whoH: Math.round(wr.height),
+            doneW: Math.round(dr.width), doneH: Math.round(dr.height),
+            doneVis: dr.top >= 0 && dr.bottom <= innerHeight + 1 && dr.left >= 0 && dr.right <= innerWidth + 1
+          };
+        }, names[id]);
+        if (info.err) errors.push(vp + " " + id + " " + info.err);
+        else {
+          if (!new RegExp(names[id], "i").test(info.who) || !new RegExp(names[id], "i").test(info.text)) errors.push(vp + " " + id + " name missing in bar: " + JSON.stringify(info));
+          if (!/10\/10/.test(info.text) || !/BS/.test(info.text)) errors.push(vp + " " + id + " count/BS missing: " + info.text);
+          if (info.ellipsis) errors.push(vp + " " + id + " name ellipsized: " + info.text);
+          if (info.doneH < 44 || info.doneW < 44 || !info.doneVis) errors.push(vp + " " + id + " Done not a 44px target " + JSON.stringify(info));
+        }
+        await shot(vp, "03b-bar-" + id);
+      }
+      await must(vp, '[data-cf-exec="mara"]'); await sleep(200);
+    }
+
     /* index tab → the Lawyer family; Injunction is seen but not owned: greyed, padlock, Buy */
     await must(vp, '[data-cf-tab="Lawyer"]'); await sleep(450); await ready();
     for (let k = 0; k < 8 && !(await page.$('[data-cf-pick="injunction"]')); k++) { await must(vp, ".cfb-arr.next"); await sleep(200); }

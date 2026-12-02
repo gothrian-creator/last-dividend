@@ -188,6 +188,7 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
       await page.evaluate(() => { window.__LD_PICKUP_HOLD = true; });
       if (!(await click("#btn-phone"))) errors.push(vp + " missing #btn-phone");
       const gotFly = await page.waitForSelector("#sd-pickup .sd-hand", { timeout: 5000 }).then(() => true).catch(() => false);
+      await page.waitForFunction(() => { const h = document.querySelector("#sd-pickup .sd-hand"); return h && h.complete && h.naturalWidth > 100; }, { timeout: 8000 }).catch(() => {});
       if (!gotFly) errors.push(vp + " pickup handset never appeared");
       else {
         const frame = async (t, name) => {
@@ -304,6 +305,7 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
         await click("#btn-phone");
         const got = await page.waitForSelector("#sd-pickup .sd-hand", { timeout: 5000 }).then(() => true).catch(() => false);
         if (!got) { errors.push(vp + " " + ex + " pickup never appeared"); continue; }
+        await page.waitForFunction(() => { const h = document.querySelector("#sd-pickup .sd-hand"); return h && h.complete && h.naturalWidth > 100; }, { timeout: 8000 }).catch(() => {});
         for (const tt of [0.05, 0.14, 0.22, 0.5, 0.8]) {
           const c = await page.evaluate((x) => {
             window.__pickupApply(x);

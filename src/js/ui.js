@@ -939,8 +939,16 @@
       dossier: LD.renderDossier(state, uiOpts()), peek: !!(LD.houseCanPeek && LD.houseCanPeek(state)), badge: state.phase === "bunker" && !state.bunkerActedThisTurn && houseCardKind() ? "!" : "",
       offhook: !!SD.offhook };
   }
+  var phonePre = {};
+  function preloadPhoneHand() {   /* the exec's phone-hand sprite is ready before the phone rings, so the pick-up never pops in */
+    var h = LD.seatPhoneHand && LD.seatPhoneHand();
+    if (!h || phonePre[h.src]) return;
+    var im = new Image(); im.onerror = function () { var f = new Image(); f.src = h.fallback; phonePre[h.fallback] = f; };
+    im.src = h.src; phonePre[h.src] = im;
+  }
   function renderSeatedDesk(from) {
     var el = $("screen-desk");
+    preloadPhoneHand();
     if (tickerTimer) { clearInterval(tickerTimer); tickerTimer = null; }
     seatPeekKill();
     el.innerHTML = LD.renderSeatedDesk(state, seatedUi());

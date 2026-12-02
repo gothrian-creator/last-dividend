@@ -19,7 +19,7 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
     fs.readFile(file, (err, data) => { if (err) { res.writeHead(404); res.end(); return; } res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" }); res.end(data); });
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  const origin = "http://127.0.0.1:" + server.address().port + "/";
+  const origin = process.env.LIVE_ORIGIN || ("http://127.0.0.1:" + server.address().port + "/");
   const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] });
   const page = await browser.newPage();
   const errors = [];

@@ -381,7 +381,7 @@ h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; letter-spacing: -
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 40;
+  z-index: 120;
   background: rgba(8, 50, 56, 0.78);
   padding: max(24px, env(safe-area-inset-top)) 18px 28px;
   overflow: auto;
@@ -6765,6 +6765,176 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   .cfb-dside .cfb-dacts { grid-column: 1 / -1; grid-row: 3; }
   .cfb-note:not(.swap) { left: 8px; right: 8px; }
 }
+
+/* ---------- Room UI (2026-12-02): title book entry, desk phone, call, report, fight caps ---------- */
+.jy-stub.cardfile { grid-column: 1 / -1; min-height: 56px; background-color: #efe0c0; }
+.jy-stub.cardfile b { letter-spacing: 0.08em; }
+.jy-land .jy-stub.cardfile, .jy.land .jy-stub.cardfile { grid-column: 1 / -1; }
+@media (min-width: 700px) {
+  .jy-stubs { grid-template-columns: repeat(4, 1fr); }
+  .jy-stub.cardfile { grid-column: 1 / -1; }
+}
+
+.sd-rotary { position: absolute; z-index: 6; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto;
+  min-width: 44px; min-height: 44px; filter: drop-shadow(4px 8px 8px rgba(30, 16, 6, 0.45)); }
+.sd-rotary img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; display: block; }
+.sd-rotary .sd-rot-off { opacity: 0; }
+.sd-rotary.offhook .sd-rot-on { opacity: 0; }
+.sd-rotary.offhook .sd-rot-off { opacity: 1; }
+.sd-rings { position: absolute; inset: -18% -10% -8%; pointer-events: none; }
+.sd-rings i { position: absolute; top: 18%; width: 28%; height: 42%; border: 2px solid rgba(232, 196, 110, 0.0); border-radius: 50%; }
+.sd-rings i:first-child { left: -6%; border-right: 0; transform: rotate(-18deg); }
+.sd-rings i:last-child { right: -6%; border-left: 0; transform: rotate(18deg); }
+.sd-incoming { position: absolute; left: 8px; top: -6%; transform: translate(0, -100%) rotate(-3deg); z-index: 2;
+  padding: 4px 10px 3px; background: #b32020; color: #f8eee0; font: 800 11px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase;
+  border: 2px solid #4a1010; box-shadow: 2px 2px 0 rgba(30, 10, 6, 0.45); white-space: nowrap; pointer-events: none; }
+.sd-rotary.ringing .sd-incoming { animation: sdIncoming 3s ease-in-out infinite; }
+.sd-rotary.ringing { animation: sdPhoneRattle 3s ease-in-out infinite; }
+.sd-rotary.ringing .sd-rings i { animation: sdRingArc 3s ease-in-out infinite; }
+@keyframes sdPhoneRattle {
+  0%, 8%, 100% { transform: translate(-50%, -50%) rotate(0); }
+  1% { transform: translate(-50%, -50%) rotate(-5deg); }
+  2.2% { transform: translate(-50%, -50%) rotate(5deg); }
+  3.4% { transform: translate(-50%, -50%) rotate(-4deg); }
+  4.2% { transform: translate(-50%, -50%) rotate(0); }
+  5.2% { transform: translate(-50%, -50%) rotate(-5deg); }
+  6.4% { transform: translate(-50%, -50%) rotate(5deg); }
+  7.4% { transform: translate(-50%, -50%) rotate(0); }
+}
+@keyframes sdRingArc {
+  0%, 8%, 100% { border-color: rgba(232, 196, 110, 0); opacity: 0; }
+  1%, 3.6%, 5.2%, 7% { border-color: rgba(232, 196, 110, 0.95); opacity: 1; }
+  4.2%, 7.6% { border-color: rgba(232, 196, 110, 0); opacity: 0; }
+}
+@keyframes sdIncoming {
+  0%, 8%, 100% { filter: brightness(1); }
+  1%, 5.2% { filter: brightness(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sd-rotary.ringing, .sd-rotary.ringing .sd-rings i, .sd-rotary.ringing .sd-incoming { animation: none !important; }
+  .sd-rotary.ringing .sd-rings i { border-color: rgba(232, 196, 110, 0.85); opacity: 1; }
+}
+
+/* Call: typed slip + telegram forms. No generic panel chrome. */
+#overlay.memo-mode.paper-mode { background: rgba(28, 16, 8, 0.38); backdrop-filter: none; -webkit-backdrop-filter: none;
+  display: flex; align-items: flex-end; justify-content: center; padding: 8px 10px calc(16px + env(safe-area-inset-bottom)); }
+#overlay.memo-mode.paper-mode .panel { background: none; border: 0; box-shadow: none; padding: 0; width: min(520px, 100%); max-height: none; overflow: visible; }
+#overlay.memo-mode.paper-mode .panel > .btn-row { display: none; }
+#overlay.memo-mode.paper-mode .panel h2, #overlay.memo-mode.paper-mode .panel p { color: inherit; }
+.call-sheet { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.call-slip { position: relative; background: #f3ead4; background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(50, 36, 20, 0.07) 28px);
+  color: #2a1c10; border: 1px solid #c9b896; box-shadow: 3px 8px 18px rgba(20, 10, 4, 0.35), inset 0 0 0 1px rgba(255, 250, 240, 0.6);
+  padding: 16px 16px 14px; transform: rotate(-1deg); }
+.call-slip header { font: 700 11px/1.2 "Courier New", ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase; color: #5a4630; margin: 0 0 10px; }
+.call-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; }
+.call-copy h2 { font: 700 clamp(22px, 6.4vw, 32px)/1.05 "Courier New", ui-monospace, monospace; letter-spacing: 0.04em; text-transform: uppercase; color: #1e140c; margin: 0 0 8px; }
+.call-copy p { font: 500 15px/1.45 "Courier New", ui-monospace, monospace; margin: 0 0 8px; color: #2a1c10; }
+.call-fx { font: 500 13px/1.4 "Courier New", ui-monospace, monospace !important; color: #4a3724 !important; }
+.call-thumb { width: 64px; height: 64px; background: #e6dcc4; border: 2px solid #2a1c10; box-shadow: inset 0 0 0 3px #efe6d0; display: grid; place-items: center; overflow: hidden; }
+.call-thumb .ia, .call-thumb img { width: 52px; height: 52px; object-fit: cover; }
+.call-offers { margin: 4px 0 0; padding: 0 0 0 1.1em; font: 500 13px/1.4 "Courier New", ui-monospace, monospace; }
+.call-offers li { margin: 0 0 4px; }
+.call-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.call-forms.n-3 { grid-template-columns: 1fr; }
+@media (min-width: 520px) { .call-forms.n-3 { grid-template-columns: 1fr 1fr 1fr; } }
+.call-tg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 88px; padding: 12px 10px 10px;
+  background: #f7f0de; border: 1px solid #c9b896; color: #2a1c10; box-shadow: 2px 4px 0 rgba(30, 16, 6, 0.25); cursor: pointer; text-align: center; }
+.call-tg { --rot: 0deg; transform: rotate(var(--rot)); }
+.call-tg:nth-child(1) { --rot: -1.6deg; --ti: 0; }
+.call-tg:nth-child(2) { --rot: 1.4deg; --ti: 1; }
+.call-tg:nth-child(3) { --rot: -0.6deg; --ti: 2; }
+.call-tg:active { transform: translateY(1px) rotate(var(--rot)); }
+.call-tg .tg-stamp { font: 800 clamp(22px, 6vw, 30px)/1 "Courier New", ui-monospace, monospace; font-style: normal; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 6px 12px 4px; border: 3px solid currentColor; display: inline-block; }
+.call-tg.tg-buy .tg-stamp { color: #9a1c1c; border-color: #9a1c1c; }
+.call-tg.tg-pass .tg-stamp { color: #1a1612; border-color: #1a1612; }
+.call-tg.tg-alt .tg-stamp { color: #1f4d48; border-color: #1f4d48; }
+.call-tg small { font: 500 12px/1.3 "Courier New", ui-monospace, monospace; color: #3d2c1c; }
+.call-tg[disabled] { opacity: 0.45; cursor: not-allowed; }
+@media (max-width: 500px) { .call-forms.n-3 { grid-template-columns: 1fr; } .call-tg { min-height: 76px; } }
+
+/* Quarterly report memo on the desk */
+#overlay.report-mode.paper-mode { background: rgba(28, 16, 8, 0.38); backdrop-filter: none; -webkit-backdrop-filter: none;
+  display: flex; align-items: center; justify-content: center; padding: 12px 12px calc(16px + env(safe-area-inset-bottom)); }
+#overlay.report-mode.paper-mode .panel { background: none; border: 0; box-shadow: none; padding: 0; width: min(440px, 100%); max-width: 440px; overflow: visible; }
+#overlay.report-mode.paper-mode .panel > .btn-row { display: none; }
+.rep-memo { position: relative; background: #f4ebd6; color: #2a1c10; padding: 28px 22px 0; transform: rotate(-0.8deg);
+  box-shadow: 4px 10px 22px rgba(20, 10, 4, 0.4), inset 0 0 0 1px rgba(255, 250, 240, 0.7); animation: repSlide 0.42s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes repSlide { from { opacity: 0; transform: translateY(28px) rotate(-4deg); } to { opacity: 1; transform: rotate(-0.8deg); } }
+.rep-seal { position: absolute; top: 10px; left: 50%; width: 52px; height: 52px; transform: translateX(-50%);
+  background: radial-gradient(circle at 35% 30%, #d24a3c 0 42%, #9a1f1a 70%, #6a1210 100%); border-radius: 50%;
+  box-shadow: 1px 2px 0 #5a1010, 0 0 0 3px rgba(154, 31, 26, 0.35); }
+.rep-seal::after { content: "LD"; position: absolute; inset: 0; display: grid; place-items: center; font: 800 13px/1 var(--font-serif); color: #f3d3a0; letter-spacing: 0.06em; }
+.rep-memo header { font: 700 13px/1.25 "Courier New", ui-monospace, monospace; letter-spacing: 0.16em; text-transform: uppercase; text-align: center; margin: 36px 0 16px; color: #2a1c10; }
+.rep-memo header span { display: block; margin-top: 4px; letter-spacing: 0.14em; }
+.rep-stamps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; overflow: visible; }
+.rep-stamp { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 64px; padding: 6px 4px;
+  border: 3px solid currentColor; background: transparent; animation: repStamp 0.34s cubic-bezier(.2, 1.4, .3, 1) both; animation-delay: calc(0.16s + var(--si, 0) * 0.12s); }
+.rep-stamp b { font: 800 10px/1 "Courier New", ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.rep-stamp em { font: 800 22px/1 "Courier New", ui-monospace, monospace; font-style: normal; }
+.rep-stamp.st-cash { color: #1f6a3e; --rot: -2deg; }
+.rep-stamp.st-unrest { color: #1a1612; --rot: 1.4deg; }
+.rep-stamp.st-collapse { color: #9a1c1c; --rot: -1.2deg; }
+@keyframes repStamp { from { opacity: 0; transform: scale(1.18) rotate(calc(var(--rot, 0deg) - 12deg)); } to { opacity: 1; transform: rotate(var(--rot, 0deg)); } }
+.rep-lines { list-style: none; margin: 0 0 8px; padding: 0; font: 500 14px/1.5 "Courier New", ui-monospace, monospace; }
+.rep-lines li { margin: 0 0 4px; padding: 0; }
+.rep-tear { display: block; width: calc(100% + 44px); margin: 14px -22px 0; min-height: 56px; padding: 12px 16px 14px; border: 0; cursor: pointer;
+  background: #f4ebd6; color: #2a1c10; font: 700 13px/1.2 "Courier New", ui-monospace, monospace; letter-spacing: 0.14em; text-transform: uppercase;
+  box-shadow: none; text-align: center;
+  border-top: 2px dashed #7a6240;
+  background-image: radial-gradient(circle at 8px 0, transparent 6px, #f4ebd6 7px); background-size: 16px 12px; background-repeat: repeat-x; background-position: 0 0; }
+.rep-tear:active { transform: translateY(1px); }
+.rep-memo.tearing .rep-tear, .rep-tear.tearing { animation: repTear 0.5s ease-in forwards; transform-origin: 8% 0; }
+@keyframes repTear { to { transform: translate(18px, 80px) rotate(14deg); opacity: 0; } }
+#overlay.memo-mode.pickup-in .call-slip {
+  animation: callSlipIn 0.38s cubic-bezier(.2, .8, .2, 1) both;
+}
+#overlay.memo-mode.pickup-in .call-tg {
+  animation: callTgIn 0.34s cubic-bezier(.2, .85, .2, 1) both;
+  animation-delay: calc(0.16s + var(--ti, 0) * 0.09s);
+}
+@keyframes callSlipIn { from { opacity: 0; transform: translateY(36px) rotate(-4deg); } to { opacity: 1; transform: rotate(-1deg); } }
+@keyframes callTgIn { from { opacity: 0; transform: translateY(26px) rotate(8deg); } to { opacity: 1; transform: rotate(var(--rot, 0deg)); } }
+#overlay.memo-mode.pickup-done .call-slip { transform: rotate(-1deg); }
+#overlay.memo-mode.pickup-done .call-tg { transform: rotate(var(--rot, 0deg)); }
+
+/* Pick-up: handset lifts off the cradle toward the ear, cord follows */
+.sd-pickup { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.sd-pickup .sd-link, .sd-rotary .sd-link { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.sd-rotary .sd-link.cd-under { z-index: 0; }
+.sd-pickup .sd-hand { position: absolute; display: block; pointer-events: none; opacity: 0;
+  filter: drop-shadow(3px 6px 6px rgba(20, 10, 4, 0.45)); will-change: transform; }
+.sd-pickup.is-done { transition: opacity 0.35s ease; opacity: 0; }
+.sd-rotary.picking-up { animation: none !important; }
+.sd-rotary.picking-up .sd-rings, .sd-rotary.picking-up .sd-incoming { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rep-memo, .rep-stamp, .rep-tear.tearing, .rep-memo.tearing .rep-tear,
+  #overlay.memo-mode.pickup-in .call-slip, #overlay.memo-mode.pickup-in .call-tg { animation: none !important; }
+  .sd-pickup { display: none !important; }
+}
+
+/* Fight: keep the narrative strip above the dock; wrap hand titles on every size */
+#door.sd-fight:not(.is-land) .sd-caps { max-height: calc(var(--tcap, 100vh) - var(--tbot, 0px)); overflow: hidden; }
+#door.sd-fight:not(.is-land) .sd-caps .sd-cap { max-width: min(520px, 100%); }
+#door.sd-fight .sd-fhand .dc .dc-name {
+  white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; overflow-wrap: anywhere; line-height: 1.08; min-height: calc(2.16em + 4px);
+  padding: 2px 6px 2px 20px;
+}
+@media (max-width: 500px) {
+  #door.sd-fight .sd-fhand .dc .dc-name { font-size: 11px; padding: 2px 3px 2px 20px; }
+  #door.sd-fight:not(.is-land) .sd-caps .sd-cap > span { -webkit-line-clamp: 2; }
+  .cfb.dr-closed .cfb-dacts.mini .cfb-done { min-width: 72px; }
+}
+@media (min-width: 501px) {
+  #door.sd-fight .sd-fhand .dc .dc-name { font-size: 12px; }
+}
+
+.sd-rotary.ld-act, .call-tg.ld-act, .rep-tear.ld-act { outline: none !important; animation: none !important; }
+
+/* Landscape fight: the bottom-left caption shows the whole line (it grows upward, nothing sits above it) */
+#door.sd-fight.is-land .sd-caps .sd-cap, #door.sd-fight.is-land .sd-caps .sd-cap > span { -webkit-line-clamp: 8; }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -14963,6 +15133,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     html += '<button type="button" class="jy-ticket' + (mid ? " ochre" : "") + '" id="btn-new"><span class="tk-main"><small>Admit one · departs 1978</small><b>Begin the Climb</b><em>' + (mid ? "A new run replaces your saved one" : "The Street, Port Calder") + '</em></span><span class="tk-stub" aria-hidden="true"><small>Platform</small>1978</span></button>';
     html += "</div>";
     html += '<div class="jy-stubs">';
+    html += '<button type="button" class="jy-stub cardfile" id="btn-cardfile"><span class="st-ico" aria-hidden="true">' + fileIco() + '</span><span class="st-t"><b>The Card File</b><em>Build your 10-card deck</em></span></button>';
     html += '<button type="button" class="jy-stub lounge" id="btn-boardroom"><span class="st-ico" aria-hidden="true">' + doorIco() + '</span><span class="st-t"><b>Summit Lounge</b><em class="div-stamp">' + tok("div") + (meta.dividends || 0) + "</em></span></button>";
     html += '<button type="button" class="jy-stub" id="btn-how"><span class="st-ico" aria-hidden="true">' + brochureIco() + '</span><span class="st-t"><b>Brochure</b><em>How to play</em></span></button>';
     html += '<button type="button" class="jy-stub" id="btn-history"><span class="st-ico" aria-hidden="true">' + passportIco() + '</span><span class="st-t"><b>Passport</b><em>' + (meta.finished ? meta.finished + " stamp" + (meta.finished === 1 ? "" : "s") : "Past climbs") + "</em></span></button>";
@@ -14977,6 +15148,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   function brochureIco() { return '<svg viewBox="0 0 32 32"><path d="M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2z" class="i-fill"/><path d="M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2zM12 5v20M20 7v20" class="i-line"/></svg>'; }
   function passportIco() { return '<svg viewBox="0 0 32 32"><rect x="7" y="3" width="18" height="26" rx="2" class="i-fill"/><rect x="7" y="3" width="18" height="26" rx="2" class="i-line"/><circle cx="16" cy="14" r="4.5" class="i-line"/><path d="M11.5 14h9M16 9.5c-2 3-2 6 0 9M16 9.5c2 3 2 6 0 9M11 23h10" class="i-line"/></svg>'; }
   function guideIco() { return '<svg viewBox="0 0 32 32"><path d="M6 5h15a3 3 0 0 1 3 3v20H9a3 3 0 0 1-3-3z" class="i-fill"/><path d="M6 25V5h15a3 3 0 0 1 3 3v20H9a3 3 0 0 1-3-3 3 3 0 0 1 3-3h15M11 10h8M11 14h6" class="i-line"/><path d="M19 3v8l2-1.5 2 1.5V3" class="i-dot"/></svg>'; }
+  function fileIco() { return '<svg viewBox="0 0 32 32"><path d="M7 5h14a2 2 0 0 1 2 2v20H9a2 2 0 0 1-2-2z" class="i-fill"/><path d="M9 27h14V7H9a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2zM12 10h10M12 15h10M12 20h7" class="i-line"/><path d="M20 4v7l2-1.4 2 1.4V4" class="i-dot"/></svg>'; }
 
   function renderTutorial(pageIndex) {
     var pages = LD.TUTORIAL;
@@ -16341,20 +16513,22 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   }
 
   function renderReport(prev, next, fired, tick) {
-    var h = '<div class="report"><div class="dz-k">Quarterly report</div><h3>Q' + prev.turn + " closes</h3>";
-    h += '<div class="rep-deltas">';
-    [["Cash", prev.cash, next.cash, true], ["Unrest", prev.unrest, next.unrest, false], ["Collapse", prev.collapse, next.collapse, false]].forEach(function (x) {
-      var d = x[2] - x[1];
-      var good = x[3] ? d >= 0 : d <= 0;
-      h += '<div class="rd ' + (d === 0 ? "flat" : good ? "good" : "bad") + '"><span>' + x[0] + "</span><b>" + (x[3] ? money(x[2]) : x[2]) + "</b><em>" + (d === 0 ? "±0" : signed(d)) + "</em></div>";
+    var q = prev.turn, nextQ = next.ended ? null : next.turn;
+    var h = '<div class="rep-memo"><i class="rep-seal" aria-hidden="true"></i>';
+    h += "<header>Quarterly report<span>Q" + q + " closed</span></header>";
+    h += '<div class="rep-stamps">';
+    [["Cash", prev.cash, next.cash, "cash", true], ["Unrest", prev.unrest, next.unrest, "unrest", false], ["Collapse", prev.collapse, next.collapse, "collapse", false]].forEach(function (x, i) {
+      var d = x[2] - x[1], lab = d === 0 ? "±0" : (d > 0 ? "+" + d : String(d));
+      h += '<span class="rep-stamp st-' + x[3] + (d === 0 ? " flat" : (x[4] ? d >= 0 : d <= 0) ? " good" : " bad") + '" style="--si:' + i + '"><b>' + x[0] + "</b><em>" + lab + "</em></span>";
     });
-    h += "</div><ul class=\"rep-list\">";
+    h += "</div><ul class=\"rep-lines\">";
     (fired || []).slice(0, 10).forEach(function (f) {
-      h += "<li" + (f.fy === "boss" ? ' class="rep-boss"' : "") + (f.world && f.world.regionId ? ' data-region="' + f.world.regionId + '"' : "") + "><i>" + reportIcon(f) + "</i>" + esc(f.text) + "</li>";
+      h += "<li" + (f.fy === "boss" ? ' class="rep-boss"' : "") + ">" + esc(f.text) + "</li>";
     });
-    if (tick) h += "<li><i>↗</i>Collapse drifts +" + tick + (prev.turn >= LD.mods(next).lateAccelTurn ? " (the curve steepens)" : "") + ".</li>";
-    h += "</ul></div>";
-    return h;
+    if (tick) h += "<li>Collapse drifts +" + tick + (prev.turn >= LD.mods(next).lateAccelTurn ? " (the curve steepens)" : "") + ".</li>";
+    h += "</ul>";
+    h += '<button type="button" class="rep-tear" id="ov-ok">' + (next.ended ? "Tear to see how it ends" : "Tear to open Q" + nextQ) + ' <span aria-hidden="true">→</span></button>';
+    return h + "</div>";
   }
 
   LD.renderMap = renderMap;
@@ -17036,38 +17210,74 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   };
 
 
-  /* Board Memo card */
+  /* Board Memo: a typed transcript slip and telegram forms (room-ui, 2026-12-02) */
+  function memoStamp(label) {
+    var t = String(label || "").replace(/^Hire\s+/, "").replace(/^Dr\.\s*/, "").toUpperCase();
+    t = t.replace(/\s+(IT|THEM|THIS|THAT)$/, "");
+    if (t.length > 14) t = t.split(/\s+/)[0];
+    return t || "OK";
+  }
+  function memoStampKind(label, k) {
+    var L = String(label || "").toLowerCase();
+    if (/pass|decline|refuse|leave it|not now|send a gift|nothing happens|voicemail/.test(L)) return "pass";
+    if (k === "c") return "pass";
+    if (/buy|take it|borrow|settle|crush|sell|post it|attend|bury|give them|write the plan|sponsor|photo op|recognise/.test(L) || k === "a") return "buy";
+    return "alt";
+  }
   function memoCard(state) {
     var f = state.fy, m = f && f.memo && LD.memoById(f.memo.id);
     if (!m) return "";
-    var h = '<div class="fy-boss fy-memo"><div class="fy-boss-ico" aria-hidden="true">' + IA(m, "memo") + "</div>";
-    var ERA = LD.ERAS && LD.eraOf ? LD.ERAS[LD.eraOf(state)] : null;
-    h += '<div class="dz-k">' + (ERA ? ERA.phoneIcon + " " + esc(ERA.phone) : m.call ? "Incoming call" : "Board call") + " · Q" + state.turn + "</div><h2>" + esc(m.title) + "</h2>";
-    h += '<p class="fy-demand">' + esc(m.body) + "</p>";
-    var mm = f.memo;
-    if (m.id === "headhunter" && mm.offer) {
-      h += '<div class="fy-outs">';
-      mm.offer.forEach(function (fid, i) { var x = LD.fixerById(fid); if (!x) return;
-        h += '<div class="fy-out good"><b>' + (i ? "Second" : "First") + ": " + IA(x) + " " + esc(x.name) + "</b><span>" + esc(x.t + ", " + x.role + " · $" + x.pay + "M a quarter") + "</span><span>Cards: " + esc(x.cards.map(function (c) { return LD.cardDef(c).name; }).join(", ")) + "</span></div>"; });
-      h += "</div>";
-      if (f.fixers.length >= LD.DOOR.FIXER_CAP) h += '<p class="fy-note">Your roster is full (' + LD.DOOR.FIXER_CAP + "). Let someone go from the deck view first.</p>";
+    var mm = f.memo, thumb = "", fx = "";
+    if (m.id === "distressed" && mm.asset) {
+      var da = LD.assetById(mm.asset);
+      if (da) { thumb = IA(da); fx = da.name + ": " + da.text; }
     }
-    if (m.id === "distressed" && mm.asset) { var da = LD.assetById(mm.asset); if (da) h += '<p class="fy-note">On offer: <b>' + IA(da) + " " + esc(da.name) + "</b> · " + esc(da.text) + "</p>"; }
-    if (m.id === "oldfriend" && mm.card) { var dc0 = LD.cardDef(mm.card); if (dc0) h += '<p class="fy-note">The favour: <b>' + (dc0.t === "Curse" ? IA(dc0) : dc0.icon) + " " + esc(dc0.name) + "</b> · " + esc(LD.cardText(mm.card, 0)) + "</p>"; }
+    if (m.id === "oldfriend" && mm.card) {
+      var dc0 = LD.cardDef(mm.card);
+      if (dc0) { thumb = (dc0.t === "Curse" ? IA(dc0) : IA(dc0)); fx = "The favour: " + dc0.name + " · " + LD.cardText(mm.card, 0); }
+    }
+    if (!thumb) thumb = IA(m, "memo");
+    var h = '<div class="call-sheet"><article class="call-slip">';
+    h += "<header>The rotary phone rings · Q" + state.turn + "</header>";
+    h += '<div class="call-row">';
+    h += '<div class="call-copy"><h2>' + esc(m.title) + "</h2><p>" + esc(m.body) + "</p>";
+    if (fx) h += '<p class="call-fx">' + esc(fx) + "</p>";
+    h += "</div>";
+    h += '<div class="call-thumb" aria-hidden="true">' + thumb + "</div>";
+    h += "</div>";
+    if (m.id === "headhunter" && mm.offer) {
+      h += '<ul class="call-offers">';
+      mm.offer.forEach(function (fid, i) { var x = LD.fixerById(fid); if (!x) return;
+        h += "<li><b>" + (i ? "Second" : "First") + ": " + esc(x.name) + "</b> — " + esc(x.t + ", " + x.role + " · $" + x.pay + "M a quarter. Cards: " + x.cards.map(function (c) { return LD.cardDef(c).name; }).join(", ")) + "</li>"; });
+      h += "</ul>";
+      if (f.fixers.length >= LD.DOOR.FIXER_CAP) h += '<p class="call-fx">Your roster is full (' + LD.DOOR.FIXER_CAP + "). Let someone go from the deck view first.</p>";
+    }
+    h += "</article>";
+    h += LD.renderMemoButtons(state);
     return h + "</div>";
   }
   function memoButtons(state) {
     var m = LD.memoById(state.fy.memo.id);
-    function b(k, cls) {
-      var o = m[k], ok = LD.memoAffordable(state, k);
-      return '<button class="btn ' + cls + ' fy-mchoice" id="fy-m-' + k + '"' + (ok ? "" : " disabled") + "><b>" + esc(o.label) + "</b><small>" + esc(ok ? o.text : "Not enough cash · " + o.text) + "</small></button>";
+    function form(id, label, sub, kind, ok) {
+      return '<button type="button" class="call-tg tg-' + kind + ' fy-mchoice" id="fy-m-' + id + '"' + (ok ? "" : " disabled") + '><i class="tg-stamp">' + esc(memoStamp(label)) + "</i><small>" + esc(ok ? (sub || "") : "Not enough cash · " + (sub || "")) + "</small></button>";
     }
+    var three = !!(m.c || (m.id === "headhunter" && state.fy.memo.offer));
+    var h = '<div class="call-forms n-' + (three ? 3 : 2) + '">';
     if (m.id === "headhunter" && state.fy.memo.offer) {
       var off = state.fy.memo.offer, full = state.fy.fixers.length >= LD.DOOR.FIXER_CAP;
-      return off.map(function (fid, i) { var x = LD.fixerById(fid); return '<button class="btn ' + (i ? "" : "btn-coral") + ' fy-mchoice" id="fy-m-' + (i ? "b" : "a") + '"' + (full ? " disabled" : "") + "><b>Hire " + esc(x.name.replace(/^Dr\. /, "").split(" ")[0]) + "</b><small>" + esc(x.cards.length + " cards · $" + x.pay + "M/Q") + "</small></button>"; }).join("") +
-        '<button class="btn fy-mchoice" id="fy-m-c"><b>Not now</b><small>Let it go to voicemail</small></button>';
+      off.forEach(function (fid, i) {
+        var x = LD.fixerById(fid), lab = "Hire " + x.name.replace(/^Dr\. /, "").split(" ")[0];
+        h += form(i ? "b" : "a", lab, x.cards.length + " cards · $" + x.pay + "M/Q", i ? "alt" : "buy", !full);
+      });
+      h += form("c", "Not now", "Let it go to voicemail", "pass", true);
+      return h + "</div>";
     }
-    return b("a", "btn-coral") + b("b", "") + (m.c ? b("c", "") : "");
+    ["a", "b", "c"].forEach(function (k) {
+      if (!m[k]) return;
+      var o = m[k], ok = LD.memoAffordable(state, k);
+      h += form(k, o.label, o.text, memoStampKind(o.label, k), ok);
+    });
+    return h + "</div>";
   }
   LD.renderMemo = memoCard;
   LD.renderMemoButtons = memoButtons;
@@ -17846,8 +18056,8 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       var rar = { U: 0, R: 0 }; slots.forEach(function (id) { var d = LD.cardDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
       h += '</div><div class="cfb-dside">' + cfbCurve(meta, locked.concat(slots, bonus ? [bonus] : [])) +
         '<p class="cfb-rar"><span class="' + (rar.R >= LD.CF.RARITY_CAP.R ? "full" : "") + '">Rare <b>' + rar.R + "/" + LD.CF.RARITY_CAP.R + '</b></span> <span class="' + (rar.U >= LD.CF.RARITY_CAP.U ? "full" : "") + '">Uncommon <b>' + rar.U + "/" + LD.CF.RARITY_CAP.U + "</b></span></p>" + cfPower(meta, slots, bonus ? locked.concat([bonus]) : locked) +
-        '<div class="cfb-dacts"><button type="button" class="cfb-reset" id="btn-cf-reset"' + (LD.isDefaultDeck(slots) ? " disabled" : "") + '>Reset</button><button type="button" class="cfb-done" id="btn-cf-done">Done</button></div></div></div>';
-    } else h += '<div class="cfb-dacts mini"><button type="button" class="cfb-done" id="btn-cf-done">Done</button></div>';
+        '<div class="cfb-dacts"><button type="button" class="cfb-reset" id="btn-cf-reset"' + (LD.isDefaultDeck(slots) ? " disabled" : "") + '>Reset</button><button type="button" class="cfb-done" id="btn-cf-done">' + (ui.from === "depart" ? "Depart" : "Done") + '</button></div></div></div>';
+    } else h += '<div class="cfb-dacts mini"><button type="button" class="cfb-done" id="btn-cf-done">' + (ui.from === "depart" ? "Depart" : "Done") + '</button></div>';
     h += "</section>";
     if (ui.up) h += cfUpSheet(meta, ui);
     else if (ui.sel) h += cfSheet(meta, ui, execId, slots, locked);
@@ -18544,6 +18754,18 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       h += '<button type="button" class="sd-prop k-' + x.kind + " t-" + pr.type + (sel.deal === pr.id ? " sel" : "") + '" data-deal="' + pr.id + '" data-plate="' + pr.x + "," + pr.y + '" data-pw="' + pr.w.toFixed(1) + "," + pr.h.toFixed(1) + '" style="--rot:' + pr.rot + "deg;--i:" + i + '" aria-label="' + esc(x.aria) + '">' +
         '<span class="sd-stk"><b>' + esc(sd.kicker) + "</b><em" + (neg ? ' class="neg"' : "") + ">" + esc(x.tag) + "</em></span></button>";
     });
+    if (state.fy) {
+      var ov = document.getElementById("overlay");
+      var paperUp = ov && ov.classList.contains("on") && (ov.classList.contains("report-mode") || ov.classList.contains("memo-mode"));
+      var ring = !!state.fy.memo && !paperUp, off = !!ui.offhook;
+      var aria = ring ? (LD.ERAS && LD.eraOf && LD.ERAS[LD.eraOf(state)] ? LD.ERAS[LD.eraOf(state)].phone : "The phone is ringing") : "Phone: no calls right now";
+      h += '<button type="button" class="sd-rotary' + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="630,668" data-pw="188,174" aria-label="' + esc(aria) + '">' +
+        '<img class="sd-rot-on" src="assets/ui/desk-phone.webp" alt="" draggable="false">' +
+        '<img class="sd-rot-off" src="assets/ui/desk-phone-off.webp" alt="" draggable="false">' +
+        '<span class="sd-rings" aria-hidden="true"><i></i><i></i></span>' +
+        (ring ? '<b class="sd-incoming">Incoming</b>' : "") +
+        "</button>";
+    }
     h += "</div>";
     if (!ui.land) h += '<div class="sd-ribbon" role="status">' + (deal ? "Q" + state.turn + " · pick 1 of " + infos.length + " deals on your desk" : state.ended ? "The run is over" : "Q" + state.turn + " · deal signed") + "</div>";
     h += LD.seatHud(state);
@@ -18552,19 +18774,20 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     h += '<aside class="dossier sd-dossier' + (hasSel ? " on" : "") + '" id="dossier" aria-live="polite">' + (ui.dossier || "") + "</aside>";
     /* chair-arm buttons */
     var n = state.fy && state.fy.deck ? state.fy.deck.length : 0;
+    var bonusOn = !!(state.fy && (state.fy.level | 0) >= 3);
+    var deckL = bonusOn && n === 11 ? "Deck · 10/10 +1" : n === 10 ? "Deck · 10/10" : "Deck · " + n;
     var rd = state.fy ? (state.fy.drawer || []).filter(function (d) { return LD.itemReady && LD.itemReady(state, d); }).length : 0;
     h += '<div class="sd-left">';
     if (state.fy) h += '<button type="button" class="sd-brass sd-case" id="btn-portfolio" aria-label="Briefcase">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M9 7V5h6v2M3 12h18"/></svg><small>Case</small>' + (rd ? "<em>" + rd + "</em>" : "") + "</button>";
-    if (state.fy) h += '<button type="button" class="sd-brass sd-phone' + (state.fy.memo ? " ringing" : "") + '" id="btn-phone" aria-label="Phone">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c0-3 3-5 7-5s7 2 7 5l-3 1-1-2H9L8 10z"/><path d="M7 11h10l2 8H5z"/><circle cx="12" cy="15" r="2"/></svg><small>Phone</small></button>';
     if (!ui.land && state.phase === "bunker" && !state.ended) h += '<button type="button" class="sd-endq sd-endq-p" id="btn-endq"' + (LD.fyBusy && LD.fyBusy(state) ? " disabled" : "") + "><b>End quarter</b></button>";
     h += "</div>";
     h += '<button type="button" class="sd-bunker" id="house-peek" aria-label="Turn to the bunker"' + (ui.peek ? "" : " hidden") + '><span class="sd-swivel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 3.5v5h-5"/></svg></span><small>Bunker</small>' + (ui.badge ? "<em>" + ui.badge + "</em>" : "") + "</button>";
     /* the hand: a closed tab (cards down) or the fan (cards up) */
     h += '<div class="fx sd-fx" id="fx" aria-hidden="true"></div>';
     h += '<div class="sd-hand" id="sd-hand">';
-    h += '<button type="button" class="sd-tab" id="sd-tab" aria-expanded="' + (ui.fan ? "true" : "false") + '" aria-label="Your deck, ' + n + ' cards">' +
+    h += '<button type="button" class="sd-tab" id="sd-tab" aria-expanded="' + (ui.fan ? "true" : "false") + '" aria-label="' + deckL + ', ' + n + ' cards">' +
       '<span class="sd-backs" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<img src="assets/ui/card-back.webp" alt="" draggable="false" style="--c:' + i + '">'; }).join("") + "</span>" +
-      '<b class="sd-tabl">Deck · ' + n + ' <i aria-hidden="true">' + (ui.fan ? "▼" : "▲") + "</i></b></button>";
+      '<b class="sd-tabl">' + deckL + ' <i aria-hidden="true">' + (ui.fan ? "▼" : "▲") + "</i></b></button>";
     h += '<div class="sd-fan" id="sd-fan" role="group" aria-label="Your deck">' + (ui.fan ? deckCards(state) : "") + "</div>";
     h += '<button type="button" class="sd-all" id="run-deck"' + (ui.fan ? "" : " hidden") + ">Deck list</button>";
     h += "</div>";
@@ -19899,6 +20122,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       devH.checked = !!LD.HOUSE_RULES;
       devH.addEventListener("change", function () { LD.HOUSE_RULES = devH.checked; });
     }
+    $("btn-cardfile").addEventListener("click", function () { tick(); goCardFile("title", selectedExec || "mara"); });
     $("btn-boardroom").addEventListener("click", function () { tick(); openBoardroom("title"); });
   }
 
@@ -20046,8 +20270,20 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     function bookN() { return LD.cfBook(loadMeta(), cfUi.exec, cfUi).pages.length; }
     function turnTo(p) { var n = bookN(); p = Math.max(0, Math.min(n - 1, p)); if (p === (cfUi.pg | 0)) return; cfUi.turn = p > (cfUi.pg | 0) ? "next" : "prev"; cfUi.pg = p; renderCardFile(true); }
     function openSheet(id) { cfUi.sel = id; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); }
-    var back = function () { if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); } else goExec(); };
-    on("#btn-cf-back", back); on("#btn-cf-done", back);
+    var back = function () {
+      if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); }
+      else if (cfUi.from === "title") { show("title"); renderTitle(); }
+      else goExec();
+    };
+    on("#btn-cf-back", back);
+    on("#btn-cf-done", function () {
+      if (cfUi.from === "depart") {
+        selectedExec = cfUi.exec || selectedExec;
+        jyDepart({ label: "Admit one · " + LD.execById(selectedExec).name, stamp: "Departed", era: 1, sub: "Port Calder · " + LD.ratingName(currentRating(loadMeta())) }, startRun);
+        return;
+      }
+      back();
+    });
     on("#btn-cf-reset", function () { edit({ kind: "reset" }); cfUi.sel = null; cfUi.swap = null; cfUi.notice = "Back to the starter deck."; renderCardFile(true); });
     on("[data-cf-exec]", function (b) { cfUi.exec = b.getAttribute("data-cf-exec"); cfUi.sel = null; cfUi.swap = null; cfUi.notice = ""; var n = bookN(); if (cfUi.pg >= n) cfUi.pg = 0; renderCardFile(true); });
     on("#btn-cf-drawer", function () { cfUi.drawer = cfUi.drawer === "closed" ? "open" : "closed"; renderCardFile(true); });
@@ -20294,7 +20530,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     $("btn-start").addEventListener("click", function () {
       if (!LD.isExecutiveUnlocked(selectedExec, loadMeta())) return;
       tick(); var si2 = $("seed-input"); if (si2) seedDraft = si2.value.trim();
-      jyDepart({ label: "Admit one · " + LD.execById(selectedExec).name, stamp: "Departed", era: 1, sub: "Port Calder · " + LD.ratingName(currentRating(loadMeta())) }, startRun);
+      goCardFile("depart", selectedExec);
     });
     $("btn-back").addEventListener("click", function () { tick(); show("title"); renderTitle(); });
   }
@@ -20471,12 +20707,13 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 
 
   /* ---------- House rules, seated desk (B): first person at the 1978 desk. Only LD.seatedOn(state) runs reach this. ---------- */
-  var SD = { fan: false, t: 0, raf: 0, pull: null };
+  var SD = { fan: false, t: 0, raf: 0, pull: null, offhook: false, picking: false };
   function seatedNow() { return !!(state && LD.seatedOn && LD.seatedOn(state) && document.querySelector("#screen-desk .desk.sd")); }
   function seatK(W, H) { return W <= 500 ? 1 : LD.seatLandscape(W, H) ? 1.15 : 1.25; }
   function seatedUi() {
     return { sel: { deal: sel.deal, region: sel.region, net: sel.net }, fan: SD.fan, closing: hidePins, land: LD.seatLandscape(window.innerWidth, window.innerHeight),
-      dossier: LD.renderDossier(state, uiOpts()), peek: !!(LD.houseCanPeek && LD.houseCanPeek(state)), badge: state.phase === "bunker" && !state.bunkerActedThisTurn && houseCardKind() ? "!" : "" };
+      dossier: LD.renderDossier(state, uiOpts()), peek: !!(LD.houseCanPeek && LD.houseCanPeek(state)), badge: state.phase === "bunker" && !state.bunkerActedThisTurn && houseCardKind() ? "!" : "",
+      offhook: !!SD.offhook };
   }
   function renderSeatedDesk(from) {
     var el = $("screen-desk");
@@ -20507,6 +20744,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     });
   }
   /* Plate -> screen for the rig and every data-plate element. */
+  function col2(W, H) { var c = LD.seatColumn(W, H); return [c[0], c[1]]; }
   function placeSeated() {
     var desk = document.querySelector("#screen-desk .desk.sd"); if (!desk) return;
     var W = window.innerWidth, H = window.innerHeight, k = seatK(W, H), f = LD.seatFrame(W, H), land = f.land;
@@ -20527,6 +20765,15 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       var r = n.getAttribute("data-r");
       if (r) { r = r.split(",").map(Number); n.style.width = (2 * r[0] * f.s).toFixed(1) + "px"; n.style.height = (2 * r[1] * f.s).toFixed(1) + "px"; }
     });
+    /* the rotary phone: a little smaller on phones, then slid fully inside the screen (the plate is cropped at the sides there) */
+    var rot = ui.querySelector("#btn-phone.sd-rotary");
+    if (rot) {
+      if (W <= 500) { rot.style.width = (parseFloat(rot.style.width) * 0.8).toFixed(1) + "px"; rot.style.height = (parseFloat(rot.style.height) * 0.8).toFixed(1) + "px"; rot.style.top = (parseFloat(rot.style.top) - H * 0.04).toFixed(1) + "px"; }
+      var rr = rot.getBoundingClientRect(), lim = land && W > 900 ? col2(W, H) : [0, W];
+      var sx = 0;
+      if (rr.right > lim[1] - 8) sx = lim[1] - 8 - rr.right; else if (rr.left < lim[0] + 8) sx = lim[0] + 8 - rr.left;
+      if (sx) rot.style.left = (parseFloat(rot.style.left) + sx).toFixed(1) + "px";
+    }
     /* prop stickers: keep each one inside the stage (the rim props sit near the edges) */
     Array.prototype.forEach.call(ui.querySelectorAll(".sd-stk"), function (t) {
       t.style.marginLeft = "0px"; t.style.marginTop = ""; var r = t.getBoundingClientRect(), dx = 0;
@@ -21072,7 +21319,11 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       if (it) it.style.top = Math.round(fhb + 8) + "px";
       if (talk) talk.style.top = Math.round(rim + 10) + "px";
       var tbb = talk && talk.children.length ? talk.getBoundingClientRect().bottom : rim;
+      var dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
+      var capH = 56;
+      if (tbb + 8 + capH > dockTop - 6) tbb = Math.max(rim, dockTop - capH - 16);
       d.style.setProperty("--tbot", Math.round(tbb + 8) + "px");
+      d.style.setProperty("--tcap", Math.round(dockTop - 8) + "px");
     } else if (it) {
       /* landscape: the intent stands under the speech in the left panel column */
       var fhr = d.querySelector(".sd-fhead.has-rz");
@@ -22358,22 +22609,49 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     }, reduced() ? 300 : 850);
   }
 
+  function dismissHouseNow() {
+    if (!(HV.open || HV.facing || HV.turning)) return;
+    stopHouseAnim();
+    HV.facing = false; HV.open = false; HV.turning = false; HV.auto = false;
+    HV.leaveId = null;
+    var hr = $("house-root");
+    if (hr) { hr.innerHTML = ""; hr.hidden = true; hr.classList.remove("is-open"); }
+    attachHousePeek();
+    if (seatedNow() && SD.t > 0) seatPull("in");
+  }
   function showReport(prev, res) {
+    dismissHouseNow();
+    var skip = document.getElementById("btn-skip-react");
+    if (skip && skip.parentNode) skip.parentNode.removeChild(skip);
     var body = LD.renderReport(prev, state, res.fired, res.tick);
-    showOverlay("", body,
-      '<button class="btn btn-coral" id="ov-ok">' + (state.ended ? "See how it ends" : "Open Q" + state.turn) + "</button>",
-      function () {
-        if (document.querySelector("#screen-desk .desk.sd")) $("overlay").classList.add("sd-ov");
-        $("ov-ok").addEventListener("click", function () {
-          tick();
-          hideOverlay();
-          hidePins = false;
-          if (state.ended) showEnd();
-          else { renderDesk(); pennyEmit("report-closed"); fyAfterOpen(); }
-        });
-        $("ov-ok").focus();
+    showOverlay("", body, "", function () {
+      $("overlay").classList.add("paper-mode");
+      if (document.querySelector("#screen-desk .desk.sd")) $("overlay").classList.add("sd-ov");
+      function finish() {
+        hideOverlay();
+        hidePins = false;
+        if (state.ended) showEnd();
+        else { renderDesk(); pennyEmit("report-closed"); fyAfterOpen(); }
+      }
+      $("ov-ok").addEventListener("click", function () {
+        tick();
+        if (reduced()) { finish(); return; }
+        var memo = document.querySelector("#overlay .rep-memo");
+        if (memo) memo.classList.add("tearing");
+        $("ov-ok").classList.add("tearing");
+        setTimeout(finish, 520);
       });
+      $("ov-ok").focus();
+    });
     $("overlay").classList.add("report-mode");
+    armPhoneRing(false);
+    var ph = document.getElementById("btn-phone");
+    if (ph) {
+      ph.classList.remove("ringing");
+      ph.classList.add("quiet");
+      var tag = ph.querySelector(".sd-incoming");
+      if (tag) tag.parentNode.removeChild(tag);
+    }
     pennyEmit("report");
   }
 
@@ -22392,7 +22670,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     codexMark(state.fy.hand.map(function (h) { return h.id; }).concat((state.fy.drawer || []).map(function (d) { return d.id; })), true);
     if (state.fy.fight) { startFight(); return; }
     if (state.fy.reward) { openReward(); return; }
-    if (state.fy.memo) { openMemo(); return; }
+    if (state.fy.memo) { armPhoneRing(); return; }
     if (state.fy.actIntro) { showActIntro(); return; }
     if (LD.bossInfo(state, state.turn) && state.fy.bannerQ !== state.turn) { state.fy.bannerQ = state.turn; persistRun(); bossBanner(LD.bossInfo(state, state.turn)); }
     maybeAutoHouse();
@@ -22411,23 +22689,200 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     b.addEventListener("click", function () { if (b.parentNode) b.parentNode.removeChild(b); });
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, reduced() ? 2600 : 3200);
   }
-  function openMemo() {
-    showFy(LD.renderMemo(state), LD.renderMemoButtons(state), function () {
-      ["a", "b", "c"].forEach(function (k) {
-        var btn = $("fy-m-" + k);
-        if (btn) btn.addEventListener("click", function () {
-          tick();
-          var prev = state;
-          var res = LD.fyMemo(state, k);
-          if (!res.ok) { flash(res.error); return; }
-          state = res.state; persistRun(); hideOverlay(); renderDesk(prev);
-          floatCenter(res.memo.icon + " " + res.text, "good big");
-          fyNext(900);
-        });
+  var pickup = { raf: 0, fly: null, skip: null, papers: null, hold: false };
+  function clearPickupLayer() {
+    if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
+    if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+    if (pickup.fly && pickup.fly.parentNode) pickup.fly.parentNode.removeChild(pickup.fly);
+    pickup.fly = null;
+    if (pickup.under && pickup.under.parentNode) pickup.under.parentNode.removeChild(pickup.under);
+    pickup.under = null;
+    SD.picking = false;
+  }
+  function phoneFit(ph) {
+    var r = ph.getBoundingClientRect();
+    var img = ph.querySelector(".sd-rot-on") || ph.querySelector("img");
+    var nw = (img && img.naturalWidth) || 449, nh = (img && img.naturalHeight) || 419;
+    var s = Math.min(r.width / nw, r.height / nh);
+    var dw = nw * s, dh = nh * s;
+    var ox = r.left + (r.width - dw) / 2, oy = r.top + (r.height - dh) / 2;
+    return { r: r, s: s, ox: ox, oy: oy, dw: dw, dh: dh };
+  }
+  /* The pick-up: your right hand comes in from the right and below, grabs the handset on the cradle (the base swaps to the
+     empty cradle at that moment) and lifts it toward the ear. Transform and opacity only. A short coiled link runs from the
+     cradle's cord post to the tip of the hand sprite's own coil. Sprite geometry: desk-phone-hand.webp 512x557, handset centre (0.40,0.46),
+     coil tip (0.665,0.985). */
+  var HAND = { cx: 0.40, cy: 0.46, tipx: 0.665, tipy: 0.985, tilt: -18 };
+  /* Coiled cord drawn as a trochoid along a slack cubic from the base's cord socket to the hand sprite's coil tip. Rebuilt every
+     frame so the far end always sits on the sprite and the near end always sits in the socket. */
+  var SOCKET = { x: 56, y: 352 };   /* in desk-phone-off.webp / desk-phone.webp pixels (449x419) */
+  function cordD(S, E, up, ct) {
+    var dx = E.x - S.x, dy = E.y - S.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
+    var k = L * 0.42, m = Math.max(ct * 3, L * 0.32);
+    var c1 = { x: S.x - k * 0.55, y: S.y + k * 0.35 }, c2 = { x: E.x + up.x * m, y: E.y + up.y * m };
+    var P = ct * 0.5, A = ct * 0.2, n = Math.max(24, Math.min(520, Math.round(L * 1.15 / (P / 7)))), pts = [], prev = null, s = 0, i;
+    for (i = 0; i <= n; i++) {
+      var u = i / n, v = 1 - u;
+      var x = v * v * v * S.x + 3 * v * v * u * c1.x + 3 * v * u * u * c2.x + u * u * u * E.x;
+      var y = v * v * v * S.y + 3 * v * v * u * c1.y + 3 * v * u * u * c2.y + u * u * u * E.y;
+      var tx = 3 * v * v * (c1.x - S.x) + 6 * v * u * (c2.x - c1.x) + 3 * u * u * (E.x - c2.x);
+      var ty = 3 * v * v * (c1.y - S.y) + 6 * v * u * (c2.y - c1.y) + 3 * u * u * (E.y - c2.y);
+      var tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+      if (prev) s += Math.sqrt((x - prev.x) * (x - prev.x) + (y - prev.y) * (y - prev.y));
+      prev = { x: x, y: y };
+      var ph = 2 * Math.PI * s / P, w = Math.min(1, i / 3, (n - i) / 3);
+      pts.push((x + (-ty * Math.sin(ph) + tx * Math.cos(ph) * 1.25) * A * w).toFixed(1) + " " + (y + (tx * Math.sin(ph) + ty * Math.cos(ph) * 1.25) * A * w).toFixed(1));
+    }
+    return "M" + pts.join(" L");
+  }
+  function cordSvg(cls) {
+    return '<svg class="sd-link ' + cls + '" width="1" height="1" aria-hidden="true"><path class="cd-a" fill="none" stroke="#17120e" stroke-linecap="round" stroke-linejoin="round"></path>' +
+      '<path class="cd-b" fill="none" stroke="#4d4136" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"></path></svg>';
+  }
+  function playPhonePickup(done) {
+    clearPickupLayer();
+    armPhoneRing(false);
+    SD.offhook = true;
+    SD.picking = true;
+    var ph = document.getElementById("btn-phone");
+    if (ph) { ph.classList.remove("ringing"); ph.classList.add("picking-up"); }
+    var skipAll = reduced() || !ph || !seatedNow();
+    function hang() { SD.offhook = true; if (ph) { ph.classList.add("offhook"); } }
+    if (skipAll) { SD.picking = false; hang(); if (done) done(true); return; }
+
+    var fit = phoneFit(ph), vw = window.innerWidth, vh = window.innerHeight;
+    var hcx = fit.ox + (10 + 218) * fit.s, hcy = fit.oy + (3 + 84) * fit.s;
+    var Wd = Math.max(150, 540 * fit.s), Hd = Wd * 557 / 512;
+    var sock = { x: fit.ox + SOCKET.x * fit.s, y: fit.oy + SOCKET.y * fit.s };
+    var mouth = { x: fit.ox + 372 * fit.s, y: fit.oy + 96 * fit.s };      /* the on-cradle handset's mouthpiece */
+    var ct = Math.max(7, 30 * fit.s);                                     /* cord thickness on screen */
+    var sc1 = 1.22, dyEnd = -Math.min(vh * 0.30, 250), dxEnd = -Math.min(Wd * 0.12, 40);
+    var leftEdge0 = hcx - HAND.cx * Wd * sc1;
+    if (leftEdge0 + dxEnd < 10) dxEnd = 10 - leftEdge0;
+    var sx0 = Wd * 0.55, sy0 = Hd * 0.75;
+
+    var fly = document.createElement("div");
+    fly.id = "sd-pickup"; fly.className = "sd-pickup"; fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = cordSvg("cd-over") + '<img class="sd-hand" src="assets/ui/desk-phone-hand.webp" alt="" draggable="false">';
+    document.body.appendChild(fly);
+    pickup.fly = fly;
+    /* before the grab the cord runs behind the base (under the phone art); after it, in front */
+    var rb = ph.getBoundingClientRect();
+    ph.insertAdjacentHTML("afterbegin", cordSvg("cd-under"));
+    var under = ph.querySelector(".cd-under"); pickup.under = under;
+    var over = fly.querySelector(".cd-over");
+    [over, under].forEach(function (sv) {
+      [sv.querySelector(".cd-a"), sv.querySelector(".cd-b")].forEach(function (pa, j) { pa.setAttribute("stroke-width", (j ? ct * 0.16 : ct * 0.62).toFixed(1)); });
+    });
+    var hand = fly.querySelector(".sd-hand");
+    hand.style.width = Wd + "px"; hand.style.height = Hd + "px";
+    hand.style.left = (hcx - HAND.cx * Wd) + "px"; hand.style.top = (hcy - HAND.cy * Hd) + "px";
+    hand.style.transformOrigin = (HAND.cx * 100) + "% " + (HAND.cy * 100) + "%";
+
+    function ease(x) { return 1 - Math.pow(1 - x, 3); }
+    var swapped = false;
+    function apply(t) {
+      t = Math.max(0, Math.min(1, t));
+      var en = ease(Math.min(1, t / 0.36)), lf = ease(Math.max(0, (t - 0.36) / 0.64));
+      var tx = (1 - en) * sx0 + lf * dxEnd, ty = (1 - en) * sy0 + lf * dyEnd;
+      var rot = HAND.tilt + lf * 24, sc = 1 + (sc1 - 1) * lf, a = rot * Math.PI / 180;
+      hand.style.opacity = String(Math.min(1, en * 2));
+      hand.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+      if (t >= 0.34 && !swapped) { swapped = true; hang(); }
+      /* the sprite's coil tip on screen, and the direction its last coil leaves the tip (up the cord, into the hand) */
+      var rx = (HAND.tipx - HAND.cx) * Wd * sc, ry = (HAND.tipy - HAND.cy) * Hd * sc;
+      var tip = { x: hcx + tx + rx * Math.cos(a) - ry * Math.sin(a), y: hcy + ty + rx * Math.sin(a) + ry * Math.cos(a) };
+      var ux = 0.30, uy = -1, ul = Math.sqrt(ux * ux + uy * uy);
+      var up = { x: (ux * Math.cos(a) - uy * Math.sin(a)) / ul, y: (ux * Math.sin(a) + uy * Math.cos(a)) / ul };
+      var E = swapped ? tip : { x: mouth.x + (tip.x - mouth.x) * en, y: mouth.y + (tip.y - mouth.y) * en };
+      var d = cordD(sock, E, up, ct);
+      window.__pickupDbg = { sock: sock, E: E, tip: tip, vis: swapped ? "over" : "under" };
+      [over, under].forEach(function (sv) { sv.querySelector(".cd-a").setAttribute("d", d); sv.querySelector(".cd-b").setAttribute("d", d); });
+      over.style.display = swapped ? "" : "none";
+      under.style.display = swapped ? "none" : "";
+      /* local coordinates for the copy that lives in the phone button */
+      var r = ph.getBoundingClientRect();
+      under.style.left = "0px"; under.style.top = "0px";
+      under.style.transform = "translate(" + (-r.left).toFixed(1) + "px," + (-r.top).toFixed(1) + "px)";
+    }
+    apply(0);
+
+    var finished = false;
+    function finish(skipped) {
+      if (finished) return;
+      finished = true;
+      if (!skipped) apply(1);
+      if (!swapped) { swapped = true; hang(); if (!skipped) apply(1); }
+      if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+      if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
+      if (fly) fly.classList.add("is-done");
+      SD.picking = false;
+      if (done) done(!!skipped);
+      setTimeout(function () { if (pickup.fly === fly) clearPickupLayer(); }, 480);
+    }
+    pickup.skip = function (e) { if (finished) return; e.preventDefault(); e.stopPropagation(); finish(true); };
+    document.addEventListener("pointerdown", pickup.skip, true);
+    window.__pickupApply = apply;
+    window.__pickupFinish = finish;
+    if (window.__LD_PICKUP_HOLD) { pickup.hold = true; return; }
+    pickup.hold = false;
+    var t0 = performance.now(), dur = 440;
+    function step(now) {
+      var x = Math.min(1, (now - t0) / dur);
+      apply(x);
+      if (x >= 1) finish(false); else pickup.raf = requestAnimationFrame(step);
+    }
+    pickup.raf = requestAnimationFrame(step);
+  }
+  function bindMemoChoices() {
+    ["a", "b", "c"].forEach(function (k) {
+      var btn = $("fy-m-" + k);
+      if (btn) btn.addEventListener("click", function () {
+        tick();
+        var prev = state;
+        var res = LD.fyMemo(state, k);
+        if (!res.ok) { flash(res.error); return; }
+        state = res.state; persistRun(); hideOverlay(); renderDesk(prev);
+        floatCenter(res.memo.icon + " " + res.text, "good big");
+        fyNext(900);
       });
-    }, true);
-    $("overlay").classList.add("memo-mode");
-    SFX.play("flip");
+    });
+  }
+  function openMemo() {
+    if (SD.picking) return;
+    if ($("overlay") && $("overlay").classList.contains("on")) return;
+    playPhonePickup(function (skipped) {
+      showFy(LD.renderMemo(state), "", function () {
+        var ov = $("overlay");
+        ov.classList.add("paper-mode");
+        var ph = document.getElementById("btn-phone"); if (ph) ph.classList.add("offhook");
+        armPhoneRing(false);
+        if (!reduced() && !skipped) {
+          ov.classList.add("pickup-in");
+          if (pickup.papers) document.removeEventListener("pointerdown", pickup.papers, true);
+          pickup.papers = function (e) {
+            if (!ov.classList.contains("pickup-in")) return;
+            ov.classList.remove("pickup-in");
+            ov.classList.add("pickup-done");
+            e.preventDefault();
+            e.stopPropagation();
+            document.removeEventListener("pointerdown", pickup.papers, true);
+            pickup.papers = null;
+          };
+          document.addEventListener("pointerdown", pickup.papers, true);
+          setTimeout(function () {
+            if (pickup.papers) { document.removeEventListener("pointerdown", pickup.papers, true); pickup.papers = null; }
+            ov.classList.remove("pickup-in");
+            ov.classList.add("pickup-done");
+          }, 520);
+        } else {
+          ov.classList.add("pickup-done");
+        }
+        bindMemoChoices();
+      }, true);
+      $("overlay").classList.add("memo-mode");
+      SFX.play("flip");
+    });
   }
   function paintDraft() {
     showFy(LD.renderDraft(state, dr), "", function () {
@@ -23212,12 +23667,33 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       b.addEventListener("click", function (e) { e.stopPropagation(); tick(); showBossCard(+b.getAttribute("data-boss-q")); });
     });
   }
+  var phoneRingT = 0;
+  function armPhoneRing(on) {
+    if (phoneRingT) { clearInterval(phoneRingT); phoneRingT = 0; }
+    if (on === false) return;
+    if (!(state && state.fy && state.fy.memo)) return;
+    if ($("overlay") && $("overlay").classList.contains("on")) return;
+    if (doorOpen && doorOpen()) return;
+    function burst() {
+      if (reduced()) return;
+      try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
+    }
+    burst();
+    phoneRingT = setInterval(function () {
+      if (!(state && state.fy && state.fy.memo) || ($("overlay") && $("overlay").classList.contains("on")) || (doorOpen && doorOpen())) {
+        if (phoneRingT) { clearInterval(phoneRingT); phoneRingT = 0; }
+        return;
+      }
+      burst();
+    }, 3000);
+  }
   function bindFyDesk() {
     var pf = $("btn-portfolio");
     if (pf) pf.addEventListener("click", function (e) { e.stopPropagation(); tick(); if (doorOpen()) return; openPortfolio(false); });
     var bd = $("btn-deck"); if (bd) bd.addEventListener("click", function (e) { e.stopPropagation(); tick(); openDeck(); });
     var rdk = $("run-deck"); if (rdk) rdk.addEventListener("click", function (e) { e.stopPropagation(); tick(); openDeck(); });
     var ph = $("btn-phone"); if (ph) ph.addEventListener("click", function (e) { e.stopPropagation(); tick(); if (doorOpen()) return; if (state.fy.memo) openMemo(); else railTip(ph, "No calls right now. When it rings, the call waits here."); });
+    if (state && state.fy && state.fy.memo && !($("overlay") && $("overlay").classList.contains("on"))) armPhoneRing(); else armPhoneRing(false);
     var room = document.querySelector(".desk .office .of-room");
     if (room) { room.setAttribute("role", "button"); room.setAttribute("tabindex", "0"); room.setAttribute("aria-label", "Your office: tap to read the room");
       room.addEventListener("click", function (e) { e.stopPropagation(); tick(); openOfficeExplain(); });
@@ -23414,10 +23890,15 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 
   function hideOverlay() {
     var ov = $("overlay");
+    var wasMemo = ov.classList.contains("memo-mode");
     ov.className = "overlay";
     ov.onclick = null;
     ov.hidden = true;
     ov.innerHTML = "";
+    if (wasMemo) {
+      SD.offhook = false;
+      var ph = $("btn-phone"); if (ph) ph.classList.remove("offhook");
+    }
   }
 
   /* Small note beside a side-rail button (no overlay): quiet phone, etc. */

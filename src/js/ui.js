@@ -2965,6 +2965,43 @@
     return null;                                                                              /* 2008 / Now desks: no split, the hand just comes in */
   }
   function polyPct(pts, w, h) { return pts.map(function (p) { return (p[0] / w * 100).toFixed(2) + "% " + (p[1] / h * 100).toFixed(2) + "%"; }).join(", "); }
+  /* soft masks for the two desk-hand clones: same cut as the polygon, but the shared sleeve seam is feathered
+     (~6px inward) so it isn't a hard edge. A + B = 1, so at rest the pair still matches the original painting. */
+  var SEAM_CACHE = {};
+  function seamMasks(HS) {
+    var key = HS.w + "x" + HS.h + ":" + HS.pts.map(function (p) { return p.join(","); }).join("|");
+    if (SEAM_CACHE[key]) return SEAM_CACHE[key];
+    var w = HS.w, h = HS.h;
+    function canv() { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+    function drawPoly(g) {
+      g.beginPath();
+      HS.pts.forEach(function (p, i) { if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]); });
+      g.closePath();
+    }
+    var hard = canv(), hg = hard.getContext("2d");
+    hg.fillStyle = "#fff"; drawPoly(hg); hg.fill();
+    var blur = canv(), bg = blur.getContext("2d");
+    bg.filter = "blur(6px)"; bg.drawImage(hard, 0, 0);
+    var Bc = canv(), Bq = Bc.getContext("2d");
+    Bq.drawImage(blur, 0, 0);
+    Bq.globalCompositeOperation = "destination-in";
+    Bq.drawImage(hard, 0, 0);
+    var Ac = canv(), Aq = Ac.getContext("2d");
+    Aq.fillStyle = "#fff"; Aq.fillRect(0, 0, w, h);
+    Aq.globalCompositeOperation = "destination-out";
+    Aq.drawImage(Bc, 0, 0);
+    var out = { A: Ac.toDataURL(), B: Bc.toDataURL() };
+    SEAM_CACHE[key] = out;
+    return out;
+  }
+  function applyMask(n, url) {
+    n.style.webkitMaskImage = "url(" + url + ")";
+    n.style.maskImage = "url(" + url + ")";
+    n.style.webkitMaskSize = "100% 100%";
+    n.style.maskSize = "100% 100%";
+    n.style.webkitMaskRepeat = "no-repeat";
+    n.style.maskRepeat = "no-repeat";
+  }
   /* Coiled cord drawn as a trochoid along a slack cubic from the base's cord socket to the hand sprite's coil tip. Rebuilt every
      frame so the far end always sits on the sprite and the near end always sits in the socket. Loose, tall loops (like the sprite's). */
   function cordD(S, E, up, ct) {
@@ -3039,10 +3076,9 @@
       var HS = o && handSplit(o);
       if (!o || !HS) { document.body.classList.remove("hand-away"); return; }
       st.props = desk.classList.contains("has-props") || desk.classList.contains("is-fan");
-      var A = o.cloneNode(false), B = o.cloneNode(false), poly = polyPct(HS.pts, HS.w, HS.h);
+      var A = o.cloneNode(false), B = o.cloneNode(false), masks = seamMasks(HS);
       [A, B].forEach(function (n) { n.className = "sd-hpk"; n.removeAttribute("id"); n.style.transform = ""; });
-      A.style.clipPath = A.style.webkitClipPath = "polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, " + poly + ")";
-      B.style.clipPath = B.style.webkitClipPath = "polygon(" + poly + ")";
+      applyMask(A, masks.A); applyMask(B, masks.B);
       B.style.transformOrigin = (HS.pivot[0] / HS.w * 100) + "% " + (HS.pivot[1] / HS.h * 100) + "%";
       o.parentNode.insertBefore(A, o.nextSibling); o.parentNode.insertBefore(B, A.nextSibling);
       st.A = A; st.B = B; st.split = true;

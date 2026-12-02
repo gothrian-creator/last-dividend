@@ -6894,7 +6894,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   filter: drop-shadow(3px 6px 6px rgba(20, 10, 4, 0.45)); will-change: transform; }
 .sd-pickup.is-done { transition: opacity 0.35s ease; opacity: 0; }
 /* pick-up: the desk's own hands are replaced by two clip-path copies while the right hand is away */
-.sd-rig > img.sd-hpk { will-change: transform, opacity; }
+.sd-rig > img.sd-hpk { will-change: transform, opacity; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 body.hand-away .desk.sd .sd-hands-rest { visibility: hidden; }
 body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opacity 0.1s linear !important; }
 .sd-rotary.picking-up { animation: none !important; }

@@ -172,16 +172,35 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
     if (doFrames) {
       await page.evaluate(() => { window.__LD_PICKUP_HOLD = true; });
       if (!(await click("#btn-phone"))) errors.push(vp + " missing #btn-phone");
-      const gotFly = await page.waitForSelector("#sd-pickup .sd-handset", { timeout: 5000 }).then(() => true).catch(() => false);
+      const gotFly = await page.waitForSelector("#sd-pickup .sd-hand", { timeout: 5000 }).then(() => true).catch(() => false);
       if (!gotFly) errors.push(vp + " pickup handset never appeared");
       else {
         const frame = async (t, name) => {
           await page.evaluate((x) => window.__pickupApply && window.__pickupApply(x), t);
           await hidePenny(); await sleep(40); await shot(vp, name);
         };
-        await frame(0.08, "06a-pickup-1");
+        /* hard rule: the cord stays plugged into the base's socket on every frame, and never ends in mid-air */
+        for (const tt of [0, 0.1, 0.2, 0.3, 0.34, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+          const c = await page.evaluate((x) => {
+            window.__pickupApply(x);
+            const dbg = window.__pickupDbg || {}, sv = document.querySelector(dbg.vis === "over" ? "#sd-pickup .cd-over" : "#btn-phone .cd-under");
+            const pa = sv && sv.querySelector(".cd-a"), d = pa ? pa.getAttribute("d") || "" : "";
+            const m = d.match(/^M([\d.\-]+) ([\d.\-]+)/), pts = d.split(" L").length;
+            const last = d.split(" L").pop().split(" ").map(Number);
+            const shown = sv && getComputedStyle(sv).display !== "none";
+            return { shown, start: m ? [+m[1], +m[2]] : null, last, sock: dbg.sock, E: dbg.E, pts, vis: dbg.vis };
+          }, tt);
+          if (process.env.SWEEP) { await hidePenny(); await sleep(30); await shot(vp, "sweep-" + String(Math.round(tt * 100)).padStart(3, "0")); }
+          const dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (!c.shown || !c.start || c.pts < 12) errors.push(vp + " cord missing at t=" + tt);
+          else {
+            if (dd(c.start, [c.sock.x, c.sock.y]) > 3) errors.push(vp + " cord not at the socket t=" + tt + " " + JSON.stringify(c.start));
+            if (dd(c.last, [c.E.x, c.E.y]) > 3) errors.push(vp + " cord end off its anchor t=" + tt);
+          }
+        }
+        await frame(0.18, "06a-pickup-1");
         await frame(0.42, "06a-pickup-2");
-        await frame(0.88, "06a-pickup-3");
+        await frame(0.9, "06a-pickup-3");
         await page.evaluate(() => { window.__LD_PICKUP_HOLD = false; if (window.__pickupFinish) window.__pickupFinish(false); });
       }
     } else {

@@ -36,10 +36,10 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
     const skip = document.getElementById("btn-skip-react"); if (skip) skip.remove();
     document.querySelectorAll(".sd-knock").forEach((n) => n.remove());
   });
-  const saveMid = async (shape) => page.evaluate((DRIVER, META, shape) => {
+  const saveMid = async (shape, exec) => page.evaluate((DRIVER, META, shape, exec) => {
     localStorage.clear(); localStorage.setItem("lastDividend.audio", "off");
     const LD = window.LD, eraDrive = new Function("module", DRIVER + "; return eraDrive;")(undefined);
-    let st = eraDrive(LD, { seed: "room-ui-1", exec: "mara", stop: shape === "fight" ? "fight:dunn" : "deal:1", build: true });
+    let st = eraDrive(LD, { seed: "room-ui-1", exec: exec || "mara", stop: shape === "fight" ? "fight:dunn" : "deal:1", build: true });
     if (!st) return "";
     st.fy.actIntro = null; st.fy.bannerQ = st.turn;
     if (shape === "idle" || shape === "ring" || shape === "report") {
@@ -65,8 +65,23 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
     st.fy.level = Math.max(st.fy.level | 0, 3);
     localStorage.setItem("lastDividend.v1", JSON.stringify(Object.assign({}, META, { midRun: st, coachDone: true, seenTutorial: true, audioOff: true, penny: { offered: true, done: true, tipsOff: true, tips: {} } })));
     return "Q" + st.turn + " " + st.phase + (st.fy.memo ? " memo" : "") + (st.fy.fight ? " fight" : "") + " deck " + (st.fy.deck && st.fy.deck.length);
-  }, DRIVER, META, shape);
+  }, DRIVER, META, shape, exec);
 
+  /* the right desk hand is replaced by clip-path copies during the call: never doubled, and the desk hand and the phone hand are both
+     visible only inside the short crossfade */
+  const handChecks = (vp, c, tt, tag) => {
+    if (c.nClones === 2) {
+      if (!c.away || !c.origHidden) errors.push(vp + " " + tag + " original desk hands still showing t=" + tt);
+      if (c.B > 0.05 && c.ho > 0.05 && !(tt >= 0.1 && tt <= 0.3)) errors.push(vp + " " + tag + " desk hand and phone hand both visible t=" + tt + " B=" + c.B + " ho=" + c.ho);
+      if (c.B > 0.9 && c.ho > 0.9) errors.push(vp + " " + tag + " doubled right hand t=" + tt);
+      if (tt >= 0.3 && c.B > 0.01) errors.push(vp + " " + tag + " desk hand still there at t=" + tt);
+      if (tt >= 0.3 && c.ho < 0.99) errors.push(vp + " " + tag + " phone hand not solid at t=" + tt);
+      if (tt <= 0.1 && c.ho > 0.05) errors.push(vp + " " + tag + " phone hand showing too early t=" + tt);
+      if (c.A < 0 || (c.A < 0.99 && tt > 0.1)) errors.push(vp + " " + tag + " left hand not holding at t=" + tt + " A=" + c.A);
+    } else errors.push(vp + " " + tag + " desk hand clones missing t=" + tt + " n=" + c.nClones);
+    if (!c.handOk) errors.push(vp + " " + tag + " phone hand sprite not loaded " + c.handSrc);
+    if (c.hv && tt >= 0.34 && (c.hv[2] < 0 || c.hv[0] > 1e5)) errors.push(vp + " " + tag + " phone hand off screen t=" + tt);
+  };
   const auditFight = async (vp) => {
     const r = await page.evaluate(() => {
       const hits = [], names = [];
@@ -188,8 +203,16 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
             const m = d.match(/^M([\d.\-]+) ([\d.\-]+)/), pts = d.split(" L").length;
             const last = d.split(" L").pop().split(" ").map(Number);
             const shown = sv && getComputedStyle(sv).display !== "none";
-            return { shown, start: m ? [+m[1], +m[2]] : null, last, sock: dbg.sock, E: dbg.E, pts, vis: dbg.vis };
+            const hand = document.querySelector("#sd-pickup .sd-hand"), clones = [...document.querySelectorAll(".sd-rig > img.sd-hpk")];
+            const orig = document.querySelector(".sd-rig > img.sd-hands-rest");
+            return { shown, start: m ? [+m[1], +m[2]] : null, last, sock: dbg.sock, E: dbg.E, pts, vis: dbg.vis,
+              away: document.body.classList.contains("hand-away"), origHidden: !orig || getComputedStyle(orig).visibility === "hidden",
+              ho: hand ? parseFloat(getComputedStyle(hand).opacity) : -1, nClones: clones.length,
+              A: clones[0] ? parseFloat(clones[0].style.opacity) : -1, B: clones[1] ? parseFloat(clones[1].style.opacity) : -1,
+              handSrc: hand ? hand.getAttribute("src") : "", handOk: !!(hand && hand.complete && hand.naturalWidth > 100),
+              hv: hand ? (() => { const r = hand.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })() : null };
           }, tt);
+          handChecks(vp, c, tt, "pickup");
           if (process.env.SWEEP) { await hidePenny(); await sleep(30); await shot(vp, "sweep-" + String(Math.round(tt * 100)).padStart(3, "0")); }
           const dd = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
           if (!c.shown || !c.start || c.pts < 12) errors.push(vp + " cord missing at t=" + tt);
@@ -223,6 +246,86 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
     if (call.generic) errors.push(vp + " generic buttons still visible");
     if (call.sizes.some((s) => s[0] < 44 || s[1] < 44)) errors.push(vp + " telegram too small " + JSON.stringify(call.sizes));
     await shot(vp, "06-call-telegram");
+
+    /* 6b. closing the call plays the pick-up backwards: handset down, right hand back on the desk, cord plugged in all the way */
+    if (doFrames) {
+      await page.evaluate(() => { window.__LD_PICKUP_HOLD = true; });
+      /* hold the follow-on scene (it starts 900ms after the choice) so the frames show the desk only */
+      await page.evaluate(() => { window.__realST = window.setTimeout; window.setTimeout = (f, ms, ...a) => ms === 900 ? 0 : window.__realST(f, ms, ...a); });
+      await page.evaluate(() => { const b = document.getElementById("fy-m-a"); if (b) b.click(); });
+      const held = await page.waitForFunction(() => !!document.getElementById("sd-pickup") && window.__pickupEnd, { timeout: 4000 }).then(() => true).catch(() => false);
+      if (!held) errors.push(vp + " putdown never started");
+      else {
+        const dd2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        for (const tt of [1, 0.8, 0.6, 0.5, 0.4, 0.34, 0.3, 0.2, 0.1, 0.02]) {
+          const c = await page.evaluate((x) => {
+            window.__pickupApply(x);
+            const dbg = window.__pickupDbg || {}, sv = document.querySelector(dbg.vis === "over" ? "#sd-pickup .cd-over" : "#btn-phone .cd-under");
+            const pa = sv && sv.querySelector(".cd-a"), d = pa ? pa.getAttribute("d") || "" : "";
+            const m = d.match(/^M([\d.\-]+) ([\d.\-]+)/), last = d.split(" L").pop().split(" ").map(Number);
+            const hand = document.querySelector("#sd-pickup .sd-hand"), clones = [...document.querySelectorAll(".sd-rig > img.sd-hpk")];
+            const orig = document.querySelector(".sd-rig > img.sd-hands-rest");
+            return { shown: sv && getComputedStyle(sv).display !== "none", start: m ? [+m[1], +m[2]] : null, last, sock: dbg.sock, E: dbg.E, pts: d.split(" L").length,
+              away: document.body.classList.contains("hand-away"), origHidden: !orig || getComputedStyle(orig).visibility === "hidden",
+              ho: hand ? parseFloat(getComputedStyle(hand).opacity) : -1, nClones: clones.length,
+              A: clones[0] ? parseFloat(clones[0].style.opacity) : -1, B: clones[1] ? parseFloat(clones[1].style.opacity) : -1,
+              handSrc: hand ? hand.getAttribute("src") : "", handOk: !!(hand && hand.complete && hand.naturalWidth > 100), hv: null };
+          }, tt);
+          handChecks(vp, c, tt, "putdown");
+          if (!c.shown || !c.start || c.pts < 12) errors.push(vp + " putdown cord missing t=" + tt);
+          else {
+            if (dd2(c.start, [c.sock.x, c.sock.y]) > 3) errors.push(vp + " putdown cord not at the socket t=" + tt);
+            if (dd2(c.last, [c.E.x, c.E.y]) > 3) errors.push(vp + " putdown cord end off its anchor t=" + tt);
+          }
+          if (process.env.SWEEP) { await hidePenny(); await sleep(30); await shot(vp, "down-" + String(Math.round(tt * 100)).padStart(3, "0")); }
+        }
+        await page.evaluate(() => { window.setTimeout = window.__realST || window.setTimeout; window.__LD_PICKUP_HOLD = false; window.__pickupEnd(); });
+        await sleep(250);
+        const after = await page.evaluate(() => {
+          const orig = document.querySelector(".sd-rig > img.sd-hands-rest"), ph = document.getElementById("btn-phone");
+          return { stage: !!document.getElementById("sd-pickup"), away: document.body.classList.contains("hand-away"), clones: document.querySelectorAll(".sd-rig > img.sd-hpk").length,
+            origVis: orig ? getComputedStyle(orig).visibility : "none", off: ph && ph.classList.contains("offhook"), cord: !!document.querySelector(".sd-link") };
+        });
+        if (after.stage || after.away || after.clones || after.origVis === "hidden" || after.off || after.cord) errors.push(vp + " desk not restored after the call " + JSON.stringify(after));
+      }
+      await page.evaluate(() => { window.__LD_PICKUP_HOLD = false; });
+    }
+
+    /* 6c. each other exec's own hand on the handset, mid-lift (412 only; cassius with the clasped-hands desk state) */
+    if (vw === 412) {
+      for (const ex of ["reid", "imani", "julian", "soren", "cassius"]) {
+        const st = await saveMid("ring", ex);
+        if (!/\bmemo\b/.test(st)) { errors.push(vp + " " + ex + " ring state " + st); continue; }
+        await continueRun(vp);
+        await page.waitForSelector("#screen-desk.on .sd-rotary.ringing", { timeout: 10000 }).catch(() => errors.push(vp + " " + ex + " ringing phone missing"));
+        await ready(); await hidePenny();
+        if (ex === "cassius") await page.evaluate(() => { const d = document.querySelector("#screen-desk .desk.sd"); if (d) d.classList.add("has-props"); });
+        await page.evaluate(() => { window.__LD_PICKUP_HOLD = true; });
+        await click("#btn-phone");
+        const got = await page.waitForSelector("#sd-pickup .sd-hand", { timeout: 5000 }).then(() => true).catch(() => false);
+        if (!got) { errors.push(vp + " " + ex + " pickup never appeared"); continue; }
+        for (const tt of [0.05, 0.14, 0.22, 0.5, 0.8]) {
+          const c = await page.evaluate((x) => {
+            window.__pickupApply(x);
+            const hand = document.querySelector("#sd-pickup .sd-hand"), clones = [...document.querySelectorAll(".sd-rig > img.sd-hpk")], orig = document.querySelector(".sd-rig > img.sd-hands-rest");
+            const dbg = window.__pickupDbg || {}, sv = document.querySelector(dbg.vis === "over" ? "#sd-pickup .cd-over" : "#btn-phone .cd-under"), pa = sv && sv.querySelector(".cd-a"), d = pa ? pa.getAttribute("d") || "" : "";
+            const m = d.match(/^M([\d.\-]+) ([\d.\-]+)/), last = d.split(" L").pop().split(" ").map(Number);
+            return { shown: sv && getComputedStyle(sv).display !== "none", start: m ? [+m[1], +m[2]] : null, last, sock: dbg.sock, E: dbg.E, pts: d.split(" L").length,
+              away: document.body.classList.contains("hand-away"), origHidden: !orig || getComputedStyle(orig).visibility === "hidden",
+              ho: hand ? parseFloat(getComputedStyle(hand).opacity) : -1, nClones: clones.length, A: clones[0] ? parseFloat(clones[0].style.opacity) : -1,
+              B: clones[1] ? parseFloat(clones[1].style.opacity) : -1, handSrc: hand ? hand.getAttribute("src") : "", handOk: !!(hand && hand.complete && hand.naturalWidth > 100), hv: null };
+          }, tt);
+          if (!c.handSrc.includes("/" + ex + "/")) errors.push(vp + " " + ex + " wrong phone hand " + c.handSrc);
+          if (ex !== "cassius") handChecks(vp + " " + ex, c, tt, "pickup");
+          else if (!c.handOk || c.nClones !== 2) errors.push(vp + " cassius pickup (props) " + JSON.stringify(c));
+          const dd3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+          if (!c.shown || !c.start || dd3(c.start, [c.sock.x, c.sock.y]) > 3 || dd3(c.last, [c.E.x, c.E.y]) > 3) errors.push(vp + " " + ex + " cord not plugged t=" + tt);
+          if (tt === 0.5) { await hidePenny(); await sleep(40); await shot(vp, "exec-" + ex); }
+        }
+        await page.evaluate(() => { window.__LD_PICKUP_HOLD = false; if (window.__pickupFinish) window.__pickupFinish(true); });
+        await sleep(300);
+      }
+    }
 
     /* 7. quarterly report */
     const rep = await saveMid("report");

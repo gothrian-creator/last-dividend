@@ -27,6 +27,8 @@
   /* Every exec sits at the same 1978 desk. Mara's layers are the originals; the other five have their own set under exec/<id>/
      (their turn plates are Mara's plates with only the person repainted, so the room never moves between execs). */
   var EXEC_OTS = { reid: [180, 390, 540, 890], imani: [161, 301, 559, 979], julian: [170, 389, 550, 891], soren: [177, 386, 543, 894], cassius: [174, 387, 546, 893] };
+  var MARA_PHONE_HAND = BASE + "sd-phone-hand-mara.webp";
+  SEAT.phoneHand = { src: MARA_PHONE_HAND };   /* the exec's own hand on the handset (pick-up); Mara's is the fallback */
   var MARA_SET = { mara: SEAT.mara, rest: SEAT.hands.rest.src, dip: SEAT.hands.dip.src }, curExec = "mara", plateSrc = null;
   LD.SEAT_EXECS = ["mara"].concat(Object.keys(EXEC_OTS));
   LD.seatUseExec = function (id) {
@@ -38,9 +40,11 @@
     SEAT.mara = id === "mara" ? MARA_SET.mara : { src: d + "sd-ots.webp", box: EXEC_OTS[id] };
     SEAT.hands.rest.src = id === "mara" ? MARA_SET.rest : d + "sd-hands-rest.webp";
     SEAT.hands.dip.src = id === "mara" ? MARA_SET.dip : d + "sd-hands-dip.webp";
+    SEAT.phoneHand.src = id === "mara" ? MARA_PHONE_HAND : d + "sd-phone-hand.webp";
     if (LD.HOUSE_FRAMES && plateSrc) LD.HOUSE_FRAMES.forEach(function (f, i) { f.src = id === "mara" ? plateSrc[i] : d + "turn-" + (i + 1) + (i === 0 ? "-clean" : "") + ".webp"; });
     return id;
   };
+  LD.seatPhoneHand = function () { return { src: SEAT.phoneHand.src, fallback: MARA_PHONE_HAND }; };
   LD.seatedOn = function (state) {
     var on = !!(state && LD.isHouse && LD.isHouse(state) && LD.SEAT_EXECS.indexOf(state.executiveId) >= 0);
     if (on) LD.seatUseExec(state.executiveId);

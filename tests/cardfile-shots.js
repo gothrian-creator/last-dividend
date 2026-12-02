@@ -222,7 +222,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       /* End to end: the edited deck is the run's starting deck */
       for (let k = 0; k < 12 && !(await page.$('[data-cf-pick="externalize"]')); k++) await must(vp, ".cfb-arr.next");
       await must(vp, '[data-cf-pick="externalize"]');
-      await must(vp, "#btn-cf-done"); await page.waitForSelector("#screen-exec.on"); await must(vp, "#btn-start"); await sleep(6000);
+      await must(vp, "#btn-cf-done"); await page.waitForSelector("#screen-exec.on");
+      await must(vp, "#btn-start");
+      await page.waitForSelector("#screen-cardfile.on #btn-cf-done", { timeout: 8000 }).catch(() => errors.push(vp + " start did not open the book"));
+      const depL = await page.evaluate(() => ((document.getElementById("btn-cf-done") || {}).textContent || "").trim());
+      if (depL !== "Depart") errors.push(vp + " start should open the book at Depart, got " + depL);
+      await must(vp, "#btn-cf-done"); await sleep(6000);
       const run = await page.evaluate(() => { const m = JSON.parse(localStorage.getItem("lastDividend.v1")); return m.midRun && m.midRun.fy && m.midRun.fy.deck.map((c) => c.id); });
       const gr = await page.evaluate(() => { const m = JSON.parse(localStorage.getItem("lastDividend.v1")); return m.midRun && m.midRun.fy && m.midRun.fy.deck.filter((c) => c.id === "talking").map((c) => c.gr); });
       if (!run || run.length !== 11 || run.indexOf("externalize") === -1 || run.filter((x) => x === "talking").length !== 3) errors.push(vp + " run did not start with the edited deck (+1 Lv3) " + JSON.stringify(run));

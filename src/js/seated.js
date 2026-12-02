@@ -604,6 +604,18 @@
       h += '<button type="button" class="sd-prop k-' + x.kind + " t-" + pr.type + (sel.deal === pr.id ? " sel" : "") + '" data-deal="' + pr.id + '" data-plate="' + pr.x + "," + pr.y + '" data-pw="' + pr.w.toFixed(1) + "," + pr.h.toFixed(1) + '" style="--rot:' + pr.rot + "deg;--i:" + i + '" aria-label="' + esc(x.aria) + '">' +
         '<span class="sd-stk"><b>' + esc(sd.kicker) + "</b><em" + (neg ? ' class="neg"' : "") + ">" + esc(x.tag) + "</em></span></button>";
     });
+    if (state.fy) {
+      var ov = document.getElementById("overlay");
+      var paperUp = ov && ov.classList.contains("on") && (ov.classList.contains("report-mode") || ov.classList.contains("memo-mode"));
+      var ring = !!state.fy.memo && !paperUp, off = !!ui.offhook;
+      var aria = ring ? (LD.ERAS && LD.eraOf && LD.ERAS[LD.eraOf(state)] ? LD.ERAS[LD.eraOf(state)].phone : "The phone is ringing") : "Phone: no calls right now";
+      h += '<button type="button" class="sd-rotary' + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="630,668" data-pw="188,174" aria-label="' + esc(aria) + '">' +
+        '<img class="sd-rot-on" src="assets/ui/desk-phone.webp" alt="" draggable="false">' +
+        '<img class="sd-rot-off" src="assets/ui/desk-phone-off.webp" alt="" draggable="false">' +
+        '<span class="sd-rings" aria-hidden="true"><i></i><i></i></span>' +
+        (ring ? '<b class="sd-incoming">Incoming</b>' : "") +
+        "</button>";
+    }
     h += "</div>";
     if (!ui.land) h += '<div class="sd-ribbon" role="status">' + (deal ? "Q" + state.turn + " · pick 1 of " + infos.length + " deals on your desk" : state.ended ? "The run is over" : "Q" + state.turn + " · deal signed") + "</div>";
     h += LD.seatHud(state);
@@ -612,19 +624,20 @@
     h += '<aside class="dossier sd-dossier' + (hasSel ? " on" : "") + '" id="dossier" aria-live="polite">' + (ui.dossier || "") + "</aside>";
     /* chair-arm buttons */
     var n = state.fy && state.fy.deck ? state.fy.deck.length : 0;
+    var bonusOn = !!(state.fy && (state.fy.level | 0) >= 3);
+    var deckL = bonusOn && n === 11 ? "Deck · 10/10 +1" : n === 10 ? "Deck · 10/10" : "Deck · " + n;
     var rd = state.fy ? (state.fy.drawer || []).filter(function (d) { return LD.itemReady && LD.itemReady(state, d); }).length : 0;
     h += '<div class="sd-left">';
     if (state.fy) h += '<button type="button" class="sd-brass sd-case" id="btn-portfolio" aria-label="Briefcase">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M9 7V5h6v2M3 12h18"/></svg><small>Case</small>' + (rd ? "<em>" + rd + "</em>" : "") + "</button>";
-    if (state.fy) h += '<button type="button" class="sd-brass sd-phone' + (state.fy.memo ? " ringing" : "") + '" id="btn-phone" aria-label="Phone">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9c0-3 3-5 7-5s7 2 7 5l-3 1-1-2H9L8 10z"/><path d="M7 11h10l2 8H5z"/><circle cx="12" cy="15" r="2"/></svg><small>Phone</small></button>';
     if (!ui.land && state.phase === "bunker" && !state.ended) h += '<button type="button" class="sd-endq sd-endq-p" id="btn-endq"' + (LD.fyBusy && LD.fyBusy(state) ? " disabled" : "") + "><b>End quarter</b></button>";
     h += "</div>";
     h += '<button type="button" class="sd-bunker" id="house-peek" aria-label="Turn to the bunker"' + (ui.peek ? "" : " hidden") + '><span class="sd-swivel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 3.5v5h-5"/></svg></span><small>Bunker</small>' + (ui.badge ? "<em>" + ui.badge + "</em>" : "") + "</button>";
     /* the hand: a closed tab (cards down) or the fan (cards up) */
     h += '<div class="fx sd-fx" id="fx" aria-hidden="true"></div>';
     h += '<div class="sd-hand" id="sd-hand">';
-    h += '<button type="button" class="sd-tab" id="sd-tab" aria-expanded="' + (ui.fan ? "true" : "false") + '" aria-label="Your deck, ' + n + ' cards">' +
+    h += '<button type="button" class="sd-tab" id="sd-tab" aria-expanded="' + (ui.fan ? "true" : "false") + '" aria-label="' + deckL + ', ' + n + ' cards">' +
       '<span class="sd-backs" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<img src="assets/ui/card-back.webp" alt="" draggable="false" style="--c:' + i + '">'; }).join("") + "</span>" +
-      '<b class="sd-tabl">Deck · ' + n + ' <i aria-hidden="true">' + (ui.fan ? "▼" : "▲") + "</i></b></button>";
+      '<b class="sd-tabl">' + deckL + ' <i aria-hidden="true">' + (ui.fan ? "▼" : "▲") + "</i></b></button>";
     h += '<div class="sd-fan" id="sd-fan" role="group" aria-label="Your deck">' + (ui.fan ? deckCards(state) : "") + "</div>";
     h += '<button type="button" class="sd-all" id="run-deck"' + (ui.fan ? "" : " hidden") + ">Deck list</button>";
     h += "</div>";

@@ -346,6 +346,7 @@
       devH.checked = !!LD.HOUSE_RULES;
       devH.addEventListener("change", function () { LD.HOUSE_RULES = devH.checked; });
     }
+    $("btn-cardfile").addEventListener("click", function () { tick(); goCardFile("title", selectedExec || "mara"); });
     $("btn-boardroom").addEventListener("click", function () { tick(); openBoardroom("title"); });
   }
 
@@ -493,8 +494,20 @@
     function bookN() { return LD.cfBook(loadMeta(), cfUi.exec, cfUi).pages.length; }
     function turnTo(p) { var n = bookN(); p = Math.max(0, Math.min(n - 1, p)); if (p === (cfUi.pg | 0)) return; cfUi.turn = p > (cfUi.pg | 0) ? "next" : "prev"; cfUi.pg = p; renderCardFile(true); }
     function openSheet(id) { cfUi.sel = id; cfUi.selSlot = null; cfUi.swap = null; cfUi.notice = ""; renderCardFile(true); }
-    var back = function () { if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); } else goExec(); };
-    on("#btn-cf-back", back); on("#btn-cf-done", back);
+    var back = function () {
+      if (cfUi.from === "lounge") { show("boardroom"); renderBoardroom(); }
+      else if (cfUi.from === "title") { show("title"); renderTitle(); }
+      else goExec();
+    };
+    on("#btn-cf-back", back);
+    on("#btn-cf-done", function () {
+      if (cfUi.from === "depart") {
+        selectedExec = cfUi.exec || selectedExec;
+        jyDepart({ label: "Admit one · " + LD.execById(selectedExec).name, stamp: "Departed", era: 1, sub: "Port Calder · " + LD.ratingName(currentRating(loadMeta())) }, startRun);
+        return;
+      }
+      back();
+    });
     on("#btn-cf-reset", function () { edit({ kind: "reset" }); cfUi.sel = null; cfUi.swap = null; cfUi.notice = "Back to the starter deck."; renderCardFile(true); });
     on("[data-cf-exec]", function (b) { cfUi.exec = b.getAttribute("data-cf-exec"); cfUi.sel = null; cfUi.swap = null; cfUi.notice = ""; var n = bookN(); if (cfUi.pg >= n) cfUi.pg = 0; renderCardFile(true); });
     on("#btn-cf-drawer", function () { cfUi.drawer = cfUi.drawer === "closed" ? "open" : "closed"; renderCardFile(true); });
@@ -741,7 +754,7 @@
     $("btn-start").addEventListener("click", function () {
       if (!LD.isExecutiveUnlocked(selectedExec, loadMeta())) return;
       tick(); var si2 = $("seed-input"); if (si2) seedDraft = si2.value.trim();
-      jyDepart({ label: "Admit one · " + LD.execById(selectedExec).name, stamp: "Departed", era: 1, sub: "Port Calder · " + LD.ratingName(currentRating(loadMeta())) }, startRun);
+      goCardFile("depart", selectedExec);
     });
     $("btn-back").addEventListener("click", function () { tick(); show("title"); renderTitle(); });
   }
@@ -918,12 +931,13 @@
 
 
   /* ---------- House rules, seated desk (B): first person at the 1978 desk. Only LD.seatedOn(state) runs reach this. ---------- */
-  var SD = { fan: false, t: 0, raf: 0, pull: null };
+  var SD = { fan: false, t: 0, raf: 0, pull: null, offhook: false, picking: false };
   function seatedNow() { return !!(state && LD.seatedOn && LD.seatedOn(state) && document.querySelector("#screen-desk .desk.sd")); }
   function seatK(W, H) { return W <= 500 ? 1 : LD.seatLandscape(W, H) ? 1.15 : 1.25; }
   function seatedUi() {
     return { sel: { deal: sel.deal, region: sel.region, net: sel.net }, fan: SD.fan, closing: hidePins, land: LD.seatLandscape(window.innerWidth, window.innerHeight),
-      dossier: LD.renderDossier(state, uiOpts()), peek: !!(LD.houseCanPeek && LD.houseCanPeek(state)), badge: state.phase === "bunker" && !state.bunkerActedThisTurn && houseCardKind() ? "!" : "" };
+      dossier: LD.renderDossier(state, uiOpts()), peek: !!(LD.houseCanPeek && LD.houseCanPeek(state)), badge: state.phase === "bunker" && !state.bunkerActedThisTurn && houseCardKind() ? "!" : "",
+      offhook: !!SD.offhook };
   }
   function renderSeatedDesk(from) {
     var el = $("screen-desk");
@@ -1519,7 +1533,11 @@
       if (it) it.style.top = Math.round(fhb + 8) + "px";
       if (talk) talk.style.top = Math.round(rim + 10) + "px";
       var tbb = talk && talk.children.length ? talk.getBoundingClientRect().bottom : rim;
+      var dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
+      var capH = 56;
+      if (tbb + 8 + capH > dockTop - 6) tbb = Math.max(rim, dockTop - capH - 16);
       d.style.setProperty("--tbot", Math.round(tbb + 8) + "px");
+      d.style.setProperty("--tcap", Math.round(dockTop - 8) + "px");
     } else if (it) {
       /* landscape: the intent stands under the speech in the left panel column */
       var fhr = d.querySelector(".sd-fhead.has-rz");
@@ -2805,22 +2823,49 @@
     }, reduced() ? 300 : 850);
   }
 
+  function dismissHouseNow() {
+    if (!(HV.open || HV.facing || HV.turning)) return;
+    stopHouseAnim();
+    HV.facing = false; HV.open = false; HV.turning = false; HV.auto = false;
+    HV.leaveId = null;
+    var hr = $("house-root");
+    if (hr) { hr.innerHTML = ""; hr.hidden = true; hr.classList.remove("is-open"); }
+    attachHousePeek();
+    if (seatedNow() && SD.t > 0) seatPull("in");
+  }
   function showReport(prev, res) {
+    dismissHouseNow();
+    var skip = document.getElementById("btn-skip-react");
+    if (skip && skip.parentNode) skip.parentNode.removeChild(skip);
     var body = LD.renderReport(prev, state, res.fired, res.tick);
-    showOverlay("", body,
-      '<button class="btn btn-coral" id="ov-ok">' + (state.ended ? "See how it ends" : "Open Q" + state.turn) + "</button>",
-      function () {
-        if (document.querySelector("#screen-desk .desk.sd")) $("overlay").classList.add("sd-ov");
-        $("ov-ok").addEventListener("click", function () {
-          tick();
-          hideOverlay();
-          hidePins = false;
-          if (state.ended) showEnd();
-          else { renderDesk(); pennyEmit("report-closed"); fyAfterOpen(); }
-        });
-        $("ov-ok").focus();
+    showOverlay("", body, "", function () {
+      $("overlay").classList.add("paper-mode");
+      if (document.querySelector("#screen-desk .desk.sd")) $("overlay").classList.add("sd-ov");
+      function finish() {
+        hideOverlay();
+        hidePins = false;
+        if (state.ended) showEnd();
+        else { renderDesk(); pennyEmit("report-closed"); fyAfterOpen(); }
+      }
+      $("ov-ok").addEventListener("click", function () {
+        tick();
+        if (reduced()) { finish(); return; }
+        var memo = document.querySelector("#overlay .rep-memo");
+        if (memo) memo.classList.add("tearing");
+        $("ov-ok").classList.add("tearing");
+        setTimeout(finish, 520);
       });
+      $("ov-ok").focus();
+    });
     $("overlay").classList.add("report-mode");
+    armPhoneRing(false);
+    var ph = document.getElementById("btn-phone");
+    if (ph) {
+      ph.classList.remove("ringing");
+      ph.classList.add("quiet");
+      var tag = ph.querySelector(".sd-incoming");
+      if (tag) tag.parentNode.removeChild(tag);
+    }
     pennyEmit("report");
   }
 
@@ -2839,7 +2884,7 @@
     codexMark(state.fy.hand.map(function (h) { return h.id; }).concat((state.fy.drawer || []).map(function (d) { return d.id; })), true);
     if (state.fy.fight) { startFight(); return; }
     if (state.fy.reward) { openReward(); return; }
-    if (state.fy.memo) { openMemo(); return; }
+    if (state.fy.memo) { armPhoneRing(); return; }
     if (state.fy.actIntro) { showActIntro(); return; }
     if (LD.bossInfo(state, state.turn) && state.fy.bannerQ !== state.turn) { state.fy.bannerQ = state.turn; persistRun(); bossBanner(LD.bossInfo(state, state.turn)); }
     maybeAutoHouse();
@@ -2858,23 +2903,172 @@
     b.addEventListener("click", function () { if (b.parentNode) b.parentNode.removeChild(b); });
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, reduced() ? 2600 : 3200);
   }
-  function openMemo() {
-    showFy(LD.renderMemo(state), LD.renderMemoButtons(state), function () {
-      ["a", "b", "c"].forEach(function (k) {
-        var btn = $("fy-m-" + k);
-        if (btn) btn.addEventListener("click", function () {
-          tick();
-          var prev = state;
-          var res = LD.fyMemo(state, k);
-          if (!res.ok) { flash(res.error); return; }
-          state = res.state; persistRun(); hideOverlay(); renderDesk(prev);
-          floatCenter(res.memo.icon + " " + res.text, "good big");
-          fyNext(900);
-        });
+  var pickup = { raf: 0, fly: null, skip: null, papers: null, hold: false };
+  function clearPickupLayer() {
+    if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
+    if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+    if (pickup.fly && pickup.fly.parentNode) pickup.fly.parentNode.removeChild(pickup.fly);
+    pickup.fly = null;
+    SD.picking = false;
+  }
+  function phoneFit(ph) {
+    var r = ph.getBoundingClientRect();
+    var img = ph.querySelector(".sd-rot-on") || ph.querySelector("img");
+    var nw = (img && img.naturalWidth) || 449, nh = (img && img.naturalHeight) || 419;
+    var s = Math.min(r.width / nw, r.height / nh);
+    var dw = nw * s, dh = nh * s;
+    var ox = r.left + (r.width - dw) / 2, oy = r.top + (r.height - dh) / 2;
+    return { r: r, s: s, ox: ox, oy: oy, dw: dw, dh: dh };
+  }
+  function pickupCord(jackX, jackY, x2, y2) {
+    var sag = Math.max(16, Math.abs(y2 - jackY) * 0.28 + Math.abs(x2 - jackX) * 0.08);
+    return "M " + jackX.toFixed(1) + " " + jackY.toFixed(1) +
+      " C " + (jackX - 8).toFixed(1) + " " + (jackY + sag).toFixed(1) + ", " +
+      (x2 - 18).toFixed(1) + " " + (y2 + sag * 0.55).toFixed(1) + ", " +
+      x2.toFixed(1) + " " + y2.toFixed(1);
+  }
+  function playPhonePickup(done) {
+    clearPickupLayer();
+    armPhoneRing(false);
+    SD.offhook = true;
+    SD.picking = true;
+    var ph = document.getElementById("btn-phone");
+    if (ph) { ph.classList.remove("ringing"); ph.classList.add("offhook", "picking-up"); }
+    var skipAll = reduced() || !ph || !seatedNow();
+    if (skipAll) { SD.picking = false; if (done) done(true); return; }
+
+    var fit = phoneFit(ph);
+    /* handset crop in desk-phone.webp: offset (10, 3), size 436x168 of 449x419 */
+    var hs = {
+      left: fit.ox + 10 * fit.s,
+      top: fit.oy + 3 * fit.s,
+      w: 436 * fit.s,
+      h: 168 * fit.s
+    };
+    var jackX = fit.r.left + fit.r.width * 0.12;
+    var jackY = fit.r.top + fit.r.height * 0.58;
+    var dx = Math.min(118, Math.max(64, window.innerWidth * 0.16));
+    var dy = -Math.min(240, Math.max(110, window.innerHeight * 0.3));
+    /* keep the raised handset on-screen */
+    if (hs.left + hs.w + dx > window.innerWidth - 8) dx = window.innerWidth - 8 - (hs.left + hs.w);
+    if (hs.top + dy < 8) dy = 8 - hs.top;
+
+    var fly = document.createElement("div");
+    fly.id = "sd-pickup";
+    fly.className = "sd-pickup";
+    fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = '<svg class="sd-cord" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">' +
+      '<path class="sd-cord-p" fill="none" stroke="#1a1612" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>' +
+      "</svg>" +
+      '<img class="sd-handset" src="assets/ui/desk-phone-handset.webp" alt="" draggable="false">';
+    document.body.appendChild(fly);
+    pickup.fly = fly;
+    var svg = fly.querySelector("svg");
+    svg.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
+    svg.setAttribute("width", window.innerWidth);
+    svg.setAttribute("height", window.innerHeight);
+    var path = fly.querySelector(".sd-cord-p");
+    var img = fly.querySelector(".sd-handset");
+    img.style.left = hs.left + "px";
+    img.style.top = hs.top + "px";
+    img.style.width = hs.w + "px";
+    img.style.height = hs.h + "px";
+
+    function ease(t) { return 1 - Math.pow(1 - t, 3); }
+    function apply(t) {
+      var e = ease(Math.max(0, Math.min(1, t)));
+      var x = dx * e, y = dy * e, rot = -20 * e, sc = 1 + 0.08 * e;
+      img.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+      var hx = hs.left + x + hs.w * 0.18, hy = hs.top + y + hs.h * 0.82;
+      path.setAttribute("d", pickupCord(jackX, jackY, hx, hy));
+      path.style.opacity = String(0.35 + 0.65 * e);
+    }
+    apply(0);
+
+    var finished = false;
+    function finish(skipped) {
+      if (finished) return;
+      finished = true;
+      if (!skipped) apply(1);
+      if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+      if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
+      /* fade the flying handset as the papers come in; remove after a beat */
+      if (fly) fly.classList.add("is-done");
+      SD.picking = false;
+      if (done) done(!!skipped);
+      setTimeout(function () {
+        if (pickup.fly === fly) clearPickupLayer();
+      }, 480);
+    }
+    pickup.skip = function (e) {
+      if (finished) return;
+      e.preventDefault();
+      e.stopPropagation();
+      finish(true);
+    };
+    document.addEventListener("pointerdown", pickup.skip, true);
+    window.__pickupApply = apply;
+    window.__pickupFinish = finish;
+    if (window.__LD_PICKUP_HOLD) { pickup.hold = true; return; }
+    pickup.hold = false;
+    var t0 = performance.now(), dur = 420;
+    function step(now) {
+      var t = Math.min(1, (now - t0) / dur);
+      apply(t);
+      if (t >= 1) finish(false);
+      else pickup.raf = requestAnimationFrame(step);
+    }
+    pickup.raf = requestAnimationFrame(step);
+  }
+  function bindMemoChoices() {
+    ["a", "b", "c"].forEach(function (k) {
+      var btn = $("fy-m-" + k);
+      if (btn) btn.addEventListener("click", function () {
+        tick();
+        var prev = state;
+        var res = LD.fyMemo(state, k);
+        if (!res.ok) { flash(res.error); return; }
+        state = res.state; persistRun(); hideOverlay(); renderDesk(prev);
+        floatCenter(res.memo.icon + " " + res.text, "good big");
+        fyNext(900);
       });
-    }, true);
-    $("overlay").classList.add("memo-mode");
-    SFX.play("flip");
+    });
+  }
+  function openMemo() {
+    if (SD.picking) return;
+    if ($("overlay") && $("overlay").classList.contains("on")) return;
+    playPhonePickup(function (skipped) {
+      showFy(LD.renderMemo(state), "", function () {
+        var ov = $("overlay");
+        ov.classList.add("paper-mode");
+        var ph = document.getElementById("btn-phone"); if (ph) ph.classList.add("offhook");
+        armPhoneRing(false);
+        if (!reduced() && !skipped) {
+          ov.classList.add("pickup-in");
+          if (pickup.papers) document.removeEventListener("pointerdown", pickup.papers, true);
+          pickup.papers = function (e) {
+            if (!ov.classList.contains("pickup-in")) return;
+            ov.classList.remove("pickup-in");
+            ov.classList.add("pickup-done");
+            e.preventDefault();
+            e.stopPropagation();
+            document.removeEventListener("pointerdown", pickup.papers, true);
+            pickup.papers = null;
+          };
+          document.addEventListener("pointerdown", pickup.papers, true);
+          setTimeout(function () {
+            if (pickup.papers) { document.removeEventListener("pointerdown", pickup.papers, true); pickup.papers = null; }
+            ov.classList.remove("pickup-in");
+            ov.classList.add("pickup-done");
+          }, 520);
+        } else {
+          ov.classList.add("pickup-done");
+        }
+        bindMemoChoices();
+      }, true);
+      $("overlay").classList.add("memo-mode");
+      SFX.play("flip");
+    });
   }
   function paintDraft() {
     showFy(LD.renderDraft(state, dr), "", function () {
@@ -3659,12 +3853,33 @@
       b.addEventListener("click", function (e) { e.stopPropagation(); tick(); showBossCard(+b.getAttribute("data-boss-q")); });
     });
   }
+  var phoneRingT = 0;
+  function armPhoneRing(on) {
+    if (phoneRingT) { clearInterval(phoneRingT); phoneRingT = 0; }
+    if (on === false) return;
+    if (!(state && state.fy && state.fy.memo)) return;
+    if ($("overlay") && $("overlay").classList.contains("on")) return;
+    if (doorOpen && doorOpen()) return;
+    function burst() {
+      if (reduced()) return;
+      try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
+    }
+    burst();
+    phoneRingT = setInterval(function () {
+      if (!(state && state.fy && state.fy.memo) || ($("overlay") && $("overlay").classList.contains("on")) || (doorOpen && doorOpen())) {
+        if (phoneRingT) { clearInterval(phoneRingT); phoneRingT = 0; }
+        return;
+      }
+      burst();
+    }, 3000);
+  }
   function bindFyDesk() {
     var pf = $("btn-portfolio");
     if (pf) pf.addEventListener("click", function (e) { e.stopPropagation(); tick(); if (doorOpen()) return; openPortfolio(false); });
     var bd = $("btn-deck"); if (bd) bd.addEventListener("click", function (e) { e.stopPropagation(); tick(); openDeck(); });
     var rdk = $("run-deck"); if (rdk) rdk.addEventListener("click", function (e) { e.stopPropagation(); tick(); openDeck(); });
     var ph = $("btn-phone"); if (ph) ph.addEventListener("click", function (e) { e.stopPropagation(); tick(); if (doorOpen()) return; if (state.fy.memo) openMemo(); else railTip(ph, "No calls right now. When it rings, the call waits here."); });
+    if (state && state.fy && state.fy.memo && !($("overlay") && $("overlay").classList.contains("on"))) armPhoneRing(); else armPhoneRing(false);
     var room = document.querySelector(".desk .office .of-room");
     if (room) { room.setAttribute("role", "button"); room.setAttribute("tabindex", "0"); room.setAttribute("aria-label", "Your office: tap to read the room");
       room.addEventListener("click", function (e) { e.stopPropagation(); tick(); openOfficeExplain(); });
@@ -3861,10 +4076,15 @@
 
   function hideOverlay() {
     var ov = $("overlay");
+    var wasMemo = ov.classList.contains("memo-mode");
     ov.className = "overlay";
     ov.onclick = null;
     ov.hidden = true;
     ov.innerHTML = "";
+    if (wasMemo) {
+      SD.offhook = false;
+      var ph = $("btn-phone"); if (ph) ph.classList.remove("offhook");
+    }
   }
 
   /* Small note beside a side-rail button (no overlay): quiet phone, etc. */

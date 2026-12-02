@@ -220,38 +220,74 @@
   };
 
 
-  /* Board Memo card */
+  /* Board Memo: a typed transcript slip and telegram forms (room-ui, 2026-12-02) */
+  function memoStamp(label) {
+    var t = String(label || "").replace(/^Hire\s+/, "").replace(/^Dr\.\s*/, "").toUpperCase();
+    t = t.replace(/\s+(IT|THEM|THIS|THAT)$/, "");
+    if (t.length > 14) t = t.split(/\s+/)[0];
+    return t || "OK";
+  }
+  function memoStampKind(label, k) {
+    var L = String(label || "").toLowerCase();
+    if (/pass|decline|refuse|leave it|not now|send a gift|nothing happens|voicemail/.test(L)) return "pass";
+    if (k === "c") return "pass";
+    if (/buy|take it|borrow|settle|crush|sell|post it|attend|bury|give them|write the plan|sponsor|photo op|recognise/.test(L) || k === "a") return "buy";
+    return "alt";
+  }
   function memoCard(state) {
     var f = state.fy, m = f && f.memo && LD.memoById(f.memo.id);
     if (!m) return "";
-    var h = '<div class="fy-boss fy-memo"><div class="fy-boss-ico" aria-hidden="true">' + IA(m, "memo") + "</div>";
-    var ERA = LD.ERAS && LD.eraOf ? LD.ERAS[LD.eraOf(state)] : null;
-    h += '<div class="dz-k">' + (ERA ? ERA.phoneIcon + " " + esc(ERA.phone) : m.call ? "Incoming call" : "Board call") + " · Q" + state.turn + "</div><h2>" + esc(m.title) + "</h2>";
-    h += '<p class="fy-demand">' + esc(m.body) + "</p>";
-    var mm = f.memo;
-    if (m.id === "headhunter" && mm.offer) {
-      h += '<div class="fy-outs">';
-      mm.offer.forEach(function (fid, i) { var x = LD.fixerById(fid); if (!x) return;
-        h += '<div class="fy-out good"><b>' + (i ? "Second" : "First") + ": " + IA(x) + " " + esc(x.name) + "</b><span>" + esc(x.t + ", " + x.role + " · $" + x.pay + "M a quarter") + "</span><span>Cards: " + esc(x.cards.map(function (c) { return LD.cardDef(c).name; }).join(", ")) + "</span></div>"; });
-      h += "</div>";
-      if (f.fixers.length >= LD.DOOR.FIXER_CAP) h += '<p class="fy-note">Your roster is full (' + LD.DOOR.FIXER_CAP + "). Let someone go from the deck view first.</p>";
+    var mm = f.memo, thumb = "", fx = "";
+    if (m.id === "distressed" && mm.asset) {
+      var da = LD.assetById(mm.asset);
+      if (da) { thumb = IA(da); fx = da.name + ": " + da.text; }
     }
-    if (m.id === "distressed" && mm.asset) { var da = LD.assetById(mm.asset); if (da) h += '<p class="fy-note">On offer: <b>' + IA(da) + " " + esc(da.name) + "</b> · " + esc(da.text) + "</p>"; }
-    if (m.id === "oldfriend" && mm.card) { var dc0 = LD.cardDef(mm.card); if (dc0) h += '<p class="fy-note">The favour: <b>' + (dc0.t === "Curse" ? IA(dc0) : dc0.icon) + " " + esc(dc0.name) + "</b> · " + esc(LD.cardText(mm.card, 0)) + "</p>"; }
+    if (m.id === "oldfriend" && mm.card) {
+      var dc0 = LD.cardDef(mm.card);
+      if (dc0) { thumb = (dc0.t === "Curse" ? IA(dc0) : IA(dc0)); fx = "The favour: " + dc0.name + " · " + LD.cardText(mm.card, 0); }
+    }
+    if (!thumb) thumb = IA(m, "memo");
+    var h = '<div class="call-sheet"><article class="call-slip">';
+    h += "<header>The rotary phone rings · Q" + state.turn + "</header>";
+    h += '<div class="call-row">';
+    h += '<div class="call-copy"><h2>' + esc(m.title) + "</h2><p>" + esc(m.body) + "</p>";
+    if (fx) h += '<p class="call-fx">' + esc(fx) + "</p>";
+    h += "</div>";
+    h += '<div class="call-thumb" aria-hidden="true">' + thumb + "</div>";
+    h += "</div>";
+    if (m.id === "headhunter" && mm.offer) {
+      h += '<ul class="call-offers">';
+      mm.offer.forEach(function (fid, i) { var x = LD.fixerById(fid); if (!x) return;
+        h += "<li><b>" + (i ? "Second" : "First") + ": " + esc(x.name) + "</b> — " + esc(x.t + ", " + x.role + " · $" + x.pay + "M a quarter. Cards: " + x.cards.map(function (c) { return LD.cardDef(c).name; }).join(", ")) + "</li>"; });
+      h += "</ul>";
+      if (f.fixers.length >= LD.DOOR.FIXER_CAP) h += '<p class="call-fx">Your roster is full (' + LD.DOOR.FIXER_CAP + "). Let someone go from the deck view first.</p>";
+    }
+    h += "</article>";
+    h += LD.renderMemoButtons(state);
     return h + "</div>";
   }
   function memoButtons(state) {
     var m = LD.memoById(state.fy.memo.id);
-    function b(k, cls) {
-      var o = m[k], ok = LD.memoAffordable(state, k);
-      return '<button class="btn ' + cls + ' fy-mchoice" id="fy-m-' + k + '"' + (ok ? "" : " disabled") + "><b>" + esc(o.label) + "</b><small>" + esc(ok ? o.text : "Not enough cash · " + o.text) + "</small></button>";
+    function form(id, label, sub, kind, ok) {
+      return '<button type="button" class="call-tg tg-' + kind + ' fy-mchoice" id="fy-m-' + id + '"' + (ok ? "" : " disabled") + '><i class="tg-stamp">' + esc(memoStamp(label)) + "</i><small>" + esc(ok ? (sub || "") : "Not enough cash · " + (sub || "")) + "</small></button>";
     }
+    var three = !!(m.c || (m.id === "headhunter" && state.fy.memo.offer));
+    var h = '<div class="call-forms n-' + (three ? 3 : 2) + '">';
     if (m.id === "headhunter" && state.fy.memo.offer) {
       var off = state.fy.memo.offer, full = state.fy.fixers.length >= LD.DOOR.FIXER_CAP;
-      return off.map(function (fid, i) { var x = LD.fixerById(fid); return '<button class="btn ' + (i ? "" : "btn-coral") + ' fy-mchoice" id="fy-m-' + (i ? "b" : "a") + '"' + (full ? " disabled" : "") + "><b>Hire " + esc(x.name.replace(/^Dr\. /, "").split(" ")[0]) + "</b><small>" + esc(x.cards.length + " cards · $" + x.pay + "M/Q") + "</small></button>"; }).join("") +
-        '<button class="btn fy-mchoice" id="fy-m-c"><b>Not now</b><small>Let it go to voicemail</small></button>';
+      off.forEach(function (fid, i) {
+        var x = LD.fixerById(fid), lab = "Hire " + x.name.replace(/^Dr\. /, "").split(" ")[0];
+        h += form(i ? "b" : "a", lab, x.cards.length + " cards · $" + x.pay + "M/Q", i ? "alt" : "buy", !full);
+      });
+      h += form("c", "Not now", "Let it go to voicemail", "pass", true);
+      return h + "</div>";
     }
-    return b("a", "btn-coral") + b("b", "") + (m.c ? b("c", "") : "");
+    ["a", "b", "c"].forEach(function (k) {
+      if (!m[k]) return;
+      var o = m[k], ok = LD.memoAffordable(state, k);
+      h += form(k, o.label, o.text, memoStampKind(o.label, k), ok);
+    });
+    return h + "</div>";
   }
   LD.renderMemo = memoCard;
   LD.renderMemoButtons = memoButtons;
@@ -1030,8 +1066,8 @@
       var rar = { U: 0, R: 0 }; slots.forEach(function (id) { var d = LD.cardDef(id); if (d && rar[d.r] != null) rar[d.r]++; });
       h += '</div><div class="cfb-dside">' + cfbCurve(meta, locked.concat(slots, bonus ? [bonus] : [])) +
         '<p class="cfb-rar"><span class="' + (rar.R >= LD.CF.RARITY_CAP.R ? "full" : "") + '">Rare <b>' + rar.R + "/" + LD.CF.RARITY_CAP.R + '</b></span> <span class="' + (rar.U >= LD.CF.RARITY_CAP.U ? "full" : "") + '">Uncommon <b>' + rar.U + "/" + LD.CF.RARITY_CAP.U + "</b></span></p>" + cfPower(meta, slots, bonus ? locked.concat([bonus]) : locked) +
-        '<div class="cfb-dacts"><button type="button" class="cfb-reset" id="btn-cf-reset"' + (LD.isDefaultDeck(slots) ? " disabled" : "") + '>Reset</button><button type="button" class="cfb-done" id="btn-cf-done">Done</button></div></div></div>';
-    } else h += '<div class="cfb-dacts mini"><button type="button" class="cfb-done" id="btn-cf-done">Done</button></div>';
+        '<div class="cfb-dacts"><button type="button" class="cfb-reset" id="btn-cf-reset"' + (LD.isDefaultDeck(slots) ? " disabled" : "") + '>Reset</button><button type="button" class="cfb-done" id="btn-cf-done">' + (ui.from === "depart" ? "Depart" : "Done") + '</button></div></div></div>';
+    } else h += '<div class="cfb-dacts mini"><button type="button" class="cfb-done" id="btn-cf-done">' + (ui.from === "depart" ? "Depart" : "Done") + '</button></div>';
     h += "</section>";
     if (ui.up) h += cfUpSheet(meta, ui);
     else if (ui.sel) h += cfSheet(meta, ui, execId, slots, locked);

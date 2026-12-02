@@ -55,6 +55,8 @@ ok(!/World Map Proof/i.test(shell), "title shell has no World Map Proof");
 ok(!/World-map proof/i.test(shell), "title shell has no World-map proof");
 
 ok(!/World-map proof/.test(LD.renderTitle({ meta: { dividends: 0, owned: [], finished: 0, wins: 0 }, seedDraft: "" })), "title footer has no World-map proof");
+ok(/id="btn-cardfile"/.test(LD.renderTitle({ meta: { dividends: 0, owned: [], finished: 0, wins: 0 }, seedDraft: "" })) && /The Card File/.test(LD.renderTitle({ meta: { dividends: 0, owned: [], finished: 0, wins: 0 }, seedDraft: "" })), "title menu has a Card File entry");
+
 
 const tut = (LD.TUTORIAL || []).map((p) => p.body).join("\n");
 ok(/door/.test(tut) && /Reckoning/.test(tut), "rulebook mentions door fights and Reckoning");
@@ -913,6 +915,9 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const pins = (html.match(/class="sd-pin /g) || []).length, props = (html.match(/class="sd-prop /g) || []).length;
     ok(hm.phase === "deal" && pins === hm.offered.length && props === Math.min(3, hm.offered.length) && !/sd-tag|sd-lines/.test(html), "every offered deal gets a pin and a prop on the table map, and the old wall tags and lines are gone (" + pins + ")");
     ok(/id="house-peek"/.test(html) && /id="sd-tab"/.test(html) && /id="sd-fan"/.test(html) && /id="fx"/.test(html) && /id="dossier"/.test(html), "seated desk has bunker swivel, deck tab, fan, fx layer and dossier");
+    ok(/id="btn-phone"/.test(html) && /desk-phone\.webp/.test(html) && /class="sd-rotary/.test(html) && /id="btn-portfolio"/.test(html) && !/sd-brass sd-phone/.test(html), "seated desk has the rotary phone on the table and keeps Case");
+    ok(/Deck · 10\/10/.test(html) && !/Deck · 10</.test(html) && !/Deck · 11/.test(html), "starting desk tab reads Deck · 10/10, not 11");
+
     ok(!/desk-head|class="board/.test(html), "seated desk does not pull in the old dashboard header or board");
     ok(/sd-quarter/.test(LD.renderSeatedDesk(hm, { land: true })) && !/sd-quarter/.test(html), "landscape gets the This quarter panel, portrait does not");
     ok(/is-closing/.test(LD.renderSeatedDesk(hm, { closing: true })), "end-of-quarter hides the next quarter's deals");
@@ -1017,6 +1022,9 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     "a saved loadout starts the run: 8 slots (fx none) + Julian's 2 locked Ines cards = 10");
   const r3 = LD.createRun({ seed: "cf-lo", executiveId: "julian", rating: 0, perks: [], packs: [], level: 9, loadout: ["externalize", "externalize", "glance", "glance", "golden", "golden", "codb", "codb"] });
   ok(r3.fy.deck.length === 11 && r3.fy.deck.filter((c) => c.id === "discovery").length === 2 && r3.fy.deck.filter((c) => c.up).length === 0, "Lv3+ still adds the signature card on top (11); Lv9 with no starter in the slots upgrades nothing extra");
+  const d3 = LD.renderSeatedDesk(r3, {});
+  ok(/Deck · 10\/10 \+1/.test(d3) && !/Deck · 11/.test(d3), "Lv3 desk tab shows 10/10 +1 (the signing-bonus copy), not 11");
+
   const r9 = LD.createRun({ seed: "cf-lo", executiveId: "mara", rating: 0, perks: [], packs: [], level: 9, loadout: lo });
   ok(r9.fy.deck.filter((c) => c.up).length === 1 && r9.fy.deck.find((c) => c.up).id === "talking", "Lv9 still upgrades a Talking Points from a custom deck");
   ok(LD.createRun({ seed: "cf-x", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1, loadout: ["c_class", "talking", "talking", "talking", "nocomment", "nocomment", "nocomment", "nocomment"] }).fy.deck.filter((c) => c.id === "talking").length === 4,
@@ -1106,6 +1114,17 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   }
   const lgh = LD.renderBoardroom({ meta: { dividends: 0 }, sel: "rolodex" });
   ok(/data-lt="rolodex"/.test(lgh) && /data-cardfile/.test(lgh) && !/data-lt="rolodex"[\s\S]{0,600}coming soon/.test(lgh), "Lounge: the Card File tag is live and opens the Card File");
+
+  const memoSt = LD.createRun({ seed: "room-ui-memo", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 });
+  memoSt.fy.memo = { id: "distressed", q: 1, asset: (LD.ASSETS && LD.ASSETS[0] && LD.ASSETS[0].id) || null };
+  if (!memoSt.fy.memo.asset && LD.assetById) {
+    /* leave thumbnail empty if no assets listed that way */
+  }
+  const mh = LD.renderMemo(memoSt) + LD.renderMemoButtons(memoSt);
+  ok(/call-slip/.test(mh) && /The rotary phone rings/.test(mh) && /call-tg/.test(mh) && /id="fy-m-a"/.test(mh) && /id="fy-m-b"/.test(mh) && !/class="btn btn-coral"/.test(mh), "call screen is a typed slip with telegram forms, not generic buttons");
+  const prev = { turn: 1, cash: 48, unrest: 14, collapse: 20 }, next = { turn: 2, cash: 50, unrest: 14, collapse: 27, ended: false };
+  const rh = LD.renderReport(prev, next, [{ text: "Fixer retainers -$1M" }], 7);
+  ok(/rep-memo/.test(rh) && /Quarterly report/.test(rh) && /st-cash/.test(rh) && /\+2/.test(rh) && /rep-tear/.test(rh) && /Tear to open Q2/.test(rh) && /id="ov-ok"/.test(rh), "quarterly report is a desk memo with stamps, reason lines and a tear strip");
   const sideH = LD.renderExecSide({ meta: fresh, selectedExec: "mara", rating: 0 });
   ok(/id="btn-deck"[^>]*>Deck 10\/10 ✎</.test(sideH) && /id="btn-deck"[^>]*>Deck 10\/10 · ✎</.test(LD.renderExecSide({ meta: e1.meta, selectedExec: "mara", rating: 0 })), "the gate shows a Deck 10/10 chip, marked when edited");
   ok(LD.CF.power(LD.CF.DEFAULT) === 0 && LD.CF.power(["darkmoney"]) === 4 && "GRADE" in LD.CF && "EXEC_ONLY" in LD.CF, "hooks for later phases: deck power, grades, exec-only cards");

@@ -190,6 +190,7 @@
     html += '<button type="button" class="jy-ticket' + (mid ? " ochre" : "") + '" id="btn-new"><span class="tk-main"><small>Admit one · departs 1978</small><b>Begin the Climb</b><em>' + (mid ? "A new run replaces your saved one" : "The Street, Port Calder") + '</em></span><span class="tk-stub" aria-hidden="true"><small>Platform</small>1978</span></button>';
     html += "</div>";
     html += '<div class="jy-stubs">';
+    html += '<button type="button" class="jy-stub cardfile" id="btn-cardfile"><span class="st-ico" aria-hidden="true">' + fileIco() + '</span><span class="st-t"><b>The Card File</b><em>Build your 10-card deck</em></span></button>';
     html += '<button type="button" class="jy-stub lounge" id="btn-boardroom"><span class="st-ico" aria-hidden="true">' + doorIco() + '</span><span class="st-t"><b>Summit Lounge</b><em class="div-stamp">' + tok("div") + (meta.dividends || 0) + "</em></span></button>";
     html += '<button type="button" class="jy-stub" id="btn-how"><span class="st-ico" aria-hidden="true">' + brochureIco() + '</span><span class="st-t"><b>Brochure</b><em>How to play</em></span></button>';
     html += '<button type="button" class="jy-stub" id="btn-history"><span class="st-ico" aria-hidden="true">' + passportIco() + '</span><span class="st-t"><b>Passport</b><em>' + (meta.finished ? meta.finished + " stamp" + (meta.finished === 1 ? "" : "s") : "Past climbs") + "</em></span></button>";
@@ -204,6 +205,7 @@
   function brochureIco() { return '<svg viewBox="0 0 32 32"><path d="M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2z" class="i-fill"/><path d="M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2zM12 5v20M20 7v20" class="i-line"/></svg>'; }
   function passportIco() { return '<svg viewBox="0 0 32 32"><rect x="7" y="3" width="18" height="26" rx="2" class="i-fill"/><rect x="7" y="3" width="18" height="26" rx="2" class="i-line"/><circle cx="16" cy="14" r="4.5" class="i-line"/><path d="M11.5 14h9M16 9.5c-2 3-2 6 0 9M16 9.5c2 3 2 6 0 9M11 23h10" class="i-line"/></svg>'; }
   function guideIco() { return '<svg viewBox="0 0 32 32"><path d="M6 5h15a3 3 0 0 1 3 3v20H9a3 3 0 0 1-3-3z" class="i-fill"/><path d="M6 25V5h15a3 3 0 0 1 3 3v20H9a3 3 0 0 1-3-3 3 3 0 0 1 3-3h15M11 10h8M11 14h6" class="i-line"/><path d="M19 3v8l2-1.5 2 1.5V3" class="i-dot"/></svg>'; }
+  function fileIco() { return '<svg viewBox="0 0 32 32"><path d="M7 5h14a2 2 0 0 1 2 2v20H9a2 2 0 0 1-2-2z" class="i-fill"/><path d="M9 27h14V7H9a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2zM12 10h10M12 15h10M12 20h7" class="i-line"/><path d="M20 4v7l2-1.4 2 1.4V4" class="i-dot"/></svg>'; }
 
   function renderTutorial(pageIndex) {
     var pages = LD.TUTORIAL;

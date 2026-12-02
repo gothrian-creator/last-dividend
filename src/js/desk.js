@@ -831,20 +831,22 @@
   }
 
   function renderReport(prev, next, fired, tick) {
-    var h = '<div class="report"><div class="dz-k">Quarterly report</div><h3>Q' + prev.turn + " closes</h3>";
-    h += '<div class="rep-deltas">';
-    [["Cash", prev.cash, next.cash, true], ["Unrest", prev.unrest, next.unrest, false], ["Collapse", prev.collapse, next.collapse, false]].forEach(function (x) {
-      var d = x[2] - x[1];
-      var good = x[3] ? d >= 0 : d <= 0;
-      h += '<div class="rd ' + (d === 0 ? "flat" : good ? "good" : "bad") + '"><span>' + x[0] + "</span><b>" + (x[3] ? money(x[2]) : x[2]) + "</b><em>" + (d === 0 ? "±0" : signed(d)) + "</em></div>";
+    var q = prev.turn, nextQ = next.ended ? null : next.turn;
+    var h = '<div class="rep-memo"><i class="rep-seal" aria-hidden="true"></i>';
+    h += "<header>Quarterly report<span>Q" + q + " closed</span></header>";
+    h += '<div class="rep-stamps">';
+    [["Cash", prev.cash, next.cash, "cash", true], ["Unrest", prev.unrest, next.unrest, "unrest", false], ["Collapse", prev.collapse, next.collapse, "collapse", false]].forEach(function (x, i) {
+      var d = x[2] - x[1], lab = d === 0 ? "±0" : (d > 0 ? "+" + d : String(d));
+      h += '<span class="rep-stamp st-' + x[3] + (d === 0 ? " flat" : (x[4] ? d >= 0 : d <= 0) ? " good" : " bad") + '" style="--si:' + i + '"><b>' + x[0] + "</b><em>" + lab + "</em></span>";
     });
-    h += "</div><ul class=\"rep-list\">";
+    h += "</div><ul class=\"rep-lines\">";
     (fired || []).slice(0, 10).forEach(function (f) {
-      h += "<li" + (f.fy === "boss" ? ' class="rep-boss"' : "") + (f.world && f.world.regionId ? ' data-region="' + f.world.regionId + '"' : "") + "><i>" + reportIcon(f) + "</i>" + esc(f.text) + "</li>";
+      h += "<li" + (f.fy === "boss" ? ' class="rep-boss"' : "") + ">" + esc(f.text) + "</li>";
     });
-    if (tick) h += "<li><i>↗</i>Collapse drifts +" + tick + (prev.turn >= LD.mods(next).lateAccelTurn ? " (the curve steepens)" : "") + ".</li>";
-    h += "</ul></div>";
-    return h;
+    if (tick) h += "<li>Collapse drifts +" + tick + (prev.turn >= LD.mods(next).lateAccelTurn ? " (the curve steepens)" : "") + ".</li>";
+    h += "</ul>";
+    h += '<button type="button" class="rep-tear" id="ov-ok">' + (next.ended ? "Tear to see how it ends" : "Tear to open Q" + nextQ) + ' <span aria-hidden="true">→</span></button>';
+    return h + "</div>";
   }
 
   LD.renderMap = renderMap;

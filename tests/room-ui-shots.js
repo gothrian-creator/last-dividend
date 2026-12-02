@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+"use strict";
+/* Room-ui batch: title book entry, depart through the book, desk phone, call, report, fight overlap. */
+const fs = require("fs"), http = require("http"), path = require("path");
+const ROOT = path.resolve(__dirname, ".."), DIST = path.join(ROOT, "dist");
+const OUT = process.env.SHOT_DIR || "/workspace/lw/room-ui/sh";
+const puppeteer = require(process.env.PPTR || "/workspace/tools/node_modules/puppeteer-core");
+const DRIVER = fs.readFileSync(path.join(__dirname, "era-driver.js"), "utf8");
+const MIME = { ".html": "text/html; charset=utf-8", ".webp": "image/webp", ".png": "image/png", ".mp4": "video/mp4", ".js": "text/javascript", ".css": "text/css", ".jpg": "image/jpeg" };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const VPS = (process.env.VPS || "360x800,412x915,800x1150,800x1280,800x1130,1280x800").split(",").map((s) => s.split("x").map(Number));
+const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coachDone: true, seenTutorial: true, audioOff: true,
+  penny: { offered: true, done: true, tipsOff: true, tips: {} } };
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    let url = decodeURIComponent((req.url || "/").split("?")[0]); if (url === "/") url = "/index.html";
+    const file = path.normalize(path.join(DIST, url));
+    fs.readFile(file, (err, data) => { if (err) { res.writeHead(404); res.end(); return; } res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" }); res.end(data); });
+  });
+  await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  const origin = "http://127.0.0.1:" + server.address().port + "/";
+  const browser = await puppeteer.launch({ executablePath: "/usr/bin/google-chrome", headless: "new", args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror " + e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push("console " + m.text()); });
+  page.on("response", (r) => { if (r.status() >= 400) errors.push("http " + r.status() + " " + r.url()); });
+  fs.mkdirSync(OUT, { recursive: true });
+  const shot = async (vp, name) => { const f = path.join(OUT, vp + "-" + name + ".png"); await page.screenshot({ path: f }); console.log("shot", f); };
+  const click = (sel) => page.evaluate((s) => { const n = document.querySelector(s); if (!n) return false; n.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window })); return true; }, sel);
+  const must = async (vp, sel, ms) => { if (!(await click(sel))) errors.push(vp + " missing " + sel); await sleep(ms || 350); };
+  const ready = () => page.evaluate(() => Promise.all([...document.images].filter((i) => !i.complete).map((i) => new Promise((r) => { i.onload = i.onerror = r; })))).then(() => sleep(250));
+  const hidePenny = () => page.evaluate(() => {
+    const p = document.getElementById("penny"); if (p) p.hidden = true;
+    const skip = document.getElementById("btn-skip-react"); if (skip) skip.remove();
+    document.querySelectorAll(".sd-knock").forEach((n) => n.remove());
+  });
+  const saveMid = async (shape) => page.evaluate((DRIVER, META, shape) => {
+    localStorage.clear(); localStorage.setItem("lastDividend.audio", "off");
+    const LD = window.LD, eraDrive = new Function("module", DRIVER + "; return eraDrive;")(undefined);
+    let st = eraDrive(LD, { seed: "room-ui-1", exec: "mara", stop: shape === "fight" ? "fight:dunn" : "deal:1", build: true });
+    if (!st) return "";
+    st.fy.actIntro = null; st.fy.bannerQ = st.turn;
+    if (shape === "idle" || shape === "ring" || shape === "report") {
+      st.fy.fight = null; st.fy.reward = null; st.fy.draft = null;
+      if (shape !== "idle") {
+        /* after a signed deal so the desk is post-deal / bunker */
+        let r = null;
+        for (const id of st.offered || []) {
+          const d = LD.dealById(id), chs = d.choices || [{ id: null }];
+          for (const c of chs) { r = LD.selectDeal(st, id, c.id); if (r && r.ok) break; }
+          if (r && r.ok) { st = r.state; break; }
+        }
+        st.fy.fight = null; st.fy.reward = null; st.fy.draft = null; st.fy.actIntro = null;
+        st.phase = "bunker"; st.dealPickedThisTurn = true; st.bunkerActedThisTurn = shape === "report";
+      }
+      if (shape === "ring") {
+        const asset = (LD.FY_ASSETS && LD.FY_ASSETS[0] && LD.FY_ASSETS[0].id);
+        st.fy.memo = { id: "distressed", q: st.turn, asset: asset || undefined };
+      } else st.fy.memo = null;
+    }
+    if (shape === "fight" && (!st.fy || !st.fy.fight)) return "";
+    /* Lv3 so the desk would have been 11 without the label fix */
+    st.fy.level = Math.max(st.fy.level | 0, 3);
+    localStorage.setItem("lastDividend.v1", JSON.stringify(Object.assign({}, META, { midRun: st, coachDone: true, seenTutorial: true, audioOff: true, penny: { offered: true, done: true, tipsOff: true, tips: {} } })));
+    return "Q" + st.turn + " " + st.phase + (st.fy.memo ? " memo" : "") + (st.fy.fight ? " fight" : "") + " deck " + (st.fy.deck && st.fy.deck.length);
+  }, DRIVER, META, shape);
+
+  const auditFight = async (vp) => {
+    const r = await page.evaluate(() => {
+      const hits = [], names = [];
+      const caps = [...document.querySelectorAll("#door .sd-cap")];
+      const blockers = [...document.querySelectorAll("#df-deck, .sd-inf, #df-settle, #df-end, .sd-fhand, .sd-acts")];
+      const overlap = (a, b) => a.width && a.height && b.width && b.height && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
+      caps.forEach((c) => {
+        const a = c.getBoundingClientRect(); if (a.height < 4) return;
+        blockers.forEach((k) => { const b = k.getBoundingClientRect(); if (overlap(a, b)) hits.push((c.id || "cap") + " under " + (k.id || k.className)); });
+      });
+      document.querySelectorAll("#door .sd-fhand .dc-name").forEach((n) => {
+        const t = (n.textContent || "").trim(), ellip = /\u2026|\.\.\.$/.test(t) || (n.scrollWidth > n.clientWidth + 2 && (getComputedStyle(n).webkitLineClamp | 0) < 2);
+        names.push({ t, ellip, w: Math.round(n.clientWidth), sw: Math.round(n.scrollWidth) });
+        if (ellip) hits.push("title ellipsis " + t);
+      });
+      const phone = document.getElementById("btn-phone"); /* not on fight */
+      const settle = document.getElementById("df-settle"), end = document.getElementById("df-end");
+      [settle, end].forEach((b) => { if (!b) return; const r = b.getBoundingClientRect(); if (r.height < 44 || r.width < 44) hits.push((b.id) + " " + Math.round(r.width) + "x" + Math.round(r.height)); });
+      return { hits, names };
+    });
+    if (r.hits.length) errors.push(vp + " fight occlude: " + r.hits.join(" | "));
+    return r;
+  };
+
+  const continueRun = async (vp) => {
+    await page.goto(origin, { waitUntil: "networkidle0" });
+    await must(vp, "#btn-continue", 600);
+    for (let k = 0; k < 3 && (await page.$("#fy-boss-ok")); k++) { await click("#fy-boss-ok"); await sleep(350); }
+    await hidePenny();
+  };
+
+  for (const [vw, vh] of VPS) {
+    const vp = vw + "x" + vh;
+    await page.setViewport({ width: vw, height: vh, deviceScaleFactor: 1 });
+
+    /* 1. title + book entry */
+    await page.goto(origin, { waitUntil: "networkidle0" });
+    await page.evaluate(() => { localStorage.setItem("lastDividend.audio", "off"); const p = document.getElementById("penny"); if (p) p.hidden = true; });
+    await ready();
+    if (!(await page.$("#btn-cardfile"))) errors.push(vp + " title missing Card File");
+    await shot(vp, "01-title-cardfile");
+
+    /* 2. open book from title */
+    await must(vp, "#btn-cardfile", 500);
+    await page.waitForSelector("#screen-cardfile.on .cfb-book", { timeout: 8000 }).catch(() => errors.push(vp + " book did not open from title"));
+    await ready(); await hidePenny();
+    await shot(vp, "02-book-from-title");
+    const doneL = await page.evaluate(() => { const b = document.getElementById("btn-cf-done"); return b ? b.textContent.trim() : ""; });
+    if (doneL !== "Done") errors.push(vp + " title book Done label " + doneL);
+
+    /* 3. depart flow: new climb -> exec -> depart -> book says Depart */
+    await page.goto(origin, { waitUntil: "networkidle0" });
+    await page.evaluate(() => { localStorage.clear(); localStorage.setItem("lastDividend.audio", "off"); const p = document.getElementById("penny"); if (p) p.hidden = true; });
+    await hidePenny();
+    await must(vp, "#btn-new", 700);
+    await page.waitForSelector("#screen-exec.on #btn-start:not([disabled])", { timeout: 8000 }).catch(() => errors.push(vp + " exec did not open"));
+    await hidePenny();
+    await must(vp, "#btn-start", 700);
+    await page.waitForSelector("#screen-cardfile.on .cfb-book", { timeout: 8000 }).catch(() => errors.push(vp + " depart did not open the book"));
+    await ready(); await hidePenny();
+    const dep = await page.evaluate(() => { const b = document.getElementById("btn-cf-done"); return b ? b.textContent.trim() : ""; });
+    if (dep !== "Depart") errors.push(vp + " depart book label " + dep);
+    await shot(vp, "03-book-depart");
+
+    /* 4. desk, idle phone */
+    const idle = await saveMid("idle");
+    if (!idle) errors.push(vp + " no idle desk state");
+    await continueRun(vp);
+    await page.waitForSelector("#screen-desk.on .desk.sd", { timeout: 10000 }).catch(() => errors.push(vp + " idle desk missing"));
+    await ready(); await sleep(400); await hidePenny();
+    const idleInfo = await page.evaluate(() => {
+      const ph = document.getElementById("btn-phone"), tab = document.querySelector(".sd-tabl"), cas = document.getElementById("btn-portfolio");
+      const b = ph ? ph.getBoundingClientRect() : null;
+      return { phone: !!(ph && b && b.width >= 44 && b.height >= 44), ringing: ph && ph.classList.contains("ringing"), off: ph && ph.classList.contains("offhook"),
+        tab: tab ? tab.textContent.replace(/\s+/g, " ").trim() : "", case: !!cas, left: b && Math.round(b.left), top: Math.round(b && b.top), w: Math.round(b && b.width), h: Math.round(b && b.height) };
+    });
+    if (!idleInfo.phone) errors.push(vp + " idle phone missing/small " + JSON.stringify(idleInfo));
+    if (idleInfo.ringing) errors.push(vp + " idle phone should be still");
+    if (!idleInfo.case) errors.push(vp + " Case button missing");
+    if (/Deck · 11/.test(idleInfo.tab)) errors.push(vp + " desk still says 11: " + idleInfo.tab);
+    await shot(vp, "04-desk-phone-idle");
+
+    /* 5. ringing phone, two frames */
+    const ring = await saveMid("ring");
+    if (!/\bmemo\b/.test(ring)) errors.push(vp + " ring state " + ring);
+    await continueRun(vp);
+    await page.waitForSelector("#screen-desk.on .sd-rotary.ringing", { timeout: 10000 }).catch(() => errors.push(vp + " ringing phone missing"));
+    /* do not auto-open: overlay should be off */
+    const auto = await page.evaluate(() => !!(document.getElementById("overlay") && document.getElementById("overlay").classList.contains("on")));
+    if (auto) errors.push(vp + " call auto-opened; phone never got to ring");
+    await ready(); await hidePenny();
+    await page.evaluate(() => { const p = document.getElementById("btn-phone"); if (p) { p.style.animationDelay = "0s"; p.querySelectorAll(".sd-rings i, .sd-incoming").forEach((n) => n.style.animationDelay = "0s"); } });
+    await sleep(80);
+    await shot(vp, "05-desk-phone-ring-a");
+    await page.evaluate(() => { const p = document.getElementById("btn-phone"); if (p) { p.style.animationDelay = "-0.06s"; p.querySelectorAll(".sd-rings i, .sd-incoming").forEach((n) => n.style.animationDelay = "-0.06s"); } });
+    await sleep(80);
+    await shot(vp, "05-desk-phone-ring-b");
+    const hit = await page.evaluate(() => { const p = document.getElementById("btn-phone"); if (!p) return null; const b = p.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; });
+    if (!hit || hit.w < 44 || hit.h < 44) errors.push(vp + " ringing phone hit " + JSON.stringify(hit));
+
+    /* 6. pick-up animation (held frames on phone sizes) then the call screen */
+    const doFrames = (vw === 360 || vw === 412);
+    if (doFrames) {
+      await page.evaluate(() => { window.__LD_PICKUP_HOLD = true; });
+      if (!(await click("#btn-phone"))) errors.push(vp + " missing #btn-phone");
+      const gotFly = await page.waitForSelector("#sd-pickup .sd-handset", { timeout: 5000 }).then(() => true).catch(() => false);
+      if (!gotFly) errors.push(vp + " pickup handset never appeared");
+      else {
+        const frame = async (t, name) => {
+          await page.evaluate((x) => window.__pickupApply && window.__pickupApply(x), t);
+          await hidePenny(); await sleep(40); await shot(vp, name);
+        };
+        await frame(0.08, "06a-pickup-1");
+        await frame(0.42, "06a-pickup-2");
+        await frame(0.88, "06a-pickup-3");
+        await page.evaluate(() => { window.__LD_PICKUP_HOLD = false; if (window.__pickupFinish) window.__pickupFinish(false); });
+      }
+    } else {
+      if (!(await click("#btn-phone"))) errors.push(vp + " missing #btn-phone");
+    }
+    await page.waitForSelector("#overlay.on .call-slip", { timeout: 8000 }).catch(() => errors.push(vp + " call slip missing"));
+    await ready(); await hidePenny();
+    await sleep(doFrames ? 600 : 900);
+    if (doFrames) await shot(vp, "06a-pickup-4");
+    const call = await page.evaluate(() => {
+      const slip = document.querySelector(".call-slip"), forms = [...document.querySelectorAll(".call-tg")];
+      const generic = [...document.querySelectorAll("#overlay .btn-row .btn")].filter((b) => b.offsetParent !== null);
+      return { header: slip && slip.querySelector("header") ? slip.querySelector("header").textContent.trim() : "",
+        title: slip && slip.querySelector("h2") ? slip.querySelector("h2").textContent.trim() : "",
+        n: forms.length, stamps: forms.map((f) => (f.querySelector(".tg-stamp") || f).textContent.trim()),
+        generic: generic.length, sizes: forms.map((f) => { const b = f.getBoundingClientRect(); return [Math.round(b.width), Math.round(b.height)]; }) };
+    });
+    if (!/rotary phone rings/i.test(call.header)) errors.push(vp + " call header " + call.header);
+    if (call.n < 2) errors.push(vp + " call forms " + call.n);
+    if (call.generic) errors.push(vp + " generic buttons still visible");
+    if (call.sizes.some((s) => s[0] < 44 || s[1] < 44)) errors.push(vp + " telegram too small " + JSON.stringify(call.sizes));
+    await shot(vp, "06-call-telegram");
+
+    /* 7. quarterly report */
+    const rep = await saveMid("report");
+    if (!rep) errors.push(vp + " no report state");
+    await continueRun(vp);
+    await page.waitForSelector("#screen-desk.on", { timeout: 10000 }).catch(() => errors.push(vp + " report desk missing"));
+    await hidePenny();
+    if (await page.$("#hv-back")) { await must(vp, "#hv-back", 200); }
+    await page.waitForFunction(() => !document.querySelector("#house-root.is-open, #hv-back"), { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector("#screen-desk.on #btn-endq:not([disabled])", { timeout: 10000 }).catch(() => errors.push(vp + " endq not ready"));
+    await hidePenny();
+    await must(vp, "#btn-endq", 400);
+    const gotRep = await page.waitForFunction(() => {
+      const n = document.querySelector("#overlay.on .rep-memo");
+      if (!n) return false;
+      const b = n.getBoundingClientRect();
+      return b.width > 80 && b.height > 80 && b.top < window.innerHeight && b.bottom > 0;
+    }, { timeout: 20000 }).then(() => true).catch(() => false);
+    if (!gotRep) errors.push(vp + " report memo never appeared");
+    else {
+      await ready(); await hidePenny();
+      await sleep(900);
+      const houseLeft = await page.evaluate(() => !!(document.querySelector("#house-root.is-open") || document.getElementById("hv-back")));
+      if (houseLeft) errors.push(vp + " house still open under the report");
+      const info = await page.evaluate(() => {
+        const tear = document.getElementById("ov-ok"), stamps = [...document.querySelectorAll(".rep-stamp")];
+        const b = tear ? tear.getBoundingClientRect() : null;
+        return {
+          header: (document.querySelector(".rep-memo header") || {}).textContent,
+          stamps: stamps.map((s) => {
+            const r = s.getBoundingClientRect(), cs = getComputedStyle(s);
+            return { t: (s.textContent || "").replace(/\s+/g, " ").trim(), op: parseFloat(cs.opacity), w: Math.round(r.width), h: Math.round(r.height) };
+          }),
+          tear: !!(b && b.height >= 44 && b.width >= 44)
+        };
+      });
+      if (info.stamps.length !== 3) errors.push(vp + " report stamps " + info.stamps.length);
+      info.stamps.forEach((s) => { if (!(s.op >= 0.95 && s.w >= 24 && s.h >= 24)) errors.push(vp + " stamp not visible " + JSON.stringify(s)); });
+      if (!info.stamps.some((s) => /collapse/i.test(s.t))) errors.push(vp + " collapse stamp missing " + JSON.stringify(info.stamps));
+      if (!info.tear) errors.push(vp + " tear strip not a 44px target");
+      await shot(vp, "07-report-memo");
+    }
+
+    /* 8. fight occlusion, 360 and 412 especially, but all vps */
+    const ft = await saveMid("fight");
+    if (!/fight/.test(ft)) errors.push(vp + " no fight " + ft);
+    await continueRun(vp);
+    const opened = await page.waitForFunction(() => document.getElementById("door") && document.getElementById("door").classList.contains("on") && document.querySelector("#door.sd-fight, #door .sd-fin"), { timeout: 15000 }).then(() => true).catch(() => false);
+    if (!opened) errors.push(vp + " fight never opened");
+    else {
+      await sleep(800); await ready(); await hidePenny();
+      await page.evaluate(() => { const c = document.getElementById("sc-cb-ok"); if (c) c.click(); });
+      await sleep(300);
+      await auditFight(vp);
+      await shot(vp, "08-fight");
+    }
+  }
+
+  await browser.close(); server.close();
+  if (errors.length) { console.log("ERRORS\n" + errors.join("\n")); process.exit(1); }
+  console.log("room-ui-shots OK");
+})().catch((e) => { console.error(e); process.exit(1); });

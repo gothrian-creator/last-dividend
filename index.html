@@ -6905,6 +6905,10 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .sd-pickup .sd-hand { position: absolute; display: block; pointer-events: none; opacity: 0;
   filter: drop-shadow(3px 6px 6px rgba(20, 10, 4, 0.45)); will-change: transform; }
 .sd-pickup.is-done { transition: opacity 0.35s ease; opacity: 0; }
+/* pick-up: the desk's own hands are replaced by two clip-path copies while the right hand is away */
+.sd-rig > img.sd-hpk { will-change: transform, opacity; }
+body.hand-away .desk.sd .sd-hands-rest { visibility: hidden; }
+body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opacity 0.1s linear !important; }
 .sd-rotary.picking-up { animation: none !important; }
 .sd-rotary.picking-up .sd-rings, .sd-rotary.picking-up .sd-incoming { display: none; }
 
@@ -18177,6 +18181,8 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   /* Every exec sits at the same 1978 desk. Mara's layers are the originals; the other five have their own set under exec/<id>/
      (their turn plates are Mara's plates with only the person repainted, so the room never moves between execs). */
   var EXEC_OTS = { reid: [180, 390, 540, 890], imani: [161, 301, 559, 979], julian: [170, 389, 550, 891], soren: [177, 386, 543, 894], cassius: [174, 387, 546, 893] };
+  var MARA_PHONE_HAND = BASE + "sd-phone-hand-mara.webp";
+  SEAT.phoneHand = { src: MARA_PHONE_HAND };   /* the exec's own hand on the handset (pick-up); Mara's is the fallback */
   var MARA_SET = { mara: SEAT.mara, rest: SEAT.hands.rest.src, dip: SEAT.hands.dip.src }, curExec = "mara", plateSrc = null;
   LD.SEAT_EXECS = ["mara"].concat(Object.keys(EXEC_OTS));
   LD.seatUseExec = function (id) {
@@ -18188,9 +18194,11 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     SEAT.mara = id === "mara" ? MARA_SET.mara : { src: d + "sd-ots.webp", box: EXEC_OTS[id] };
     SEAT.hands.rest.src = id === "mara" ? MARA_SET.rest : d + "sd-hands-rest.webp";
     SEAT.hands.dip.src = id === "mara" ? MARA_SET.dip : d + "sd-hands-dip.webp";
+    SEAT.phoneHand.src = id === "mara" ? MARA_PHONE_HAND : d + "sd-phone-hand.webp";
     if (LD.HOUSE_FRAMES && plateSrc) LD.HOUSE_FRAMES.forEach(function (f, i) { f.src = id === "mara" ? plateSrc[i] : d + "turn-" + (i + 1) + (i === 0 ? "-clean" : "") + ".webp"; });
     return id;
   };
+  LD.seatPhoneHand = function () { return { src: SEAT.phoneHand.src, fallback: MARA_PHONE_HAND }; };
   LD.seatedOn = function (state) {
     var on = !!(state && LD.isHouse && LD.isHouse(state) && LD.SEAT_EXECS.indexOf(state.executiveId) >= 0);
     if (on) LD.seatUseExec(state.executiveId);
@@ -22689,10 +22697,14 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     b.addEventListener("click", function () { if (b.parentNode) b.parentNode.removeChild(b); });
     setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, reduced() ? 2600 : 3200);
   }
-  var pickup = { raf: 0, fly: null, skip: null, papers: null, hold: false };
+  var pickup = { raf: 0, skip: null, papers: null, hold: false, stage: null, putting: false, watch: 0, under: null, fly: null };
   function clearPickupLayer() {
     if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
     if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+    if (pickup.watch) { clearInterval(pickup.watch); pickup.watch = 0; }
+    var st = pickup.stage; pickup.stage = null; pickup.putting = false;
+    if (st) st.destroy();
+    document.body.classList.remove("hand-away");
     if (pickup.fly && pickup.fly.parentNode) pickup.fly.parentNode.removeChild(pickup.fly);
     pickup.fly = null;
     if (pickup.under && pickup.under.parentNode) pickup.under.parentNode.removeChild(pickup.under);
@@ -22708,19 +22720,35 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var ox = r.left + (r.width - dw) / 2, oy = r.top + (r.height - dh) / 2;
     return { r: r, s: s, ox: ox, oy: oy, dw: dw, dh: dh };
   }
-  /* The pick-up: your right hand comes in from the right and below, grabs the handset on the cradle (the base swaps to the
-     empty cradle at that moment) and lifts it toward the ear. Transform and opacity only. A short coiled link runs from the
-     cradle's cord post to the tip of the hand sprite's own coil. Sprite geometry: desk-phone-hand.webp 512x557, handset centre (0.40,0.46),
-     coil tip (0.665,0.985). */
-  var HAND = { cx: 0.40, cy: 0.46, tipx: 0.665, tipy: 0.985, tilt: -18 };
-  /* Coiled cord drawn as a trochoid along a slack cubic from the base's cord socket to the hand sprite's coil tip. Rebuilt every
-     frame so the far end always sits on the sprite and the near end always sits in the socket. */
+  /* The pick-up is your own right hand: the desk's hands-rest sprite is cut in two at the gap between the hands (two clip-path
+     copies of the same painting, nothing repainted). The right half lifts off the desk and slides up and right to the handset,
+     the exec's phone-hand sprite (sd-phone-hand, gripping the handset) crossfades in on the cradle, the base swaps to the empty
+     cradle and the handset lifts toward the ear. Putting it down plays the same timeline backwards. Transform and opacity only.
+     A coiled link runs from the cradle's cord socket to the tip of the phone-hand sprite's own coil on every frame.
+     Sprite geometry: sd-phone-hand 512x557, handset centre (0.40,0.455), coil tip (0.68,0.995). */
+  var HAND = { cx: 0.40, cy: 0.455, tipx: 0.68, tipy: 0.995, tilt: -18 };
   var SOCKET = { x: 56, y: 352 };   /* in desk-phone-off.webp / desk-phone.webp pixels (449x419) */
+  /* the right hand + cuff + sleeve down to the armrest, in hands-rest sprite px (614x372); everything outside stays on the desk */
+  var RHAND = [[335, 0], [614, 0], [614, 236], [522, 240], [503, 252], [497, 290], [502, 302], [450, 298], [445, 262], [434, 236], [426, 214], [426, 178], [380, 140], [335, 92]];
+  var RHAND_OWN = {   /* Reid's and Imani's own 1978 hands (670x377), cut the same way: hand, forearm, cuff and sleeve down to the armrest */
+    reid: { w: 670, h: 377, pivot: [450, 70], pts: [[372, 0], [670, 0], [670, 250], [585, 252], [566, 264], [566, 290], [506, 290], [498, 240], [494, 195], [470, 160], [430, 125], [374, 95]] },
+    imani: { w: 670, h: 377, pivot: [455, 80], pts: [[385, 0], [670, 0], [670, 252], [575, 256], [558, 270], [556, 292], [497, 292], [489, 240], [480, 200], [440, 150], [384, 95]] }
+  };
+  function handSplit(o, id) {
+    var src = o.getAttribute("src") || "", m = src.match(/desk\/(reid|imani)\/1978-hands-rest/);
+    if (m && RHAND_OWN[m[1]]) return RHAND_OWN[m[1]];
+    if (/sd-hands-rest/.test(src)) return { w: 614, h: 372, pivot: [420, 82], pts: RHAND };   /* Mara and the exec/<id> sets share one layout */
+    return null;                                                                              /* 2008 / Now desks: no split, the hand just comes in */
+  }
+  function polyPct(pts, w, h) { return pts.map(function (p) { return (p[0] / w * 100).toFixed(2) + "% " + (p[1] / h * 100).toFixed(2) + "%"; }).join(", "); }
+  /* Coiled cord drawn as a trochoid along a slack cubic from the base's cord socket to the hand sprite's coil tip. Rebuilt every
+     frame so the far end always sits on the sprite and the near end always sits in the socket. Loose, tall loops (like the sprite's). */
   function cordD(S, E, up, ct) {
     var dx = E.x - S.x, dy = E.y - S.y, L = Math.sqrt(dx * dx + dy * dy) || 1;
-    var k = L * 0.42, m = Math.max(ct * 3, L * 0.32);
-    var c1 = { x: S.x - k * 0.55, y: S.y + k * 0.35 }, c2 = { x: E.x + up.x * m, y: E.y + up.y * m };
-    var P = ct * 0.5, A = ct * 0.2, n = Math.max(24, Math.min(520, Math.round(L * 1.15 / (P / 7)))), pts = [], prev = null, s = 0, i;
+    var k = L * 0.5, m = Math.max(ct * 3.5, L * 0.38);
+    var pxn = dy / L, pyn = -dx / L, bow = L * 0.16;   /* bow to the left so the cord hangs with slack instead of running straight */
+    var c1 = { x: S.x - k * 0.5 + pxn * bow, y: S.y + k * 0.5 + pyn * bow }, c2 = { x: E.x + up.x * m + pxn * bow * 0.6, y: E.y + up.y * m + pyn * bow * 0.6 };
+    var P = ct * 0.56, A = ct * 0.3, n = Math.max(24, Math.min(640, Math.round(L * 1.5 / (P / 6)))), pts = [], prev = null, s = 0, i;
     for (i = 0; i <= n; i++) {
       var u = i / n, v = 1 - u;
       var x = v * v * v * S.x + 3 * v * v * u * c1.x + 3 * v * u * u * c2.x + u * u * u * E.x;
@@ -22731,13 +22759,118 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
       if (prev) s += Math.sqrt((x - prev.x) * (x - prev.x) + (y - prev.y) * (y - prev.y));
       prev = { x: x, y: y };
       var ph = 2 * Math.PI * s / P, w = Math.min(1, i / 3, (n - i) / 3);
-      pts.push((x + (-ty * Math.sin(ph) + tx * Math.cos(ph) * 1.25) * A * w).toFixed(1) + " " + (y + (tx * Math.sin(ph) + ty * Math.cos(ph) * 1.25) * A * w).toFixed(1));
+      pts.push((x + (-ty * Math.sin(ph) + tx * Math.cos(ph) * 1.5) * A * w).toFixed(1) + " " + (y + (tx * Math.sin(ph) + ty * Math.cos(ph) * 1.5) * A * w).toFixed(1));
     }
     return "M" + pts.join(" L");
   }
   function cordSvg(cls) {
     return '<svg class="sd-link ' + cls + '" width="1" height="1" aria-hidden="true"><path class="cd-a" fill="none" stroke="#17120e" stroke-linecap="round" stroke-linejoin="round"></path>' +
       '<path class="cd-b" fill="none" stroke="#4d4136" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"></path></svg>';
+  }
+  function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+  function ease(x) { return 1 - Math.pow(1 - x, 3); }
+  /* One stage drives both directions: apply(t) with t 0 = hand on the desk, 1 = handset up at the ear. */
+  function makeStage(ph) {
+    var fit = phoneFit(ph), vw = window.innerWidth, vh = window.innerHeight;
+    var st = { split: false, swapped: false, props: false, A: null, B: null, bd: null };
+    var hcx = fit.ox + (10 + 218) * fit.s, hcy = fit.oy + (3 + 84) * fit.s;
+    var Wd = Math.max(150, 540 * fit.s), Hd = Wd * 557 / 512;
+    var sock = { x: fit.ox + SOCKET.x * fit.s, y: fit.oy + SOCKET.y * fit.s };
+    var mouth = { x: fit.ox + 372 * fit.s, y: fit.oy + 96 * fit.s };      /* the on-cradle handset's mouthpiece */
+    var ct = Math.max(6, 0.046 * Wd);                                      /* cord thickness on screen: the sprite coil's */
+    var sc1 = 1.22, dyEnd = -Math.min(vh * 0.30, 250), dxEnd = -Math.min(Wd * 0.12, 40);
+    var leftEdge0 = hcx - HAND.cx * Wd * sc1;
+    if (leftEdge0 + dxEnd < 10) dxEnd = 10 - leftEdge0;
+    var sx0 = Wd * 0.55, sy0 = Hd * 0.75;
+    var ps = LD.seatPhoneHand ? LD.seatPhoneHand() : { src: "assets/house/1978/sd-phone-hand-mara.webp", fallback: "assets/house/1978/sd-phone-hand-mara.webp" };
+
+    var fly = document.createElement("div");
+    fly.id = "sd-pickup"; fly.className = "sd-pickup"; fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = cordSvg("cd-over") + '<img class="sd-hand" alt="" draggable="false">';
+    document.body.appendChild(fly);
+    pickup.fly = fly;
+    var hand = fly.querySelector(".sd-hand");
+    hand.onerror = function () { hand.onerror = null; hand.src = ps.fallback; };
+    hand.src = ps.src;
+    var over = fly.querySelector(".cd-over"), under = null;
+    function mkUnder() {
+      if (under && under.parentNode) under.parentNode.removeChild(under);
+      ph.insertAdjacentHTML("afterbegin", cordSvg("cd-under"));
+      under = ph.querySelector(".cd-under"); pickup.under = under;
+      [over, under].forEach(function (sv) {
+        [sv.querySelector(".cd-a"), sv.querySelector(".cd-b")].forEach(function (pa, j) { pa.setAttribute("stroke-width", (j ? ct * 0.12 : ct * 0.46).toFixed(1)); });
+      });
+    }
+    mkUnder();
+    hand.style.width = Wd + "px"; hand.style.height = Hd + "px";
+    hand.style.left = (hcx - HAND.cx * Wd) + "px"; hand.style.top = (hcy - HAND.cy * Hd) + "px";
+    hand.style.transformOrigin = (HAND.cx * 100) + "% " + (HAND.cy * 100) + "%";
+
+    /* the two clip-path copies of the desk's hands-rest sprite, placed in the desk rig so they stack exactly like the original */
+    var bdx = 0, bdy = 0;
+    function attach() {
+      [st.A, st.B].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+      st.A = st.B = null; st.split = false;
+      var desk = document.querySelector("#screen-desk .desk.sd"), o = desk && desk.querySelector(".sd-rig > .sd-hands-rest");
+      var HS = o && handSplit(o);
+      if (!o || !HS) { document.body.classList.remove("hand-away"); return; }
+      st.props = desk.classList.contains("has-props") || desk.classList.contains("is-fan");
+      var A = o.cloneNode(false), B = o.cloneNode(false), poly = polyPct(HS.pts, HS.w, HS.h);
+      [A, B].forEach(function (n) { n.className = "sd-hpk"; n.removeAttribute("id"); n.style.transform = ""; });
+      A.style.clipPath = A.style.webkitClipPath = "polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, " + poly + ")";
+      B.style.clipPath = B.style.webkitClipPath = "polygon(" + poly + ")";
+      B.style.transformOrigin = (HS.pivot[0] / HS.w * 100) + "% " + (HS.pivot[1] / HS.h * 100) + "%";
+      o.parentNode.insertBefore(A, o.nextSibling); o.parentNode.insertBefore(B, A.nextSibling);
+      st.A = A; st.B = B; st.split = true;
+      var rig = o.parentNode, rr = rig.getBoundingClientRect(), k = rr.width / 720;
+      var bl = parseFloat(o.style.left) || 0, bt = parseFloat(o.style.top) || 0, bw = parseFloat(o.style.width) || HS.w;
+      var px = rr.left + (bl + HS.pivot[0] * bw / HS.w) * k, py = rr.top + (bt + HS.pivot[1] * bw / HS.w) * k;
+      bdx = (hcx - 0.02 * Wd - px) / k; bdy = (hcy - 0.04 * Hd - py) / k;
+      st.k = k;
+      document.body.classList.add("hand-away");
+    }
+    attach();
+    st.attach = function () { ph = document.getElementById("btn-phone") || ph; mkUnder(); attach(); };
+
+    st.apply = function (t) {
+      t = clamp01(t);
+      var en = ease(clamp01(t / 0.36)), lf = ease(clamp01((t - 0.36) / 0.64));
+      var tx, ty, ho;
+      if (st.split) { tx = lf * dxEnd; ty = lf * dyEnd; ho = clamp01((t - 0.17) / 0.12); }
+      else { tx = (1 - en) * sx0 + lf * dxEnd; ty = (1 - en) * sy0 + lf * dyEnd; ho = Math.min(1, en * 2); }
+      var rot = HAND.tilt + lf * 24, sc = 1 + (sc1 - 1) * lf, a = rot * Math.PI / 180;
+      hand.style.opacity = ho.toFixed(3);
+      hand.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+      var cl = st.props ? clamp01(t / 0.1) : 1, bt = ease(clamp01(t / 0.26)), bo = cl * (1 - clamp01((t - 0.1) / 0.16));
+      if (st.split) {
+        st.A.style.opacity = cl.toFixed(3);
+        st.B.style.opacity = bo.toFixed(3);
+        st.B.style.transform = "translate(" + (bt * bdx).toFixed(1) + "px," + (bt * bdy).toFixed(1) + "px) rotate(" + (bt * 6).toFixed(1) + "deg) scale(" + (1 - 0.08 * bt).toFixed(3) + ")";
+      }
+      var sw = t >= 0.34;
+      st.t = t;
+      if (sw !== st.swapped) { st.swapped = sw; if (st.onSwap) st.onSwap(sw); }
+      var rx = (HAND.tipx - HAND.cx) * Wd * sc, ry = (HAND.tipy - HAND.cy) * Hd * sc;
+      var tip = { x: hcx + tx + rx * Math.cos(a) - ry * Math.sin(a), y: hcy + ty + rx * Math.sin(a) + ry * Math.cos(a) };
+      var ux = 0.5, uy = -1, ul = Math.sqrt(ux * ux + uy * uy);
+      var up = { x: (ux * Math.cos(a) - uy * Math.sin(a)) / ul, y: (ux * Math.sin(a) + uy * Math.cos(a)) / ul };
+      var E = sw ? tip : { x: mouth.x + (tip.x - mouth.x) * en, y: mouth.y + (tip.y - mouth.y) * en };
+      var d = cordD(sock, E, up, ct);
+      window.__pickupDbg = { sock: sock, E: E, tip: tip, vis: sw ? "over" : "under", t: t };
+      [over, under].forEach(function (sv) { sv.querySelector(".cd-a").setAttribute("d", d); sv.querySelector(".cd-b").setAttribute("d", d); });
+      over.style.display = sw ? "" : "none";
+      under.style.display = sw ? "none" : "";
+      var r = ph.getBoundingClientRect();
+      under.style.left = "0px"; under.style.top = "0px";
+      under.style.transform = "translate(" + (-r.left).toFixed(1) + "px," + (-r.top).toFixed(1) + "px)";
+    };
+    st.destroy = function () {
+      [st.A, st.B].forEach(function (n) { if (n && n.parentNode) n.parentNode.removeChild(n); });
+      st.A = st.B = null;
+      if (fly.parentNode) fly.parentNode.removeChild(fly);
+      if (under && under.parentNode) under.parentNode.removeChild(under);
+    };
+    return st;
   }
   function playPhonePickup(done) {
     clearPickupLayer();
@@ -22747,93 +22880,81 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     var ph = document.getElementById("btn-phone");
     if (ph) { ph.classList.remove("ringing"); ph.classList.add("picking-up"); }
     var skipAll = reduced() || !ph || !seatedNow();
-    function hang() { SD.offhook = true; if (ph) { ph.classList.add("offhook"); } }
-    if (skipAll) { SD.picking = false; hang(); if (done) done(true); return; }
-
-    var fit = phoneFit(ph), vw = window.innerWidth, vh = window.innerHeight;
-    var hcx = fit.ox + (10 + 218) * fit.s, hcy = fit.oy + (3 + 84) * fit.s;
-    var Wd = Math.max(150, 540 * fit.s), Hd = Wd * 557 / 512;
-    var sock = { x: fit.ox + SOCKET.x * fit.s, y: fit.oy + SOCKET.y * fit.s };
-    var mouth = { x: fit.ox + 372 * fit.s, y: fit.oy + 96 * fit.s };      /* the on-cradle handset's mouthpiece */
-    var ct = Math.max(7, 30 * fit.s);                                     /* cord thickness on screen */
-    var sc1 = 1.22, dyEnd = -Math.min(vh * 0.30, 250), dxEnd = -Math.min(Wd * 0.12, 40);
-    var leftEdge0 = hcx - HAND.cx * Wd * sc1;
-    if (leftEdge0 + dxEnd < 10) dxEnd = 10 - leftEdge0;
-    var sx0 = Wd * 0.55, sy0 = Hd * 0.75;
-
-    var fly = document.createElement("div");
-    fly.id = "sd-pickup"; fly.className = "sd-pickup"; fly.setAttribute("aria-hidden", "true");
-    fly.innerHTML = cordSvg("cd-over") + '<img class="sd-hand" src="assets/ui/desk-phone-hand.webp" alt="" draggable="false">';
-    document.body.appendChild(fly);
-    pickup.fly = fly;
-    /* before the grab the cord runs behind the base (under the phone art); after it, in front */
-    var rb = ph.getBoundingClientRect();
-    ph.insertAdjacentHTML("afterbegin", cordSvg("cd-under"));
-    var under = ph.querySelector(".cd-under"); pickup.under = under;
-    var over = fly.querySelector(".cd-over");
-    [over, under].forEach(function (sv) {
-      [sv.querySelector(".cd-a"), sv.querySelector(".cd-b")].forEach(function (pa, j) { pa.setAttribute("stroke-width", (j ? ct * 0.16 : ct * 0.62).toFixed(1)); });
-    });
-    var hand = fly.querySelector(".sd-hand");
-    hand.style.width = Wd + "px"; hand.style.height = Hd + "px";
-    hand.style.left = (hcx - HAND.cx * Wd) + "px"; hand.style.top = (hcy - HAND.cy * Hd) + "px";
-    hand.style.transformOrigin = (HAND.cx * 100) + "% " + (HAND.cy * 100) + "%";
-
-    function ease(x) { return 1 - Math.pow(1 - x, 3); }
-    var swapped = false;
-    function apply(t) {
-      t = Math.max(0, Math.min(1, t));
-      var en = ease(Math.min(1, t / 0.36)), lf = ease(Math.max(0, (t - 0.36) / 0.64));
-      var tx = (1 - en) * sx0 + lf * dxEnd, ty = (1 - en) * sy0 + lf * dyEnd;
-      var rot = HAND.tilt + lf * 24, sc = 1 + (sc1 - 1) * lf, a = rot * Math.PI / 180;
-      hand.style.opacity = String(Math.min(1, en * 2));
-      hand.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
-      if (t >= 0.34 && !swapped) { swapped = true; hang(); }
-      /* the sprite's coil tip on screen, and the direction its last coil leaves the tip (up the cord, into the hand) */
-      var rx = (HAND.tipx - HAND.cx) * Wd * sc, ry = (HAND.tipy - HAND.cy) * Hd * sc;
-      var tip = { x: hcx + tx + rx * Math.cos(a) - ry * Math.sin(a), y: hcy + ty + rx * Math.sin(a) + ry * Math.cos(a) };
-      var ux = 0.30, uy = -1, ul = Math.sqrt(ux * ux + uy * uy);
-      var up = { x: (ux * Math.cos(a) - uy * Math.sin(a)) / ul, y: (ux * Math.sin(a) + uy * Math.cos(a)) / ul };
-      var E = swapped ? tip : { x: mouth.x + (tip.x - mouth.x) * en, y: mouth.y + (tip.y - mouth.y) * en };
-      var d = cordD(sock, E, up, ct);
-      window.__pickupDbg = { sock: sock, E: E, tip: tip, vis: swapped ? "over" : "under" };
-      [over, under].forEach(function (sv) { sv.querySelector(".cd-a").setAttribute("d", d); sv.querySelector(".cd-b").setAttribute("d", d); });
-      over.style.display = swapped ? "" : "none";
-      under.style.display = swapped ? "none" : "";
-      /* local coordinates for the copy that lives in the phone button */
-      var r = ph.getBoundingClientRect();
-      under.style.left = "0px"; under.style.top = "0px";
-      under.style.transform = "translate(" + (-r.left).toFixed(1) + "px," + (-r.top).toFixed(1) + "px)";
-    }
-    apply(0);
-
-    var finished = false;
+    function hang(on) { SD.offhook = on; if (ph) ph.classList.toggle("offhook", on); }
+    if (skipAll) { SD.picking = false; hang(true); if (done) done(true); return; }
+    var st = makeStage(ph);
+    st.onSwap = hang;
+    pickup.stage = st;
+    st.apply(0);
+    var finished = false, called = false;
+    function call(skipped) { if (called) return; called = true; if (done) done(!!skipped); }
     function finish(skipped) {
       if (finished) return;
       finished = true;
-      if (!skipped) apply(1);
-      if (!swapped) { swapped = true; hang(); if (!skipped) apply(1); }
+      st.apply(1);
       if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
       if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
-      if (fly) fly.classList.add("is-done");
       SD.picking = false;
-      if (done) done(!!skipped);
-      setTimeout(function () { if (pickup.fly === fly) clearPickupLayer(); }, 480);
+      call(!!skipped);
+      /* the stage stays up for the whole call (the hand holds the handset at the ear); closing the call plays it backwards */
+      if (!pickup.watch) pickup.watch = setInterval(function () {
+        var ov = $("overlay");
+        var cs = pickup.stage;
+        /* the desk re-rendered under the call: re-cut its hands so the right one stays away and the left one stays put */
+        if (cs && !pickup.putting && cs.split && !(cs.A && cs.A.isConnected)) { cs.attach(); cs.apply(cs.t); }
+        if (pickup.stage && !pickup.putting && !(ov && ov.classList.contains("memo-mode") && !ov.hidden)) playPhonePutdown();
+      }, 300);
     }
     pickup.skip = function (e) { if (finished) return; e.preventDefault(); e.stopPropagation(); finish(true); };
     document.addEventListener("pointerdown", pickup.skip, true);
-    window.__pickupApply = apply;
+    window.__pickupApply = st.apply;
     window.__pickupFinish = finish;
     if (window.__LD_PICKUP_HOLD) { pickup.hold = true; return; }
     pickup.hold = false;
-    var t0 = performance.now(), dur = 440;
+    var t0 = performance.now(), dur = 600;
     function step(now) {
       var x = Math.min(1, (now - t0) / dur);
-      apply(x);
+      st.apply(x);
+      if (x >= 0.7) call(false);
       if (x >= 1) finish(false); else pickup.raf = requestAnimationFrame(step);
     }
     pickup.raf = requestAnimationFrame(step);
   }
+  /* closing the call: the handset goes back down, the right hand returns to the desk (the same stage, backwards) */
+  function playPhonePutdown() {
+    var st = pickup.stage, ph = document.getElementById("btn-phone");
+    if (!st || pickup.putting) return;
+    pickup.putting = true; SD.picking = true;
+    if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
+    if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+    function hang(on) { SD.offhook = on; var p = document.getElementById("btn-phone"); if (p) p.classList.toggle("offhook", on); }
+    function end() {
+      if (pickup.stage !== st) return;
+      if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
+      if (pickup.skip) { document.removeEventListener("pointerdown", pickup.skip, true); pickup.skip = null; }
+      hang(false);
+      clearPickupLayer();
+      var p = document.getElementById("btn-phone"); if (p) p.classList.remove("picking-up");
+    }
+    if (!ph || reduced() || !seatedNow()) { end(); return; }
+    st.onSwap = hang;
+    st.attach();           /* the desk was re-rendered after the choice: re-cut its hands */
+    st.swapped = true;
+    hang(true);
+    st.apply(1);
+    window.__pickupApply = st.apply; window.__pickupEnd = end;
+    pickup.skip = function (e) { e.preventDefault(); e.stopPropagation(); end(); };
+    document.addEventListener("pointerdown", pickup.skip, true);
+    if (window.__LD_PICKUP_HOLD) return;
+    var t0 = performance.now(), dur = 460;
+    function step(now) {
+      var x = Math.min(1, (now - t0) / dur);
+      st.apply(1 - x);
+      if (x >= 1) end(); else pickup.raf = requestAnimationFrame(step);
+    }
+    pickup.raf = requestAnimationFrame(step);
+  }
+
   function bindMemoChoices() {
     ["a", "b", "c"].forEach(function (k) {
       var btn = $("fy-m-" + k);
@@ -22843,13 +22964,14 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
         var res = LD.fyMemo(state, k);
         if (!res.ok) { flash(res.error); return; }
         state = res.state; persistRun(); hideOverlay(); renderDesk(prev);
+        playPhonePutdown();
         floatCenter(res.memo.icon + " " + res.text, "good big");
         fyNext(900);
       });
     });
   }
   function openMemo() {
-    if (SD.picking) return;
+    if (SD.picking || pickup.stage) return;
     if ($("overlay") && $("overlay").classList.contains("on")) return;
     playPhonePickup(function (skipped) {
       showFy(LD.renderMemo(state), "", function () {
@@ -23895,7 +24017,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     ov.onclick = null;
     ov.hidden = true;
     ov.innerHTML = "";
-    if (wasMemo) {
+    if (wasMemo && !pickup.stage) {
       SD.offhook = false;
       var ph = $("btn-phone"); if (ph) ph.classList.remove("offhook");
     }

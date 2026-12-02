@@ -6533,9 +6533,12 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .cfb-cell { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; container-type: size; }
 .cfb-cell { --cw: min(100cqw, calc((100cqh - 32px) * 0.72)); }
 .cfb-cell > .dc, .cfb-cback { flex: none; width: var(--cw); height: calc(100cqh - 32px); max-height: calc(var(--cw) * 1.62); min-height: 0; box-sizing: border-box; margin: 0 auto; }
-.cfb-cell > .dc { padding: calc(var(--cw) * 0.05); gap: calc(var(--cw) * 0.03); overflow: hidden; }
+.cfb-cell > .dc { padding: calc(var(--cw) * 0.05); gap: calc(var(--cw) * 0.03); overflow: visible; }
 .cfb-cell > .dc .dc-name { margin: 0 calc(var(--cw) * -0.05); padding: 2px 3px 2px calc(var(--cw) * 0.24); font-size: clamp(8.5px, calc(var(--cw) * 0.105), 14px); line-height: 1.05; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
-.cfb-cell > .dc .dc-cost { transform: rotate(45deg) scale(calc(var(--cw) / 150px + 0.18)); transform-origin: 30% 30%; }
+.cfb-cell > .dc .dc-cost { left: 0; top: 0; transform: rotate(45deg) scale(calc(var(--cw) / 150px + 0.18)); transform-origin: 30% 30%; }
+.cfb-cell > .dc .dc-cost.cash { left: 1px; top: 1px; }
+.cfb-cell > .dc .dc-cost.cash em { font-size: 8.5px; letter-spacing: -0.03em; }
+.cfb-cell, .cfb-spread, .cfb-leaf, .cfb-pages { overflow: visible; }
 .cfb-cell > .dc .dc-art { min-height: 0; flex: 1 1 auto; }
 .cfb-cell > .dc .dc-type { margin: 0 calc(var(--cw) * -0.05); font-size: clamp(6.5px, calc(var(--cw) * 0.062), 9px); letter-spacing: 0.06em; padding: 1px 3px; }
 .cfb-cell > .dc .dc-txt { font-size: clamp(8px, calc(var(--cw) * 0.085), 12px); line-height: 1.15; -webkit-line-clamp: 3; }
@@ -6664,9 +6667,9 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   .cfb-head h2 { flex: 0 0 calc(50% - 20px); text-align: center; }
   .cfb-head h2::after { display: none; }
   .cfb-tools { flex: 0 0 calc(50% - 20px); flex-wrap: nowrap; border: 0; }
-  .cfb-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 56px; }
+  .cfb-spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 28px; }
   .cfb-spread.turn-next { transform-origin: 50% 50%; } .cfb-spread.turn-prev { transform-origin: 50% 50%; }
-  .cfb-leaf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px 10px; min-height: 0; }
+  .cfb-leaf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 4px 8px; min-height: 0; }
   .cfb-leaf.solo { display: flex; }
   .cfb.dr-open .cfb-drawer { max-height: 30%; }
   .cfb-dbody { grid-template-columns: minmax(0, 1fr) 300px; }
@@ -6682,6 +6685,77 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .cfb-note:not(.swap) { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: calc(100% + 6px); margin: 0; background: rgba(28, 16, 9, 0.94); border: 1.5px solid #8f6a2a; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); pointer-events: none; text-align: center; animation: cfbNote 3.2s ease forwards; }
 @keyframes cfbNote { 0% { opacity: 0; transform: translateY(6px); } 8%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cfb-note:not(.swap) { animation: none; } }
+
+.cfb-qbtn, .cfb-qhide { display: none; }
+.cfb-own .sh { display: none; }
+.cfb-dbs-sm { display: none; }
+
+/* ===================== Card File book, phones (≤500px) =====================
+   2×2 cards a page, ~140–160px wide at 360; filters on one row; drawer starts as a slim
+   bar and opens as a bottom sheet over the book; tabs stay narrow so they don't steal card width. */
+@media (max-width: 500px) {
+  .cfb-top { gap: 4px; padding: calc(env(safe-area-inset-top, 0px) + 4px) 6px 2px; }
+  .cfb-back { padding: 0; width: 44px; }
+  .cfb-top .cf-bal { padding: 0 8px; min-height: 36px; font-size: 13px; }
+  /* portraits scroll in one row; hide the selected name so six execs almost fit; fade hints overflow */
+  .cfb-execs { gap: 3px; mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 10px), transparent); -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 10px), transparent); }
+  .cfb-ex { min-width: 44px; width: 44px; height: 44px; border-radius: 22px; }
+  .cfb-ex img { width: 40px; height: 40px; }
+  .cfb-ex.on { padding-right: 0; width: 44px; }
+  .cfb-ex b { display: none; }
+  .cfb-ex .cf-dot { left: 30px; top: 2px; }
+  /* give the page to the cards: slimmer tabs, tighter desk padding */
+  .cfb-desk { padding: 4px 38px 8px 6px; }
+  .cfb-book { padding: 6px 6px 8px 8px; }
+  .cfb-paper { padding: 8px 6px 0 12px; }
+  .cfb-tabs { right: -36px; width: 44px; top: 26px; bottom: 18px; gap: 3px; }
+  .cfb-tab { width: 44px; min-width: 44px; min-height: 44px; flex: 0 1 52px; padding: 0; border-radius: 0 8px 8px 0; }
+  .cfb-tab span { font-size: 9.5px; letter-spacing: 0.03em; }
+  .cfb-tab.tab-exec { flex-basis: 62px; gap: 2px; }
+  .cfb-tab.tab-exec img { width: 22px; height: 22px; }
+  .cfb-tab.on { transform: translateX(3px); }
+  .cfb-head { gap: 2px; }
+  .cfb-head h2 { font-size: 15px; letter-spacing: 0.06em; }
+  .cfb-head h2::after { display: none; }
+  /* one row of filters: search icon, cost pills, All/Own/Buy. Opening search swaps in the field. */
+  .cfb-tools { flex-wrap: nowrap; justify-content: flex-start; gap: 0 2px; padding-bottom: 2px; overflow: hidden; }
+  .cfb-q { display: none; flex: 1 1 auto; min-width: 0; max-width: none; }
+  .cfb-q input { height: 44px; padding: 0 36px 0 12px; font-size: 16px; }
+  .cfb-qbtn { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid #a88b5c; border-radius: 22px; background: #fbf5e6; color: #4a3318; font: 400 18px/1 var(--font-sans); }
+  .cfb-qhide { display: none; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid #a88b5c; border-radius: 22px; background: #fbf5e6; color: #4a3318; font: 400 22px/1 var(--font-sans); }
+  .cfb-tools.q-open .cfb-q { display: block; }
+  .cfb-tools.q-open .cfb-qbtn, .cfb-tools.q-open .cfb-pills, .cfb-tools.q-open .cfb-own { display: none; }
+  .cfb-tools.q-open .cfb-qhide { display: grid; }
+  .cfb-pills { gap: 0; }
+  .cfb-own { padding: 0 10px; min-width: 44px; }
+  .cfb-own .lg { display: none; }
+  .cfb-own .sh { display: inline; }
+  /* 2×2 page */
+  .cfb-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  .cfb-cell > .dc .dc-txt { -webkit-line-clamp: 3; display: -webkit-box; }
+  .cfb-cell > .dc .dc-type { display: block; }
+  @container (max-width: 96px) { .cfb-cell > .dc .dc-txt { display: -webkit-box; } .cfb-cell > .dc .dc-type { display: block; } }
+  /* arrows already sit by the page number from the 599px rule */
+  /* slim collapsed bar; expanded, a bottom sheet over the book (max 60%) */
+  .cfb-drawer { margin: 0 6px calc(env(safe-area-inset-bottom, 0px) + 6px); }
+  .cfb.dr-open .cfb-drawer { position: absolute; left: 6px; right: 6px; bottom: calc(env(safe-area-inset-bottom, 0px) + 6px); max-height: 60%; margin: 0; z-index: 20; border-radius: 14px 14px 10px 10px; box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.55); }
+  .cfb-dbs { display: none; }
+  .cfb-dbs-sm { display: inline; flex: none; margin-left: 6px; font: 800 12px/1 var(--font-sans); color: #f3d88e; letter-spacing: 0; text-transform: none; }
+  .cfb-dt { font-size: 13px; letter-spacing: 0.04em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cfb.dr-closed .cfb-who { display: none; }
+  .cfb.dr-open .cfb-drawer { overflow: hidden; }
+  .cfb.dr-open .cfb-dbody { min-height: 0; overflow: hidden; }
+  .cfb-dbody { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 6px; }
+  .cfb-bars { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .cfb-dside { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto; align-items: stretch; gap: 4px 8px; }
+  .cfb-dside .cfb-curve { grid-column: 1; grid-row: 1; min-width: 0; }
+  .cfb-dside .cf-bs { grid-column: 2; grid-row: 1; min-width: 0; padding: 4px 6px; border-top: 0; padding-top: 4px; }
+  .cfb-dside .cf-bs-k { font-size: 11px; }
+  .cfb-dside .cf-bs-bar { margin-bottom: 10px; }
+  .cfb-dside .cfb-rar { grid-column: 1 / -1; grid-row: 2; }
+  .cfb-dside .cfb-dacts { grid-column: 1 / -1; grid-row: 3; }
+  .cfb-note:not(.swap) { left: 8px; right: 8px; }
+}
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -17650,11 +17724,12 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   function cfBook(meta, execId, ui) {
     ui = ui || {};
     var pool = LD.cfPool().filter(function (id) { return cfbMatch(meta, id, ui); }), pages = [], tabs = {};
+    var per = (ui.perPage | 0) === 4 ? 4 : 8;
     CFB_FAMS.forEach(function (f) {
       var ids = cfSort(meta, pool.filter(function (id) { return LD.cardDef(id).t === f; }), "cost");
       if (!ids.length) return;
       tabs[f] = pages.length;
-      for (var i = 0; i < ids.length; i += 8) pages.push({ fam: f, ids: ids.slice(i, i + 8), n: i / 8 + 1, of: Math.ceil(ids.length / 8) });
+      for (var i = 0; i < ids.length; i += per) pages.push({ fam: f, ids: ids.slice(i, i + per), n: i / per + 1, of: Math.ceil(ids.length / per) });
     });
     if (!pages.length) pages.push({ fam: "none", ids: [], n: 1, of: 1 });
     tabs.exec = pages.length; pages.push({ fam: "exec", ids: [], n: 1, of: 1 });
@@ -17713,12 +17788,15 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     /* the book */
     h += '<div class="cfb-desk"><div class="cfb-book"><i class="cfb-corner c1"></i><i class="cfb-corner c2"></i><i class="cfb-corner c3"></i><i class="cfb-corner c4"></i><i class="cfb-ribbon" aria-hidden="true"></i>';
     h += '<div class="cfb-paper"><div class="cfb-head"><h2>The Card File</h2>';
-    h += '<div class="cfb-tools" role="toolbar" aria-label="Search and filter"><label class="cfb-q"><span class="sr">Search cards</span><input type="search" id="cf-q" placeholder="Search" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q || "") + '"><i aria-hidden="true">⌕</i></label>';
+    var qOpen = !!(ui.qOpen || (ui.q && String(ui.q).trim()));
+    h += '<div class="cfb-tools' + (qOpen ? " q-open" : "") + '" role="toolbar" aria-label="Search and filter"><button type="button" class="cfb-qbtn" id="btn-cf-q" aria-label="Search cards" aria-expanded="' + qOpen + '">⌕</button>';
+    h += '<label class="cfb-q"><span class="sr">Search cards</span><input type="search" id="cf-q" placeholder="Search" autocomplete="off" enterkeyhint="search" value="' + esc(ui.q || "") + '"><i aria-hidden="true">⌕</i></label>';
+    h += '<button type="button" class="cfb-qhide" id="btn-cf-qhide" aria-label="Close search">×</button>';
     h += '<span class="cfb-pills" role="group" aria-label="Cost">';
     ["0", "1", "2", "3"].forEach(function (k) { var on = String(ui.cost) === k && ui.cost !== "" && ui.cost != null; h += '<button type="button" class="cfb-pill' + (on ? " on" : "") + '" data-cf-cost="' + k + '" aria-pressed="' + on + '" aria-label="Cost ' + k + (k === "3" ? " or more" : "") + '"><em><b>' + (k === "3" ? "3+" : k) + "</b></em></button>"; });
     h += "</span>";
     var own = ui.own || "all", ownL = CFB_OWN.filter(function (o) { return o[0] === own; })[0] || CFB_OWN[0];
-    h += '<button type="button" class="cfb-own' + (own !== "all" ? " on" : "") + '" id="btn-cf-own" aria-label="Show: ' + ownL[1] + ', tap to change">' + esc(ownL[1]) + " ▾</button></div></div>";
+    h += '<button type="button" class="cfb-own' + (own !== "all" ? " on" : "") + '" id="btn-cf-own" aria-label="Show: ' + ownL[1] + ', tap to change"><span class="lg">' + esc(ownL[1]) + ' ▾</span><span class="sh">' + esc(ownL[1] === "To buy" ? "Buy" : ownL[1] === "Owned" ? "Own" : "All") + "</span></button></div></div>";
     h += '<div class="cfb-pages" id="cfb-pages"><button type="button" class="cfb-arr prev" data-cf-pg="' + (pg - 1) + '" aria-label="Previous page"' + (pg <= 0 ? " disabled" : "") + '>‹</button>';
     h += '<div class="cfb-spread fam-' + page.fam.toLowerCase() + (ui.turn ? " turn-" + ui.turn : "") + '" data-pg="' + pg + '">';
     if (page.fam === "exec") h += '<div class="cfb-leaf solo">' + cfbExecPage(meta, execId) + "</div>";
@@ -17743,8 +17821,8 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     cfSort(meta, slots.slice(), "cost").forEach(function (id) { if (seenG[id]) return; seenG[id] = 1; groups.push(id); });
     var total = slots.length + locked.length;
     h += '<section class="cfb-drawer" aria-label="' + esc(first) + "'s deck\">";
-    h += '<button type="button" class="cfb-dh" id="btn-cf-drawer" aria-expanded="' + open + '"><span class="cfb-dt">' + esc(first) + "’s deck <b>" + total + "/" + (LD.CF.SLOTS + 2) + "</b>" + (bonus ? ' <i class="cx-plus">(+1)</i>' : "") + "</span>" +
-      '<span class="cfb-dbs">' + (function () { var b = LD.deckBS ? LD.deckBS(meta, execId) : { bs: 0, pay: 0 }; return "Board Scrutiny <b>▲" + b.bs + "</b>" + (b.pay ? " · +" + b.pay + "%" : ""); })() + '</span><i class="cfb-chev" aria-hidden="true">' + (open ? "▾" : "▴") + "</i></button>";
+    h += '<button type="button" class="cfb-dh" id="btn-cf-drawer" aria-expanded="' + open + '"><span class="cfb-dt"><span class="cfb-who">' + esc(first) + "’s </span>deck <b>" + total + "/" + (LD.CF.SLOTS + 2) + "</b>" + (bonus ? ' <i class="cx-plus">(+1)</i>' : "") + "</span>" +
+      (function () { var b = LD.deckBS ? LD.deckBS(meta, execId) : { bs: 0, pay: 0 }; return '<span class="cfb-dbs">Board Scrutiny <b>▲' + b.bs + "</b>" + (b.pay ? " · +" + b.pay + "%" : "") + '</span><span class="cfb-dbs-sm">BS <b>▲' + b.bs + "</b></span>"; })() + '<i class="cfb-chev" aria-hidden="true">' + (open ? "▾" : "▴") + "</i></button>";
     if (ui.swap) h += '<p class="cfb-note swap" role="status">Tap a deck card to swap out for <b>' + esc(LD.cardDef(ui.swap).name) + '</b> <button type="button" class="cfb-swapx" data-cf-close="1">Cancel</button></p>';
     else if (ui.notice && !ui.sel && !ui.up) h += '<p class="cfb-note" role="status">' + esc(ui.notice) + "</p>";
     if (open) {
@@ -19930,14 +20008,17 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   }
 
   /* ---------- The Card File book (MG-14) ---------- */
-  var cfUi = { exec: null, sel: null, selSlot: null, swap: null, up: null, notice: "", from: "exec", pg: 0, q: "", cost: null, own: "all", drawer: "open", turn: null, flash: null };
+  var cfUi = { exec: null, sel: null, selSlot: null, swap: null, up: null, notice: "", from: "exec", pg: 0, q: "", cost: null, own: "all", drawer: "open", turn: null, flash: null, perPage: 8, qOpen: false };
+  function cfPhone() { return typeof window !== "undefined" && window.innerWidth <= 500; }
   function goCardFile(from, execId) {
-    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = ""; cfUi.pg = 0; cfUi.turn = null; cfUi.flash = null;
+    cfUi.from = from || "exec"; cfUi.exec = execId || selectedExec || "mara"; cfUi.sel = null; cfUi.selSlot = null; cfUi.swap = null; cfUi.up = null; cfUi.notice = ""; cfUi.pg = 0; cfUi.turn = null; cfUi.flash = null; cfUi.qOpen = false;
+    cfUi.perPage = cfPhone() ? 4 : 8; cfUi.drawer = cfPhone() ? "closed" : "open";
     show("cardfile");
     renderCardFile();
   }
   function renderCardFile(keep) {
     var root = $("screen-cardfile"); if (!root) return;
+    cfUi.perPage = cfPhone() ? 4 : 8;
     var bars = root.querySelector(".cfb-bars"), bst = keep && bars ? bars.scrollTop : 0, tl = root.querySelector(".cfb-tools"), tsl = keep && tl ? tl.scrollLeft : 0;
     var qf = document.activeElement && document.activeElement.id === "cf-q", qpos = qf ? document.activeElement.selectionStart : 0;
     root.innerHTML = LD.renderCardFile({ meta: loadMeta(), ui: cfUi });
@@ -19964,8 +20045,10 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
     on("[data-cf-tab]", function (b) { var t = LD.cfBook(loadMeta(), cfUi.exec, cfUi).tabs[b.getAttribute("data-cf-tab")]; if (t != null) turnTo(t); });
     on("[data-cf-cost]", function (b) { var k = b.getAttribute("data-cf-cost"); cfUi.cost = String(cfUi.cost) === k ? null : k; cfUi.pg = 0; renderCardFile(true); });
     on("#btn-cf-own", function () { var O = ["all", "owned", "buy"]; cfUi.own = O[(O.indexOf(cfUi.own || "all") + 1) % O.length]; cfUi.pg = 0; renderCardFile(true); });
-    on("#btn-cf-clear", function () { cfUi.q = ""; cfUi.cost = null; cfUi.own = "all"; cfUi.pg = 0; renderCardFile(true); });
-    if (qi) qi.addEventListener("input", function () { cfUi.q = qi.value; cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-clear", function () { cfUi.q = ""; cfUi.cost = null; cfUi.own = "all"; cfUi.qOpen = false; cfUi.pg = 0; renderCardFile(true); });
+    on("#btn-cf-q", function () { cfUi.qOpen = true; renderCardFile(true); var q = $("cf-q"); if (q) q.focus(); });
+    on("#btn-cf-qhide", function () { cfUi.qOpen = false; renderCardFile(true); });
+    if (qi) qi.addEventListener("input", function () { cfUi.q = qi.value; cfUi.pg = 0; cfUi.qOpen = true; renderCardFile(true); });
     /* tap a card in the book: add it (the editor's own swap rules); a card you don't own yet opens its Buy sheet */
     on("[data-cf-pick]", function (b) {
       var id = b.getAttribute("data-cf-pick"), m = loadMeta();

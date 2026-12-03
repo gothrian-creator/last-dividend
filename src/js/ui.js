@@ -2167,7 +2167,7 @@
 
 
   /* ---------- Phase 2 house view (1978 Mara chair-turn) ---------- */
-  var HV = { open: false, facing: false, turning: false, dir: "to", auto: false, leaveId: null, card: null, promiseId: null, raf: 0, t0: 0, clipGen: 0, vid: null, clipPlayed: 0, clipFell: 0 };
+  var HV = { open: false, facing: false, turning: false, dir: "to", auto: false, leaveId: null, card: null, promiseId: null, raf: 0, t0: 0, clipGen: 0, vid: null, clipPlayed: 0, clipFell: 0, feedVids: {} };
 
   function houseCardKind() {
     if (!state || !(LD.isHouse && LD.isHouse(state)) || state.ended) return null;
@@ -2317,6 +2317,103 @@
     if (HV.turning) return HV.dir === "back" ? "back" : "turning";
     return HV.facing ? "after" : "before";
   }
+  function dropFeedVids() {
+    var map = HV.feedVids || {};
+    Object.keys(map).forEach(function (k) {
+      var v = map[k];
+      if (!v) return;
+      try { v.pause(); } catch (e) {}
+      if (HV.feedObs) try { HV.feedObs.unobserve(v); } catch (e2) {}
+      if (v.parentNode) v.parentNode.removeChild(v);
+    });
+    HV.feedVids = {};
+    if (HV.feedObs) { try { HV.feedObs.disconnect(); } catch (e3) {} HV.feedObs = null; }
+  }
+  function feedVidWanted() {
+    return !!(HV.facing && !HV.turning && !document.hidden && !reduced());
+  }
+  function makeFeedVid(stub) {
+    var v = document.createElement("video");
+    v.className = "hv-feedvid";
+    v.muted = true; v.defaultMuted = true; v.loop = true;
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.setAttribute("muted", "");
+    v.setAttribute("loop", "");
+    v.preload = "none";
+    v.poster = stub + ".webp";
+    v.setAttribute("aria-hidden", "true");
+    try { v.disablePictureInPicture = true; } catch (e) {}
+    var w = document.createElement("source");
+    w.src = stub + ".webm"; w.type = "video/webm";
+    var m = document.createElement("source");
+    m.src = stub + ".mp4"; m.type = "video/mp4";
+    v.appendChild(w); v.appendChild(m);
+    v.addEventListener("playing", function () { v.classList.add("is-on"); });
+    v.addEventListener("error", function () {
+      v.classList.remove("is-on");
+      if (v.parentNode) v.parentNode.removeChild(v);
+      if (HV.feedVids && HV.feedVids[stub] === v) delete HV.feedVids[stub];
+    }, true);
+    return v;
+  }
+  function playFeedVid(v) {
+    if (!v) return;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function syncFeedVids() {
+    if (!HV.feedVids) HV.feedVids = {};
+    if (!feedVidWanted()) {
+      if (HV.facing && !HV.turning && document.hidden) {
+        Object.keys(HV.feedVids).forEach(function (k) { try { HV.feedVids[k].pause(); } catch (e) {} });
+        return;
+      }
+      dropFeedVids();
+      return;
+    }
+    var root = $("house-root");
+    var seen = {};
+    if (root && typeof IntersectionObserver === "function" && !HV.feedObs) {
+      HV.feedObs = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          var v = en.target;
+          if (!v || !v.classList || !v.classList.contains("hv-feedvid")) return;
+          v._vis = !!en.isIntersecting;
+          if (!feedVidWanted() || !v._vis) { try { v.pause(); } catch (e) {} }
+          else playFeedVid(v);
+        });
+      }, { threshold: 0.2 });
+    }
+    if (root) {
+      Array.prototype.forEach.call(root.querySelectorAll(".hv-cell[data-feedvid]"), function (cell) {
+        var stub = cell.getAttribute("data-feedvid");
+        if (!stub) return;
+        seen[stub] = 1;
+        var v = HV.feedVids[stub];
+        if (!v) { v = makeFeedVid(stub); HV.feedVids[stub] = v; }
+        if (v.parentNode !== cell) {
+          var img = cell.querySelector("img");
+          if (img) cell.insertBefore(v, img.nextSibling);
+          else cell.insertBefore(v, cell.firstChild);
+          if (HV.feedObs) HV.feedObs.observe(v);
+        }
+        if (!HV.feedObs) { v._vis = true; playFeedVid(v); }
+        else if (v._vis) playFeedVid(v);
+      });
+    }
+    Object.keys(HV.feedVids).forEach(function (stub) {
+      var v = HV.feedVids[stub];
+      if (!v) { delete HV.feedVids[stub]; return; }
+      if (seen[stub]) return;
+      try { v.pause(); } catch (e) {}
+      if (HV.feedObs) try { HV.feedObs.unobserve(v); } catch (e2) {}
+      if (v.parentNode) v.parentNode.removeChild(v);
+      delete HV.feedVids[stub];
+    });
+  }
+  document.addEventListener("visibilitychange", function () { syncFeedVids(); });
+
   function paintHouse(mode) {
     var root = $("house-root");
     if (!root || !state) return;
@@ -2347,6 +2444,7 @@
     sizeHouseRig();
     bindHouseChrome();
     housePulsePlace();
+    syncFeedVids();
   }
   /* One-time "Tap a screen" pulse per act (replaces Penny's era popup, which sat over the card it pointed at). */
   function housePulseKey() { return state && LD.eraAct ? "pulse" + LD.eraAct(state) : null; }
@@ -2422,6 +2520,7 @@
       HV.leaveId = null;
       var root = $("house-root");
       if (root) { root.innerHTML = ""; root.hidden = true; root.classList.remove("is-open"); }
+      dropFeedVids();
       attachHousePeek();
       if (seatedNow() && SD.t > 0) seatPull("in");
     }
@@ -2531,6 +2630,7 @@
       HV.facing = false; HV.open = false; HV.turning = false; HV.auto = false;
       var hr = $("house-root");
       if (hr) { hr.innerHTML = ""; hr.hidden = true; hr.classList.remove("is-open"); }
+      dropFeedVids();
       if (seatedNow() && SD.t > 0) seatPull("in");
       endQuarter();
     });

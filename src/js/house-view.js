@@ -125,6 +125,19 @@
     return feedBase(state) + (own ? state.executiveId + "/" : "") + systemId + "-" + kind + ".webp";
   }
   LD.houseFeedSrc = feedSrc;
+  /* On-state loops that passed QA. 1978-power was rejected (the hanging lamp pops at the loop). */
+  LD.HOUSE_FEED_VID = {
+    "1978/air": 1, "1978/food": 1, "1978/water": 1,
+    "now/air": 1, "now/food": 1, "now/power": 1, "now/water": 1,
+    "now/imani/air": 1, "now/imani/food": 1, "now/imani/power": 1, "now/imani/water": 1,
+    "now/reid/air": 1, "now/reid/food": 1, "now/reid/power": 1, "now/reid/water": 1
+  };
+  function feedVidStub(state, systemId) {
+    var stub = feedSrc(state, systemId, "on").replace(/\.webp$/, "");
+    var key = stub.replace(/^assets\/house\//, "").replace("/feed/", "/").replace(/-on$/, "");
+    return LD.HOUSE_FEED_VID[key] ? stub : "";
+  }
+  LD.houseFeedVidStub = feedVidStub;
   var PUB_TAPE = { water: "LOW PRESSURE", power: "BROWNOUT", air: "BAD AIR", food: "SHORT SUPPLY" };
   function feedCell(state, systemId, resId, picked) {
     var room = roomOf(state, systemId) || { on: false };
@@ -138,7 +151,12 @@
     var cls = "hv-cell is-" + kind + (failing ? " is-failing" : "") + (room.on ? " is-lit" : "");
     if (picked === systemId) cls += " is-picked";
     var tap = occupied ? " data-leave=\"" + resId + "\"" : " data-pick=\"" + systemId + "\"";
-    return '<button type="button" class="' + cls + '" data-feed="' + systemId + '"' + tap + ' aria-label="' + esc(label || systemId) + '">' +
+    var vid = "";
+    if (kind === "on") {
+      var stub = feedVidStub(state, systemId);
+      if (stub) vid = " data-feedvid=\"" + stub + "\"";
+    }
+    return '<button type="button" class="' + cls + '" data-feed="' + systemId + '"' + tap + vid + ' aria-label="' + esc(label || systemId) + '">' +
       '<img src="' + src + '" alt="" draggable="false">' +
       (failing || pub ? '<i class="hv-static' + (pub && !failing ? " is-pub" : "") + '" aria-hidden="true"></i>' : "") +
       (pub ? '<span class="hv-tape" aria-hidden="true">' + PUB_TAPE[systemId] + "</span>" : "") +

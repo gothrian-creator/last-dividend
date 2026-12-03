@@ -6939,6 +6939,16 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
 /* Landscape fight: the bottom-left caption shows the whole line (it grows upward, nothing sits above it) */
 #door.sd-fight.is-land .sd-caps .sd-cap, #door.sd-fight.is-land .sd-caps .sd-cap > span { -webkit-line-clamp: 8; }
+
+/* deal-sign gesture: the painted hands warm and lift when letting go would sign; the signature line can be held to ink; optional pen-hand sprite */
+.sd-peek::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36%; pointer-events: none; opacity: 0; transition: opacity 0.16s ease;
+  background: radial-gradient(ellipse 70% 80% at 50% 100%, rgba(255, 206, 124, 0.55), rgba(255, 190, 100, 0.18) 55%, rgba(255, 190, 100, 0) 75%); }
+.desk.sd.pk-over .sd-peek::before { opacity: 1; }
+.desk.sd.has-props.pk-over:not(.is-pulling) .sd-hands-dip { transform: translateY(-12px); transition: transform 0.16s cubic-bezier(.3,.7,.2,1); }
+.pk-slip .ps-sign { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pk-slip.is-holding .ps-line { border-bottom-color: #1c2f5a; }
+.sd-peek .ps-pen { position: absolute; left: 0; top: 0; height: auto; max-width: none; opacity: 0; pointer-events: none; will-change: transform, opacity; transition: opacity 0.12s linear; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .desk.sd.has-props.pk-over:not(.is-pulling) .sd-hands-dip, .sd-peek::before { transition: none; } }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -20731,6 +20741,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     im.src = h.src; phonePre[h.src] = im;
   }
   function renderSeatedDesk(from) {
+    if (pkDefer(function () { renderSeatedDesk(from); })) return;
     var el = $("screen-desk");
     preloadPhoneHand();
     if (tickerTimer) { clearInterval(tickerTimer); tickerTimer = null; }
@@ -21088,7 +21099,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     });
   }
   function seatPeekKill() {
-    PK.gen++; PK.id = null; PK.busy = false; PK.lay = null; PK.el = null; PK.slip = null;
+    PK.gen++; PK.id = null; PK.busy = false; PK.drag = false; PK.lay = null; PK.el = null; PK.slip = null;
     var r = document.querySelector("#screen-desk .sd-peek"); if (r) r.parentNode.removeChild(r);
     Array.prototype.forEach.call(document.querySelectorAll("#screen-desk .sd-propimg, #screen-desk .sd-prop"), function (n) { n.style.visibility = ""; n.style.transform = n.classList.contains("sd-propimg") ? n.style.transform : ""; });
     Array.prototype.forEach.call(document.querySelectorAll("#screen-desk .sd-propref"), function (n) { n.style.visibility = ""; });
@@ -21148,42 +21159,134 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     });
   }
   /* drag the open prop (slip rides with it) to your hands; tap the slip to read it at full size */
+  /* Deal-sign gesture. Three ways to sign, all touch: tap Sign; HOLD the signature line (~0.5s, the ink fills, early release un-inks);
+     drag the slip to your hands (it commits on the slip's overlap with the painted hands, or on a downward flick).
+     The Sign button never swallows a drag. Axis locks at 10px (vertical only can sign). A crisis telegram / re-render that arrives mid-gesture waits (pkDefer). */
+  var PKQ = [], PEN = {};
+  function pkDefer(fn) { if (PK.drag) { PKQ.push(fn); return true; } return false; }
+  function pkFlush() {
+    if (PK.drag || !PKQ.length) return;
+    if (PK.busy) { setTimeout(pkFlush, 200); return; }
+    var q = PKQ.splice(0); q.forEach(function (f) { try { f(); } catch (e) {} });
+  }
+  var PK_HOLD_DELAY = 120, PK_HOLD_MS = 500, PK_DRAG = 12, PK_AXIS = 10;
   function bindPeek(el, slip, id) {
     var st = null;
     function pose(dx, dy, sc, o) { var lay = PK.lay, b = lay.box, s = lay.slip;
       el.style.transform = pkPose({ x: o[0] + (b.x - o[0]) * sc + dx, y: o[1] + (b.y - o[1]) * sc + dy, s: sc });
       slip.style.transform = pkPose({ x: o[0] + (s.x - o[0]) * sc + dx, y: o[1] + (s.y - o[1]) * sc + dy, r: s.r, sk: s.sk, s: sc }); }
-    function zone(y) { return y > PK.lay.H * (PK.lay.land ? 0.72 : 0.7); }
+    function desk() { return document.querySelector("#screen-desk .desk.sd"); }
+    /* "over the hands": >= 40% of the slip's bottom edge lies inside the painted hands' box, and the edge has crossed its top */
+    function overHands() {
+      var hn = document.querySelector("#screen-desk .sd-hands-dip"), sr = slip.getBoundingClientRect(), lay = PK.lay, hr = hn ? hn.getBoundingClientRect() : null;
+      if (!hr || hr.height < 8) return sr.bottom > lay.H * (lay.land ? 0.72 : 0.7);
+      var l = Math.max(sr.left, hr.left), r = Math.min(sr.right, hr.right);
+      return sr.bottom >= hr.top + 6 && sr.width > 0 && (r - l) / sr.width >= 0.4;
+    }
+    function flicked(s, now) {
+      var h = s.hist, n = h.length; if (n < 2 || now - h[n - 1].t > 90) return false;
+      var i = n - 1; while (i > 0 && h[n - 1].t - h[i - 1].t <= 100) i--;
+      var dt = Math.max(6, h[n - 1].t - h[i].t);
+      return (h[n - 1].y - h[i].y) / dt > 0.9 && (h[n - 1].y - s.y) >= 60;
+    }
+    function setOver(on) {
+      if (!st || on === st.over) return; st.over = on;
+      var lay = PK.lay; pkRibbon(lay.land ? null : on ? "Let go to sign" : "Drag to your hands to sign · or tap another");
+      var d = desk(); if (d) d.classList.toggle("pk-over", on);
+    }
+    /* hold-to-sign: ink the signature line; optional pen-hand sprite follows the ink tip (hidden when the sprite is absent) */
+    function inkPath() { return slip.querySelector(".ps-line path"); }
+    function penEl() {
+      var ex = state && state.executiveId || "mara"; if (PEN[ex] === false) return null;
+      var root = pkRoot(), im = root && root.querySelector(".ps-pen"); if (im) return im; if (!root) return null;
+      im = document.createElement("img"); im.className = "ps-pen"; im.alt = ""; im.draggable = false; im.setAttribute("aria-hidden", "true");
+      im.onerror = function () { PEN[ex] = false; if (im.parentNode) im.parentNode.removeChild(im); };
+      im.onload = function () { PEN[ex] = true; };
+      im.style.width = (150 * (PK.lay ? PK.lay.kk : 1)).toFixed(0) + "px"; im.src = "assets/house/1978/exec/" + ex + "/sd-pen-hand.webp"; root.appendChild(im); return im;
+    }
+    function penAt(p) {
+      var root = pkRoot(), im = root && root.querySelector(".ps-pen"), ln = slip.querySelector(".ps-line"); if (!im || !ln || !im.complete || !im.naturalWidth) return;
+      var lr = ln.getBoundingClientRect(), x = lr.left + lr.width * (0.04 + 0.7 * p), y = lr.top + lr.height * 0.75;
+      im.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) translate(-3.3%,-48.3%)"; im.style.opacity = "1";
+    }
+    function holdBegin() {
+      if (!st || st.moved || st.hold) return;
+      var path = inkPath(); if (!path) return;
+      st.hold = { t0: performance.now(), path: path, anim: null, raf: 0, done: false, tm: 0 };
+      var h = st.hold; penEl(); slip.classList.add("is-holding");
+      if (!reduced() && path.animate) {
+        h.anim = path.animate([{ strokeDashoffset: 100 }, { strokeDashoffset: 0 }], { duration: PK_HOLD_MS, easing: "linear", fill: "forwards" });
+        (function loop() { if (!st || st.hold !== h || h.done || h.undo) return; penAt(Math.min(1, (h.anim.currentTime || 0) / PK_HOLD_MS)); h.raf = requestAnimationFrame(loop); })();
+      }
+      h.tm = setTimeout(function () { holdDone(h); }, PK_HOLD_MS);
+    }
+    function holdDone(h) {
+      if (!st || st.hold !== h || h.done || h.undo) return;
+      h.done = true; st.signed = true; PK.noClick = Date.now() + 500;
+      h.path.style.strokeDashoffset = "0"; if (h.anim) { try { h.anim.cancel(); } catch (e) {} } penAt(1); setTimeout(function () { var pe = document.querySelector("#sd-peek .ps-pen"); if (pe) pe.style.opacity = "0"; }, 160);
+      var d = desk(); if (d) d.classList.remove("pk-over");
+      PK.drag = false; slip.classList.remove("is-holding"); tick(); seatSign(id, null); pkFlush();
+    }
+    function holdUndo() {
+      var h = st && st.hold; if (!h || h.done || h.undo) return;
+      h.undo = true; clearTimeout(h.tm); cancelAnimationFrame(h.raf); slip.classList.remove("is-holding"); PK.noClick = Date.now() + 500;
+      var im = document.querySelector("#sd-peek .ps-pen"); if (im) im.style.opacity = "0";
+      if (h.anim && h.anim.playState !== "finished") {
+        h.anim.onfinish = h.anim.oncancel = function () { try { h.anim.cancel(); } catch (e) {} };
+        h.anim.playbackRate = -2.2; h.anim.play();
+      } else if (h.anim) { try { h.anim.cancel(); } catch (e) {} }
+    }
     function down(e) {
-      if (PK.busy || PK.id !== id || !el.classList.contains("is-open") || (e.button && e.button > 0)) return;
-      if (e.target.closest && e.target.closest("button")) return;
-      st = { x: e.clientX, y: e.clientY, moved: false, pid: e.pointerId, src: e.currentTarget };
-      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (x) {}
+      if (PK.busy || PK.id !== id || !el.classList.contains("is-open") || (e.button && e.button > 0) || st) return;
+      var t = e.target.closest ? e.target : null;
+      if (t && t.closest(".ps-ch")) return;   /* a crisis response is a plain tap target */
+      var sg = t && t.closest("#btn-sign"); if (sg && sg.disabled) sg = null;
+      st = { x: e.clientX, y: e.clientY, moved: false, pid: e.pointerId, src: e.currentTarget, t0: performance.now(), hist: [{ t: performance.now(), y: e.clientY }], axis: null, onSign: !!sg, over: false };
+      PK.drag = true;
+      if (sg) st.holdT = setTimeout(holdBegin, PK_HOLD_DELAY);
     }
     function move(e) {
-      if (!st || e.pointerId !== st.pid) return;
-      var dx = e.clientX - st.x, dy = e.clientY - st.y;
-      if (!st.moved && Math.abs(dx) + Math.abs(dy) < 9) return;
-      st.moved = true; e.preventDefault();
-      var lay = PK.lay, prog = Math.max(0, Math.min(1, dy / Math.max(1, lay.hands[1] - lay.box.y - lay.box.h * 0.5))), sc = 1 - 0.3 * prog;
-      pose(dx, dy, sc, [st.x, st.y]); st.dx = dx; st.dy = dy; st.sc = sc;
-      var over = zone(e.clientY); if (over !== st.over) { st.over = over; pkRibbon(lay.land ? null : over ? "Let go to sign" : "Drag to your hands to sign · or tap another"); document.querySelector("#screen-desk .desk.sd").classList.toggle("pk-over", over); }
+      if (!st || e.pointerId !== st.pid || st.signed) return;
+      var dx = e.clientX - st.x, dy = e.clientY - st.y, dist = Math.sqrt(dx * dx + dy * dy), now = performance.now();
+      if (!st.axis && dist >= PK_AXIS) st.axis = Math.abs(dy) >= Math.abs(dx) ? "v" : "h";
+      if (!st.moved) {
+        if (dist < PK_DRAG) return;
+        st.moved = true; clearTimeout(st.holdT); holdUndo();
+        try { st.src.setPointerCapture(e.pointerId); } catch (x) {}
+      }
+      e.preventDefault();
+      st.hist.push({ t: now, y: e.clientY }); if (st.hist.length > 8) st.hist.shift();
+      var ex = st.axis === "v" ? dx * 0.25 : dx, ey = st.axis === "v" ? dy : dy * 0.25;
+      var lay = PK.lay, prog = Math.max(0, Math.min(1, ey / Math.max(1, lay.hands[1] - lay.box.y - lay.box.h * 0.5))), sc = 1 - 0.3 * prog;
+      pose(ex, ey, sc, [st.x, st.y]); st.dx = ex; st.dy = ey; st.sc = sc;
+      setOver(st.axis === "v" && overHands());
     }
-    function up(e) {
-      if (!st || e.pointerId !== st.pid) return;
-      var s = st; st = null;
-      document.querySelector("#screen-desk .desk.sd").classList.remove("pk-over");
-      if (!s.moved) { if (s.src === slip) pkRead(slip); return; }
-      if (zone(e.clientY)) { if (LD.dealById(id).choices) { flash("Pick a response on the telegram first."); pkBack(s); return; } seatSign(id, null, s); return; }
-      pkBack(s);
+    function end(e, cancel) {
+      if (!st || (e && e.pointerId !== st.pid)) return;
+      var s = st, now = performance.now(); clearTimeout(s.holdT);
+      if (s.signed) { st = null; return; }
+      st = null; PK.drag = false;
+      var d = desk(); if (d) d.classList.remove("pk-over");
+      if (s.hold) { st = s; holdUndo(); st = null; }
+      if (!s.moved) {
+        if (!cancel && !s.hold && !s.onSign && s.src === slip && now - s.t0 < 450) pkRead(slip);
+        pkFlush(); return;
+      }
+      PK.noClick = Date.now() + 500;
+      if (!cancel && s.axis === "v" && (overHands() || flicked(s, now))) {
+        if (LD.dealById(id).choices) { flash("Pick a response on the telegram first."); pkBack(s); pkFlush(); return; }
+        seatSign(id, null, s); pkFlush(); return;
+      }
+      pkBack(s); pkFlush();
     }
+    function up(e) { end(e, false); }
     function pkBack(s) { var lay = PK.lay, b = lay.box, sl = lay.slip, o = [s.x, s.y], sc = s.sc || 1;
       pkRibbon(lay.land ? null : "Drag to your hands to sign · or tap another");
       pkAnim(el, [{ transform: pkPose({ x: o[0] + (b.x - o[0]) * sc + s.dx, y: o[1] + (b.y - o[1]) * sc + s.dy, s: sc }) }, { transform: pkPose({ x: b.x, y: b.y }) }], 180);
       pkAnim(slip, [{ transform: pkPose({ x: o[0] + (sl.x - o[0]) * sc + s.dx, y: o[1] + (sl.y - o[1]) * sc + s.dy, r: sl.r, sk: sl.sk, s: sc }) }, { transform: pkPose(sl) }], 180); }
-    [el, slip].forEach(function (n) { n.addEventListener("pointerdown", down); n.addEventListener("pointermove", move); n.addEventListener("pointerup", up); n.addEventListener("pointercancel", function () { if (st) pkBack(st); st = null; }); n.addEventListener("click", function (e) { e.stopPropagation(); }); });
+    [el, slip].forEach(function (n) { n.addEventListener("pointerdown", down); n.addEventListener("pointermove", move); n.addEventListener("pointerup", up); n.addEventListener("pointercancel", function (e) { end(e, true); }); n.addEventListener("click", function (e) { e.stopPropagation(); }); n.addEventListener("contextmenu", function (e) { e.preventDefault(); }); });
     var sign = slip.querySelector("#btn-sign");
-    if (sign) sign.addEventListener("click", function (e) { e.stopPropagation(); tick(); seatSign(id, null); });
+    if (sign) sign.addEventListener("click", function (e) { e.stopPropagation(); if (Date.now() < (PK.noClick || 0)) return; tick(); seatSign(id, null); });
     Array.prototype.forEach.call(slip.querySelectorAll(".ps-ch"), function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); tick(); seatSign(id, b.getAttribute("data-choice")); }); });
   }
   /* the contract pose: the same slip, straightened and grown (its extra rows unfold) */
@@ -21268,6 +21371,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     }).then(function () { if (st.parentNode) st.parentNode.removeChild(st); });
   }
   LD.seatPeek = function (id) { seatPeek(id); };
+  LD.seatRerender = function () { renderSeatedDesk(); };   /* test hook: what a late telegram / state change does mid-gesture */
   LD.seatPeekState = function () { return { id: PK.id, busy: PK.busy, box: PK.lay ? PK.lay.box : null, pin: PK.lay ? PK.lay.pin : null }; };
   function seatSelSync() {
     var desk = document.querySelector("#screen-desk .desk.sd"); if (!desk) return;
@@ -21307,7 +21411,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     bindDossier();
     if (SD.fan) { SD.fan = false; seatSetFan(true); }
   }
-  window.addEventListener("resize", function () { if (seatedNow()) { if (PK.id && !PK.busy) { seatPeekClose(true); clearSel(); seatSelSync(); } placeSeated(); } if (document.querySelector("#door.sd-fight")) placeSeatFight(); });
+  window.addEventListener("resize", function () { if (seatedNow()) { if (PK.id && !PK.busy && !PK.drag) { seatPeekClose(true); clearSel(); seatSelSync(); } placeSeated(); } if (document.querySelector("#door.sd-fight")) placeSeatFight(); });
   /* the fight uses the same framing as the desk, so the room does not move when the visitor sits down */
   function placeSeatFight() {
     var d = doorEl(); if (!d || !d.classList.contains("sd-fight")) return;
@@ -22681,6 +22785,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (narrow) ov.classList.add("fy-narrow");
   }
   function fyAfterOpen() {
+    if (pkDefer(fyAfterOpen)) return;
     if (!state || state.ended || !state.fy) return;
     if (LD.upgradeFY) { LD.upgradeFY(state); persistRun(); }
     codexMark(state.fy.hand.map(function (h) { return h.id; }).concat((state.fy.drawer || []).map(function (d) { return d.id; })), true);

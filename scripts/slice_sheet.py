@@ -25,6 +25,8 @@ from pathlib import Path
 from PIL import Image
 
 TARGET = (480, 345)  # 32:23, 1.5x the 320x230 card-art window
+S1_TARGET = (320, 230)
+TIER_SIZE = {"s1": S1_TARGET, "s2": TARGET, "s3": TARGET}
 # Outer gutters are a thin black frame, never more than this many pixels.
 MAX_OUTER = 16
 # True gutters are nearly black (luma 1–14). Dark painted backgrounds sit
@@ -111,28 +113,30 @@ def cell_boxes(im: Image.Image) -> list[tuple[int, int, int, int]]:
     ]
 
 
-def crop_window(im: Image.Image, box: tuple[int, int, int, int]) -> Image.Image:
-    """Centre-crop a cell to 32:23 and resize to TARGET."""
+def crop_window(im: Image.Image, box: tuple[int, int, int, int], size: tuple[int, int] | None = None, bias_x: float = 0.5, bias_y: float = 0.5) -> Image.Image:
+    """Centre-crop a cell to 32:23 and resize. bias 0 = left/top, 1 = right/bottom."""
+    if size is None:
+        size = TARGET
     x0, y0, x1, y1 = box
     # Defensive: inset half a pixel of residual gutter by clamping
     x0, y0, x1, y1 = int(x0), int(y0), int(x1), int(y1)
     cw, ch = x1 - x0, y1 - y0
     if cw < 8 or ch < 8:
         raise ValueError(f"cell too small: {box}")
-    target_aspect = TARGET[0] / TARGET[1]
+    target_aspect = size[0] / size[1]
     cell_aspect = cw / ch
     if cell_aspect > target_aspect:
         nw = ch * target_aspect
-        x0 = x0 + (cw - nw) / 2
+        x0 = x0 + (cw - nw) * bias_x
         x1 = x0 + nw
     else:
         nh = cw / target_aspect
-        y0 = y0 + (ch - nh) / 2
+        y0 = y0 + (ch - nh) * bias_y
         y1 = y0 + nh
     # Round inward so we don't pick up a leftover gutter pixel.
     ix0, iy0, ix1, iy1 = int(round(x0)), int(round(y0)), int(round(x1)), int(round(y1))
     tile = im.crop((ix0, iy0, ix1, iy1)).convert("RGB")
-    return tile.resize(TARGET, Image.Resampling.LANCZOS)
+    return tile.resize(size, Image.Resampling.LANCZOS)
 
 
 def save_webp(im: Image.Image, path: Path) -> None:
@@ -140,22 +144,53 @@ def save_webp(im: Image.Image, path: Path) -> None:
     im.save(path, "WEBP", quality=82, method=6)
 
 
+def _dest_name(card_id: str, tier: str) -> str:
+    return f"card-{card_id}.webp" if tier == "s1" else f"card-{card_id}-{tier}.webp"
+
+
 def slice_sheet(sheet: Path, ids: list[str], tier: str, out: Path, dry: bool = False) -> list[Path]:
-    if tier not in ("s2", "s3"):
-        raise ValueError("tier must be s2 or s3")
+    if tier not in ("s1", "s2", "s3"):
+        raise ValueError("tier must be s1, s2 or s3")
     if len(ids) != 4:
         raise ValueError("need exactly 4 ids, TL TR BL BR")
     im = Image.open(sheet).convert("RGB")
     boxes = cell_boxes(im)
+    size = TIER_SIZE[tier]
     written = []
     for i, card_id in enumerate(ids):
-        tile = crop_window(im, boxes[i])
-        dest = out / f"card-{card_id}-{tier}.webp"
+        tile = crop_window(im, boxes[i], size=size)
+        dest = out / _dest_name(card_id, tier)
         if not dry:
             save_webp(tile, dest)
         written.append(dest)
         print(f"  {card_id} {tier} {boxes[i]} {boxes[i][2]-boxes[i][0]}x{boxes[i][3]-boxes[i][1]} -> {dest.name} {tile.size}")
     return written
+
+
+def content_box(im: Image.Image) -> tuple[int, int, int, int]:
+    """The painted area of a full-frame single, trimming letterbox bars."""
+    row, col = _profile(im, "row"), _profile(im, "col")
+    top, bot = _outer(row, False), _outer(row, True)
+    left, right = _outer(col, False), _outer(col, True)
+    # If the "gutter" is huge we are looking at a letterbox; keep a wider box.
+    w, h = im.size
+    if bot - top < h * 0.5:
+        top, bot = 0, h
+    if right - left < w * 0.5:
+        left, right = 0, w
+    return left, top, right, bot
+
+
+def slice_single(sheet: Path, card_id: str, tier: str, out: Path, dry: bool = False, bias_x: float = 0.5, bias_y: float = 0.5) -> Path:
+    im = Image.open(sheet).convert("RGB")
+    box = content_box(im)
+    size = TIER_SIZE[tier]
+    tile = crop_window(im, box, size=size, bias_x=bias_x, bias_y=bias_y)
+    dest = out / _dest_name(card_id, tier)
+    if not dry:
+        save_webp(tile, dest)
+    print(f"  {card_id} {tier} SINGLE {box} {box[2]-box[0]}x{box[3]-box[1]} -> {dest.name} {tile.size}")
+    return dest
 
 
 def parse_log(log_path: Path) -> list[tuple[str, str, str, list[str]]]:
@@ -177,7 +212,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("sheet", nargs="?", type=Path)
     ap.add_argument("--ids", help="comma-separated TL,TR,BL,BR ids")
-    ap.add_argument("--tier", choices=["s2", "s3"])
+    ap.add_argument("--tier", choices=["s1", "s2", "s3"])
+    ap.add_argument("--single", action="store_true", help="treat SHEET as one full-frame painting, not a 2x2")
+    ap.add_argument("--bias-x", type=float, default=0.5)
+    ap.add_argument("--bias-y", type=float, default=0.5)
     ap.add_argument("--out", type=Path, default=Path("assets/cardart"))
     ap.add_argument("--from-log", type=Path)
     ap.add_argument("--sheets", type=Path, default=Path("/workspace/lw/cardpool/sheets"))
@@ -199,7 +237,12 @@ def main() -> int:
     if not (args.sheet and args.ids and args.tier):
         ap.error("pass SHEET --ids --tier, or --from-log")
     ids = [s.strip() for s in args.ids.split(",") if s.strip()]
-    slice_sheet(args.sheet, ids, args.tier, args.out, dry=args.dry)
+    if args.single:
+        if len(ids) != 1:
+            ap.error("--single needs exactly one id")
+        slice_single(args.sheet, ids[0], args.tier, args.out, dry=args.dry, bias_x=args.bias_x, bias_y=args.bias_y)
+    else:
+        slice_sheet(args.sheet, ids, args.tier, args.out, dry=args.dry)
     return 0
 
 

@@ -56,7 +56,9 @@
     envelope: { fx: "drain", cap: ["The envelope crossed the table without a sound. Envelopes never make one.", "ENVELOPE CHANGES HANDS. CONTENTS: UNDISCLOSED. WEIGHT: CONSIDERABLE.", "envelope slid. no receipt. no read receipt either."] },
     played: { fx: "crack", w4: true, cap: ["You know how this ends. You've played it before. So have they.", "YOU KNOW HOW THIS ENDS. YOU'VE PLAYED IT BEFORE. SO HAVE THEY.", "you know how this ends. you've played it before. so have they."] },
     settle: { fx: "drain", cap: ["The envelope crossed the table without a sound. Envelopes never make one.", "SETTLEMENT REACHED. TERMS SEALED. EVERYONE NODS AT THE CARPET.", "settled. nda signed. 0 comments. 0 followers. 0."] },
-    revolving: { fx: "tilt", cap: ["The nameplate changed. The office didn't.", "REGULATOR JOINS FIRM. SAME DESK, NEW LETTERHEAD.", "new job just dropped. same office. congrats in the chat."] }
+    revolving: { fx: "tilt", cap: ["The nameplate changed. The office didn't.", "REGULATOR JOINS FIRM. SAME DESK, NEW LETTERHEAD.", "new job just dropped. same office. congrats in the chat."] },
+    lookdown: { fx: "freeze", cap: ["He looked at his glass. Then at the table. The next move was already there.", "BREAKING: EXECUTIVE STUDIES TABLE. SOURCES SAY THE ROOM BLINKED FIRST.", "looks down. table looks back. next move: seen."] },
+    reroll: { fx: "tilt", cap: ["The dice were already down. He asked them to try that again.", "SECOND OPINION REQUESTED. FIRST OPINION HAS LEFT THE BUILDING.", "reroll. same table. new number. they saw it."] }
   };
   LD.silentFor = function (state, cardId) {
     var S = LD.SILENT[cardId]; if (!S) return null;

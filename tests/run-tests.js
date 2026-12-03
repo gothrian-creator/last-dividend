@@ -778,8 +778,8 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
       ["start", "end"].concat(fg ? ["end-fg"] : []).forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/" + ex + "/" + k + "-" + n + ".webp")), ex + " turn plate " + k + "-" + n + " ships"));
       ["mp4", "webm"].forEach((x) => ok(fs.existsSync(path.join(ROOT, "assets/house/era/" + ex + "/whip-" + k + "." + x)), ex + " whip-" + k + "." + x + " ships"));
       const S = LD.SEAT_EXEC_ERA[ex][i + 1];
-      ok(S && S.room === "assets/house/desk/" + ex + "/" + k + "-room-map.webp" && S.tplate === "assets/house/era/" + ex + "/" + k + "-start.webp" && S.fit && S.ots && S.door && S.win && /1978\/exec\/[a-z]+\/sd-hands-rest/.test(S.hands.rest.src) &&
-        ["room-map", "wide-map", "ots"].every((n) => fs.existsSync(path.join(ROOT, "assets/house/desk/" + ex + "/" + k + "-" + n + ".webp"))), ex + " " + k + " desk: own room, wide, ots, door, window, fit and tplate (shared hands)");
+      ok(S && S.room === "assets/house/desk/" + ex + "/" + k + "-room-map.webp" && S.tplate === "assets/house/era/" + ex + "/" + k + "-start.webp" && S.fit && S.ots && S.door && S.win && new RegExp("desk/" + ex + "/" + k + "-hands-rest").test(S.hands.rest.src) &&
+        ["room-map", "wide-map", "ots"].every((n) => fs.existsSync(path.join(ROOT, "assets/house/desk/" + ex + "/" + k + "-" + n + ".webp"))), ex + " " + k + " desk: own room, wide, ots, door, window, fit and tplate (own hands)");
     }));
     ["1978", "2008", "now"].forEach((k, i) => {
       const ir = houseRun(); ir.executiveId = "imani"; ir.turn = [2, 6, 9][i];
@@ -1101,8 +1101,9 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const flat = (b) => [].concat(...b.pages.map((p) => p.ids));
     ok(flat(c2).length && flat(c2).every((id) => (LD.cardValues(id, 0).cost | 0) === 2 && !LD.cardValues(id, 0).cash) && flat(ow).every((id) => LD.cfOwned(bm, id) > 0) && flat(tb).indexOf("injunction") !== -1 && flat(tb).every((id) => !LD.cfOwned(bm, id) || LD.cfOwned(bm, id) < LD.cfCap(id)) && J(flat(qq)) === J(["injunction"]),
       "book filters: cost pill, owned / to buy, and search narrow the pages");
-    const lp = LD.renderCardFile({ meta: bm, ui: { exec: "julian", pg: bk.tabs.Lawyer } });
-    ok(/data-cf-pick="injunction"[^>]*>[\s\S]*?cfb-lock[\s\S]*?Buy \d+/.test(lp) && /cfb-cell k-seen/.test(lp) && /class="cfb-cell k-unseen"[\s\S]*?card-back\.webp/.test(lp) && /data-cf-info="injunction"/.test(lp) && /cfb-tab tab-lawyer on/.test(lp),
+    const lawPg = bk.pages.findIndex((p) => p.fam === "Lawyer" && p.ids.indexOf("injunction") !== -1);
+    const lp = LD.renderCardFile({ meta: bm, ui: { exec: "julian", pg: lawPg } });
+    ok(lawPg >= 0 && /data-cf-pick="injunction"[^>]*>[\s\S]*?cfb-lock[\s\S]*?Buy \d+/.test(lp) && /cfb-cell k-seen/.test(lp) && /class="cfb-cell k-unseen"[\s\S]*?card-back\.webp/.test(lp) && /data-cf-info="injunction"/.test(lp) && /cfb-tab tab-lawyer on/.test(lp),
       "a seen card is greyed with a padlock and Buy, unseen cards are card backs, each card has an ⓘ, the Lawyer tab is lit");
     const last = LD.renderCardFile({ meta: bm, ui: { exec: "julian", pg: 999, turn: "next" } });
     ok(/Exec cards coming/.test(last) && /Page (\d+) \/ \1/.test(last) && /cfb-spread fam-exec turn-next/.test(last) && /class="cfb-arr next"[^>]*disabled/.test(last), "the last page is the exec's 'cards coming' page; the page index clamps; the page turn animates");
@@ -1275,6 +1276,104 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const mq = LD.migrateMeta({ dividends: 30 }), qq = LD.upgradeQuote(mq, "talking"), uq = LD.renderCardFile({ meta: mq, ui: { exec: "mara", up: "talking", sel: "talking" } });
   ok(qq.need === 60 && /Need 60 ◈ more/.test(uq), "upgrade sheet: a clear 'Need X ◈ more' when short");
   ok(LD.gradePerk("poll") === "draw" && LD.cardValues("poll", 0, 3).g === 3 && LD.cardValues("poll", 0, 3).draw === 2, "Polling Data ★3: Gallery +3 and Draw 2 (no Gallery perk stacking)");
+}
+
+
+/* ---------- MG-15 Wave 1: 24 new cards and the five mechanics ---------- */
+{
+  const W1 = ["favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown","rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil"];
+  const names = { favorbank: "Favour Bank", kompromat: "Kompromat", callin: "Call It In", dirtylaundry: "Dirty Laundry", coffee: "Coffee With the Clerk", consultancy: "Consulting Retainer", speakersfee: "Speaker's Fee", wellfunded: "A Very Well-Funded Cause", leakedmemo: "Leaked Memo", shiny: "Something Shiny", newscycle: "Wait for the News Cycle", lookdown: "Studying the Table", rehearsed: "Rehearsed Answer", pressroom: "Press Room Pass", precedent: "Precedent", handoff: "Warm Handoff", reroute: "Reroute to a Subsidiary", scapegoat: "Find a Scapegoat", reroll: "A Second Opinion", flowers: "Send Flowers", bridge: "Bridge Loan", emergency: "Emergency Session", wedge: "Wedge Issue", veil: "Corporate Veil" };
+  ok(W1.every((id) => LD.cardDef(id) && LD.cardDef(id).name === names[id]), "Wave 1: all 24 cards exist under the planned ids (no remaps)");
+  const CV = (id, g) => LD.cardValues(id, 0, g);
+  ok(CV("favorbank", 1).p === 3 && CV("favorbank", 2).p === 4 && CV("favorbank", 3).p === 5 && CV("favorbank", 3).draw === 1, "Favour Bank 3/4/5P, ★3 Draw 1");
+  ok(CV("kompromat", 1).lev === 2 && CV("kompromat", 2).lev === 3 && CV("kompromat", 3).lev === 4 && CV("kompromat", 3).gperk === "gal", "Kompromat Lev 2/3/4, ★3 Gallery perk");
+  ok(CV("callin", 2).p === 2 && CV("callin", 3).p === 4 && CV("callin", 3).draw === 1 && CV("callin", 1).lp === 2, "Call It In ★2 2P / ★3 4P Draw 1, spend 2 each");
+  ok(CV("dirtylaundry", 1).lafter === 2 && CV("dirtylaundry", 2).lafter === 3 && CV("dirtylaundry", 3).lafter === 4 && CV("dirtylaundry", 3).cost === 1, "Dirty Laundry then Lev +2/3/4, ★3 costs 1◆");
+  ok(CV("coffee", 1).down === 4 && CV("coffee", 2).down === 5 && CV("coffee", 3).down === 6 && CV("coffee", 3).cash === 2 && LD.gradePerk("coffee") === "cashoff", "Coffee With the Clerk −4/−5/−6, ★3 $2M");
+  ok(CV("consultancy", 1).p === 7 && CV("consultancy", 3).p === 9 && CV("consultancy", 3).cash === 3, "Consulting Retainer 7/8/9P, ★3 $3M");
+  ok(CV("speakersfee", 1).icut === 0.5 && CV("speakersfee", 2).icut === 0.6 && CV("speakersfee", 3).icut === 0.7 && CV("speakersfee", 3).cash === 4, "Speaker's Fee −50/60/70%, ★3 $4M");
+  ok(CV("wellfunded", 1).p === 9 && CV("wellfunded", 2).p === 10 && CV("wellfunded", 3).p === 11 && CV("wellfunded", 3).cash === 7, "A Very Well-Funded Cause 9/10/11P, ★3 $7M");
+  ok(CV("leakedmemo", 3).p === 5 && CV("leakedmemo", 3).draw === 1, "Leaked Memo ★3 5P Draw 1");
+  ok(CV("shiny", 1).dis === 1 && CV("shiny", 2).draw === 1 && CV("shiny", 2).dis === 1 && CV("shiny", 3).dis === 2 && CV("shiny", 3).draw === 1 && !CV("shiny", 3).gperk, "Something Shiny Distracted 1/1/2, Draw from ★2, no extra perk");
+  ok(CV("newscycle", 3).d === 6 && CV("lookdown", 2).next === 1 && CV("lookdown", 3).next === 2 && CV("lookdown", 3).draw === 1, "News Cycle ★3 6D; Studying the Table next −1/−2 Draw 1");
+  ok(CV("rehearsed", 3).d === 6 && CV("pressroom", 3).p === 5 && CV("precedent", 3).d === 7 && CV("handoff", 3).p === 4 && CV("handoff", 3).gperk === "gal", "Retain/Link cards grade as planned");
+  ok(CV("reroute", 1).redir.k === 0.8 && CV("reroute", 2).redir.k === 0.7 && CV("reroute", 3).redir.k === 0.6 && CV("scapegoat", 2).redir.k === 0.5 && CV("scapegoat", 3).redir.k === 0.5, "Redirect multipliers 0.8/0.7/0.6 and scapegoat floor 0.5");
+  ok(CV("reroll", 3).next === 2 && CV("reroll", 3).draw === 1, "A Second Opinion ★3 next −2 Draw 1");
+  ok(CV("flowers", 1).un === -1 && CV("flowers", 2).un === -2 && CV("flowers", 3).ex === false && !/\+−/.test(LD.cardText("flowers")) && /Unrest −1/.test(LD.cardText("flowers")), "Send Flowers Unrest −1/−2, ★3 no exhaust, no +− typo");
+  ok(CV("bridge", 1).gain === 4 && CV("bridge", 2).gain === 5 && CV("bridge", 3).ex === false, "Bridge Loan Gain $4M/$5M, ★3 no exhaust");
+  ok(CV("emergency", 3).d === 5 && CV("emergency", 3).ex === false && /Collapse −1/.test(LD.cardText("emergency")), "Emergency Session ★3 5D no exhaust, Collapse −1");
+  ok(CV("wedge", 2).p === 10 && CV("wedge", 3).p === 12 && CV("wedge", 3).cost === 1, "Wedge Issue 9/10/12P, ★3 costs 1◆");
+  ok(CV("veil", 2).d === 12 && CV("veil", 3).d === 14 && CV("veil", 3).cost === 1, "Corporate Veil 10/12/14D, ★3 costs 1◆");
+  ok(W1.every((id) => LD.cardArt(id, 1) === "assets/cardart/card-" + id + ".webp" && LD.cardArt(id, 2).indexOf("-s2.webp") !== -1 && LD.cardArt(id, 3).indexOf("-s3.webp") !== -1),
+    "Wave 1 cardArt picks the ★1 painting and the s2/s3 files by grade");
+  ok(LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("injunction", 3) === LD.CARD_ART.injunction, "X-A art still picks s3 when present, Injunction still on base art");
+  ok(!/Unrest \+−/.test(LD.cardText("flowers")) && !/Collapse \+−/.test(LD.cardText("emergency")), "cardText never prints +− for Unrest or Collapse");
+
+  const openFight = () => {
+    let st = LD.createRun({ seed: "w1f", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 });
+    for (let i = 0; i < 30 && !(st.fy && st.fy.fight) && st.phase === "deal"; i++) {
+      const id = st.offered[0], d = LD.dealById(id), r = LD.selectDeal(st, id, d.choices ? d.choices[0].id : null);
+      if (!r.ok) break; st = r.state;
+    }
+    return st.fy && st.fy.fight ? st : null;
+  };
+  const put = (st, id, gr) => {
+    const f = st.fy, u = (f.uid = (f.uid || 8000) + 1);
+    const c = { u, id, up: 0 }; if (gr > 1) c.gr = gr;
+    f.deck.push(c); st.fy.fight.hand.push(u); return u;
+  };
+  const st0 = openFight();
+  ok(!!st0, "Wave 1 tests can open a door fight");
+  if (st0) {
+    st0.fy.fight.inf = 8;
+    st0.fy.fight.lev = 0;
+    const uFav = put(st0, "favorbank", 1), i0 = LD.fightCardInfo(st0, uFav);
+    const r1 = LD.fightPlay(st0, uFav), fg1 = r1.state.fy.fight;
+    ok(r1.ok && fg1.lev === 2 && i0.p === 3, "Favour Bank deals 3P and banks Leverage +2");
+    const uCall = put(r1.state, "callin", 1);
+    const iCall = LD.fightCardInfo(r1.state, uCall);
+    const sBefore = r1.state.fy.fight.scrut;
+    const r2 = LD.fightPlay(r1.state, uCall), fg2 = r2.state.fy.fight;
+    ok(r2.ok && iCall.p === 4 && fg2.lev === 0 && sBefore - fg2.scrut === 4, "Call It In spends 2 Leverage for 4P and clears the bank");
+    /* cap 6 */
+    let stL = openFight(); stL.fy.fight.inf = 8; stL.fy.fight.lev = 5;
+    const uK = put(stL, "kompromat", 1), rK = LD.fightPlay(stL, uK);
+    ok(rK.ok && rK.state.fy.fight.lev === 6, "Leverage caps at 6");
+    /* Compromised turns off Resist and Thick Skin, +1P; Immune stays */
+    const fgR = { res: { r: ["f:money"], tsk: 2, w: "t:PR" }, tskLeft: 2, cmp: 1 };
+    ok(LD.resMult(fgR, "darkmoney", "p") === 1 && LD.resMult({ res: { r: ["f:money"] }, cmp: 0 }, "darkmoney", "p") === 0.5,
+      "Compromised turns Resists off");
+    const fgI = { res: { im: "f:money" }, cmp: 1 };
+    ok(LD.resMult(fgI, "darkmoney", "p") === 0, "Compromised leaves Immune in place");
+    /* flowers relieves unrest, no typo path */
+    let stF = openFight(); stF.unrest = 3; stF.fy.fight.inf = 8;
+    const uFl = put(stF, "flowers", 1), rF = LD.fightPlay(stF, uFl);
+    ok(rF.ok && rF.state.unrest === 2 && rF.state.fy.fight.exh.indexOf(uFl) !== -1, "Send Flowers: Unrest −1 and the card exhausts");
+    /* retain: unplayed stays */
+    let stRe = openFight(); stRe.fy.fight.inf = 8;
+    const uRet = put(stRe, "rehearsed", 1), uTk = put(stRe, "talking", 1);
+    /* end the round without playing rehearsed; need a live intent */
+    const end = LD.fightEndRound(stRe);
+    ok(end.ok && end.state.fy.fight && end.state.fy.fight.hand.indexOf(uRet) !== -1 && end.state.fy.fight.hand.indexOf(uTk) === -1,
+      "Retain: Rehearsed Answer stays in hand, Talking Points is discarded");
+    /* redirect preview */
+    let stRd = openFight(); stRd.fy.fight.inf = 8;
+    const meter0 = LD.fightIntent(stRd).meter;
+    const uRd = put(stRd, "reroute", 1), rRd = LD.fightPlay(stRd, uRd);
+    const itRd = LD.fightIntent(rRd.state);
+    ok(rRd.ok && itRd.meter === "cash" && /redirected to Cash/.test(itRd.notes.join(" ")), "Reroute to a Subsidiary redirects the intent to Cash");
+    /* link */
+    let stLi = openFight(); stLi.fy.fight.inf = 8;
+    const uOp = put(stLi, "oped", 1), rOp = LD.fightPlay(stLi, uOp);
+    const uPr = put(rOp.state, "pressroom", 1), iPr = LD.fightCardInfo(rOp.state, uPr);
+    ok(iPr.p === 3 + 4, "Press Room Pass links after a PR card: +4 Pressure");
+    const uHo = put(rOp.state, "handoff", 1), iHo = LD.fightCardInfo(rOp.state, uHo);
+    ok(iHo.p === 2 + 3, "Warm Handoff links Other after a PR card: +3 Pressure");
+    /* bribe stamp + retain pin + tier art in the face */
+    const face2 = LD.cardFace("coffee", 0, { gr: 2 }), face3 = LD.cardFace("veil", 0, { gr: 3 }), faceR = LD.cardFace("rehearsed", 0, { gr: 1 });
+    ok(/is-bribe/.test(face2) && /card-coffee-s2\.webp/.test(face2) && /\bg2\b/.test(face2) && /card-veil-s3\.webp/.test(face3) && /\bg3\b/.test(face3) && /dc-ret/.test(faceR) && /is-ret/.test(faceR),
+      "★2/★3 W1 faces use tier art and the brass/gold frame class; bribe stamp and retain pin show");
+  }
 }
 
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");

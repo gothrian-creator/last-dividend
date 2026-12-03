@@ -372,7 +372,9 @@
    "settle","countersue","astro","oped","spin","tnp","photoop","crisiscomms","study","funded","unsettled","longterm",
    "c_class","c_subpoena","c_whistle","c_leak","c_crack","c_stranded",
    "glance","pause","smirk","watch","chair","handshake","envelope","played","stoop","chainmail","deepfake","dossier","poll","ratio","frontpage",
-   "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
+   "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent",
+   "favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown",
+   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
   LD.CARD_ART = CARD_ART;
   /* MG-15: which grade paintings exist. "23" means card-<id>-s2.webp and -s3.webp are present.
      cardArt() returns the highest existing tier at or below the grade, then the base art, else null. */
@@ -382,7 +384,13 @@
     study: "23", unsettled: "23", discovery: "23", billable: "23",
     stall: "23", externalize: "23", codb: "23", synergy: "23",
     golden: "23", layoff: "23", tab: "23", glance: "23",
-    pause: "23", watch: "23", nda: "23", funded: "23"
+    pause: "23", watch: "23", nda: "23", funded: "23",
+    favorbank: "23", kompromat: "23", callin: "23", dirtylaundry: "23",
+    coffee: "23", consultancy: "23", speakersfee: "23", wellfunded: "23",
+    leakedmemo: "23", shiny: "23", newscycle: "23", lookdown: "23",
+    rehearsed: "23", pressroom: "23", precedent: "23", handoff: "23",
+    reroute: "23", scapegoat: "23", reroll: "23", flowers: "23",
+    bridge: "23", emergency: "23", wedge: "23", veil: "23"
   };
   LD.CARD_ART_TIERS = CARD_ART_TIERS;
   LD.cardArt = function (id, gr) {
@@ -399,7 +407,7 @@
     var tag = opts.tag || "button";
     var rr = String(d.r || "C").toLowerCase();
     var pres = LD.cardPressure ? LD.cardPressure(id) : null, tg = d.tags || {};
-    var cls = "dc " + (TYPE_CLS[d.t] || "t-shared") + " r-" + rr + (up ? " up" : "") + (pres ? " pr-" + pres : "") + (/^silent:/.test(tg.voice || "") ? " is-silent" : "") + (gr > 1 ? " g" + gr : "") + (opts.cls ? " " + opts.cls : "") + (opts.why ? " no" : "");
+    var cls = "dc " + (TYPE_CLS[d.t] || "t-shared") + " r-" + rr + (up ? " up" : "") + (pres ? " pr-" + pres : "") + (/^silent:/.test(tg.voice || "") ? " is-silent" : "") + (gr > 1 ? " g" + gr : "") + (o.ret ? " is-ret" : "") + (o.bribe ? " is-bribe" : "") + (opts.cls ? " " + opts.cls : "") + (opts.why ? " no" : "");
     var attrs = (opts.attrs || "") + (tag === "button" ? ' type="button"' : "") + (opts.why && tag === "button" ? ' aria-disabled="true"' : "");
     var cost = o.unplay ? "—" : (o.cash ? "$" + o.cash + "M" + (opts.cost ? "+" + opts.cost + "◆" : "") : (opts.cost != null ? opts.cost : o.cost || 0) + "◆");
     var stats = "";
@@ -414,7 +422,7 @@
       '<span class="dc-cost' + (o.cash ? " cash" : "") + '"><em>' + esc(cost) + "</em></span>" +
       '<b class="dc-name">' + esc(d.name) + (up ? "<sup>+</sup>" : "") + "</b>" +
       '<span class="dc-art"' + (art ? ' style="background-image:url(' + art + ')"' : "") + '><span class="dc-ico" aria-hidden="true">' + (d.t === "Curse" ? IA(d) : d.icon) + "</span>" +
-      (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + (gr > 1 ? '<span class="dc-gr" aria-hidden="true">' + "★★★".slice(0, gr) + '<i>' + "☆☆☆".slice(0, 3 - gr) + "</i></span>" : "") + "</span>" +
+      (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + (gr > 1 ? '<span class="dc-gr" aria-hidden="true">' + "★★★".slice(0, gr) + '<i>' + "☆☆☆".slice(0, 3 - gr) + "</i></span>" : "") + (o.ret ? '<span class="dc-ret" title="Retain">Keep</span>' : "") + (o.bribe ? '<span class="dc-bribe" title="Bribe">$</span>' : "") + "</span>" +
       '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? '<span class="dc-rar"> · ' + (RAR_NAME[d.r] || "") + "</span>" : "") + "</span>" +
       '<span class="dc-txt">' + esc(LD.cardText(id, up, gr)) + "</span>" +
       (opts.why ? '<span class="dc-why">' + esc(opts.why) + "</span>" : opts.rz ? '<span class="dc-why dc-rz ' + opts.rz.cls + '">' + esc(opts.rz.t) + "</span>" : "") +
@@ -535,6 +543,21 @@
     return h + '</span><small>You</small><b>' + (g >= 2 ? "The room is with you" : g <= -2 ? "The room is with them" : g > 0 ? "Gallery leans your way" : g < 0 ? "Gallery leans their way" : "Gallery: undecided") + "</b></div>";
   }
   LD.galHtml = galHtml;
+  function levHtml(fg) {
+    if (!fg || (!(fg.lev | 0) && !fg.hasLev)) return "";
+    var n = fg.lev | 0;
+    return '<div class="df-lev" role="meter" aria-label="Leverage ' + n + ' of 6" aria-valuemin="0" aria-valuemax="6" aria-valuenow="' + n + '"><small>Lev</small><b>' + n + "</b><i>/6</i></div>";
+  }
+  function stHtml(fg) {
+    if (!fg) return "";
+    var bits = [];
+    if ((fg.cmp | 0) > 0) bits.push('<span class="df-st-c cmp">Compromised ' + fg.cmp + "</span>");
+    if ((fg.dis | 0) > 0) bits.push('<span class="df-st-c dis">Distracted ' + fg.dis + "</span>");
+    if (fg.flags && fg.flags.redir) bits.push('<span class="df-st-c redir">Redirected</span>');
+    if (fg.flags && fg.flags.icut) bits.push('<span class="df-st-c icut">Intents −' + Math.round(fg.flags.icut * 100) + "%</span>");
+    if (!bits.length) return "";
+    return '<div class="df-st">' + bits.join("") + "</div>";
+  }
   /* ---------- MG-14 P4: rule-tag badges (tap for one line), the hand card note ---------- */
   function rzNote(ci) {
     if (!ci || ci.p0 == null) return null;
@@ -584,7 +607,7 @@
     var pill = (fg.boss ? "Boss · " : fg.elite ? "Hearing · " : "") + (VENUE_PILL[venue] || "Away · " + place.replace(/^The /, "the ").replace(/,.*$/, ""));
     h += '<header class="df-top fb-head"><div class="df-title"><small class="fb-venue v-' + venue + '" title="Q' + fg.q + " · " + esc(fg.dealTitle || "") + '">' + esc(pill) + "</small><b>" + esc(F.who) + (fg.cb ? ' <i class="df-cbchip" title="A familiar face">★</i>' : "") + "</b><em>" + esc(F.opp ? F.role : F.role + " · " + (fg.encName || fg.name)) + "</em></div>" +
       '<div class="df-scrut lvl-' + (LD.resLevel ? LD.resLevel("scrutiny", fg.max ? Math.max(0, fg.scrut) / fg.max : 0) : "ok") + '"><div class="df-k">' + (LD.tok ? LD.tok("scrutiny") : "") + 'Scrutiny <span class="fb-sn"><b id="df-scrut-n">' + Math.max(0, fg.scrut) + "</b>/" + fg.max + '</span></div><div class="df-bar" role="meter" aria-label="Scrutiny" aria-valuemin="0" aria-valuemax="' + fg.max + '" aria-valuenow="' + Math.max(0, fg.scrut) + '"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="df-goal">' + (fg.done ? "" : "Pressure to 0 to win · " + esc(LD.ENCOUNTERS[fg.enc].win)) + "</div></div>" + galHtml(fg) +
+      '<div class="df-goal">' + (fg.done ? "" : "Pressure to 0 to win · " + esc(LD.ENCOUNTERS[fg.enc].win)) + "</div></div>" + galHtml(fg) + levHtml(fg) + stHtml(fg) +
       '<div class="df-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small> ' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></div>" +
       '<button class="icon-btn df-help" id="df-help" aria-label="How fights work">?</button></header>';
     h += rzRow(fg, ui) + rzSheet(fg, ui);
@@ -666,6 +689,7 @@
     var plaqueH = '<div class="sd-fhead' + (rzOn ? " has-rz" : "") + '"><span class="sd-plaque"><span class="sd-who">' + (kick ? "<small>" + kick + "</small>" : "") + "<b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b>" +
       "<em>" + (rzOn ? '<i class="rz-hard">' + esc(rzTagText(fg)) + "</i> " + esc(fg.res.t || F.role) : esc(F.role)) + "</em>" + "</span></span>" +
       '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b>" + gal + "</span>" +
+      ((levHtml(fg) || stHtml(fg)) ? '<span class="df-w1meta">' + levHtml(fg) + stHtml(fg) + "</span>" : "") +
       (rzOn ? rzRow(fg, ui, false) : "") + "</div>";
     var rzSheetH = rzOn ? rzSheet(fg, ui) : "";
     if (rzSheetH) h += rzSheetH;

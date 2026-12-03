@@ -972,6 +972,31 @@
     { id: "sunday", t: "Shared", r: "U", icon: "🍰", name: "Sunday Visit", cost: 1, p: 5, draw: 1, up: { p: 7 } },
     { id: "grandmas", t: "Shared", r: "R", icon: "👵", name: "Both Grandmothers Are Coming", cost: 2, p: 8, ghold: true, up: { p: 11 } },
     { id: "godparent", t: "Lobbyist", r: "U", icon: "🕊️", name: "Godparent to Their Kid", cost: 1, cash: 2, p: 7, up: { p: 9 } },
+    /* ---- Wave 1 (MG-15): Leverage, Bribes, Compromised/Distracted, Link/Retain, Redirect/Reroll. ---- */
+    { id: "favorbank", t: "Lobbyist", r: "C", icon: "🏦", name: "Favour Bank", cost: 1, p: 3, lev: 2 },
+    { id: "kompromat", t: "Lawyer", r: "U", icon: "📂", name: "Kompromat", cost: 1, lev: 2, draw: 1 },
+    { id: "callin", t: "Lobbyist", r: "U", icon: "🔔", name: "Call It In", cost: 1, lp: 2 },
+    { id: "dirtylaundry", t: "PR", r: "R", icon: "🧺", name: "Dirty Laundry", cost: 2, lp: 3, lafter: 2 },
+    { id: "coffee", t: "Lobbyist", r: "C", icon: "☕", name: "Coffee With the Clerk", cash: 3, bribe: true, down: 4, expose: 10 },
+    { id: "consultancy", t: "Lobbyist", r: "C", icon: "💶", name: "Consulting Retainer", cash: 4, bribe: true, p: 7, lev: 1 },
+    { id: "speakersfee", t: "Fellow", r: "U", icon: "🎙️", name: "Speaker's Fee", cash: 5, bribe: true, icut: 0.5, expose: 20 },
+    { id: "wellfunded", t: "Lobbyist", r: "R", icon: "🎗️", name: "A Very Well-Funded Cause", cash: 8, bribe: true, p: 9, cmp: 2 },
+    { id: "leakedmemo", t: "Fellow", r: "C", icon: "📬", name: "Leaked Memo", cost: 1, p: 3, cmp: 1 },
+    { id: "shiny", t: "PR", r: "C", icon: "✨", name: "Something Shiny", cost: 1, dis: 1, nopk: true },
+    { id: "newscycle", t: "PR", r: "U", icon: "📺", name: "Wait for the News Cycle", cost: 1, d: 4, dis: 1 },
+    { id: "lookdown", t: "Silent", r: "U", icon: "🍷", name: "Studying the Table", cost: 1, cmp: 1, peek: true, silent: true },
+    { id: "rehearsed", t: "Lawyer", r: "C", icon: "🎬", name: "Rehearsed Answer", cost: 1, d: 4, ret: true },
+    { id: "pressroom", t: "PR", r: "C", icon: "🎫", name: "Press Room Pass", cost: 1, p: 3, link: { t: "PR", n: 4 } },
+    { id: "precedent", t: "Lawyer", r: "U", icon: "📚", name: "Precedent", cost: 1, d: 5, link: { t: "Lawyer", n: 5 } },
+    { id: "handoff", t: "Shared", r: "C", icon: "🤲", name: "Warm Handoff", cost: 0, p: 2, link: { t: "other", n: 3 } },
+    { id: "reroute", t: "Lawyer", r: "U", icon: "🏢", name: "Reroute to a Subsidiary", cost: 1, redir: { to: "cash", k: 0.8 } },
+    { id: "scapegoat", t: "PR", r: "C", icon: "🐐", name: "Find a Scapegoat", cost: 1, redir: { to: "unrest", k: 0.6 } },
+    { id: "reroll", t: "Silent", r: "U", icon: "🎲", name: "A Second Opinion", cost: 1, reroll: true, silent: true },
+    { id: "flowers", t: "Shared", r: "C", icon: "💐", name: "Send Flowers", cost: 0, un: -1, ex: true, g: 0 },
+    { id: "bridge", t: "Shared", r: "U", icon: "🌉", name: "Bridge Loan", cost: 0, gain: 4, bill: 6, ex: true },
+    { id: "emergency", t: "Fellow", r: "U", icon: "⏰", name: "Emergency Session", cost: 1, d: 3, col: -1, ex: true },
+    { id: "wedge", t: "PR", r: "R", icon: "🪓", name: "Wedge Issue", cost: 2, p: 9, cmp: 1, g: -1 },
+    { id: "veil", t: "Lawyer", r: "R", icon: "🕸️", name: "Corporate Veil", cost: 2, d: 10, ret: true, lev: 2 },
     { id: "c_class", t: "Curse", r: "X", icon: "⚖️", name: "Class Action", unplay: true, sp: "classaction" },
     { id: "c_subpoena", t: "Curse", r: "X", icon: "📜", name: "Subpoena", cost: 1, sp: "discardpay" },
     { id: "c_whistle", t: "Curse", r: "X", icon: "📯", name: "Whistleblower", unplay: true, sp: "drawheat" },
@@ -1061,6 +1086,30 @@
     godparent: "kinship | W- | dark | smothering | ingratiation | verbal | any | aggro/hero | group | light: Stand Up at the Christening | reconciled,bought",
     littleleague: "kinship | W+ | dark | vanity | halo-effect | verbal | 1978 | aggro/gallery | group | light: Coach the Team | reconciled,deal",
     botswarm: "solidarity | S- | dark | vanity | social-proof | verbal | now | aggro/gallery | group | light: Real Neighbours | exposed,martyred",
+    favorbank: "kinship | W+ | dark | peoplepleasing | reciprocity | verbal | any | engine/ally | single | light: Return the Favour | reconciled,deal",
+    kompromat: "obligation | S- | dark | withholding | repression | verbal | any | control/hero | single | light: Come Clean | bought,exposed",
+    callin: "obligation | W- | dark | peoplepleasing | reciprocity | verbal | any | tempo/ally | single | light: Call a Friend | bought,deal",
+    dirtylaundry: "shame | S- | dark | vanity | public-shaming | verbal | any | aggro/gallery | group | light: Air It Yourself | exposed",
+    coffee: "patronage | W- | dark | withholding | reciprocity | verbal | any | control/hero | single | light: Coffee, No Envelope | bought,deal",
+    consultancy: "patronage | W- | dark | coldcontrol | rationalisation | verbal | any | engine/ally | single | light: Honest Advice | bought,converted",
+    speakersfee: "patronage | S- | dark | vanity | halo-effect | verbal | any | control/gallery | single | light: Speak for Free | bought,ignored",
+    wellfunded: "patronage | W- | dark | peoplepleasing | ingratiation | verbal | any | aggro/gallery | group | light: A Public Cause | bought,converted",
+    leakedmemo: "info | S- | dark | withholding | exposure | verbal | any | tempo/gallery | single | light: Publish the Memo | exposed",
+    shiny: "rumour | S- | dark | vanity | misdirection | verbal | any | tempo/hero | single | light: Look Them in the Eye | ignored",
+    newscycle: "status | S+ | dark | stonewalling | sunk-cost | verbal | any | control/gallery | single | light: Answer Now | walked,ignored",
+    lookdown: "status | S+ | grey | discipline | attention | silent:lookdown | any | tech/hero | single | light: Meet Their Eye | ignored",
+    rehearsed: "legal | S+ | grey | stonewalling | intellectualisation | verbal | any | control/self | single | light: Say It Straight | walked",
+    pressroom: "info | S+ | grey | peoplepleasing | social-proof | verbal | any | engine/gallery | single | light: Open the Door | exposed",
+    precedent: "legal | S+ | grey | discipline | anchoring | verbal | any | control/self | single | light: A Fair Hearing | broken,deal",
+    handoff: "legal | W+ | grey | duty | reciprocity | verbal | any | engine/ally | single | light: Walk Them In | deal,converted",
+    reroute: "legal | S+ | dark | coldcontrol | displacement | verbal | any | tempo/room | single | light: Keep It On the Books | broken,pyrrhic",
+    scapegoat: "rumour | S- | dark | vanity | projection | verbal | any | aggro/hero | single | light: Own It | exposed,martyred",
+    reroll: "legal | S+ | grey | discipline | metacognition | silent:reroll | any | tech/hero | single | light: Trust the First Answer | walked",
+    flowers: "kinship | W+ | light | duty | attachment | verbal | any | control/hero | single | light: Send Them Yourself | reconciled,deal",
+    bridge: "obligation | W- | grey | peoplepleasing | debt-bondage | verbal | any | engine/self | single | light: Pay It Back Early | bought,deal",
+    emergency: "legal | S+ | grey | duty | authority | verbal | any | tempo/room | group | light: Let Them Meet | broken,walked",
+    wedge: "solidarity | S- | dark | grudge | splitting | verbal | any | aggro/gallery | group | light: Find Common Ground | exposed,martyred",
+    veil: "legal | S+ | dark | withholding | repression | verbal | any | control/self | single | light: Lift the Veil | broken,bought",
     c_class: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | guilt | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | pyrrhic",
     c_subpoena: "legal | none: curses carry no temper | neutral | none: a curse has no owner | authority | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | broken",
     c_whistle: "none: a curse is never played as pressure | none: curses carry no temper | light | none: a curse has no owner | conscience | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | exposed",
@@ -1087,16 +1136,22 @@
      Cards with no Pressure or Deniability get their own numeric step (GRADE_FX). */
   var GRADE_FX = {
     codb: { mult: -0.1 }, glance: { down: 1 }, poll: { g: 1 }, settle: { cash: -1 },
-    stall: { draw: 1 }, whisper: { draw: 1 }, study: { draw: 1 }, longterm: { draw: 1 }, revolving: { expose: -10 }
+    stall: { draw: 1 }, whisper: { draw: 1 }, study: { draw: 1 }, longterm: { draw: 1 }, revolving: { expose: -10 },
+    kompromat: { lev: 1 }, callin: { p: 2 }, dirtylaundry: { lafter: 1 }, coffee: { down: 1 },
+    speakersfee: { icut: 0.1 }, lookdown: { next: 1 }, reroll: { next: 1 },
+    flowers: { un: -1 }, bridge: { gain: 1 }, reroute: { redirk: -0.1 }, scapegoat: { redirk: -0.1 }
   };
+  var GRADE_AT = { shiny: { 2: { draw: 1 }, 3: { draw: 1, dis: 1 } }, wedge: { 3: { p: 1 } } };
   var GRADE_PERK = {
     cost: { short: "−1◆", text: "costs 1◆ less" }, draw: { short: "Draw 1", text: "draws 1 card" },
-    gal: { short: "Gallery +1", text: "wins the Gallery +1 more" }, ex: { short: "No exhaust", text: "no longer exhausts" }
+    gal: { short: "Gallery +1", text: "wins the Gallery +1 more" }, ex: { short: "No exhaust", text: "no longer exhausts" },
+    cashoff: { short: "−$1M", text: "costs $1M less" }
   };
   LD.GRADE_PERK = GRADE_PERK;
   function gradeMain(c) { if (!c) return null; if (c.p && c.p >= (c.d || 0)) return "p"; if (c.d) return "d"; return null; }
   function gradePerk(c) {
-    if (!c) return null;
+    if (!c || c.nopk) return null;
+    if (c.bribe) return "cashoff";
     if (c.ex) return "ex";
     if (!c.cash && (c.cost | 0) >= 2) return "cost";
     if (GRADE_FX[c.id] && GRADE_FX[c.id].g) return "draw";   /* Polling Data: its Grade already moves the Gallery; ★3 draws instead of stacking Gallery */
@@ -1114,15 +1169,25 @@
       else if (k === "mult") o.mult = Math.round(((o.mult || 1.5) + fx.mult * n) * 10) / 10;
       else if (k === "cash") o.cash = Math.max(0, (o.cash || 0) + fx.cash * n);
       else if (k === "expose") o.expose = Math.max(0, (o.expose || 0) + fx.expose * n);
+      else if (k === "redirk") {
+        var rk = (o.redir && o.redir.k) || 1;
+        rk = Math.round((rk + fx.redirk * n) * 10) / 10;
+        if (c.id === "scapegoat") rk = Math.max(0.5, rk);
+        o.redir = { to: (o.redir && o.redir.to) || "unrest", k: rk };
+        o.redirk = rk; o.gup = "redirk";
+      }
       else o[k] = (o[k] || 0) + fx[k] * n;
-      o.gup = k;
+      if (k !== "redirk") o.gup = k;
     });
+    var at = GRADE_AT[c.id] && GRADE_AT[c.id][gr];
+    if (at) Object.keys(at).forEach(function (k) { o[k] = (o[k] || 0) + at[k]; });
     if (gr >= 3) {
       var pk = gradePerk(c); o.gperk = pk;
       if (pk === "cost") o.cost = Math.max(0, (o.cost | 0) - 1);
       else if (pk === "draw") o.draw = (o.draw || 0) + 1;
       else if (pk === "gal") o.g = galOf(c.id, o) + 1;
       else if (pk === "ex") o.ex = false;
+      else if (pk === "cashoff") o.cash = Math.max(0, (o.cash || 0) - 1);
     }
     o.grade = gr;
   }
@@ -1167,8 +1232,19 @@
     var s = b.join(" and ") + (b.length ? "." : "");
     if (o.draw) s += (s ? " " : "") + "Draw " + o.draw + ".";
     if (o.sp && SP_TEXT[o.sp]) s += (s ? " " : "") + SP_TEXT[o.sp](o);
-    if (o.col) s += " Collapse +" + o.col + ".";
-    if (o.un) s += " Unrest +" + o.un + ".";
+    if (o.lev) s += (s ? " " : "") + "Leverage +" + o.lev + ".";
+    if (o.lp) s += (s ? " " : "") + "Spend all Leverage: " + o.lp + "P each.";
+    if (o.lafter) s += (s ? " " : "") + "then Leverage +" + o.lafter + ".";
+    if (o.cmp) s += (s ? " " : "") + "Compromised " + o.cmp + ".";
+    if (o.dis) s += (s ? " " : "") + "Distracted " + o.dis + ".";
+    if (o.link) s += (s ? " " : "") + "Link " + (o.link.t === "other" ? "Other" : o.link.t) + ": +" + o.link.n + ".";
+    if (o.ret) s += (s ? " " : "") + "Retain.";
+    if (o.redir) s += (s ? " " : "") + "Redirect intent to " + ({ cash: "Cash", unrest: "Unrest", collapse: "Collapse", heat: "Heat" }[o.redir.to] || o.redir.to) + " ×" + o.redir.k + ".";
+    if (o.reroll) s += (s ? " " : "") + "Re-roll their move this round. See it.";
+    if (o.icut) s += (s ? " " : "") + "Intents −" + Math.round(o.icut * 100) + "% this round.";
+    if (o.gain) s += (s ? " " : "") + "Gain $" + o.gain + "M.";
+    if (o.col) s += " Collapse " + (o.col > 0 ? "+" : "−") + Math.abs(o.col) + ".";
+    if (o.un) s += " Unrest " + (o.un > 0 ? "+" : "−") + Math.abs(o.un) + ".";
     if (o.bill) s += " $" + o.bill + "M due at close.";
     if (o.ex) s += " Exhausts.";
     if (o.expose) s += " Exposure " + o.expose + "%.";
@@ -1358,8 +1434,8 @@
     if (t === 1) s = LD.DOOR.SCRUT[1];
     return Math.max(4, Math.round(s));
   }
-  function intentFor(state, fg, round) {
-    var key = fg.pattern[(round - 1) % fg.pattern.length], I = LD.INTENTS[key], E = LD.ENCOUNTERS[fg.enc];
+  function intentFor(state, fg, round, keyOverride) {
+    var key = keyOverride || fg.pattern[(round - 1) % fg.pattern.length], I = LD.INTENTS[key], E = LD.ENCOUNTERS[fg.enc];
     var act = actOf(state.turn);
     var n = LD.DOOR.INTENT[act] + (round - 1);
     if (state.turn === 1) n = 3;
@@ -1390,6 +1466,8 @@
     if (I.bribeUp && fg.bribes) { n += I.bribeUp * fg.bribes; notes.push("+" + I.bribeUp * fg.bribes + " for your bribes"); }
     if (I.lobbyDown && fg.lobby) { var ld = Math.min(n, I.lobbyDown * fg.lobby); n -= ld; notes.push("captured −" + ld); }
     if (fg.flags.whisper) { n = Math.round(n * 0.7); notes.push("whispered −30%"); }
+    if (fg.flags.icut) { n = Math.round(n * (1 - fg.flags.icut)); notes.push("intents −" + Math.round(fg.flags.icut * 100) + "%"); }
+    if ((fg.dis | 0) > 0) { var ds = Math.min(2, Math.max(0, n)); n -= ds; notes.push("distracted −" + ds); }
     if ((fg.gal | 0) <= -2) { n += 2; notes.push("the room is with them +2"); }
     else if ((fg.gal | 0) >= 2) { var gv = Math.min(2, Math.max(0, n - 1)); if (gv) { n -= gv; notes.push("the room is with you −" + gv); } }
     if (fg.enc === "rival" && trait(state, "envy")) { n += 1; notes.push("envy +1"); }
@@ -1397,10 +1475,16 @@
     if (fg.flags.cap && n > fg.flags.cap) { notes.push("arbitrated to " + fg.flags.cap); n = fg.flags.cap; }
     if (it.meter === "collapse" && fg.flags.halfcol) { n = Math.round(n / 2); notes.push("halved"); }
     if (fg.flags.cancel) { n = 0; notes.push("cancelled"); }
+    var noR = !!(fg.cb && fg.cb.mod && fg.cb.mod.noRider) || !!fg.flags.norider || (fg.dis | 0) > 0;
+    var meter = it.meter;
+    if (fg.flags.redir) {
+      meter = fg.flags.redir.to;
+      n = Math.max(0, Math.round(n * fg.flags.redir.k));
+      notes.push("redirected to " + ({ cash: "Cash", unrest: "Unrest", collapse: "Collapse", heat: "Heat" }[meter] || meter) + " ×" + fg.flags.redir.k);
+    }
     var through = Math.max(0, n - fg.block);
     if (through && !fg.hits && trait(state, "humour")) { var hm = Math.min(2, through); through -= hm; notes.push("laughed off −" + hm); }
-    var noR = !!(fg.cb && fg.cb.mod && fg.cb.mod.noRider) || !!fg.flags.norider;
-    return { k: it.k, label: it.label, meter: it.meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? (fg.flags.norider ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : I.rtext, oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax || 0 };
+    return { k: it.k, label: it.label, meter: meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? ((fg.flags.norider || (fg.dis | 0) > 0) ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : I.rtext, oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax || 0 };
   }
   /* The Glance / You've Played This Before: what they'll do next round. */
   LD.fightPeek = function (state) {
@@ -1469,13 +1553,14 @@
     if (fg.res) {
       fg.tskLeft = fg.res.tsk | 0;
       if (fg.res.ry) {
-        if (fg.round > 1) { var ryb = null, ryn = 0; Object.keys(fg.famR || {}).forEach(function (k) { if (fg.famR[k] > ryn) { ryn = fg.famR[k]; ryb = k; } }); fg.res.ryk = ryb ? "f:" + ryb : null; }
-        fg.famR = {};
+        if (fg.round > 1 && !((fg.dis | 0) > 0)) { var ryb = null, ryn = 0; Object.keys(fg.famR || {}).forEach(function (k) { if (fg.famR[k] > ryn) { ryn = fg.famR[k]; ryb = k; } }); fg.res.ryk = ryb ? "f:" + ryb : null; }
+        if (!((fg.dis | 0) > 0)) fg.famR = {};
       }
     }
     fg.intent = intentFor(state, fg, fg.round);
     fg.flags.oath = !!LD.INTENTS[fg.intent.k].oath;
-    drawN(state, fg, handSize(state));
+    fg.lastT = null;
+    drawN(state, fg, Math.max(0, handSize(state) - (fg.hand ? fg.hand.length : 0)));
   }
   function makeFight(state, deal, choiceId, ctx) {
     var f = fy(state), enc = encFor(state, deal), E = LD.ENCOUNTERS[enc];
@@ -1486,7 +1571,8 @@
       claimed: !!(ctx && ctx.claimed), dealCash: (ctx && ctx.cash) || 0, dealTitle: deal.title,
       q: state.turn, round: 1, rounds: fightRounds(state, enc), pattern: E.pattern.slice(), swell: 0,
       scrut: 0, max: 0, inf: 0, block: 0, hand: [], draw: [], disc: [], exh: [], flags: {}, wins: [], played: 0,
-      leaks: { cash: 0, unrest: 0, collapse: 0, heat: 0 }, log: [], rs: 1, done: null, intent: null
+      leaks: { cash: 0, unrest: 0, collapse: 0, heat: 0 }, log: [], rs: 1, done: null, intent: null,
+      lev: 0, cmp: 0, dis: 0, lastT: null
     };
     if (enc !== "protest" && LD.doorLevel(state) >= 3 && !E.boss && !E.elite) fg.pattern = LD.ENCOUNTERS.protest.pattern.slice();
     /* Who is at the door: the act's cast (eras.js). The base encounter keeps the balance; the face brings the moves and the lines. */
@@ -1523,6 +1609,7 @@
     if (fg.cb && fg.cb.mod.curse) { var cz = addCurse(state, fg.cb.mod.curse, fg.cb.who); fg.hand.push(cz.u); }
     f.fightN = (f.fightN || 0) + 1;
     f.fight = fg;
+    fg.hasLev = f.deck.some(function (c) { var d = CARD_BY[c.id]; return d && (d.lev || d.lp || d.lafter); });
     startRound(state, fg);
     state.log.unshift({ turn: state.turn, text: "A knock at the door: " + fg.name + " (Scrutiny " + fg.max + ", " + fg.rounds + " round" + (fg.rounds === 1 ? "" : "s") + ")." });
     return fg;
@@ -1607,9 +1694,10 @@
     var R = fg && fg.res; if (!R) return 1;
     var ks = resKeys(id), has = function (k) { return !!k && ks.indexOf(k) !== -1; };
     /* Family/type tags change the Pressure a card deals; only "Sees through you" (Resist D) touches Deniability. */
-    if (stat === "d") return (R.r || []).indexOf("d") !== -1 ? LD.BS.RES : 1;
+    var cmp = (fg.cmp | 0) > 0;
+    if (stat === "d") return (!cmp && (R.r || []).indexOf("d") !== -1) ? LD.BS.RES : 1;
     if (has(R.im)) return 0;
-    var m = 1, rs = (R.r || []).concat(R.ryk ? [R.ryk] : []);
+    var m = 1, rs = cmp ? [] : (R.r || []).concat(R.ryk ? [R.ryk] : []);
     if (rs.some(function (k) { return k !== "d" && has(k); })) m *= LD.BS.RES;
     if (has(R.w)) m *= LD.BS.WEAK;
     return m;
@@ -1664,6 +1752,12 @@
     if (o.solo && !fg.rp) pp += o.solo;
     if (pp && (pres === "shame" || pres === "rumour") && trait(state, "passion")) pp += 1;
     if (pp && pres === "shame" && O && O.shameless) pp = Math.ceil(pp / 2);
+    if (o.lp) pp += o.lp * (fg.lev | 0);
+    if (o.link && fg.lastT) {
+      var linkOk = o.link.t === "other" ? fg.lastT !== CARD_BY[c.id].t : fg.lastT === o.link.t;
+      if (linkOk) { if (o.p) pp += o.link.n; else if (o.d) dd += o.link.n; }
+    }
+    if ((fg.cmp | 0) > 0 && pp) pp += 1;
     var info = { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
     if (fg.res) {
       /* Resistances: the numbers on the card in hand are the numbers that land. p0/d0 keep the face value for the "15→8" display. */
@@ -1671,7 +1765,7 @@
       info.p0 = pp; info.d0 = dd; info.tsk = 0;
       if (pp && mp !== 1) pp = Math.ceil(pp * mp);
       if (dd && md !== 1) dd = Math.ceil(dd * md);
-      if (pp && fg.tskLeft > 0) { info.tsk = Math.min(pp, fg.tskLeft); pp -= info.tsk; }
+      if (pp && fg.tskLeft > 0 && !((fg.cmp | 0) > 0)) { info.tsk = Math.min(pp, fg.tskLeft); pp -= info.tsk; }
       info.p = pp; info.d = dd; info.pm = mp; info.dm = md;
     }
     return info;
@@ -1714,6 +1808,23 @@
     tally(fg, info.pres, before - fg.scrut);
     if (info.d) { fg.block += info.d; fg.playedBlock = (fg.playedBlock || 0) + info.d; fx.push({ k: "deny", n: info.d }); }
     if (info.d && info.pres === "legal") fg.flags.legalUsed = true;
+    if (o.lp) fg.lev = 0;
+    if (o.lev) fg.lev = Math.min(6, (fg.lev | 0) + o.lev);
+    if (o.lafter) fg.lev = Math.min(6, (fg.lev | 0) + o.lafter);
+    if (o.cmp) fg.cmp = Math.min(2, Math.max(fg.cmp | 0, o.cmp));
+    if (o.dis) fg.dis = Math.min(2, Math.max(fg.dis | 0, o.dis));
+    if (o.icut) fg.flags.icut = Math.max(fg.flags.icut || 0, o.icut);
+    if (o.redir) fg.flags.redir = { to: o.redir.to, k: o.redir.k };
+    if (o.gain) { state.cash += o.gain; fx.push({ k: "cash", n: o.gain }); }
+    if (o.reroll) {
+      var pat = fg.pattern || [], curK = fg.intent && fg.intent.k, alts = [];
+      for (var ri = 0; ri < pat.length; ri++) if (pat[ri] !== curK) alts.push(pat[ri]);
+      var rkey = alts.length ? alts[Math.floor(fyRng(state, "reroll:" + fg.round + ":" + u)() * alts.length)] : curK;
+      var wasN = fg.intent && fg.intent.n, it2 = intentFor(state, fg, fg.round, rkey);
+      if (wasN && it2.n > Math.round(wasN * 1.5)) it2.n = Math.max(1, Math.round(wasN * 1.5));
+      fg.intent = it2;
+      fx.push({ k: "reroll", text: "They'll " + it2.label + " (" + it2.n + ") instead." });
+    }
     /* Social pressure: card flags, the Gallery, the hidden marker. */
     if (o.gfloor) { fg.gfloor = true; if (fg.gal < 0) fg.gal = 0; }
     if (o.ghold) fg.flags.ghold = true;
@@ -1730,7 +1841,7 @@
     var gd = galMove(state, fg, gm); if (gd) fx.push({ k: "gallery", n: gd });
     var tg = CARD_BY[c.id] && CARD_BY[c.id].tags; if (tg) temperStep(state, fg, tg.temper);
     var vtag = tg && /^silent:/.test(tg.voice) ? tg.voice.slice(7) : null;
-    if (o.col) { state.collapse = clamp(state.collapse + o.col, 0, LD.MAX_COLLAPSE); cityAdd(state, 2); fx.push({ k: "collapse", n: o.col }); }
+    if (o.col) { state.collapse = clamp(state.collapse + o.col, 0, LD.MAX_COLLAPSE); if (o.col > 0) cityAdd(state, 2); fx.push({ k: "collapse", n: o.col }); }
     if (o.un) { state.unrest = clamp(state.unrest + o.un, 0, LD.MAX_UNREST); fx.push({ k: "unrest", n: o.un }); }
     if (o.bill) { f.bill = (f.bill || 0) + o.bill; fx.push({ k: "bill", n: o.bill }); }
     switch (o.sp) {
@@ -1760,6 +1871,7 @@
     if (o.draw) drawN(state, fg, o.draw);
     if (o.win) fg.wins.push(o.win);
     if (o.ex) fg.exh.push(u); else fg.disc.push(u);
+    fg.lastT = CARD_BY[c.id] && CARD_BY[c.id].t;
     var res = { ok: true, state: state, fx: fx, card: o, silent: vtag, pres: info.pres, gal: gd };
     if (fg.scrut <= 0) { resolve(state, true, false); res.ended = fg.done; }
     return res;
@@ -1817,7 +1929,13 @@
     if (I1.heal && it.n > 0 && fg.scrut > 0) { var hb = fg.scrut; fg.scrut = Math.min(fg.max, fg.scrut + I1.heal); hit.heal = fg.scrut - hb; if (hit.heal) hit.text += " They win back " + hit.heal + " Scrutiny."; }
     fg.log.push({ round: fg.round, intent: it.label, n: it.n, block: it.block, through: it.through, text: hit.text, riders: hit.riders });
     state.log.unshift({ turn: state.turn, text: fg.name + " · round " + fg.round + ": " + hit.text + (hit.riders.length ? " " + hit.riders.join(" ") : "") });
-    fg.hand.forEach(function (u) { fg.disc.push(u); }); fg.hand = [];
+    if (fg.cmp) fg.cmp = Math.max(0, (fg.cmp | 0) - 1);
+    if (fg.dis) fg.dis = Math.max(0, (fg.dis | 0) - 1);
+    fg.hand = fg.hand.filter(function (u) {
+      var dc = deckCard(state, u), ov = dc && cv(dc.id, dc.up, dc.gr);
+      if (ov && ov.ret) return true;
+      fg.disc.push(u); return false;
+    });
     var res = { ok: true, state: state, hit: hit, intent: it };
     if (state.unrest >= LD.MAX_UNREST || state.collapse >= LD.MAX_COLLAPSE) { resolve(state, false, false); res.ended = fg.done; return res; }
     if (fg.round >= fg.rounds) { resolve(state, false, false); res.ended = fg.done; return res; }

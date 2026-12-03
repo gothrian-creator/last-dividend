@@ -13506,9 +13506,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     return feedBase(state) + (own ? state.executiveId + "/" : "") + systemId + "-" + kind + ".webp";
   }
   LD.houseFeedSrc = feedSrc;
-  /* On-state loops that passed QA. 1978-power was rejected (the hanging lamp pops at the loop). */
+  /* On-state loops that passed QA. 1978-power shipped on the v2 regen (steady lamp, static generator). */
   LD.HOUSE_FEED_VID = {
-    "1978/air": 1, "1978/food": 1, "1978/water": 1,
+    "1978/air": 1, "1978/food": 1, "1978/power": 1, "1978/water": 1,
     "now/air": 1, "now/food": 1, "now/power": 1, "now/water": 1,
     "now/imani/air": 1, "now/imani/food": 1, "now/imani/power": 1, "now/imani/water": 1,
     "now/reid/air": 1, "now/reid/food": 1, "now/reid/power": 1, "now/reid/water": 1

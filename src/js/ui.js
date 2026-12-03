@@ -941,7 +941,7 @@
   }
   var phonePre = {};
   function preloadPhoneHand() {   /* the exec's phone-hand sprite is ready before the phone rings, so the pick-up never pops in */
-    var h = LD.seatPhoneHand && LD.seatPhoneHand();
+    var h = LD.seatPhoneHand && LD.seatPhoneHand(state);
     if (!h || phonePre[h.src]) return;
     var im = new Image(); im.onerror = function () { var f = new Image(); f.src = h.fallback; phonePre[h.fallback] = f; };
     im.src = h.src; phonePre[h.src] = im;
@@ -1000,7 +1000,7 @@
     /* the rotary phone: a little smaller on phones, then slid fully inside the screen (the plate is cropped at the sides there) */
     var rot = ui.querySelector("#btn-phone.sd-rotary");
     if (rot) {
-      if (W <= 500) { rot.style.width = (parseFloat(rot.style.width) * 0.8).toFixed(1) + "px"; rot.style.height = (parseFloat(rot.style.height) * 0.8).toFixed(1) + "px"; rot.style.top = (parseFloat(rot.style.top) - H * 0.04).toFixed(1) + "px"; }
+      if (W <= 500 && !rot.classList.contains("sd-ph")) { rot.style.width = (parseFloat(rot.style.width) * 0.8).toFixed(1) + "px"; rot.style.height = (parseFloat(rot.style.height) * 0.8).toFixed(1) + "px"; rot.style.top = (parseFloat(rot.style.top) - H * 0.04).toFixed(1) + "px"; }
       var rr = rot.getBoundingClientRect(), lim = land && W > 900 ? col2(W, H) : [0, W];
       var sx = 0;
       if (rr.right > lim[1] - 8) sx = lim[1] - 8 - rr.right; else if (rr.left < lim[0] + 8) sx = lim[0] + 8 - rr.left;
@@ -2935,10 +2935,10 @@
     pickup.under = null;
     SD.picking = false;
   }
-  function phoneFit(ph) {
+  function phoneFit(ph, nat) {
     var r = ph.getBoundingClientRect();
     var img = ph.querySelector(".sd-rot-on") || ph.querySelector("img");
-    var nw = (img && img.naturalWidth) || 449, nh = (img && img.naturalHeight) || 419;
+    var nw = (img && img.naturalWidth) || (nat ? nat[0] : 449), nh = (img && img.naturalHeight) || (nat ? nat[1] : 419);
     var s = Math.min(r.width / nw, r.height / nh);
     var dw = nw * s, dh = nh * s;
     var ox = r.left + (r.width - dw) / 2, oy = r.top + (r.height - dh) / 2;
@@ -2958,11 +2958,15 @@
     reid: { w: 670, h: 377, pivot: [450, 70], pts: [[372, 0], [670, 0], [670, 250], [585, 252], [566, 264], [566, 290], [506, 290], [498, 240], [494, 195], [470, 160], [430, 125], [374, 95]] },
     imani: { w: 670, h: 377, pivot: [455, 80], pts: [[385, 0], [670, 0], [670, 252], [575, 256], [558, 270], [556, 292], [497, 292], [489, 240], [480, 200], [440, 150], [384, 95]] }
   };
+  /* 2008 / Now desks: Mara's, Reid's and Imani's own 650x366 hands-rest sprites, cut the same way (hand, forearm, cuff and sleeve down
+     to the armrest; the left edge hugs the sleeve and stays clear of the jacket) */
+  var RHAND_650 = { w: 650, h: 366, pivot: [465, 80], pts: [[335, 0], [650, 0], [650, 243], [562, 243], [548, 262], [542, 304], [497, 304], [470, 265], [462, 225], [455, 200], [440, 175], [410, 150], [335, 108]] };
   function handSplit(o, id) {
     var src = o.getAttribute("src") || "", m = src.match(/desk\/(reid|imani)\/1978-hands-rest/);
+    if (/desk\/(?:(?:reid|imani)\/)?(?:2008|now)-hands-rest/.test(src)) return RHAND_650;
     if (m && RHAND_OWN[m[1]]) return RHAND_OWN[m[1]];
     if (/sd-hands-rest/.test(src)) return { w: 614, h: 372, pivot: [420, 82], pts: RHAND };   /* Mara and the exec/<id> sets share one layout */
-    return null;                                                                              /* 2008 / Now desks: no split, the hand just comes in */
+    return null;                                                                              /* no known layout: no split, the hand just comes in */
   }
   function polyPct(pts, w, h) { return pts.map(function (p) { return (p[0] / w * 100).toFixed(2) + "% " + (p[1] / h * 100).toFixed(2) + "%"; }).join(", "); }
   /* soft masks for the two desk-hand clones: same cut as the polygon, but the shared sleeve seam is feathered
@@ -3024,30 +3028,33 @@
     }
     return "M" + pts.join(" L");
   }
-  function cordSvg(cls) {
-    return '<svg class="sd-link ' + cls + '" width="1" height="1" aria-hidden="true"><path class="cd-a" fill="none" stroke="#17120e" stroke-linecap="round" stroke-linejoin="round"></path>' +
-      '<path class="cd-b" fill="none" stroke="#4d4136" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"></path></svg>';
+  function cordSvg(cls, beige) {
+    return '<svg class="sd-link ' + cls + '" width="1" height="1" aria-hidden="true"><path class="cd-a" fill="none" stroke="' + (beige ? "#7d705a" : "#17120e") + '" stroke-linecap="round" stroke-linejoin="round"></path>' +
+      '<path class="cd-b" fill="none" stroke="' + (beige ? "#cbbfa6" : "#4d4136") + '" stroke-linecap="round" stroke-linejoin="round" opacity="' + (beige ? "1" : "0.7") + '"></path></svg>';
   }
   function clamp01(x) { return Math.max(0, Math.min(1, x)); }
   function ease(x) { return 1 - Math.pow(1 - x, 3); }
   /* One stage drives both directions: apply(t) with t 0 = hand on the desk, 1 = handset up at the ear. */
   function makeStage(ph) {
-    var fit = phoneFit(ph), vw = window.innerWidth, vh = window.innerHeight;
+    /* era desks (2008 office phone, Now smartphone) bring their own geometry; E null = the 1978 rotary, unchanged */
+    var E = state && LD.seatPhoneEra ? LD.seatPhoneEra(state) : null, HD = E ? E.hand : HAND, hasCord = !E || E.hand.cord;
+    var fit = phoneFit(ph, E && E.nat), vw = window.innerWidth, vh = window.innerHeight;
     var st = { split: false, swapped: false, props: false, A: null, B: null, bd: null };
-    var hcx = fit.ox + (10 + 218) * fit.s, hcy = fit.oy + (3 + 84) * fit.s;
-    var Wd = Math.max(150, 540 * fit.s), Hd = Wd * 557 / 512;
-    var sock = { x: fit.ox + SOCKET.x * fit.s, y: fit.oy + SOCKET.y * fit.s };
-    var mouth = { x: fit.ox + 372 * fit.s, y: fit.oy + 96 * fit.s };      /* the on-cradle handset's mouthpiece */
-    var ct = Math.max(6, 0.046 * Wd);                                      /* cord thickness on screen: the sprite coil's */
-    var sc1 = 1.22, dyEnd = -Math.min(vh * 0.30, 250), dxEnd = -Math.min(Wd * 0.12, 40);
-    var leftEdge0 = hcx - HAND.cx * Wd * sc1;
+    var hcx = fit.ox + (E ? E.handset[0] : 10 + 218) * fit.s, hcy = fit.oy + (E ? E.handset[1] : 3 + 84) * fit.s;
+    var Wd = E ? Math.max(110, E.hand.wp * E.hand.land * fit.s) : Math.max(150, 540 * fit.s), Hd = E ? Wd / E.hand.ratio : Wd * 557 / 512;
+    var sock = !hasCord ? null : E ? { x: fit.ox + E.socket[0] * fit.s, y: fit.oy + E.socket[1] * fit.s } : { x: fit.ox + SOCKET.x * fit.s, y: fit.oy + SOCKET.y * fit.s };
+    var mouth = !hasCord ? null : E ? { x: fit.ox + E.mouth[0] * fit.s, y: fit.oy + E.mouth[1] * fit.s } : { x: fit.ox + 372 * fit.s, y: fit.oy + 96 * fit.s };   /* the on-cradle handset's mouthpiece */
+    var ct = E ? Math.max(4.5, 0.046 * Wd * 1.15) : Math.max(6, 0.046 * Wd);   /* cord thickness on screen: the sprite coil's */
+    var sc1 = E ? E.hand.sc1 : 1.22, dyEnd = -Math.min(vh * 0.30, 250), dxEnd = -Math.min(Wd * 0.12, 40);
+    var rot0 = E ? E.hand.tilt : HAND.tilt, rot1 = E ? E.hand.rot1 : HAND.tilt + 24, bsc = E ? E.hand.bsc : 0.92;
+    var leftEdge0 = hcx - HD.cx * Wd * sc1;
     if (leftEdge0 + dxEnd < 10) dxEnd = 10 - leftEdge0;
     var sx0 = Wd * 0.55, sy0 = Hd * 0.75;
-    var ps = LD.seatPhoneHand ? LD.seatPhoneHand() : { src: "assets/house/1978/sd-phone-hand-mara.webp", fallback: "assets/house/1978/sd-phone-hand-mara.webp" };
+    var ps = LD.seatPhoneHand ? LD.seatPhoneHand(state) : { src: "assets/house/1978/sd-phone-hand-mara.webp", fallback: "assets/house/1978/sd-phone-hand-mara.webp" };
 
     var fly = document.createElement("div");
     fly.id = "sd-pickup"; fly.className = "sd-pickup"; fly.setAttribute("aria-hidden", "true");
-    fly.innerHTML = cordSvg("cd-over") + '<img class="sd-hand" alt="" draggable="false">';
+    fly.innerHTML = (hasCord ? cordSvg("cd-over", !!E) : "") + '<img class="sd-hand" alt="" draggable="false">';
     document.body.appendChild(fly);
     pickup.fly = fly;
     var hand = fly.querySelector(".sd-hand");
@@ -3055,17 +3062,18 @@
     hand.src = ps.src;
     var over = fly.querySelector(".cd-over"), under = null;
     function mkUnder() {
+      if (!hasCord) return;
       if (under && under.parentNode) under.parentNode.removeChild(under);
-      ph.insertAdjacentHTML("afterbegin", cordSvg("cd-under"));
+      ph.insertAdjacentHTML("afterbegin", cordSvg("cd-under", !!E));
       under = ph.querySelector(".cd-under"); pickup.under = under;
       [over, under].forEach(function (sv) {
-        [sv.querySelector(".cd-a"), sv.querySelector(".cd-b")].forEach(function (pa, j) { pa.setAttribute("stroke-width", (j ? ct * 0.12 : ct * 0.46).toFixed(1)); });
+        [sv.querySelector(".cd-a"), sv.querySelector(".cd-b")].forEach(function (pa, j) { pa.setAttribute("stroke-width", (E ? (j ? ct * 0.3 : ct * 0.62) : (j ? ct * 0.12 : ct * 0.46)).toFixed(1)); });
       });
     }
     mkUnder();
     hand.style.width = Wd + "px"; hand.style.height = Hd + "px";
-    hand.style.left = (hcx - HAND.cx * Wd) + "px"; hand.style.top = (hcy - HAND.cy * Hd) + "px";
-    hand.style.transformOrigin = (HAND.cx * 100) + "% " + (HAND.cy * 100) + "%";
+    hand.style.left = (hcx - HD.cx * Wd) + "px"; hand.style.top = (hcy - HD.cy * Hd) + "px";
+    hand.style.transformOrigin = (HD.cx * 100) + "% " + (HD.cy * 100) + "%";
 
     /* the two clip-path copies of the desk's hands-rest sprite, placed in the desk rig so they stack exactly like the original */
     var bdx = 0, bdy = 0;
@@ -3096,28 +3104,33 @@
       t = clamp01(t);
       var en = ease(clamp01(t / 0.36)), lf = ease(clamp01((t - 0.36) / 0.64));
       var tx, ty, ho;
-      if (st.split) { tx = lf * dxEnd; ty = lf * dyEnd; ho = clamp01((t - 0.17) / 0.12); }
+      /* the exec's hand goes fully opaque ON TOP of the desk copy first, then the desk copy fades out underneath it (no see-through ghost) */
+      if (st.split) { tx = lf * dxEnd; ty = lf * dyEnd; ho = clamp01((t - 0.15) / 0.10); }
       else { tx = (1 - en) * sx0 + lf * dxEnd; ty = (1 - en) * sy0 + lf * dyEnd; ho = Math.min(1, en * 2); }
-      var rot = HAND.tilt + lf * 24, sc = 1 + (sc1 - 1) * lf, a = rot * Math.PI / 180;
+      var rot = rot0 + lf * (rot1 - rot0), sc = 1 + (sc1 - 1) * lf, a = rot * Math.PI / 180;
       hand.style.opacity = ho.toFixed(3);
       hand.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
-      var cl = st.props ? clamp01(t / 0.1) : 1, bt = ease(clamp01(t / 0.26)), bo = cl * (1 - clamp01((t - 0.1) / 0.16));
+      var cl = st.props ? clamp01(t / 0.1) : 1, bt = ease(clamp01(t / 0.26)), bo = cl * (1 - clamp01((t - 0.24) / 0.12));
       if (st.split) {
         st.A.style.opacity = cl.toFixed(3);
         st.B.style.opacity = bo.toFixed(3);
-        st.B.style.transform = "translate(" + (bt * bdx).toFixed(1) + "px," + (bt * bdy).toFixed(1) + "px) rotate(" + (bt * 6).toFixed(1) + "deg) scale(" + (1 - 0.08 * bt).toFixed(3) + ")";
+        st.B.style.transform = "translate(" + (bt * bdx).toFixed(1) + "px," + (bt * bdy).toFixed(1) + "px) rotate(" + (bt * 6).toFixed(1) + "deg) scale(" + (1 - (1 - bsc) * bt).toFixed(3) + ")";
       }
       var sw = t >= 0.34;
       st.t = t;
+      if (E) {   /* the desk object under the hand: its handset (or the whole phone) drops out once the hand holds it */
+        var oi = ph.querySelector(".sd-rot-on"); if (oi) oi.style.opacity = (1 - clamp01((t - 0.25) / 0.08)).toFixed(3);
+      }
       if (sw !== st.swapped) { st.swapped = sw; if (st.onSwap) st.onSwap(sw); }
-      var rx = (HAND.tipx - HAND.cx) * Wd * sc, ry = (HAND.tipy - HAND.cy) * Hd * sc;
+      if (!hasCord) return;
+      var rx = (HD.tipx - HD.cx) * Wd * sc, ry = (HD.tipy - HD.cy) * Hd * sc;
       var tip = { x: hcx + tx + rx * Math.cos(a) - ry * Math.sin(a), y: hcy + ty + rx * Math.sin(a) + ry * Math.cos(a) };
       var ux = 0.5, uy = -1, ul = Math.sqrt(ux * ux + uy * uy);
       var up = { x: (ux * Math.cos(a) - uy * Math.sin(a)) / ul, y: (ux * Math.sin(a) + uy * Math.cos(a)) / ul };
-      var E = sw ? tip : { x: mouth.x + (tip.x - mouth.x) * en, y: mouth.y + (tip.y - mouth.y) * en };
-      var d = cordD(sock, E, up, ct);
-      window.__pickupDbg = { sock: sock, E: E, tip: tip, vis: sw ? "over" : "under", t: t };
-      [over, under].forEach(function (sv) { sv.querySelector(".cd-a").setAttribute("d", d); sv.querySelector(".cd-b").setAttribute("d", d); });
+      var E2 = sw ? tip : { x: mouth.x + (tip.x - mouth.x) * en, y: mouth.y + (tip.y - mouth.y) * en };
+      var d = cordD(sock, E2, up, ct);
+      window.__pickupDbg = { sock: sock, E: E2, tip: tip, vis: sw ? "over" : "under", t: t };
+      [over, under].forEach(function (sv) { sv.querySelector(".cd-a").setAttribute("d", d); sv.querySelector(".cd-b").setAttribute("d", d); if (E) sv.style.opacity = ho.toFixed(3); });
       over.style.display = sw ? "" : "none";
       under.style.display = sw ? "none" : "";
       var r = ph.getBoundingClientRect();
@@ -3129,6 +3142,7 @@
       st.A = st.B = null;
       if (fly.parentNode) fly.parentNode.removeChild(fly);
       if (under && under.parentNode) under.parentNode.removeChild(under);
+      if (E) { var oi = document.getElementById("btn-phone"); oi = oi && oi.querySelector(".sd-rot-on"); if (oi) oi.style.opacity = ""; }
     };
     return st;
   }
@@ -3156,6 +3170,8 @@
       if (pickup.raf) { cancelAnimationFrame(pickup.raf); pickup.raf = 0; }
       SD.picking = false;
       call(!!skipped);
+      /* the call paper is up: the hand and its cord fade away rather than hang behind the overlay (they come back for the put-down) */
+      if (pickup.fly) pickup.fly.classList.add("is-away");
       /* the stage stays up for the whole call (the hand holds the handset at the ear); closing the call plays it backwards */
       if (!pickup.watch) pickup.watch = setInterval(function () {
         var ov = $("overlay");
@@ -3198,6 +3214,7 @@
     }
     if (!ph || reduced() || !seatedNow()) { end(); return; }
     st.onSwap = hang;
+    if (pickup.fly) pickup.fly.classList.remove("is-away");
     st.attach();           /* the desk was re-rendered after the choice: re-cut its hands */
     st.swapped = true;
     hang(true);

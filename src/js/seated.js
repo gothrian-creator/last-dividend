@@ -44,7 +44,35 @@
     if (LD.HOUSE_FRAMES && plateSrc) LD.HOUSE_FRAMES.forEach(function (f, i) { f.src = id === "mara" ? plateSrc[i] : d + "turn-" + (i + 1) + (i === 0 ? "-clean" : "") + ".webp"; });
     return id;
   };
-  LD.seatPhoneHand = function () { return { src: SEAT.phoneHand.src, fallback: MARA_PHONE_HAND }; };
+  /* Era phones (2008 beige office phone, Now face-down smartphone): the desk object, its pick-up sprites and the anchors the pick-up
+     stage reads. Pixels are in each sprite's own file. Era 1 keeps the rotary (null here). The exec's own hand on the phone lives at
+     assets/house/<2008|now>/exec/<id>/sd-phone-hand.webp (hands cut from the painted sheets, same pipeline as the 1978 ones).
+     plate = the phone's centre and pw its box in plate px; hand.tilt is the landing turn that lays the held phone onto the desk object. */
+  var PH_ERA = "assets/house/";
+  var NOW_HANDS = { mara: [485, 397, 0.3128, 0.5747, -130.2, 338.6], reid: [487, 398, 0.3127, 0.5756, -130.2, 339.3], imani: [485, 397, 0.3121, 0.5746, -130.2, 337.8],
+    julian: [493, 391, 0.3048, 0.5866, -133.5, 308.5], soren: [463, 313, 0.2888, 0.4819, -118.9, 341.2], cassius: [449, 347, 0.2804, 0.4868, -114.9, 384.5] };
+  LD.seatPhoneEra = function (state) {
+    var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId;
+    if (e !== 2 && e !== 3) return null;
+    if (id !== "mara" && !EXEC_OTS[id]) id = "mara";
+    var k = e === 2 ? "2008" : "now", d = PH_ERA + k + "/", norm = function (a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; };
+    var src = d + "exec/" + id + "/sd-phone-hand.webp", fb = d + "exec/mara/sd-phone-hand.webp";
+    if (e === 2) {
+      var hw = 512 * 307.9 / 312;
+      return { era: 2, cls: "sd-ph sd-ph-2008", plate: [596, 819], pw: [124, 112], on: d + "phone-on.webp", off: d + "phone-off.webp", nat: [523, 419],
+        handset: [171, 166], mouth: [107, 306], socket: [130, 364],
+        hand: { src: src, fallback: fb, cord: true, cx: 0.385, cy: 0.465, tipx: 0.668, tipy: 0.992, tilt: norm(114.6 - 22), rot1: -5, wp: hw, land: 1.3, sc1: 1.45, bsc: 0.5, ratio: 512 / 562 } };
+    }
+    var n = NOW_HANDS[id] || NOW_HANDS.mara;
+    return { era: 3, cls: "sd-ph sd-ph-now", plate: [606, 818], pw: [108, 83], on: d + "phone-now.webp", off: null, nat: [476, 366],
+      handset: [238, 179], mouth: null, socket: null,
+      hand: { src: src, fallback: fb, cord: false, cx: n[2], cy: n[3], tipx: 0, tipy: 0, tilt: norm(-35.6 - n[4]), rot1: -4, wp: n[0] * 492.8 / n[5], land: 1.3, sc1: 1.45, bsc: 0.5, ratio: n[0] / n[1] } };
+  };
+  LD.seatPhoneHand = function (state) {
+    var E = state && LD.seatPhoneEra ? LD.seatPhoneEra(state) : null;
+    if (E) return { src: E.hand.src, fallback: E.hand.fallback };
+    return { src: SEAT.phoneHand.src, fallback: MARA_PHONE_HAND };
+  };
   LD.seatedOn = function (state) {
     var on = !!(state && LD.isHouse && LD.isHouse(state) && LD.SEAT_EXECS.indexOf(state.executiveId) >= 0);
     if (on) LD.seatUseExec(state.executiveId);
@@ -613,12 +641,23 @@
       var paperUp = ov && ov.classList.contains("on") && (ov.classList.contains("report-mode") || ov.classList.contains("memo-mode"));
       var ring = !!state.fy.memo && !paperUp, off = !!ui.offhook;
       var aria = ring ? (LD.ERAS && LD.eraOf && LD.ERAS[LD.eraOf(state)] ? LD.ERAS[LD.eraOf(state)].phone : "The phone is ringing") : "Phone: no calls right now";
-      h += '<button type="button" class="sd-rotary' + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="630,668" data-pw="188,174" aria-label="' + esc(aria) + '">' +
-        '<img class="sd-rot-on" src="assets/ui/desk-phone.webp" alt="" draggable="false">' +
-        '<img class="sd-rot-off" src="assets/ui/desk-phone-off.webp" alt="" draggable="false">' +
-        '<span class="sd-rings" aria-hidden="true"><i></i><i></i></span>' +
-        (ring ? '<b class="sd-incoming">Incoming</b>' : "") +
-        "</button>";
+      var PE = LD.seatPhoneEra(state);
+      if (PE) {
+        h += '<button type="button" class="sd-rotary ' + PE.cls + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="' + PE.plate.join(",") + '" data-pw="' + PE.pw.join(",") + '" aria-label="' + esc(aria) + '">' +
+          (PE.era === 3 ? '<span class="sd-glow" aria-hidden="true"></span>' : "") +
+          '<img class="sd-rot-on" src="' + PE.on + '" alt="" draggable="false">' +
+          (PE.off ? '<img class="sd-rot-off" src="' + PE.off + '" alt="" draggable="false">' : "") +
+          '<span class="sd-rings" aria-hidden="true"><i></i><i></i></span>' +
+          (ring ? '<b class="sd-incoming">Incoming</b>' : "") +
+          "</button>";
+      } else {
+        h += '<button type="button" class="sd-rotary' + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="630,668" data-pw="188,174" aria-label="' + esc(aria) + '">' +
+          '<img class="sd-rot-on" src="assets/ui/desk-phone.webp" alt="" draggable="false">' +
+          '<img class="sd-rot-off" src="assets/ui/desk-phone-off.webp" alt="" draggable="false">' +
+          '<span class="sd-rings" aria-hidden="true"><i></i><i></i></span>' +
+          (ring ? '<b class="sd-incoming">Incoming</b>' : "") +
+          "</button>";
+      }
     }
     h += "</div>";
     if (!ui.land) h += '<div class="sd-ribbon" role="status">' + (deal ? "Q" + state.turn + " · pick 1 of " + infos.length + " deals on your desk" : state.ended ? "The run is over" : "Q" + state.turn + " · deal signed") + "</div>";

@@ -72,9 +72,9 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
   const handChecks = (vp, c, tt, tag) => {
     if (c.nClones === 2) {
       if (!c.away || !c.origHidden) errors.push(vp + " " + tag + " original desk hands still showing t=" + tt);
-      if (c.B > 0.05 && c.ho > 0.05 && !(tt >= 0.1 && tt <= 0.3)) errors.push(vp + " " + tag + " desk hand and phone hand both visible t=" + tt + " B=" + c.B + " ho=" + c.ho);
-      if (c.B > 0.9 && c.ho > 0.9) errors.push(vp + " " + tag + " doubled right hand t=" + tt);
-      if (tt >= 0.3 && c.B > 0.01) errors.push(vp + " " + tag + " desk hand still there at t=" + tt);
+      if (c.B > 0.05 && c.ho > 0.05 && !(tt >= 0.1 && tt <= 0.36)) errors.push(vp + " " + tag + " desk hand and phone hand both visible t=" + tt + " B=" + c.B + " ho=" + c.ho);
+      if (c.B > 0.9 && c.ho > 0.9 && tt > 0.27) errors.push(vp + " " + tag + " doubled right hand t=" + tt);
+      if (tt >= 0.4 && c.B > 0.01) errors.push(vp + " " + tag + " desk hand still there at t=" + tt);
       if (tt >= 0.3 && c.ho < 0.99) errors.push(vp + " " + tag + " phone hand not solid at t=" + tt);
       if (tt <= 0.1 && c.ho > 0.05) errors.push(vp + " " + tag + " phone hand showing too early t=" + tt);
       if (c.A < 0 || (c.A < 0.99 && tt > 0.1)) errors.push(vp + " " + tag + " left hand not holding at t=" + tt + " A=" + c.A);

@@ -6801,6 +6801,7 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 @media (prefers-reduced-motion: reduce) {
   .sd-rotary.ringing, .sd-rotary.ringing .sd-rings i, .sd-rotary.ringing .sd-incoming { animation: none !important; }
   .sd-rotary.ringing .sd-rings i { border-color: rgba(232, 196, 110, 0.85); opacity: 1; }
+  .sd-ph-now.ringing .sd-glow { animation: none !important; opacity: 0.8; }
 }
 
 /* Call: typed slip + telegram forms. No generic panel chrome. */
@@ -6893,12 +6894,38 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .sd-pickup .sd-hand { position: absolute; display: block; pointer-events: none; opacity: 0;
   filter: drop-shadow(3px 6px 6px rgba(20, 10, 4, 0.45)); will-change: transform; }
 .sd-pickup.is-done { transition: opacity 0.35s ease; opacity: 0; }
+.sd-pickup.is-away { transition: opacity 0.3s ease; opacity: 0; }
 /* pick-up: the desk's own hands are replaced by two clip-path copies while the right hand is away */
 .sd-rig > img.sd-hpk { will-change: transform, opacity; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 body.hand-away .desk.sd .sd-hands-rest { visibility: hidden; }
 body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opacity 0.1s linear !important; }
 .sd-rotary.picking-up { animation: none !important; }
 .sd-rotary.picking-up .sd-rings, .sd-rotary.picking-up .sd-incoming { display: none; }
+/* era phones: 2008 beige office phone (same rattle as the rotary), Now face-down smartphone (buzz + a soft light leak under it) */
+.sd-ph { filter: drop-shadow(2px 5px 4px rgba(24, 14, 8, 0.42)); }
+.sd-ph-now .sd-rings { display: none; }
+.sd-ph .sd-glow { position: absolute; inset: -22% -14% -16%; border-radius: 50%; pointer-events: none; opacity: 0; z-index: 0;
+  background: radial-gradient(ellipse at 50% 56%, rgba(255, 204, 128, 0.78), rgba(255, 168, 78, 0.32) 46%, rgba(255, 150, 60, 0) 72%); }
+.sd-ph-now.ringing { animation: sdPhoneBuzz 3s ease-in-out infinite; }
+.sd-ph-now.ringing .sd-glow { animation: sdPhoneGlow 3s ease-in-out infinite; }
+@keyframes sdPhoneBuzz {
+  0%, 8%, 100% { transform: translate(-50%, -50%); }
+  1% { transform: translate(calc(-50% - 2px), calc(-50% + 1px)); }
+  1.8% { transform: translate(calc(-50% + 2px), calc(-50% - 1px)); }
+  2.6% { transform: translate(calc(-50% - 2px), calc(-50% - 1px)); }
+  3.4% { transform: translate(calc(-50% + 2px), calc(-50% + 1px)); }
+  4.2% { transform: translate(-50%, -50%); }
+  5.2% { transform: translate(calc(-50% + 2px), calc(-50% + 1px)); }
+  6% { transform: translate(calc(-50% - 2px), calc(-50% - 1px)); }
+  6.8% { transform: translate(calc(-50% + 1px), calc(-50% - 2px)); }
+  7.6% { transform: translate(-50%, -50%); }
+}
+@keyframes sdPhoneGlow {
+  0%, 8%, 100% { opacity: 0; }
+  1%, 3.6%, 5.2%, 7% { opacity: 1; }
+  4.2%, 7.6% { opacity: 0.25; }
+}
+.sd-rotary.picking-up .sd-glow { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .rep-memo, .rep-stamp, .rep-tear.tearing, .rep-memo.tearing .rep-tear,

@@ -852,19 +852,15 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const dark = LD.renderHouseFeed(openBunker(houseRun({ seed: "dark-ui" })));
     ok(/feed\/power-dark/.test(dark) && !/power-on/.test(dark), "dark rooms never show a resident plate");
     ok(!/data-feedvid/.test(dark), "dark rooms never get a feed loop");
-    ok(/data-feedvid="assets\/house\/1978\/feed\/air-on"/.test(lh) && /data-feedvid="assets\/house\/1978\/feed\/food-on"/.test(lh) && /data-feedvid="assets\/house\/1978\/feed\/water-on"/.test(lh),
-      "1978 occupied Air, Food and Water advertise their loops");
-    ok(!/data-feedvid="[^"]*power-on"/.test(lh) && /feed\/power-on\.webp/.test(lh),
-      "1978 Power stays a still: the loop was rejected");
-    ["1978/feed/air", "1978/feed/food", "1978/feed/water",
+    ok(/data-feedvid="assets\/house\/1978\/feed\/air-on"/.test(lh) && /data-feedvid="assets\/house\/1978\/feed\/food-on"/.test(lh) && /data-feedvid="assets\/house\/1978\/feed\/water-on"/.test(lh) && /data-feedvid="assets\/house\/1978\/feed\/power-on"/.test(lh),
+      "1978 occupied Air, Food, Water and Power advertise their loops");
+    ["1978/feed/air", "1978/feed/food", "1978/feed/power", "1978/feed/water",
      "now/feed/air", "now/feed/food", "now/feed/power", "now/feed/water",
      "now/feed/imani/air", "now/feed/imani/food", "now/feed/imani/power", "now/feed/imani/water",
      "now/feed/reid/air", "now/feed/reid/food", "now/feed/reid/power", "now/feed/reid/water"].forEach((k) => {
       ok(fs.existsSync(path.join(ROOT, "assets/house/" + k + "-on.mp4")) && fs.existsSync(path.join(ROOT, "assets/house/" + k + "-on.webm")),
         "feed loop ships: " + k);
     });
-    ok(!fs.existsSync(path.join(ROOT, "assets/house/1978/feed/power-on.mp4")) && !fs.existsSync(path.join(ROOT, "assets/house/1978/feed/power-on.webm")),
-      "rejected 1978-power loop is not shipped");
     const now = openBunker(houseRun({ seed: "feed-now" }));
     now.turn = 10;
     const nowAll = ["helen", "tom", "lila", "nia", "eli"].reduce((s, id) => { s.bunkerActedThisTurn = false; s.ap = LD.BUNKER_AP; return LD.houseAdmit(s, { id: id }).state; }, now);

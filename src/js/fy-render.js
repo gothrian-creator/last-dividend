@@ -397,7 +397,7 @@
       '<b class="dc-name">' + esc(d.name) + (up ? "<sup>+</sup>" : "") + "</b>" +
       '<span class="dc-art"' + (art ? ' style="background-image:url(' + art + ')"' : "") + '><span class="dc-ico" aria-hidden="true">' + (d.t === "Curse" ? IA(d) : d.icon) + "</span>" +
       (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + (gr > 1 ? '<span class="dc-gr" aria-hidden="true">' + "★★★".slice(0, gr) + '<i>' + "☆☆☆".slice(0, 3 - gr) + "</i></span>" : "") + "</span>" +
-      '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? " · " + (RAR_NAME[d.r] || "") : "") + "</span>" +
+      '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? '<span class="dc-rar"> · ' + (RAR_NAME[d.r] || "") + "</span>" : "") + "</span>" +
       '<span class="dc-txt">' + esc(LD.cardText(id, up, gr)) + "</span>" +
       (opts.why ? '<span class="dc-why">' + esc(opts.why) + "</span>" : opts.rz ? '<span class="dc-why dc-rz ' + opts.rz.cls + '">' + esc(opts.rz.t) + "</span>" : "") +
       "</" + tag + ">";
@@ -646,9 +646,9 @@
     var rzOn = fg.res && !fg.done;
     var kick = fg.boss ? "Boss" : fg.elite ? "Hearing" : "";
     var plaqueH = '<div class="sd-fhead' + (rzOn ? " has-rz" : "") + '"><span class="sd-plaque"><span class="sd-who">' + (kick ? "<small>" + kick + "</small>" : "") + "<b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b>" +
-      "<em>" + esc(F.role) + "</em>" + "</span></span>" +
+      "<em>" + (rzOn ? '<i class="rz-hard">' + esc(rzTagText(fg)) + "</i> " + esc(fg.res.t || F.role) : esc(F.role)) + "</em>" + "</span></span>" +
       '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b>" + gal + "</span>" +
-      (rzOn ? rzRow(fg, ui) : "") + "</div>";
+      (rzOn ? rzRow(fg, ui, false) : "") + "</div>";
     var rzSheetH = rzOn ? rzSheet(fg, ui) : "";
     if (rzSheetH) h += rzSheetH;
     var bt = F.opp && !(ui.cap && ui.cap.t && !fg.done) ? bubbleText(state, fg, ui) : null;
@@ -666,12 +666,12 @@
       var thr = it.through, pk = LD.fightPeek ? LD.fightPeek(state) : null;
       /* the visitor's next move: a manila folder in their hand, the move and its numbers inked as red stamps */
       h += '<div class="df-intent sd-intent sd-folder m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
-        '<span class="sd-fl-tab" aria-hidden="true"></span><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
+        '<span class="sd-fl-in"><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
         '<span class="sd-stamp-n m-' + it.meter + '">' + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
         '<span class="sd-fl-type">Block ' + it.block + " · <b>" + thr + "</b> through</span>" +
         (it.rtext ? '<span class="sd-stamp-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
         (it.notes.length ? '<span class="sd-fl-type">' + esc(it.notes.join(" · ")) + "</span>" : "") +
-        (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</div>";
+        (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</span></div>";
     }
     var pileN = fg.done ? f.deck.length : fg.draw.length;
     h += '<div class="sd-fdock' + (fg.done ? " is-out" : "") + '">';
@@ -694,11 +694,11 @@
       var sc = LD.fightSettleCost(state);
       var broke = state.cash < sc, bandT = "Settle $" + sc + "M";
       h += '<div class="sd-acts">' +
-        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-bills" aria-hidden="true"><i></i><i></i><i></i></span><b class="cs-band">' + esc(bandT) + "</b><small>" + (broke ? "Not enough cash" : "Pay it off") + "</small></button>" +
+        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-img" aria-hidden="true"></span><b class="cs-band">$' + sc + 'M</b><small class="cs-tag">' + (broke ? "Not enough cash" : "Settle") + "</small></button>" +
         '<span class="sd-mid"><span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button></span>" +
-        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-bell" aria-hidden="true"><i class="bl-knob"></i><i class="bl-dome"></i><i class="bl-base"></i></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-img" aria-hidden="true"></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
       h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {

@@ -1636,30 +1636,42 @@
     seatWide(d, f, 0);
     var rim = LD.seatToScreen(f, 0, 548)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
     var it = $("df-intent"), talk = d.querySelector(".sd-talk"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
-    if (it) { it.style.removeProperty("--fsc"); it.style.removeProperty("--ft"); it.style.removeProperty("--fl"); }
-    if (!f.land && box) {
-      /* portrait: the speech bubble and the folder stand in a column beside the visitor, never over their face */
-      var hx = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], right = LD.seatToScreen(f, box[0] + box[2] * 0.82, 0)[0];
-      var hd = (LD.SEAT.head || {})[op.getAttribute("data-art")], headR = hd ? LD.seatToScreen(f, box[0] + box[2] * hd[1], 0)[0] : hx + 34;
-      headR = hx + (headR - hx) * OS; right = hx + (right - hx) * OS;
-      var minW = 158 * (W > 500 ? 1.25 : 1);
-      var cl = Math.round(Math.min(W - 8 - minW, Math.max(W * 0.44, headR + 12)));
-      d.style.setProperty("--tcol", cl + "px"); d.style.setProperty("--headx", Math.round(hx) + "px");
-      var tb = talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB;
-      if (it) {
-        var fl = Math.max(8, Math.min(cl - 14, Math.round(W * 0.4))); if (hd && W - 8 - (headR + 8) >= minW) fl = Math.round(headR + 8);
-        var ft = tb + 16;
-        if (hd && fl < headR + 6) { var oy = LD.seatToScreen(f, 0, box[1] + box[3] * 0.82)[1], hw = (hd[1] - hd[0]) * box[2], chin = LD.seatToScreen(f, 0, box[1] + box[3] * hd[2] + hw * 2.1)[1]; ft = Math.max(ft, oy + (chin - oy) * OS + 6); }
-        it.style.setProperty("--fl", fl + "px"); it.style.setProperty("--ft", Math.round(ft) + "px");
-        var r = it.getBoundingClientRect(), room = dockTop - 10 - r.top;
-        if (r.height > room) {
-          var sc2 = Math.max(0.7, room / r.height);
-          if (r.height * sc2 > room) { var ft2 = Math.max(hudB + 6, dockTop - 12 - r.height * sc2 - 6); it.style.setProperty("--ft", Math.round(ft2) + "px"); }
-          it.style.setProperty("--fsc", sc2.toFixed(3));
+    /* pop-ups (floats, the played-card toast) get their own lane on the table just above the dock */
+    var lane = Math.round(dockTop - 20), laneC = f.land ? (col[0] + col[1]) / 2 : W / 2;
+    d.style.setProperty("--lane", lane + "px"); d.style.setProperty("--lane-c", Math.round(laneC) + "px");
+    var floor = lane - 98;
+    if (it) {
+      var pk = +getComputedStyle(d).getPropertyValue("--pk") || 1, ASP = 677 / 560, maxW = 235 * pk, minW = 100;
+      var left = 8, right = 8, top = hudB + 10, fw;
+      if (!f.land && box) {
+        var hx = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], hd = (LD.SEAT.head || {})[op.getAttribute("data-art")];
+        var headR = hd ? hx + (LD.seatToScreen(f, box[0] + box[2] * hd[1], 0)[0] - hx) * OS : hx + 34;
+        var oy = LD.seatToScreen(f, 0, box[1] + box[3] * 0.82)[1];
+        var cf = (LD.SEAT.chin || {})[op.getAttribute("data-art")], chinS = LD.seatToScreen(f, 0, box[1] + box[3] * (cf != null ? cf + 0.025 : (hd ? hd[2] + 0.3 : 0.3)))[1], chin = oy + (chinS - oy) * OS;
+        var cl = Math.round(Math.min(W - 8 - 136 * (W > 500 ? 1.25 : 1), Math.max(W * 0.44, headR + 12)));
+        d.style.setProperty("--tcol", cl + "px"); d.style.setProperty("--headx", Math.round(hx) + "px");
+        top = (talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB) + 10;
+        left = Math.round(headR + 6);
+        if (W - 8 - left >= minW + 8) { /* beside the head: no part of the face is under it */
+          fw = Math.min(W - 8 - left, maxW, Math.max(minW, (floor - top) / ASP));
+        } else { /* below the chin, full width of the right side */
+          top = Math.max(top, chin + 4); left = 8;
+          fw = Math.min(W - 16, maxW, Math.max(minW, (floor - top) / ASP));
         }
+      } else {
+        left = Math.round(col[1] - 24 - maxW > col[0] + (col[1] - col[0]) * 0.6 ? col[1] - 24 - maxW : W - (W - col[1]) - 8); right = Math.round(W - col[1] + 24);
+        top = hudB + 24; fw = Math.min(maxW, Math.max(minW, W - right - (W - (W - col[1]) ) ));
+        fw = Math.min(maxW, (W - right) - left, Math.max(minW, (floor - top) / ASP));
+        /* landscape: right-hand panel beside the desk */
+        var panelW = (W - col[1]) - 48; fw = Math.max(minW, Math.min(maxW, panelW, (floor - top) / ASP));
+        right = 24;
       }
-    } else if (it) {
-      it.style.removeProperty("--ft");
+      fw = Math.round(Math.max(96, fw));
+      if (!f.land) right = 8;
+      it.style.setProperty("--fw", fw + "px"); it.style.setProperty("--ft", Math.round(top) + "px"); it.style.setProperty("--fr", right + "px");
+      /* the stamps always fit the sheet: shrink the type a step at a time */
+      var fin = it.querySelector(".sd-fl-in"), z = 1; it.style.removeProperty("--flz");
+      while (fin && fin.scrollHeight > fin.clientHeight + 1 && z > 0.72) { z -= 0.06; it.style.setProperty("--flz", z.toFixed(2)); }
     }
     var tbb = it ? it.getBoundingClientRect().bottom : rim;
     d.style.setProperty("--tbot", Math.round(Math.min(tbb + 8, dockTop - 40)) + "px");
@@ -3536,6 +3548,13 @@
     if (!a && doorEl().classList.contains("sd-fight")) a = document.querySelector({ ".df-scrut": "#door .m-scrutiny", ".df-meters": "#door .sd-cash" }[sel || ".df-scrut"] || "#none");
     if (!fx || !a || !root) return;
     var r = a.getBoundingClientRect(), b = root.getBoundingClientRect();
+    var sdf = doorEl().classList.contains("sd-fight");
+    if (sdf) {
+      /* seated fight: every pop-up rises in its own lane on the table, three slots wide, never over the bubble or the folder */
+      var dd = doorEl(), laneY = parseFloat(dd.style.getPropertyValue("--lane")) || (b.bottom - 160), laneC = parseFloat(dd.style.getPropertyValue("--lane-c")) || b.width / 2;
+      var span = Math.min(b.width * 0.8, 520), slot = (DF.laneN = ((DF.laneN | 0) + 1) % 3) - 1;
+      placeFloat(fx, laneC - b.left + slot * span * 0.32, laneY - b.top - 8, text, (cls || "") + " lane", delay); if (!sel || sel === ".df-scrut") scrutTick(); return;
+    }
     /* Scrutiny deltas float out below the panel's bar, never over its label or number. */
     if (!sel || sel === ".df-scrut") { placeFloat(fx, r.left - b.left + Math.min(r.width - 70, r.width * 0.72), r.bottom - b.top + 16, text, (cls || "") + " below", delay); scrutTick(); return; }
     placeFloat(fx, r.left - b.left + r.width / 2, r.top - b.top + r.height / 2, text, cls, delay);
@@ -3889,7 +3908,7 @@
     if (Date.now() - DF.arm > 3000) {
       DF.arm = Date.now();
       var b = $("df-settle"); if (b) { b.classList.add("armed"); var bd = b.querySelector(".cs-band");
-        if (bd) { bd.textContent = "Pay $" + cost + "M?"; var sm = b.querySelector("small"); if (sm) sm.textContent = "Tap again to settle"; } else b.innerHTML = "<b>Pay $" + cost + "M?</b><small>Tap again to settle</small>"; }
+        if (bd) { bd.textContent = "Pay?"; var sm = b.querySelector("small"); if (sm) sm.textContent = "Tap again"; b.setAttribute("aria-label", "Pay $" + cost + "M? Tap again to settle"); } else b.innerHTML = "<b>Pay $" + cost + "M?</b><small>Tap again to settle</small>"; }
       return;
     }
     DF.arm = 0;

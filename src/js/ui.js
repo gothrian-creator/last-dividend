@@ -3069,14 +3069,17 @@
   var RHAND = [[335, 0], [614, 0], [614, 236], [522, 240], [503, 252], [497, 290], [502, 302], [450, 298], [445, 262], [434, 236], [426, 214], [426, 178], [380, 140], [335, 92]];
   var RHAND_OWN = {   /* Reid's and Imani's own 1978 hands (670x377), cut the same way: hand, forearm, cuff and sleeve down to the armrest */
     reid: { w: 670, h: 377, pivot: [450, 70], pts: [[372, 0], [670, 0], [670, 250], [585, 252], [566, 264], [566, 290], [506, 290], [498, 240], [494, 195], [470, 160], [430, 125], [374, 95]] },
+    julian: { w: 670, h: 377, pivot: [450, 70], pts: [[372, 0], [670, 0], [670, 250], [585, 252], [566, 264], [566, 290], [506, 290], [498, 240], [494, 195], [470, 160], [430, 125], [374, 95]] },
+    soren: { w: 670, h: 377, pivot: [450, 70], pts: [[372, 0], [670, 0], [670, 250], [585, 252], [566, 264], [566, 290], [506, 290], [498, 240], [494, 195], [470, 160], [430, 125], [374, 95]] },
+    cassius: { w: 670, h: 377, pivot: [450, 70], pts: [[372, 0], [670, 0], [670, 250], [585, 252], [566, 264], [566, 290], [506, 290], [498, 240], [494, 195], [470, 160], [430, 125], [374, 95]] },
     imani: { w: 670, h: 377, pivot: [455, 80], pts: [[385, 0], [670, 0], [670, 252], [575, 256], [558, 270], [556, 292], [497, 292], [489, 240], [480, 200], [440, 150], [384, 95]] }
   };
   /* 2008 / Now desks: Mara's, Reid's and Imani's own 650x366 hands-rest sprites, cut the same way (hand, forearm, cuff and sleeve down
      to the armrest; the left edge hugs the sleeve and stays clear of the jacket) */
   var RHAND_650 = { w: 650, h: 366, pivot: [465, 80], pts: [[335, 0], [650, 0], [650, 243], [562, 243], [548, 262], [542, 304], [497, 304], [470, 265], [462, 225], [455, 200], [440, 175], [410, 150], [335, 108]] };
   function handSplit(o, id) {
-    var src = o.getAttribute("src") || "", m = src.match(/desk\/(reid|imani)\/1978-hands-rest/);
-    if (/desk\/(?:(?:reid|imani)\/)?(?:2008|now)-hands-rest/.test(src)) return RHAND_650;
+    var src = o.getAttribute("src") || "", m = src.match(/desk\/(reid|imani|julian|soren|cassius)\/1978-hands-rest/);
+    if (/desk\/(?:(?:reid|imani|julian|soren|cassius)\/)?(?:2008|now)-hands-rest/.test(src)) return RHAND_650;
     if (m && RHAND_OWN[m[1]]) return RHAND_OWN[m[1]];
     if (/sd-hands-rest/.test(src)) return { w: 614, h: 372, pivot: [420, 82], pts: RHAND };   /* Mara and the exec/<id> sets share one layout */
     return null;                                                                              /* no known layout: no split, the hand just comes in */

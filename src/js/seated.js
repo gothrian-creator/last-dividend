@@ -371,8 +371,9 @@
      set off this table's front edge (edge = plate y), ots = him and his chair cut out of that era's start plate (painted from the
      room's own camera), fit = [s, tx, ty] desk = s * turn + t, tplate = the start plate the pull-back fades to. */
   function ownEra(id, k, win, edge, ots, fit, door) {
-    var e = BASE + "exec/" + id + "/", S = execSet(id, k, win, [100, edge - 110, edge - 1, 614, 372], { src: DESK + id + "/" + k + "-ots.webp", box: ots }, fit, door);
-    S.hands = { rest: { src: e + "sd-hands-rest.webp", box: [100, edge - 110, 614, 372] }, dip: { src: e + "sd-hands-dip.webp", box: [100, edge - 1, 620, 263] } };
+    /* own painted hands per era (2026-12-03), boxed like Reid's and Imani's: 1978 670x377 (rest edge-115, dip edge-17), 2008 650x366 (edge-117, edge-36) */
+    var hb = k === "1978" ? [75, edge - 115, edge - 17, 670, 377] : [85, edge - 117, edge - 36, 650, 366];
+    var S = execSet(id, k, win, hb, { src: DESK + id + "/" + k + "-ots.webp", box: ots }, fit, door);
     S.tplate = ERA_ART_DESK + id + "/" + k + "-start.webp";
     return S;
   }

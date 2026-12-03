@@ -1390,5 +1390,17 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     "no regression: X-A and Wave 1 tier art still resolve");
 }
 
+
+/* ---------- MG-15 X-C: 12 remaining non-era uncommons/rares ★2/★3 ---------- */
+{
+  const XC = ["poll","lunch","revolving","darkmoney","countersue","crisiscomms","longterm","played","margincall","boardseat","turnwitness","grandmas"];
+  ok(XC.every((id) => LD.cardDef(id) && LD.CARD_ART[id] && LD.CARD_ART_TIERS[id] === "23"),
+    "Wave X-C: 12 cards keep their planned ids and have tier art registered");
+  ok(XC.every((id) => LD.cardArt(id, 1) === "assets/cardart/card-" + id + ".webp" && LD.cardArt(id, 2).indexOf("-s2.webp") !== -1 && LD.cardArt(id, 3).indexOf("-s3.webp") !== -1),
+    "X-C cardArt picks the ★1 painting and the s2/s3 files by grade");
+  ok(LD.cardArt("injunction", 3) === LD.CARD_ART.injunction && LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("favorbank", 3).indexOf("favorbank-s3.webp") !== -1 && LD.cardArt("whisper", 2).indexOf("whisper-s2.webp") !== -1,
+    "no regression: Injunction stays on base art; X-A, Wave 1 and X-B tier art still resolve");
+}
+
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");
 process.exit(failed ? 1 : 0);

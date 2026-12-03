@@ -1185,6 +1185,32 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.CF.power(LD.CF.DEFAULT, { talking: 3 }) > LD.CF.power(LD.CF.DEFAULT), "deck power counts Grades");
 }
 
+/* ---------- MG-15: grade-tier card art ---------- */
+{
+  const fs = require("fs"), path = require("path");
+  ok(typeof LD.cardArt === "function" && LD.cardArt("talking", 1) === "assets/cardart/card-talking.webp" &&
+    /card-talking-s2\.webp$/.test(LD.cardArt("talking", 2)) && /card-talking-s3\.webp$/.test(LD.cardArt("talking", 3)),
+    "cardArt picks ★2/★3 paintings when they exist");
+  ok(LD.cardArt("injunction", 3) === LD.CARD_ART.injunction && LD.cardArt("injunction", 2) === LD.CARD_ART.injunction,
+    "cardArt falls back to the base painting when a tier file is missing");
+  ok(LD.cardArt("no-such-card", 3) == null, "cardArt returns null when there is no art");
+  const f2 = LD.cardFace("talking", 0, { gr: 2 }), f3 = LD.cardFace("talking", 0, { gr: 3 }), f0 = LD.cardFace("talking", 0, {});
+  ok(/card-talking-s2\.webp/.test(f2) && /\bg2\b/.test(f2) && /card-talking-s3\.webp/.test(f3) && /\bg3\b/.test(f3),
+    "a graded face uses the matching painting and the g2/g3 class");
+  ok(/card-talking\.webp/.test(f0) && !/-s[23]/.test(f0) && !/\bg[23]\b/.test(f0),
+    "an ungraded face still uses the base painting");
+  const missing = [];
+  Object.keys(LD.CARD_ART_TIERS).forEach((id) => {
+    const t = LD.CARD_ART_TIERS[id];
+    if (t.indexOf("2") !== -1 && !fs.existsSync(path.join(ROOT, "assets/cardart/card-" + id + "-s2.webp"))) missing.push(id + "-s2");
+    if (t.indexOf("3") !== -1 && !fs.existsSync(path.join(ROOT, "assets/cardart/card-" + id + "-s3.webp"))) missing.push(id + "-s3");
+  });
+  ok(!missing.length, "every CARD_ART_TIERS entry has its webp on disk" + (missing.length ? ": " + missing.join(", ") : ""));
+  const rw = LD.renderReward({ fy: { deck: [], grades: { talking: 3 }, rerolls: 0, upTokens: 0, skipCash: 4, reward: { cards: ["talking", "injunction"] } }, cash: 20 }, {});
+  ok(/card-talking-s3\.webp/.test(rw) && /card-injunction\.webp/.test(rw) && !/injunction-s3/.test(rw),
+    "the reward pick shows the owned Grade art, and falls back on a card with no tier painting");
+}
+
 /* ---------- MG-14 P4/P5: resistances and Board Scrutiny ---------- */
 {
   const J = JSON.stringify;

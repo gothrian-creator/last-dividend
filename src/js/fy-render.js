@@ -374,6 +374,24 @@
    "glance","pause","smirk","watch","chair","handshake","envelope","played","stoop","chainmail","deepfake","dossier","poll","ratio","frontpage",
    "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
   LD.CARD_ART = CARD_ART;
+  /* MG-15: which grade paintings exist. "23" means card-<id>-s2.webp and -s3.webp are present.
+     cardArt() returns the highest existing tier at or below the grade, then the base art, else null. */
+  var CARD_ART_TIERS = {
+    talking: "23", nocomment: "23", objection: "23", buryit: "23",
+    carveout: "23", campaign: "23", oped: "23", astro: "23",
+    study: "23", unsettled: "23", discovery: "23", billable: "23",
+    stall: "23", externalize: "23", codb: "23", synergy: "23",
+    golden: "23", layoff: "23", tab: "23", glance: "23",
+    pause: "23", watch: "23", nda: "23", funded: "23"
+  };
+  LD.CARD_ART_TIERS = CARD_ART_TIERS;
+  LD.cardArt = function (id, gr) {
+    var base = CARD_ART[id] || null, t = CARD_ART_TIERS[id] || "";
+    gr = Math.min(3, gr | 0);
+    if (gr >= 3 && t.indexOf("3") !== -1) return "assets/cardart/card-" + id + "-s3.webp";
+    if (gr >= 2 && t.indexOf("2") !== -1) return "assets/cardart/card-" + id + "-s2.webp";
+    return base;
+  };
   var RAR_NAME = { S: "Starter", C: "Common", U: "Uncommon", R: "Rare", M: "Fixture", X: "Curse" };
   function cardFace(id, up, opts) {
     opts = opts || {};
@@ -391,7 +409,7 @@
     if (opts.p || o.p || opts.p0) stats += '<i class="dc-p' + (o.gup === "p" ? " gup" : "") + rzC(pv, opts.p0) + '" title="Pressure"><small>P</small>' + rzN(pv, opts.p0) + "</i>";
     if (opts.d || o.d || opts.d0) stats += '<i class="dc-d' + (o.gup === "d" ? " gup" : "") + rzC(dv, opts.d0) + '" title="Deniability"><small>D</small>' + rzN(dv, opts.d0) + "</i>";
     var label = (d.name + (up ? "+" : "")) + (gr > 1 ? " ★" + gr : "") + ". " + cost + ". " + LD.cardText(id, up, gr) + (opts.rz ? " " + opts.rz.aria : "") + (opts.why ? " " + opts.why : "");
-    var art = CARD_ART[id];
+    var art = LD.cardArt(id, gr);
     return "<" + tag + ' class="' + cls + '"' + attrs + ' aria-label="' + esc(label) + '">' +
       '<span class="dc-cost' + (o.cash ? " cash" : "") + '"><em>' + esc(cost) + "</em></span>" +
       '<b class="dc-name">' + esc(d.name) + (up ? "<sup>+</sup>" : "") + "</b>" +
@@ -761,7 +779,7 @@
       return h + "</div>";
     }
     h += '<div class="rw-cards">';
-    r.cards.forEach(function (id) { h += cardFace(id, 0, { attrs: ' data-card="' + id + '"', cls: "big" + (ui.sel === id ? " sel" : "") }); });
+    r.cards.forEach(function (id) { var gr = (f.grades && f.grades[id]) || 0; h += cardFace(id, 0, { gr: gr, attrs: ' data-card="' + id + '"', cls: "big" + (ui.sel === id ? " sel" : "") }); });
     h += "</div>";
     var scost = LD.shredCost(state), canShred = state.cash >= scost && f.deck.length > 6;
     h += '<div class="rw-foot">' +

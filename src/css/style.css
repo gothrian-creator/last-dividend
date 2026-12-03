@@ -6313,6 +6313,10 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 /* Grade marks on the game's own card face: pips, a gold rim, the improved number in gold. Nothing else changes. */
 .dc.g2, .dc.g3 { --rim2: #f1dba0; box-shadow: inset 0 0 0 2px var(--paper-c), inset 0 0 0 3px var(--rim2), 0 0 0 2px #c9942a, 3px 4px 0 rgba(0, 0, 0, 0.42); }
 .dc.g3 { box-shadow: inset 0 0 0 2px var(--paper-c), inset 0 0 0 3px var(--rim2), 0 0 0 2px #c9942a, 0 0 0 4px var(--ink-line), 0 0 0 5px #f1dba0, 3px 5px 0 rgba(0, 0, 0, 0.42); }
+/* MG-15: the art window itself. ★2 a matte brass bezel; ★3 a matte gold frame with an inner
+   black rule, the painting overlapping the window by ~6%. No gloss, no glow. */
+.dc.g2 .dc-art { border-color: #8a6a28; box-shadow: inset 0 0 0 1px #d4b56a, 0 0 0 2px #6e5420; }
+.dc.g3 .dc-art { border: 3px solid #c9a14a; box-shadow: inset 0 0 0 2px #14120c; background-origin: border-box; background-size: 112% 112%; background-position: center 46%; }
 .dc-gr { position: absolute; z-index: 3; top: 3px; right: 3px; padding: 0 4px; border-radius: 3px; border: 1px solid #c9942a; background: var(--ink-line); color: #f1c75a; font: 900 11px/15px var(--font-sans); letter-spacing: 1px; pointer-events: none; }
 .dc-gr i { font-style: normal; color: rgba(241, 219, 160, 0.4); }
 .dc.mini .dc-gr { font-size: 9px; line-height: 12px; top: 2px; right: 2px; padding: 0 2px; letter-spacing: 0; }

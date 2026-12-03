@@ -1376,5 +1376,19 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   }
 }
 
+
+/* ---------- MG-15 X-B: 15 uncommon ★2/★3 paintings ---------- */
+{
+  const XB = ["presence","zoning","whisper","fasttrack","settle","tnp","photoop","smirk","chair","handshake","envelope","dossier","sunday","godparent","spin"];
+  ok(XB.every((id) => LD.cardDef(id) && LD.CARD_ART[id] && LD.CARD_ART_TIERS[id] === "23"),
+    "Wave X-B: 15 uncommons keep their planned ids and have tier art registered");
+  ok(XB.every((id) => LD.cardArt(id, 1) === "assets/cardart/card-" + id + ".webp" && LD.cardArt(id, 2).indexOf("-s2.webp") !== -1 && LD.cardArt(id, 3).indexOf("-s3.webp") !== -1),
+    "X-B cardArt picks the ★1 painting and the s2/s3 files by grade");
+  ok(LD.cardArt("injunction", 1) === LD.CARD_ART.injunction && LD.cardArt("injunction", 2) === LD.CARD_ART.injunction && LD.cardArt("injunction", 3) === LD.CARD_ART.injunction && !LD.CARD_ART_TIERS.injunction,
+    "Injunction stays on its approved base art (XB1 fourth cell unused)");
+  ok(LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("favorbank", 3).indexOf("favorbank-s3.webp") !== -1 && LD.cardArt("shiny", 2).indexOf("shiny-s2.webp") !== -1,
+    "no regression: X-A and Wave 1 tier art still resolve");
+}
+
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");
 process.exit(failed ? 1 : 0);

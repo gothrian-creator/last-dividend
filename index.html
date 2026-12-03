@@ -5464,14 +5464,11 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-opp { scale: var(--oppsc, 1); transform-origin: 50% 82%; }
 /* brass plaques on the desk's front edge */
 .sd-fhead { position: relative; z-index: 12; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 0 10px 8px; box-sizing: border-box; pointer-events: auto; }
-.sd-plaque, .sd-round { background: var(--brass); border: 1.5px solid var(--brass-dk); box-shadow: inset 0 0 0 2px var(--brass), inset 0 0 0 3px rgba(110, 83, 32, 0.7), 2px 3px 0 rgba(20, 12, 8, 0.4); color: #2c1e0a; box-sizing: border-box; }
-.sd-plaque { flex: 1 1 0; min-width: 0; display: flex; align-items: center; padding: 6px 12px; }
 .sd-who { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-width: 0; line-height: 1.15; text-transform: uppercase; letter-spacing: 0.06em; }
 .sd-who small { flex-basis: 100%; font: 800 9px/1.2 var(--font-sans); letter-spacing: 0.16em; color: #5a1f14; }
 .sd-who b { font: 700 calc(14px * var(--k, 1)) / 1.15 var(--font-serif); overflow-wrap: anywhere; }
 .sd-who b i { font-style: normal; color: #5a1f14; }
 .sd-who em { font: 700 calc(10px * var(--k, 1)) / 1.2 var(--font-sans); font-style: normal; letter-spacing: 0.1em; opacity: 0.8; }
-.sd-round { flex: none; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 2px 8px; padding: 5px 10px; }
 .sd-round small { font: 800 9px/1 var(--font-sans); letter-spacing: 0.14em; text-transform: uppercase; }
 .sd-round > b { font: 700 16px/1 var(--font-serif); justify-self: start; } .sd-round > b i { font-style: normal; font-size: 12px; opacity: 0.8; }
 .sd-gal { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 3px; }
@@ -5490,40 +5487,11 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-bubble.k-hit { background: #f6e2d4; } .sd-bubble.k-hit::after { background: #f6e2d4; } .sd-bubble.k-block { background: #e6efe4; } .sd-bubble.k-block::after { background: #e6efe4; }
 .sd-bubble.k-cap { font-style: italic; font-weight: 600; } .sd-bubble.k-cap span { display: block; }
 /* the visitor's next move: a manila folder, stamped in red */
-.sd-folder { position: absolute; z-index: 11; left: var(--fl, 44%); right: 8px; top: var(--ft, 40%); box-sizing: border-box; padding: 20px 12px 11px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #3a2a14; rotate: 1.8deg; transform-origin: 100% 0;
-  background: #dcbc7c; border: 1px solid #9a7a3e; border-radius: 3px 3px 5px 5px; box-shadow: 3px 5px 0 rgba(20, 12, 8, 0.34), inset 0 0 0 4px #dcbc7c, inset 0 0 0 5px rgba(154, 122, 62, 0.5); pointer-events: none; scale: var(--fsc, 1); }
-.sd-fl-tab { position: absolute; left: 14px; top: -9px; width: 38%; height: 10px; background: #dcbc7c; border: 1px solid #9a7a3e; border-bottom: 0; border-radius: 4px 4px 0 0; }
-.sd-stamp-l, .sd-stamp-n { display: block; border: 3px double #a82a22; color: #a82a22; font: 800 calc(14px * var(--k, 1)) / 1.15 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; rotate: -3deg; opacity: 0.93; }
-.sd-stamp-l i { font-style: normal; }
-.sd-stamp-n { border-width: 2px; font-size: calc(16px * var(--k, 1)); rotate: 2deg; letter-spacing: 0.05em; }
-.sd-stamp-n.m-collapse { color: #7a1f1a; border-color: #7a1f1a; }
-.sd-fl-type { font: 600 calc(11px * var(--k, 1)) / 1.3 ui-monospace, "Courier New", monospace; color: #3a2a14; } .sd-fl-type b { color: #a82a22; }
-.sd-stamp-r { display: block; padding: 3px 7px; background: #b02e28; color: #fbeedc; font: 700 calc(10.5px * var(--k, 1)) / 1.25 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; rotate: -1.5deg; }
-.sd-stamp-r.live { box-shadow: 0 0 0 2px #3a0f0c; }
-.sd-folder.blocked .sd-stamp-n { color: #1f6a60; border-color: #1f6a60; }
-.sd-folder.firing { animation: df-fire 0.42s ease-in; }
 /* the dock: desk objects, then the plaques, then the hand */
 .sd-fdock { position: absolute; z-index: 14; left: 50%; bottom: 0; width: min(100%, 700px); translate: -50% 0; display: flex; flex-direction: column; align-items: stretch; pointer-events: none; }
 .sd-acts { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 6px; padding: 0 10px 8px; pointer-events: auto; }
-.sd-cashbtn, .sd-bellbtn { position: relative; height: calc(88px * var(--k, 1)); min-width: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transition: transform 0.12s, opacity 0.12s; -webkit-tap-highlight-color: transparent; }
 .sd-cashbtn:active:not([disabled]), .sd-bellbtn:active { transform: translateY(2px) scale(0.96); opacity: 0.9; }
 .sd-cashbtn[disabled] { opacity: 0.45; cursor: default; }
-.cs-bills { position: absolute; left: 50%; bottom: calc(20px * var(--k, 1)); width: calc(92px * var(--k, 1)); height: calc(52px * var(--k, 1)); translate: -50% 0; }
-.cs-bills i { position: absolute; left: 3%; width: 94%; height: 60%; background: #8aa673; border: 1.5px solid #3f5733; border-radius: 2px; box-shadow: inset 0 0 0 3px #8aa673, inset 0 0 0 4px rgba(63, 87, 51, 0.6), 1px 2px 0 rgba(20, 12, 8, 0.4); }
-.cs-bills i:nth-child(1) { bottom: 0; rotate: -1.5deg; } .cs-bills i:nth-child(2) { bottom: 18%; rotate: 1.5deg; } .cs-bills i:nth-child(3) { bottom: 36%; rotate: -0.5deg; }
-.cs-bills i:nth-child(3)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 62%; translate: -50% -50%; border-radius: 50%; border: 1.5px solid #3f5733; background: #a3bb8e; }
-.cs-band { position: absolute; left: 50%; top: calc(24px * var(--k, 1)); translate: -50% 0; rotate: -2deg; padding: 3px 7px; white-space: nowrap; background: #f1e6c8; border: 1px solid #b9a779; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.35); font: 800 calc(10.5px * var(--k, 1)) / 1.1 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; color: #7a2a1f; }
-.sd-cashbtn.armed .cs-band { background: #e3c26a; color: #2c1e0a; }
-.sd-cashbtn small, .sd-bellbtn .bl-card small { display: block; }
-.sd-cashbtn > small { position: absolute; left: 50%; bottom: 0; translate: -50% 0; white-space: nowrap; padding: 1px 7px; background: rgba(48, 34, 18, 0.86); color: #faf3e2; font: 600 calc(10px * var(--k, 1)) / 1.3 var(--font-sans); }
-.bl-bell { position: absolute; left: 50%; bottom: calc(24px * var(--k, 1)); width: calc(64px * var(--k, 1)); height: calc(50px * var(--k, 1)); translate: -50% 0; }
-.bl-bell i { position: absolute; left: 50%; translate: -50% 0; display: block; }
-.bl-knob { top: 0; width: 26%; height: 18%; border-radius: 50%; background: #8a6420; border: 1px solid var(--brass-dk); }
-.bl-dome { top: 14%; width: 74%; height: 62%; background: #c19a46; border: 1.5px solid var(--brass-dk); border-radius: 50% 50% 8% 8% / 80% 80% 8% 8%; box-shadow: inset -7px 0 0 rgba(110, 83, 32, 0.4); }
-.bl-base { bottom: 0; width: 100%; height: 24%; background: #8a6420; border: 1.5px solid #4a3512; border-radius: 50%; }
-.bl-card { position: absolute; left: 50%; bottom: 0; translate: -50% 0; rotate: 2deg; width: calc(100px * var(--k, 1)); max-width: 100%; box-sizing: border-box; padding: 3px 5px 4px; background: var(--paper); border: 1px solid #b9a779; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.4); text-align: center; }
-.bl-card b { display: block; font: 800 calc(10.5px * var(--k, 1)) / 1.15 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #2c1e0a; }
-.bl-card small { font: 600 calc(9px * var(--k, 1)) / 1.2 var(--font-sans); color: #8a2a20; }
 .sd-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .sd-inf { display: flex; align-items: center; gap: 3px; padding: 4px 8px; background: rgba(48, 34, 18, 0.9); box-shadow: 2px 3px 0 rgba(20, 12, 8, 0.35); color: #faf3e2; }
 .sd-inf i { width: 11px; height: 11px; rotate: 45deg; background: #6a5a42; margin: 0 2px; } .sd-inf i.on { background: #3fe0b8; }
@@ -5552,7 +5520,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-fhand .dc { --cp: calc(6px * var(--k)); padding: calc(30px * var(--k)) var(--cp) calc(8px * var(--k)); }
 #door.sd-fight .sd-fhand .dc .dc-name { padding: 2px calc(12px * var(--k)) 2px 3px; margin: 0 calc(-1 * var(--cp)); box-sizing: border-box; width: calc(100% + 2 * var(--cp)); max-width: none; }
 .sd-fhand .dc .dc-name { font-size: calc(12px * var(--k)); line-height: 1.1; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: none; max-width: 100%; display: block; }
-@media (max-width: 400px) { .sd-fhand .dc .dc-name { font-size: 10px; } .sd-fhand .dc { --cp: 3px; } }
+@media (max-width: 400px) { .sd-fhand .dc { --cp: 3px; } }
 .sd-fhand.dealing .dc { animation: sdDeal 0.34s cubic-bezier(.3,.7,.2,1) both; }
 .sd-fhand.dealing .dc:nth-child(1) { animation-delay: 0s; } .sd-fhand.dealing .dc:nth-child(2) { animation-delay: 0.06s; } .sd-fhand.dealing .dc:nth-child(3) { animation-delay: 0.12s; }
 .sd-fhand.dealing .dc:nth-child(4) { animation-delay: 0.18s; } .sd-fhand.dealing .dc:nth-child(5) { animation-delay: 0.24s; } .sd-fhand.dealing .dc:nth-child(6) { animation-delay: 0.3s; }
@@ -6978,6 +6946,67 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
 /* the last card played lies on the desk between the objects */
 #door.sd-fight .sd-tcard { z-index: 2; }
+
+/* ===== fight props: painted sprites (assets/ui/fight/*), live text laid over them ===== */
+#door.sd-fight { --pk: 1; }
+@media (min-width: 501px) { #door.sd-fight { --pk: 1.3; } }
+#door.sd-fight.is-land { --pk: 1.3; }
+.sd-plaque, .sd-round { box-sizing: border-box; color: #2b1d08; text-shadow: 0 1px 0 rgba(255, 233, 160, 0.55); filter: drop-shadow(2px 3px 0 rgba(20, 12, 8, 0.4));
+  border-style: solid; border-color: transparent; }
+.sd-plaque { flex: 1 1 0; min-width: 0; display: flex; align-items: center; min-height: calc(54px * var(--pk)); border-width: calc(13px * var(--pk)) calc(22px * var(--pk)); padding: 1px 0;
+  border-image: url("assets/ui/fight/plate-long.webp") 50 82 fill / calc(13px * var(--pk)) calc(22px * var(--pk)) stretch; }
+.sd-round { flex: none; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 0 8px; min-height: calc(54px * var(--pk)); border-width: calc(12px * var(--pk)) calc(20px * var(--pk)); padding: 1px 0;
+  border-image: url("assets/ui/fight/plate-short.webp") 44 70 fill / calc(12px * var(--pk)) calc(20px * var(--pk)) stretch; }
+.sd-plaque, .sd-round { background: none; box-shadow: none; }
+.sd-round > b { font-size: calc(16px * var(--pk)); }
+.sd-gal i { background: rgba(60, 40, 10, 0.3); }
+.sd-who b { font-size: calc(14px * var(--pk)); } .sd-who em { font-size: calc(10px * var(--pk)); }
+.sd-who em .rz-hard { background: #8a2a1a; color: #fbeedc; padding: 1px 6px; border: 0; text-shadow: none; min-height: 0; font-size: 9px; }
+/* the folder: painted manila sleeve with a blank sheet; the stamps are live text on the sheet */
+.sd-folder { position: absolute; z-index: 11; right: var(--fr, 8px); left: auto; top: var(--ft, 40%); width: var(--fw, 200px); aspect-ratio: 560 / 677; box-sizing: border-box; padding: 0; display: block; color: #3a2a14; rotate: none; scale: none;
+  background: url("assets/ui/fight/folder.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(3px 5px 0 rgba(20, 12, 8, 0.34)); border: 0; box-shadow: none; pointer-events: none; container-type: inline-size; }
+.sd-fl-in { position: absolute; left: 17%; right: 15%; top: 13%; bottom: 13%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(6px * var(--flz, 1)); text-align: center; overflow: hidden; }
+.sd-stamp-l, .sd-stamp-n { display: block; border: 3px double #a82a22; color: #a82a22; font: 800 calc(clamp(10.5px, 7.6cqw, 17px) * var(--flz, 1)) / 1.15 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; rotate: -3deg; opacity: 0.93; }
+.sd-stamp-n { border-width: 2px; font-size: calc(clamp(11px, 8.6cqw, 19px) * var(--flz, 1)); rotate: 2deg; letter-spacing: 0.04em; }
+.sd-stamp-l i { font-style: normal; } .sd-stamp-n.m-collapse { color: #7a1f1a; border-color: #7a1f1a; }
+.sd-fl-type { font: 600 calc(clamp(10px, 5.8cqw, 13px) * var(--flz, 1)) / 1.3 ui-monospace, "Courier New", monospace; color: #3a2a14; } .sd-fl-type b { color: #a82a22; }
+.sd-stamp-r { display: block; padding: 3px 6px; background: #b02e28; color: #fbeedc; font: 700 calc(clamp(10px, 5.4cqw, 12px) * var(--flz, 1)) / 1.25 var(--font-sans); letter-spacing: 0.03em; text-transform: uppercase; rotate: -1.5deg; }
+.sd-stamp-r.live { box-shadow: 0 0 0 2px #3a0f0c; }
+.sd-folder.blocked .sd-stamp-n { color: #1f6a60; border-color: #1f6a60; }
+.sd-folder.firing { animation: df-fire 0.42s ease-in; }
+/* desk objects */
+.sd-acts { align-items: end; }
+.sd-cashbtn, .sd-bellbtn { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transition: transform 0.12s, opacity 0.12s; -webkit-tap-highlight-color: transparent; min-width: 44px; min-height: 44px; }
+.sd-cashbtn { height: calc(100px * var(--pk)); width: 100%; }
+.sd-bellbtn { height: calc(108px * var(--pk)); width: 100%; }
+.cs-img { position: absolute; left: 50%; top: 0; translate: -50% 0; width: min(88%, calc(116px * var(--pk))); aspect-ratio: 520 / 336; background: url("assets/ui/fight/cash-stack.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 4px 0 rgba(20, 12, 8, 0.4)); }
+.cs-band { position: absolute; left: 50%; top: calc(14px * var(--pk)); translate: -50% 0; rotate: 18deg; padding: 0 1px; color: #7a2a1f; white-space: nowrap; font: 800 calc(12px * var(--pk)) / 1 var(--font-sans); letter-spacing: 0.02em; text-shadow: 0 0 2px #f1e6c8, 0 0 2px #f1e6c8; }
+.sd-cashbtn.armed .cs-band { color: #2b1d08; }
+.cs-tag { position: absolute; left: 50%; bottom: 0; translate: -50% 0; max-width: 100%; white-space: nowrap; padding: 2px 8px; background: #f8f0dc; border: 1px solid #b8923f; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.35); color: #2b1d08; font: 800 calc(11px * var(--pk)) / 1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
+.sd-cashbtn[disabled] { opacity: 0.5; } .sd-cashbtn[disabled] .cs-tag { color: #7a2a1f; font-size: calc(9.5px * var(--pk)); letter-spacing: 0.02em; }
+.bl-img { position: absolute; left: 50%; top: 0; translate: -50% 0; width: min(64%, calc(80px * var(--pk))); aspect-ratio: 420 / 399; background: url("assets/ui/fight/desk-bell.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 4px 0 rgba(20, 12, 8, 0.4)); transition: transform 0.1s; }
+.sd-bellbtn:active .bl-img { transform: translateY(3px); }
+.sd-bellbtn:active, .sd-cashbtn:active:not([disabled]) { transform: translateY(1px) scale(0.97); opacity: 0.92; }
+.bl-card { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, calc(128px * var(--pk))); box-sizing: border-box; padding: 3px 6px 4px; background: #f8f0dc; border: 1px solid #b8923f; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.4); text-align: center; rotate: 1.5deg; }
+.bl-card b { display: block; font: 800 calc(11px * var(--pk)) / 1.15 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #2b1d08; }
+.bl-card small { display: block; font: 600 calc(10px * var(--pk)) / 1.2 var(--font-sans); color: #8a2a20; }
+/* pop-ups get their own lane on the table just above the dock, never over the bubble or folder */
+.sd-log { top: calc(var(--lane, 70%) - 94px) !important; left: var(--lane-c, 50%) !important; transform: translateX(-50%) !important; max-width: min(92%, 520px); }
+#door.sd-fight.is-land .sd-log { text-align: center; max-width: calc(var(--col-r) * 0 + 520px); }
+.float.lane { animation: laneUp 1.9s ease-out both !important; font-size: calc(15px * var(--pk)) !important; padding: 4px 12px !important; max-width: 40% !important; }
+.float.lane.big { font-size: calc(18px * var(--pk)) !important; }
+@keyframes laneUp { 0% { opacity: 0; transform: translate(-50%, -20%) scale(0.7); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -75%) scale(1); } }
+/* hand: names at 11px, tidier overlap, type labels wrap instead of ellipsis */
+.sd-fhand .dc .dc-type { white-space: normal; text-overflow: clip; overflow: visible; line-height: 1.15; }
+@media (max-width: 500px) {
+  .sd-fhand .dc .dc-rar { display: none; }
+  .sd-fhand .dc { width: min(calc(96px * var(--k)), calc((100vw - 20px) / var(--n) + 10px * var(--k))); margin: 0 calc(-5px * var(--k)); }
+  #door.sd-fight .sd-fhand .dc .dc-name { padding-right: 8px; font-size: 11px; }
+}
+@media (max-width: 400px) { .sd-fhand .dc .dc-name { font-size: 11px; } }
+.sd-fhead .rz-row { flex-wrap: wrap; overflow: visible; justify-content: center; }
+
+@media (max-width: 400px) { .sd-bubble { font-size: 12.5px; padding: 6px 10px 7px; line-height: 1.25; } .sd-bubble b { font-size: 9px; } }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -17430,7 +17459,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       '<b class="dc-name">' + esc(d.name) + (up ? "<sup>+</sup>" : "") + "</b>" +
       '<span class="dc-art"' + (art ? ' style="background-image:url(' + art + ')"' : "") + '><span class="dc-ico" aria-hidden="true">' + (d.t === "Curse" ? IA(d) : d.icon) + "</span>" +
       (stats ? '<span class="dc-stats">' + stats + "</span>" : "") + (gr > 1 ? '<span class="dc-gr" aria-hidden="true">' + "★★★".slice(0, gr) + '<i>' + "☆☆☆".slice(0, 3 - gr) + "</i></span>" : "") + "</span>" +
-      '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? " · " + (RAR_NAME[d.r] || "") : "") + "</span>" +
+      '<span class="dc-type">' + (pres && d.t !== "Curse" ? '<i class="dc-pres">' + esc(LD.PRESSURE_LABEL[pres]) + "</i> " : "") + esc(d.t === "Curse" ? "Curse" : d.t) + (d.r && d.r !== "X" ? '<span class="dc-rar"> · ' + (RAR_NAME[d.r] || "") + "</span>" : "") + "</span>" +
       '<span class="dc-txt">' + esc(LD.cardText(id, up, gr)) + "</span>" +
       (opts.why ? '<span class="dc-why">' + esc(opts.why) + "</span>" : opts.rz ? '<span class="dc-why dc-rz ' + opts.rz.cls + '">' + esc(opts.rz.t) + "</span>" : "") +
       "</" + tag + ">";
@@ -17679,9 +17708,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var rzOn = fg.res && !fg.done;
     var kick = fg.boss ? "Boss" : fg.elite ? "Hearing" : "";
     var plaqueH = '<div class="sd-fhead' + (rzOn ? " has-rz" : "") + '"><span class="sd-plaque"><span class="sd-who">' + (kick ? "<small>" + kick + "</small>" : "") + "<b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b>" +
-      "<em>" + esc(F.role) + "</em>" + "</span></span>" +
+      "<em>" + (rzOn ? '<i class="rz-hard">' + esc(rzTagText(fg)) + "</i> " + esc(fg.res.t || F.role) : esc(F.role)) + "</em>" + "</span></span>" +
       '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b>" + gal + "</span>" +
-      (rzOn ? rzRow(fg, ui) : "") + "</div>";
+      (rzOn ? rzRow(fg, ui, false) : "") + "</div>";
     var rzSheetH = rzOn ? rzSheet(fg, ui) : "";
     if (rzSheetH) h += rzSheetH;
     var bt = F.opp && !(ui.cap && ui.cap.t && !fg.done) ? bubbleText(state, fg, ui) : null;
@@ -17699,12 +17728,12 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       var thr = it.through, pk = LD.fightPeek ? LD.fightPeek(state) : null;
       /* the visitor's next move: a manila folder in their hand, the move and its numbers inked as red stamps */
       h += '<div class="df-intent sd-intent sd-folder m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
-        '<span class="sd-fl-tab" aria-hidden="true"></span><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
+        '<span class="sd-fl-in"><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
         '<span class="sd-stamp-n m-' + it.meter + '">' + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
         '<span class="sd-fl-type">Block ' + it.block + " · <b>" + thr + "</b> through</span>" +
         (it.rtext ? '<span class="sd-stamp-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
         (it.notes.length ? '<span class="sd-fl-type">' + esc(it.notes.join(" · ")) + "</span>" : "") +
-        (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</div>";
+        (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</span></div>";
     }
     var pileN = fg.done ? f.deck.length : fg.draw.length;
     h += '<div class="sd-fdock' + (fg.done ? " is-out" : "") + '">';
@@ -17727,11 +17756,11 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       var sc = LD.fightSettleCost(state);
       var broke = state.cash < sc, bandT = "Settle $" + sc + "M";
       h += '<div class="sd-acts">' +
-        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-bills" aria-hidden="true"><i></i><i></i><i></i></span><b class="cs-band">' + esc(bandT) + "</b><small>" + (broke ? "Not enough cash" : "Pay it off") + "</small></button>" +
+        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-img" aria-hidden="true"></span><b class="cs-band">$' + sc + 'M</b><small class="cs-tag">' + (broke ? "Not enough cash" : "Settle") + "</small></button>" +
         '<span class="sd-mid"><span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button></span>" +
-        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-bell" aria-hidden="true"><i class="bl-knob"></i><i class="bl-dome"></i><i class="bl-base"></i></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-img" aria-hidden="true"></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
       h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
@@ -18293,6 +18322,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   };
   /* Each visitor's head across their box: [left, right, top] as fractions of the box (measured off the idle art's alpha),
      so the Next-move column can stand clear of hair, hats and headscarves, not just the face. */
+  /* chin line per visitor as a fraction of their box height (measured once off the idle art: narrowest row below the head), so props can stay clear of faces */
+  SEAT.chin = {"ashby":0.354,"benny":0.156,"brennan":0.202,"crowe":0.221,"dana":0.15,"delacroix":0.187,"dunn":0.246,"gil":0.146,"grace":0.2,"gray":0.185,"hale":0.238,"harrow":0.209,"honoria":0.182,"june":0.264,"mickey":0.215,"mina":0.167,"moretti":0.187,"odell":0.213,"okafor":0.183,"pip":0.148,"pops":0.205,"rosa":0.319,"sorel":0.219,"theo":0.129,"ticker":0.307,"varga":0.249,"mina-seat":0.232,"pops-seat":0.232};
   SEAT.head = {"ashby":[0.241,0.773,0.061],"benny":[0.345,0.668,0.0],"brennan":[0.315,0.627,0.0],"crowe":[0.353,0.703,0.0],"dana":[0.364,0.684,0.0],"delacroix":[0.346,0.658,0.0],"dunn":[0.314,0.734,0.0],"gil":[0.323,0.634,0.005],"grace":[0.312,0.684,0.0],"gray":[0.352,0.663,0.0],"hale":[0.321,0.665,0.0],"harrow":[0.33,0.764,0.0],"honoria":[0.285,0.787,0.0],"june":[0.279,0.745,0.026],"mickey":[0.458,0.831,0.007],"mina":[0.291,0.615,0.003],"moretti":[0.414,0.775,0.013],"odell":[0.314,0.675,0.0],"okafor":[0.361,0.68,0.0],"pip":[0.352,0.648,0.0],"pops":[0.322,0.663,0.003],"rosa":[0.348,0.74,0.038],"sorel":[0.317,0.705,0.0],"theo":[0.345,0.716,0.0],"ticker":[0.261,0.798,0.0],"varga":[0.356,0.6,0.038],"mina-seat":[0.291,0.615,0.003],"pops-seat":[0.322,0.663,0.003]};
   /* The fight framing: the desk frame, nudged so a seated visitor's whole head (box top, plate px) stands below the name bar
      (screen y `top`). Bottom-anchored portrait plates lose their top on short tablets (a browser bar eats ~130px of an
@@ -21504,30 +21535,42 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     seatWide(d, f, 0);
     var rim = LD.seatToScreen(f, 0, 548)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
     var it = $("df-intent"), talk = d.querySelector(".sd-talk"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
-    if (it) { it.style.removeProperty("--fsc"); it.style.removeProperty("--ft"); it.style.removeProperty("--fl"); }
-    if (!f.land && box) {
-      /* portrait: the speech bubble and the folder stand in a column beside the visitor, never over their face */
-      var hx = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], right = LD.seatToScreen(f, box[0] + box[2] * 0.82, 0)[0];
-      var hd = (LD.SEAT.head || {})[op.getAttribute("data-art")], headR = hd ? LD.seatToScreen(f, box[0] + box[2] * hd[1], 0)[0] : hx + 34;
-      headR = hx + (headR - hx) * OS; right = hx + (right - hx) * OS;
-      var minW = 158 * (W > 500 ? 1.25 : 1);
-      var cl = Math.round(Math.min(W - 8 - minW, Math.max(W * 0.44, headR + 12)));
-      d.style.setProperty("--tcol", cl + "px"); d.style.setProperty("--headx", Math.round(hx) + "px");
-      var tb = talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB;
-      if (it) {
-        var fl = Math.max(8, Math.min(cl - 14, Math.round(W * 0.4))); if (hd && W - 8 - (headR + 8) >= minW) fl = Math.round(headR + 8);
-        var ft = tb + 16;
-        if (hd && fl < headR + 6) { var oy = LD.seatToScreen(f, 0, box[1] + box[3] * 0.82)[1], hw = (hd[1] - hd[0]) * box[2], chin = LD.seatToScreen(f, 0, box[1] + box[3] * hd[2] + hw * 2.1)[1]; ft = Math.max(ft, oy + (chin - oy) * OS + 6); }
-        it.style.setProperty("--fl", fl + "px"); it.style.setProperty("--ft", Math.round(ft) + "px");
-        var r = it.getBoundingClientRect(), room = dockTop - 10 - r.top;
-        if (r.height > room) {
-          var sc2 = Math.max(0.7, room / r.height);
-          if (r.height * sc2 > room) { var ft2 = Math.max(hudB + 6, dockTop - 12 - r.height * sc2 - 6); it.style.setProperty("--ft", Math.round(ft2) + "px"); }
-          it.style.setProperty("--fsc", sc2.toFixed(3));
+    /* pop-ups (floats, the played-card toast) get their own lane on the table just above the dock */
+    var lane = Math.round(dockTop - 20), laneC = f.land ? (col[0] + col[1]) / 2 : W / 2;
+    d.style.setProperty("--lane", lane + "px"); d.style.setProperty("--lane-c", Math.round(laneC) + "px");
+    var floor = lane - 98;
+    if (it) {
+      var pk = +getComputedStyle(d).getPropertyValue("--pk") || 1, ASP = 677 / 560, maxW = 235 * pk, minW = 100;
+      var left = 8, right = 8, top = hudB + 10, fw;
+      if (!f.land && box) {
+        var hx = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], hd = (LD.SEAT.head || {})[op.getAttribute("data-art")];
+        var headR = hd ? hx + (LD.seatToScreen(f, box[0] + box[2] * hd[1], 0)[0] - hx) * OS : hx + 34;
+        var oy = LD.seatToScreen(f, 0, box[1] + box[3] * 0.82)[1];
+        var cf = (LD.SEAT.chin || {})[op.getAttribute("data-art")], chinS = LD.seatToScreen(f, 0, box[1] + box[3] * (cf != null ? cf + 0.025 : (hd ? hd[2] + 0.3 : 0.3)))[1], chin = oy + (chinS - oy) * OS;
+        var cl = Math.round(Math.min(W - 8 - 136 * (W > 500 ? 1.25 : 1), Math.max(W * 0.44, headR + 12)));
+        d.style.setProperty("--tcol", cl + "px"); d.style.setProperty("--headx", Math.round(hx) + "px");
+        top = (talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB) + 10;
+        left = Math.round(headR + 6);
+        if (W - 8 - left >= minW + 8) { /* beside the head: no part of the face is under it */
+          fw = Math.min(W - 8 - left, maxW, Math.max(minW, (floor - top) / ASP));
+        } else { /* below the chin, full width of the right side */
+          top = Math.max(top, chin + 4); left = 8;
+          fw = Math.min(W - 16, maxW, Math.max(minW, (floor - top) / ASP));
         }
+      } else {
+        left = Math.round(col[1] - 24 - maxW > col[0] + (col[1] - col[0]) * 0.6 ? col[1] - 24 - maxW : W - (W - col[1]) - 8); right = Math.round(W - col[1] + 24);
+        top = hudB + 24; fw = Math.min(maxW, Math.max(minW, W - right - (W - (W - col[1]) ) ));
+        fw = Math.min(maxW, (W - right) - left, Math.max(minW, (floor - top) / ASP));
+        /* landscape: right-hand panel beside the desk */
+        var panelW = (W - col[1]) - 48; fw = Math.max(minW, Math.min(maxW, panelW, (floor - top) / ASP));
+        right = 24;
       }
-    } else if (it) {
-      it.style.removeProperty("--ft");
+      fw = Math.round(Math.max(96, fw));
+      if (!f.land) right = 8;
+      it.style.setProperty("--fw", fw + "px"); it.style.setProperty("--ft", Math.round(top) + "px"); it.style.setProperty("--fr", right + "px");
+      /* the stamps always fit the sheet: shrink the type a step at a time */
+      var fin = it.querySelector(".sd-fl-in"), z = 1; it.style.removeProperty("--flz");
+      while (fin && fin.scrollHeight > fin.clientHeight + 1 && z > 0.72) { z -= 0.06; it.style.setProperty("--flz", z.toFixed(2)); }
     }
     var tbb = it ? it.getBoundingClientRect().bottom : rim;
     d.style.setProperty("--tbot", Math.round(Math.min(tbb + 8, dockTop - 40)) + "px");
@@ -23404,6 +23447,13 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (!a && doorEl().classList.contains("sd-fight")) a = document.querySelector({ ".df-scrut": "#door .m-scrutiny", ".df-meters": "#door .sd-cash" }[sel || ".df-scrut"] || "#none");
     if (!fx || !a || !root) return;
     var r = a.getBoundingClientRect(), b = root.getBoundingClientRect();
+    var sdf = doorEl().classList.contains("sd-fight");
+    if (sdf) {
+      /* seated fight: every pop-up rises in its own lane on the table, three slots wide, never over the bubble or the folder */
+      var dd = doorEl(), laneY = parseFloat(dd.style.getPropertyValue("--lane")) || (b.bottom - 160), laneC = parseFloat(dd.style.getPropertyValue("--lane-c")) || b.width / 2;
+      var span = Math.min(b.width * 0.8, 520), slot = (DF.laneN = ((DF.laneN | 0) + 1) % 3) - 1;
+      placeFloat(fx, laneC - b.left + slot * span * 0.32, laneY - b.top - 8, text, (cls || "") + " lane", delay); if (!sel || sel === ".df-scrut") scrutTick(); return;
+    }
     /* Scrutiny deltas float out below the panel's bar, never over its label or number. */
     if (!sel || sel === ".df-scrut") { placeFloat(fx, r.left - b.left + Math.min(r.width - 70, r.width * 0.72), r.bottom - b.top + 16, text, (cls || "") + " below", delay); scrutTick(); return; }
     placeFloat(fx, r.left - b.left + r.width / 2, r.top - b.top + r.height / 2, text, cls, delay);
@@ -23757,7 +23807,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (Date.now() - DF.arm > 3000) {
       DF.arm = Date.now();
       var b = $("df-settle"); if (b) { b.classList.add("armed"); var bd = b.querySelector(".cs-band");
-        if (bd) { bd.textContent = "Pay $" + cost + "M?"; var sm = b.querySelector("small"); if (sm) sm.textContent = "Tap again to settle"; } else b.innerHTML = "<b>Pay $" + cost + "M?</b><small>Tap again to settle</small>"; }
+        if (bd) { bd.textContent = "Pay?"; var sm = b.querySelector("small"); if (sm) sm.textContent = "Tap again"; b.setAttribute("aria-label", "Pay $" + cost + "M? Tap again to settle"); } else b.innerHTML = "<b>Pay $" + cost + "M?</b><small>Tap again to settle</small>"; }
       return;
     }
     DF.arm = 0;

@@ -21488,13 +21488,25 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     }
     /* hold-to-sign: ink the signature line; optional pen-hand sprite follows the ink tip (hidden when the sprite is absent) */
     function inkPath() { return slip.querySelector(".ps-line path"); }
+    function penSrc(ex) {
+      var era = LD.eraAct ? LD.eraAct(state) : 1, folder = era === 2 ? "2008" : era === 3 ? "now" : "1978";
+      return { era: folder, src: "assets/house/" + folder + "/exec/" + ex + "/sd-pen-hand.webp", fb: "assets/house/1978/exec/" + ex + "/sd-pen-hand.webp" };
+    }
     function penEl() {
-      var ex = state && state.executiveId || "mara"; if (PEN[ex] === false) return null;
+      var ex = state && state.executiveId || "mara", pth = penSrc(ex), key = pth.era + ":" + ex;
+      if (PEN[key] === false && (pth.era === "1978" || PEN["1978:" + ex] === false)) return null;
       var root = pkRoot(), im = root && root.querySelector(".ps-pen"); if (im) return im; if (!root) return null;
       im = document.createElement("img"); im.className = "ps-pen"; im.alt = ""; im.draggable = false; im.setAttribute("aria-hidden", "true");
-      im.onerror = function () { PEN[ex] = false; if (im.parentNode) im.parentNode.removeChild(im); };
-      im.onload = function () { PEN[ex] = true; };
-      im.style.width = (150 * (PK.lay ? PK.lay.kk : 1)).toFixed(0) + "px"; im.src = "assets/house/1978/exec/" + ex + "/sd-pen-hand.webp"; root.appendChild(im); return im;
+      var useFb = PEN[key] === false, tryFb = pth.era !== "1978" && !useFb;
+      im.onerror = function () {
+        if (tryFb) { tryFb = false; PEN[key] = false; im.setAttribute("data-fb", "1"); im.src = pth.fb; return; }
+        PEN["1978:" + ex] = false;
+        if (im.parentNode) im.parentNode.removeChild(im);
+      };
+      im.onload = function () { PEN[useFb || im.getAttribute("data-fb") === "1" ? "1978:" + ex : key] = true; };
+      im.style.width = (150 * (PK.lay ? PK.lay.kk : 1)).toFixed(0) + "px";
+      if (useFb) im.setAttribute("data-fb", "1");
+      im.src = useFb ? pth.fb : pth.src; root.appendChild(im); return im;
     }
     function penAt(p) {
       var root = pkRoot(), im = root && root.querySelector(".ps-pen"), ln = slip.querySelector(".ps-line"); if (!im || !ln || !im.complete || !im.naturalWidth) return;

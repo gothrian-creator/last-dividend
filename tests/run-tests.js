@@ -1192,7 +1192,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(typeof LD.cardArt === "function" && LD.cardArt("talking", 1) === "assets/cardart/card-talking.webp" &&
     /card-talking-s2\.webp$/.test(LD.cardArt("talking", 2)) && /card-talking-s3\.webp$/.test(LD.cardArt("talking", 3)),
     "cardArt picks ★2/★3 paintings when they exist");
-  ok(LD.cardArt("injunction", 3) === LD.CARD_ART.injunction && LD.cardArt("injunction", 2) === LD.CARD_ART.injunction,
+  ok(LD.cardArt("backup", 3) === LD.CARD_ART.backup && LD.cardArt("backup", 2) === LD.CARD_ART.backup && !LD.CARD_ART_TIERS.backup,
     "cardArt falls back to the base painting when a tier file is missing");
   ok(LD.cardArt("no-such-card", 3) == null, "cardArt returns null when there is no art");
   const f2 = LD.cardFace("talking", 0, { gr: 2 }), f3 = LD.cardFace("talking", 0, { gr: 3 }), f0 = LD.cardFace("talking", 0, {});
@@ -1306,7 +1306,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(CV("veil", 2).d === 12 && CV("veil", 3).d === 14 && CV("veil", 3).cost === 1, "Corporate Veil 10/12/14D, ★3 costs 1◆");
   ok(W1.every((id) => LD.cardArt(id, 1) === "assets/cardart/card-" + id + ".webp" && LD.cardArt(id, 2).indexOf("-s2.webp") !== -1 && LD.cardArt(id, 3).indexOf("-s3.webp") !== -1),
     "Wave 1 cardArt picks the ★1 painting and the s2/s3 files by grade");
-  ok(LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("injunction", 3) === LD.CARD_ART.injunction, "X-A art still picks s3 when present, Injunction still on base art");
+  ok(LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("injunction", 3).indexOf("injunction-s3.webp") !== -1 && LD.cardArt("backup", 3) === LD.CARD_ART.backup, "X-A art still picks s3 when present; Injunction now uses approved s3; fixtures without tiers stay on base art");
   ok(!/Unrest \+−/.test(LD.cardText("flowers")) && !/Collapse \+−/.test(LD.cardText("emergency")), "cardText never prints +− for Unrest or Collapse");
 
   const openFight = () => {
@@ -1384,8 +1384,8 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     "Wave X-B: 15 uncommons keep their planned ids and have tier art registered");
   ok(XB.every((id) => LD.cardArt(id, 1) === "assets/cardart/card-" + id + ".webp" && LD.cardArt(id, 2).indexOf("-s2.webp") !== -1 && LD.cardArt(id, 3).indexOf("-s3.webp") !== -1),
     "X-B cardArt picks the ★1 painting and the s2/s3 files by grade");
-  ok(LD.cardArt("injunction", 1) === LD.CARD_ART.injunction && LD.cardArt("injunction", 2) === LD.CARD_ART.injunction && LD.cardArt("injunction", 3) === LD.CARD_ART.injunction && !LD.CARD_ART_TIERS.injunction,
-    "Injunction stays on its approved base art (XB1 fourth cell unused)");
+  ok(LD.cardArt("injunction", 1) === LD.CARD_ART.injunction && LD.cardArt("injunction", 2).indexOf("injunction-s2.webp") !== -1 && LD.cardArt("injunction", 3).indexOf("injunction-s3.webp") !== -1 && LD.CARD_ART_TIERS.injunction === "23",
+    "Injunction uses its approved ★2/★3 sample (XB1 fourth cell still unused)");
   ok(LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("favorbank", 3).indexOf("favorbank-s3.webp") !== -1 && LD.cardArt("shiny", 2).indexOf("shiny-s2.webp") !== -1,
     "no regression: X-A and Wave 1 tier art still resolve");
 }
@@ -1398,8 +1398,22 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     "Wave X-C: 12 cards keep their planned ids and have tier art registered");
   ok(XC.every((id) => LD.cardArt(id, 1) === "assets/cardart/card-" + id + ".webp" && LD.cardArt(id, 2).indexOf("-s2.webp") !== -1 && LD.cardArt(id, 3).indexOf("-s3.webp") !== -1),
     "X-C cardArt picks the ★1 painting and the s2/s3 files by grade");
-  ok(LD.cardArt("injunction", 3) === LD.CARD_ART.injunction && LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("favorbank", 3).indexOf("favorbank-s3.webp") !== -1 && LD.cardArt("whisper", 2).indexOf("whisper-s2.webp") !== -1,
-    "no regression: Injunction stays on base art; X-A, Wave 1 and X-B tier art still resolve");
+  ok(LD.cardArt("injunction", 3).indexOf("injunction-s3.webp") !== -1 && LD.cardArt("talking", 3).indexOf("talking-s3.webp") !== -1 && LD.cardArt("favorbank", 3).indexOf("favorbank-s3.webp") !== -1 && LD.cardArt("whisper", 2).indexOf("whisper-s2.webp") !== -1,
+    "no regression: Injunction approved sample, X-A, Wave 1 and X-B tier art still resolve");
+}
+
+/* ---------- MG-15 Injunction: approved ★2/★3 sample ---------- */
+{
+  const fs = require("fs"), path = require("path");
+  ok(LD.CARD_ART_TIERS.injunction === "23" && LD.cardArt("injunction", 1) === "assets/cardart/card-injunction.webp" &&
+    /card-injunction-s2\.webp$/.test(LD.cardArt("injunction", 2)) && /card-injunction-s3\.webp$/.test(LD.cardArt("injunction", 3)),
+    "Injunction cardArt picks the approved s2/s3 sample by grade");
+  ok(fs.existsSync(path.join(ROOT, "assets/cardart/card-injunction-s2.webp")) && fs.existsSync(path.join(ROOT, "assets/cardart/card-injunction-s3.webp")),
+    "Injunction s2/s3 webps are on disk");
+  const f2 = LD.cardFace("injunction", 0, { gr: 2 }), f3 = LD.cardFace("injunction", 0, { gr: 3 }), f0 = LD.cardFace("injunction", 0, {});
+  ok(/card-injunction-s2\.webp/.test(f2) && /\bg2\b/.test(f2) && /card-injunction-s3\.webp/.test(f3) && /\bg3\b/.test(f3) &&
+    /card-injunction\.webp/.test(f0) && !/-s[23]/.test(f0),
+    "Injunction ★2/★3 faces use the sample paintings and the brass/gold frame; ★1 stays on the field print");
 }
 
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");

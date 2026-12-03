@@ -6927,3 +6927,13 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
 /* Landscape fight: the bottom-left caption shows the whole line (it grows upward, nothing sits above it) */
 #door.sd-fight.is-land .sd-caps .sd-cap, #door.sd-fight.is-land .sd-caps .sd-cap > span { -webkit-line-clamp: 8; }
+
+/* deal-sign gesture: the painted hands warm and lift when letting go would sign; the signature line can be held to ink; optional pen-hand sprite */
+.sd-peek::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36%; pointer-events: none; opacity: 0; transition: opacity 0.16s ease;
+  background: radial-gradient(ellipse 70% 80% at 50% 100%, rgba(255, 206, 124, 0.55), rgba(255, 190, 100, 0.18) 55%, rgba(255, 190, 100, 0) 75%); }
+.desk.sd.pk-over .sd-peek::before { opacity: 1; }
+.desk.sd.has-props.pk-over:not(.is-pulling) .sd-hands-dip { transform: translateY(-12px); transition: transform 0.16s cubic-bezier(.3,.7,.2,1); }
+.pk-slip .ps-sign { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.pk-slip.is-holding .ps-line { border-bottom-color: #1c2f5a; }
+.sd-peek .ps-pen { position: absolute; left: 0; top: 0; height: auto; max-width: none; opacity: 0; pointer-events: none; will-change: transform, opacity; transition: opacity 0.12s linear; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .desk.sd.has-props.pk-over:not(.is-pulling) .sd-hands-dip, .sd-peek::before { transition: none; } }

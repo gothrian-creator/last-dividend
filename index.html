@@ -5116,8 +5116,13 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 .hv-cell { position: relative; padding: 0; border: 0; background: #0a0806; overflow: hidden; cursor: default; min-width: 0; min-height: 0; }
 .hv-cell[data-leave] { cursor: pointer; }
 .hv-cell img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.hv-feedvid {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  pointer-events: none; opacity: 0; background: transparent;
+}
+.hv-feedvid.is-on { opacity: 1; transition: opacity 0.22s linear; }
 .hv-cell.is-dark img { filter: none; }
-.hv-cell.is-failing img { filter: saturate(0.55) contrast(1.05); }
+.hv-cell.is-failing img, .hv-cell.is-failing .hv-feedvid { filter: saturate(0.55) contrast(1.05); }
 .hv-lila { grid-column: 3; grid-row: 1 / 3; border-left: 1px solid rgba(20, 12, 6, 0.8); }
 .hv-lila img { object-position: 28% 50%; }
 .hv-static {
@@ -5225,7 +5230,7 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 }
 .house-peek:focus-visible { outline: 2px solid #d4a24a; outline-offset: 3px; }
 @keyframes hvPeek { 0%, 100% { opacity: 0.72; transform: scale(1); } 50% { opacity: 1; transform: scale(1.06); } }
-@media (prefers-reduced-motion: reduce) { .house-peek, .hv-static { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .house-peek, .hv-static { animation: none; } .hv-feedvid { display: none !important; } }
 
 .jy-dev-house { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font: 500 12px var(--font-sans); color: #6a7a70; cursor: pointer; }
 .jy-dev-house input { width: 16px; height: 16px; }
@@ -13501,6 +13506,19 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     return feedBase(state) + (own ? state.executiveId + "/" : "") + systemId + "-" + kind + ".webp";
   }
   LD.houseFeedSrc = feedSrc;
+  /* On-state loops that passed QA. 1978-power was rejected (the hanging lamp pops at the loop). */
+  LD.HOUSE_FEED_VID = {
+    "1978/air": 1, "1978/food": 1, "1978/water": 1,
+    "now/air": 1, "now/food": 1, "now/power": 1, "now/water": 1,
+    "now/imani/air": 1, "now/imani/food": 1, "now/imani/power": 1, "now/imani/water": 1,
+    "now/reid/air": 1, "now/reid/food": 1, "now/reid/power": 1, "now/reid/water": 1
+  };
+  function feedVidStub(state, systemId) {
+    var stub = feedSrc(state, systemId, "on").replace(/\.webp$/, "");
+    var key = stub.replace(/^assets\/house\//, "").replace("/feed/", "/").replace(/-on$/, "");
+    return LD.HOUSE_FEED_VID[key] ? stub : "";
+  }
+  LD.houseFeedVidStub = feedVidStub;
   var PUB_TAPE = { water: "LOW PRESSURE", power: "BROWNOUT", air: "BAD AIR", food: "SHORT SUPPLY" };
   function feedCell(state, systemId, resId, picked) {
     var room = roomOf(state, systemId) || { on: false };
@@ -13514,7 +13532,12 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var cls = "hv-cell is-" + kind + (failing ? " is-failing" : "") + (room.on ? " is-lit" : "");
     if (picked === systemId) cls += " is-picked";
     var tap = occupied ? " data-leave=\"" + resId + "\"" : " data-pick=\"" + systemId + "\"";
-    return '<button type="button" class="' + cls + '" data-feed="' + systemId + '"' + tap + ' aria-label="' + esc(label || systemId) + '">' +
+    var vid = "";
+    if (kind === "on") {
+      var stub = feedVidStub(state, systemId);
+      if (stub) vid = " data-feedvid=\"" + stub + "\"";
+    }
+    return '<button type="button" class="' + cls + '" data-feed="' + systemId + '"' + tap + vid + ' aria-label="' + esc(label || systemId) + '">' +
       '<img src="' + src + '" alt="" draggable="false">' +
       (failing || pub ? '<i class="hv-static' + (pub && !failing ? " is-pub" : "") + '" aria-hidden="true"></i>' : "") +
       (pub ? '<span class="hv-tape" aria-hidden="true">' + PUB_TAPE[systemId] + "</span>" : "") +
@@ -22261,7 +22284,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
 
   /* ---------- Phase 2 house view (1978 Mara chair-turn) ---------- */
-  var HV = { open: false, facing: false, turning: false, dir: "to", auto: false, leaveId: null, card: null, promiseId: null, raf: 0, t0: 0, clipGen: 0, vid: null, clipPlayed: 0, clipFell: 0 };
+  var HV = { open: false, facing: false, turning: false, dir: "to", auto: false, leaveId: null, card: null, promiseId: null, raf: 0, t0: 0, clipGen: 0, vid: null, clipPlayed: 0, clipFell: 0, feedVids: {} };
 
   function houseCardKind() {
     if (!state || !(LD.isHouse && LD.isHouse(state)) || state.ended) return null;
@@ -22411,6 +22434,103 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (HV.turning) return HV.dir === "back" ? "back" : "turning";
     return HV.facing ? "after" : "before";
   }
+  function dropFeedVids() {
+    var map = HV.feedVids || {};
+    Object.keys(map).forEach(function (k) {
+      var v = map[k];
+      if (!v) return;
+      try { v.pause(); } catch (e) {}
+      if (HV.feedObs) try { HV.feedObs.unobserve(v); } catch (e2) {}
+      if (v.parentNode) v.parentNode.removeChild(v);
+    });
+    HV.feedVids = {};
+    if (HV.feedObs) { try { HV.feedObs.disconnect(); } catch (e3) {} HV.feedObs = null; }
+  }
+  function feedVidWanted() {
+    return !!(HV.facing && !HV.turning && !document.hidden && !reduced());
+  }
+  function makeFeedVid(stub) {
+    var v = document.createElement("video");
+    v.className = "hv-feedvid";
+    v.muted = true; v.defaultMuted = true; v.loop = true;
+    v.playsInline = true;
+    v.setAttribute("playsinline", "");
+    v.setAttribute("muted", "");
+    v.setAttribute("loop", "");
+    v.preload = "none";
+    v.poster = stub + ".webp";
+    v.setAttribute("aria-hidden", "true");
+    try { v.disablePictureInPicture = true; } catch (e) {}
+    var w = document.createElement("source");
+    w.src = stub + ".webm"; w.type = "video/webm";
+    var m = document.createElement("source");
+    m.src = stub + ".mp4"; m.type = "video/mp4";
+    v.appendChild(w); v.appendChild(m);
+    v.addEventListener("playing", function () { v.classList.add("is-on"); });
+    v.addEventListener("error", function () {
+      v.classList.remove("is-on");
+      if (v.parentNode) v.parentNode.removeChild(v);
+      if (HV.feedVids && HV.feedVids[stub] === v) delete HV.feedVids[stub];
+    }, true);
+    return v;
+  }
+  function playFeedVid(v) {
+    if (!v) return;
+    var p = v.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function syncFeedVids() {
+    if (!HV.feedVids) HV.feedVids = {};
+    if (!feedVidWanted()) {
+      if (HV.facing && !HV.turning && document.hidden) {
+        Object.keys(HV.feedVids).forEach(function (k) { try { HV.feedVids[k].pause(); } catch (e) {} });
+        return;
+      }
+      dropFeedVids();
+      return;
+    }
+    var root = $("house-root");
+    var seen = {};
+    if (root && typeof IntersectionObserver === "function" && !HV.feedObs) {
+      HV.feedObs = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          var v = en.target;
+          if (!v || !v.classList || !v.classList.contains("hv-feedvid")) return;
+          v._vis = !!en.isIntersecting;
+          if (!feedVidWanted() || !v._vis) { try { v.pause(); } catch (e) {} }
+          else playFeedVid(v);
+        });
+      }, { threshold: 0.2 });
+    }
+    if (root) {
+      Array.prototype.forEach.call(root.querySelectorAll(".hv-cell[data-feedvid]"), function (cell) {
+        var stub = cell.getAttribute("data-feedvid");
+        if (!stub) return;
+        seen[stub] = 1;
+        var v = HV.feedVids[stub];
+        if (!v) { v = makeFeedVid(stub); HV.feedVids[stub] = v; }
+        if (v.parentNode !== cell) {
+          var img = cell.querySelector("img");
+          if (img) cell.insertBefore(v, img.nextSibling);
+          else cell.insertBefore(v, cell.firstChild);
+          if (HV.feedObs) HV.feedObs.observe(v);
+        }
+        if (!HV.feedObs) { v._vis = true; playFeedVid(v); }
+        else if (v._vis) playFeedVid(v);
+      });
+    }
+    Object.keys(HV.feedVids).forEach(function (stub) {
+      var v = HV.feedVids[stub];
+      if (!v) { delete HV.feedVids[stub]; return; }
+      if (seen[stub]) return;
+      try { v.pause(); } catch (e) {}
+      if (HV.feedObs) try { HV.feedObs.unobserve(v); } catch (e2) {}
+      if (v.parentNode) v.parentNode.removeChild(v);
+      delete HV.feedVids[stub];
+    });
+  }
+  document.addEventListener("visibilitychange", function () { syncFeedVids(); });
+
   function paintHouse(mode) {
     var root = $("house-root");
     if (!root || !state) return;
@@ -22441,6 +22561,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     sizeHouseRig();
     bindHouseChrome();
     housePulsePlace();
+    syncFeedVids();
   }
   /* One-time "Tap a screen" pulse per act (replaces Penny's era popup, which sat over the card it pointed at). */
   function housePulseKey() { return state && LD.eraAct ? "pulse" + LD.eraAct(state) : null; }
@@ -22516,6 +22637,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       HV.leaveId = null;
       var root = $("house-root");
       if (root) { root.innerHTML = ""; root.hidden = true; root.classList.remove("is-open"); }
+      dropFeedVids();
       attachHousePeek();
       if (seatedNow() && SD.t > 0) seatPull("in");
     }
@@ -22625,6 +22747,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       HV.facing = false; HV.open = false; HV.turning = false; HV.auto = false;
       var hr = $("house-root");
       if (hr) { hr.innerHTML = ""; hr.hidden = true; hr.classList.remove("is-open"); }
+      dropFeedVids();
       if (seatedNow() && SD.t > 0) seatPull("in");
       endQuarter();
     });

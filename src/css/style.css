@@ -6965,14 +6965,14 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 /* desk objects */
 .sd-acts { align-items: end; }
 .sd-cashbtn, .sd-bellbtn { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; transition: transform 0.12s, opacity 0.12s; -webkit-tap-highlight-color: transparent; min-width: 44px; min-height: 44px; }
-.sd-cashbtn { height: calc(112px * var(--pk)); width: 100%; }
-.sd-bellbtn { height: calc(124px * var(--pk)); width: 100%; }
-.cs-img { position: absolute; left: 50%; top: 0; translate: -50% 0; width: min(92%, calc(128px * var(--pk))); aspect-ratio: 520 / 336; background: url("assets/ui/fight/cash-stack.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 4px 0 rgba(20, 12, 8, 0.4)); }
+.sd-cashbtn { height: calc(100px * var(--pk)); width: 100%; }
+.sd-bellbtn { height: calc(108px * var(--pk)); width: 100%; }
+.cs-img { position: absolute; left: 50%; top: 0; translate: -50% 0; width: min(88%, calc(116px * var(--pk))); aspect-ratio: 520 / 336; background: url("assets/ui/fight/cash-stack.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 4px 0 rgba(20, 12, 8, 0.4)); }
 .cs-band { position: absolute; left: 50%; top: calc(14px * var(--pk)); translate: -50% 0; rotate: 18deg; padding: 0 1px; color: #7a2a1f; white-space: nowrap; font: 800 calc(12px * var(--pk)) / 1 var(--font-sans); letter-spacing: 0.02em; text-shadow: 0 0 2px #f1e6c8, 0 0 2px #f1e6c8; }
 .sd-cashbtn.armed .cs-band { color: #2b1d08; }
 .cs-tag { position: absolute; left: 50%; bottom: 0; translate: -50% 0; max-width: 100%; white-space: nowrap; padding: 2px 8px; background: #f8f0dc; border: 1px solid #b8923f; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.35); color: #2b1d08; font: 800 calc(11px * var(--pk)) / 1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; }
 .sd-cashbtn[disabled] { opacity: 0.5; } .sd-cashbtn[disabled] .cs-tag { color: #7a2a1f; font-size: calc(9.5px * var(--pk)); letter-spacing: 0.02em; }
-.bl-img { position: absolute; left: 50%; top: 0; translate: -50% 0; width: min(70%, calc(92px * var(--pk))); aspect-ratio: 420 / 399; background: url("assets/ui/fight/desk-bell.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 4px 0 rgba(20, 12, 8, 0.4)); transition: transform 0.1s; }
+.bl-img { position: absolute; left: 50%; top: 0; translate: -50% 0; width: min(64%, calc(80px * var(--pk))); aspect-ratio: 420 / 399; background: url("assets/ui/fight/desk-bell.webp") 0 0 / 100% 100% no-repeat; filter: drop-shadow(2px 4px 0 rgba(20, 12, 8, 0.4)); transition: transform 0.1s; }
 .sd-bellbtn:active .bl-img { transform: translateY(3px); }
 .sd-bellbtn:active, .sd-cashbtn:active:not([disabled]) { transform: translateY(1px) scale(0.97); opacity: 0.92; }
 .bl-card { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: min(100%, calc(128px * var(--pk))); box-sizing: border-box; padding: 3px 6px 4px; background: #f8f0dc; border: 1px solid #b8923f; box-shadow: 1px 2px 0 rgba(20, 12, 8, 0.4); text-align: center; rotate: 1.5deg; }
@@ -6993,3 +6993,5 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 }
 @media (max-width: 400px) { .sd-fhand .dc .dc-name { font-size: 11px; } }
 .sd-fhead .rz-row { flex-wrap: wrap; overflow: visible; justify-content: center; }
+
+@media (max-width: 400px) { .sd-bubble { font-size: 12.5px; padding: 6px 10px 7px; line-height: 1.25; } .sd-bubble b { font-size: 9px; } }

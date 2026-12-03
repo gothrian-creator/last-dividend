@@ -248,7 +248,8 @@
     }
     if (!thumb) thumb = IA(m, "memo");
     var h = '<div class="call-sheet"><article class="call-slip">';
-    h += "<header>The rotary phone rings · Q" + state.turn + "</header>";
+    var kEra = LD.eraOf ? LD.eraOf(state) : 1;
+    h += "<header>" + (kEra === 2 ? "The desk phone rings" : kEra >= 3 ? "Your phone buzzes" : "The rotary phone rings") + " · Q" + state.turn + "</header>";
     h += '<div class="call-row">';
     h += '<div class="call-copy"><h2>' + esc(m.title) + "</h2><p>" + esc(m.body) + "</p>";
     if (fx) h += '<p class="call-fx">' + esc(fx) + "</p>";
@@ -638,41 +639,44 @@
     h += '<div class="df-stage sd-fstage' + (ui.enter ? " enter" : "") + '" data-venue="' + venue + '">' +
       LD.seatStage({ opp: LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])), card: card, youId: "sc-you", hands: "dip" }) + "</div>";
     h += LD.seatHud(state, { fight: fg, menu: false, nets: false }).replace('class="sd-menu"', 'class="sd-menu" id="df-help" aria-label="How fights work"').replace(' aria-label="Menu"', "");
-    /* who, round, gallery */
+    /* who (brass plaque on the desk's front edge), round + gallery (small plaque beside it) */
     var g = Math.max(-3, Math.min(3, fg.gal | 0)), gal = '<span class="df-gal sd-gal" role="meter" aria-label="Gallery ' + (g > 0 ? "+" : "") + g + '" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="' + g + '"><small>Them</small>';
     for (var gi = -3; gi <= 3; gi++) gal += '<i class="' + (gi === 0 ? "mid " : "") + (gi === g ? "on" : (gi < 0 && g <= gi) || (gi > 0 && g >= gi) ? "lit" : "") + '"></i>';
     gal += "<small>You</small></span>";
     var rzOn = fg.res && !fg.done;
-    h += '<div class="sd-fhead' + (rzOn ? " has-rz" : "") + '"><span class="sd-who"><small>' + esc(fg.boss ? "Boss" : fg.elite ? "Hearing" : "At your desk") + "</small><b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b><em>" +
-      (rzOn ? '<i class="rz-hard">' + esc(rzTagText(fg)) + "</i> " + esc(fg.res.t || F.role) : esc(F.role)) + "</em></span>" + gal +
-      '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b></span>" + (rzOn ? rzRow(fg, ui, false) : "") + "</div>";
-    if (rzOn) h += rzSheet(fg, ui);
+    var kick = fg.boss ? "Boss" : fg.elite ? "Hearing" : "";
+    var plaqueH = '<div class="sd-fhead' + (rzOn ? " has-rz" : "") + '"><span class="sd-plaque"><span class="sd-who">' + (kick ? "<small>" + kick + "</small>" : "") + "<b>" + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b>" +
+      "<em>" + esc(F.role) + "</em>" + "</span></span>" +
+      '<span class="sd-round" aria-label="Round ' + fg.round + " of " + fg.rounds + '"><small>Round</small><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b>" + gal + "</span>" +
+      (rzOn ? rzRow(fg, ui) : "") + "</div>";
+    var rzSheetH = rzOn ? rzSheet(fg, ui) : "";
+    if (rzSheetH) h += rzSheetH;
     var bt = F.opp && !(ui.cap && ui.cap.t && !fg.done) ? bubbleText(state, fg, ui) : null;
-    var capT = "";
     if (fg.cb && !fg.done && fg.round === 1 && !fg.played && !ui.cbHide) {
       var cb = fg.cb, im = cb.art ? "assets/fight/" + cb.art + ".webp" : "";
       h += '<div class="sd-cb' + (cb.inset ? " is-witness" : "") + '" id="sc-cb" role="note"><small>★ A familiar face ★</small>' + (im ? '<img src="' + im + '" alt="" draggable="false">' : "") +
         "<b>" + esc(cb.who) + "</b><q>" + esc(cb.line) + "</q><em>" + esc(cb.effect) + '</em><button type="button" class="sd-cb-ok" id="sc-cb-ok">Face them ▸</button></div>';
-    } else if (!fg.done && !fg.played && (fg.round | 0) <= 1 && !(ui.cap && ui.cap.t)) capT = LD.fightOpener(state, fg, "home");
+    }
+    /* the visitor's line: an Art Deco speech bubble, tail to the speaker. A silent / special caption takes its place when there is one. */
     h += '<div class="sd-talk">';
     if (bt && bt.t) h += '<div class="sd-bubble k-' + bt.k + '" id="sc-bubble" role="status" aria-live="polite"><b>' + esc(F.who) + "</b>" + esc(bt.t) + "</div>";
-    h += '</div><div class="sd-caps">';
-    if (capT) h += '<div class="sd-cap" id="sc-why" role="note"><span>' + esc(capT) + "</span></div>";
-    if (ui.cap && ui.cap.t && !fg.done) h += '<div class="sd-cap" id="sc-cap" role="note"><span>' + esc(ui.cap.t) + "</span></div>";
+    else if (ui.cap && ui.cap.t && !fg.done) h += '<div class="sd-bubble k-cap" id="sc-cap" role="note"><span>' + esc(ui.cap.t) + "</span></div>";
     h += "</div>";
     if (it) {
       var thr = it.through, pk = LD.fightPeek ? LD.fightPeek(state) : null;
-      h += '<div class="df-intent sd-intent m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite"><span class="sd-ik">Next</span>' +
-        '<span class="sd-isay">' + esc(F.short) + " will <b>" + esc(it.label) + "</b>" + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
-        '<span class="sd-ichips"><span class="sd-ichip m-' + it.meter + '">' + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
-        '<span class="sd-ichip">Block ' + it.block + " · <b>" + thr + "</b> through</span>" +
-        (it.rtext ? '<span class="sd-ichip' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
-        (it.notes.length ? '<span class="sd-ichip">' + esc(it.notes.join(" · ")) + "</span>" : "") +
-        (pk ? '<span class="sd-ichip">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</span></div>";
+      /* the visitor's next move: a manila folder in their hand, the move and its numbers inked as red stamps */
+      h += '<div class="df-intent sd-intent sd-folder m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
+        '<span class="sd-fl-tab" aria-hidden="true"></span><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
+        '<span class="sd-stamp-n m-' + it.meter + '">' + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
+        '<span class="sd-fl-type">Block ' + it.block + " · <b>" + thr + "</b> through</span>" +
+        (it.rtext ? '<span class="sd-stamp-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
+        (it.notes.length ? '<span class="sd-fl-type">' + esc(it.notes.join(" · ")) + "</span>" : "") +
+        (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</div>";
     }
     var pileN = fg.done ? f.deck.length : fg.draw.length;
     h += '<div class="sd-fdock' + (fg.done ? " is-out" : "") + '">';
     if (fg.done) {
+      h += plaqueH;
       var d = fg.done, L = d.leaks, bits = [];
       if (L.cash) bits.push("−$" + L.cash + "M"); if (L.unrest) bits.push("unrest +" + L.unrest); if (L.collapse) bits.push("collapse +" + L.collapse); if (L.heat) bits.push("Heat +" + L.heat);
       var O2 = F.opp, remember = O2 && !O2.boss && O2.act < 3 && how !== "walked", aside = LD.execAside ? LD.execAside(state) : null;
@@ -688,12 +692,14 @@
         '<button type="button" class="btn btn-coral df-close" id="df-close">Show them out ▸</button></span></div>';
     } else {
       var sc = LD.fightSettleCost(state);
-      h += '<div class="sd-acts"><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
-        '<span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
+      var broke = state.cash < sc, bandT = "Settle $" + sc + "M";
+      h += '<div class="sd-acts">' +
+        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-bills" aria-hidden="true"><i></i><i></i><i></i></span><b class="cs-band">' + esc(bandT) + "</b><small>" + (broke ? "Not enough cash" : "Pay it off") + "</small></button>" +
+        '<span class="sd-mid"><span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
-      h += "<b>" + fg.inf + "/" + LD.DOOR.INF + "</b></span>" +
-        '<button type="button" class="sd-btn df-settle" id="df-settle"' + (state.cash < sc ? " disabled" : "") + "><b>Settle $" + sc + "M</b><small>" + (state.cash < sc ? "Not enough cash" : "Pay it off") + "</small></button>" +
-        '<button type="button" class="sd-btn hot df-end" id="df-end"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></button></div>";
+      h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button></span>" +
+        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-bell" aria-hidden="true"><i class="bl-knob"></i><i class="bl-dome"></i><i class="bl-base"></i></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+      h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;

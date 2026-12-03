@@ -1621,43 +1621,49 @@
   /* the fight uses the same framing as the desk, so the room does not move when the visitor sits down */
   function placeSeatFight() {
     var d = doorEl(); if (!d || !d.classList.contains("sd-fight")) return;
-    var W = window.innerWidth, H = window.innerHeight, col = LD.seatColumn(W, H);
+    var W = window.innerWidth, H = window.innerHeight, col = LD.seatColumn(W, H), isL = LD.seatLandscape(W, H);
     d.style.setProperty("--k", seatK(W, H));
-    /* frame the visitor's head below the name bar (the bar sits under the HUD, not on the rig, so measure it first) */
-    var op0 = d.querySelector("#sc-opp"), fh0 = d.querySelector(".sd-fhead");
-    var f = LD.seatFightFrame(W, H, op0 && LD.SEAT.opp[op0.getAttribute("data-art")], fh0 ? fh0.getBoundingClientRect().bottom : 0);
+    /* the visitor is drawn larger than on the desk (CSS scale about their seat); frame so the bigger head still clears the HUD */
+    var OS = isL ? 1.1 : 1.2; d.style.setProperty("--oppsc", OS);
+    var op = d.querySelector("#sc-opp"), box = op && LD.SEAT.opp[op.getAttribute("data-art")];
+    var hud = d.querySelector(".sd-hud"), hudB = hud ? hud.getBoundingClientRect().bottom : 0;
+    d.style.setProperty("--hud", Math.round(hudB) + "px");
+    var f0 = LD.seatFrame(W, H), grow = box ? box[3] * 0.82 * (OS - 1) * f0.s : 0;
+    var f = LD.seatFightFrame(W, H, box, hudB + 4 + grow);
     d.style.setProperty("--col-l", Math.round(col[0]) + "px"); d.style.setProperty("--col-r", Math.round(W - col[1]) + "px");
     d.classList.toggle("is-land", f.land);
     var rig = d.querySelector(".sd-rig"); if (rig) rig.style.transform = "translate(" + f.tx.toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
     seatWide(d, f, 0);
-    var hud = d.querySelector(".sd-hud"); if (hud) d.style.setProperty("--hud", Math.round(hud.getBoundingClientRect().bottom) + "px");
     var rim = LD.seatToScreen(f, 0, 548)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
-    /* portrait: speech and intent stand in a column beside the visitor, never over their face; captions lie on the table */
-    var op = d.querySelector("#sc-opp"), box = op && LD.SEAT.opp[op.getAttribute("data-art")], it = $("df-intent"), talk = d.querySelector(".sd-talk");
+    var it = $("df-intent"), talk = d.querySelector(".sd-talk"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
+    if (it) { it.style.removeProperty("--fsc"); it.style.removeProperty("--ft"); it.style.removeProperty("--fl"); }
     if (!f.land && box) {
+      /* portrait: the speech bubble and the folder stand in a column beside the visitor, never over their face */
       var hx = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], right = LD.seatToScreen(f, box[0] + box[2] * 0.82, 0)[0];
       var hd = (LD.SEAT.head || {})[op.getAttribute("data-art")], headR = hd ? LD.seatToScreen(f, box[0] + box[2] * hd[1], 0)[0] : hx + 34;
-      var cl = Math.round(Math.max(W * 0.46, hx + 34, headR + 8, Math.min(W - 200 * (W > 500 ? 1.3 : 1), right - 6)));
+      headR = hx + (headR - hx) * OS; right = hx + (right - hx) * OS;
+      var minW = 158 * (W > 500 ? 1.25 : 1);
+      var cl = Math.round(Math.min(W - 8 - minW, Math.max(W * 0.44, headR + 12)));
       d.style.setProperty("--tcol", cl + "px"); d.style.setProperty("--headx", Math.round(hx) + "px");
-      var head = LD.seatToScreen(f, 0, box[1] + 40)[1]; d.style.setProperty("--heady", Math.round(head) + "px");
-      /* the Next move stands beside them (under the name bar); their speech hangs under them on the table, tail up */
-      var fh = d.querySelector(".sd-fhead"), fhb = fh ? fh.getBoundingClientRect().bottom : rim * 0.4;
-      if (it) it.style.top = Math.round(fhb + 8) + "px";
-      if (talk) talk.style.top = Math.round(rim + 10) + "px";
-      var tbb = talk && talk.children.length ? talk.getBoundingClientRect().bottom : rim;
-      var dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
-      var capH = 56;
-      if (tbb + 8 + capH > dockTop - 6) tbb = Math.max(rim, dockTop - capH - 16);
-      d.style.setProperty("--tbot", Math.round(tbb + 8) + "px");
-      d.style.setProperty("--tcap", Math.round(dockTop - 8) + "px");
+      var tb = talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB;
+      if (it) {
+        var fl = Math.max(8, Math.min(cl - 14, Math.round(W * 0.4))); if (hd && W - 8 - (headR + 8) >= minW) fl = Math.round(headR + 8);
+        var ft = tb + 16;
+        if (hd && fl < headR + 6) { var oy = LD.seatToScreen(f, 0, box[1] + box[3] * 0.82)[1], hw = (hd[1] - hd[0]) * box[2], chin = LD.seatToScreen(f, 0, box[1] + box[3] * hd[2] + hw * 2.1)[1]; ft = Math.max(ft, oy + (chin - oy) * OS + 6); }
+        it.style.setProperty("--fl", fl + "px"); it.style.setProperty("--ft", Math.round(ft) + "px");
+        var r = it.getBoundingClientRect(), room = dockTop - 10 - r.top;
+        if (r.height > room) {
+          var sc2 = Math.max(0.7, room / r.height);
+          if (r.height * sc2 > room) { var ft2 = Math.max(hudB + 6, dockTop - 12 - r.height * sc2 - 6); it.style.setProperty("--ft", Math.round(ft2) + "px"); }
+          it.style.setProperty("--fsc", sc2.toFixed(3));
+        }
+      }
     } else if (it) {
-      /* landscape: the intent stands under the speech in the left panel column */
-      var fhr = d.querySelector(".sd-fhead.has-rz");
-      if (talk) talk.style.top = fhr ? Math.round(fhr.getBoundingClientRect().bottom + 10) + "px" : "";
-      var tb2 = talk && talk.children.length ? talk.getBoundingClientRect().bottom : (d.querySelector(".sd-fhead") || d).getBoundingClientRect().bottom;
-      it.style.top = Math.round(tb2 + 10) + "px";
-      d.style.setProperty("--tbot", Math.round(it.getBoundingClientRect().bottom + 10) + "px");
+      it.style.removeProperty("--ft");
     }
+    var tbb = it ? it.getBoundingClientRect().bottom : rim;
+    d.style.setProperty("--tbot", Math.round(Math.min(tbb + 8, dockTop - 40)) + "px");
+    d.style.setProperty("--tcap", Math.round(dockTop - 8) + "px");
   }
 
   /* In-place update: dossier, selection classes, map preview and rail. No map rebuild. */
@@ -3882,7 +3888,8 @@
     var cost = LD.fightSettleCost(state);
     if (Date.now() - DF.arm > 3000) {
       DF.arm = Date.now();
-      var b = $("df-settle"); if (b) { b.classList.add("armed"); b.innerHTML = "<b>Pay $" + cost + "M?</b><small>Tap again to settle</small>"; }
+      var b = $("df-settle"); if (b) { b.classList.add("armed"); var bd = b.querySelector(".cs-band");
+        if (bd) { bd.textContent = "Pay $" + cost + "M?"; var sm = b.querySelector("small"); if (sm) sm.textContent = "Tap again to settle"; } else b.innerHTML = "<b>Pay $" + cost + "M?</b><small>Tap again to settle</small>"; }
       return;
     }
     DF.arm = 0;

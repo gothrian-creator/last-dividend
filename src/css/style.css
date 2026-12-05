@@ -5483,7 +5483,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-fhead .rz-row::-webkit-scrollbar { display: none; }
 /* speech bubble: cream, thin brass line, tail toward the visitor */
 .sd-talk { position: absolute; z-index: 11; left: var(--tcol, 46%); right: 8px; top: calc(var(--hud) + 8px); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-.sd-bubble { position: relative; padding: 8px 12px 9px; background: var(--paper); color: var(--ink); font: 600 13.5px/1.3 var(--font-sans); border: 2px solid var(--brass); border-radius: 4px 14px 14px 14px; box-shadow: 3px 4px 0 rgba(20, 12, 8, 0.32); animation: sdTagIn 0.3s ease-out both; overflow-wrap: anywhere; }
+.sd-bubble { position: relative; padding: 8px 12px 9px; background: var(--paper); color: var(--ink); font: 600 13.5px/1.3 var(--font-sans); border: 2px solid var(--brass); border-radius: 4px 14px 14px 14px; box-shadow: 3px 4px 0 rgba(20, 12, 8, 0.32); animation: sdTagIn 0.3s ease-out both; overflow-wrap: break-word; }
 .sd-bubble::before { content: ""; position: absolute; inset: 2px; border: 1px solid rgba(184, 146, 63, 0.6); border-radius: 2px 11px 11px 11px; pointer-events: none; }
 .sd-bubble::after { content: ""; position: absolute; left: -9px; top: 22px; width: 14px; height: 14px; background: var(--paper); border-left: 2px solid var(--brass); border-bottom: 2px solid var(--brass); transform: rotate(45deg); }
 .sd-bubble b { display: block; font: 800 9.5px/1.3 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: #8a2a20; }
@@ -5547,6 +5547,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 #door.sd-fight.is-land .sd-fdock { left: 0; right: 0; width: auto; translate: none; }
 #door.sd-fight.is-land .sd-fhand, #door.sd-fight.is-land .sd-fhead, #door.sd-fight.is-land .sd-acts { margin-left: var(--col-l); margin-right: var(--col-r); }
 #door.sd-fight.is-land .sd-talk { left: 24px; right: auto; width: calc(var(--col-l) - 48px); top: calc(var(--hud) + 26px); }
+#door.sd-fight.talk-wide .sd-talk { left: var(--tcol, 8px); right: 8px; top: calc(var(--hud) + 8px); }
+#door.sd-fight.talk-wide .sd-bubble { border-radius: 14px; max-width: 100%; }
+#door.sd-fight.talk-wide .sd-bubble::after { left: var(--tail, 30%); top: auto; bottom: -7px; border-left: 0; border-top: 0; border-right: 2px solid var(--brass); border-bottom: 2px solid var(--brass); transform: rotate(45deg); }
 #door.sd-fight.is-land .sd-bubble { border-radius: 14px 4px 14px 14px; }
 #door.sd-fight.is-land .sd-bubble::after { left: auto; right: -9px; border-left: 0; border-bottom: 0; border-right: 2px solid var(--brass); border-top: 2px solid var(--brass); }
 #door.sd-fight.is-land .sd-folder { left: auto; right: 24px; width: calc(var(--col-r) - 48px); top: calc(var(--hud) + 26px); }

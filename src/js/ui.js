@@ -1604,17 +1604,38 @@
     d.style.setProperty("--k", seatK(W, H));
     /* the visitor is drawn larger than on the desk (CSS scale about their seat); frame so the bigger head still clears the HUD */
     var OS = isL ? 1.1 : 1.2; d.style.setProperty("--oppsc", OS);
-    var op = d.querySelector("#sc-opp"), box = op && LD.SEAT.opp[op.getAttribute("data-art")];
+    var op = d.querySelector("#sc-opp"), art = op && op.getAttribute("data-art"), box = art && LD.SEAT.opp[art];
     var hud = d.querySelector(".sd-hud"), hudB = hud ? hud.getBoundingClientRect().bottom : 0;
     d.style.setProperty("--hud", Math.round(hudB) + "px");
-    var f0 = LD.seatFrame(W, H), grow = box ? box[3] * 0.82 * (OS - 1) * f0.s : 0;
-    var f = LD.seatFightFrame(W, H, box, hudB + 4 + grow);
     d.style.setProperty("--col-l", Math.round(col[0]) + "px"); d.style.setProperty("--col-r", Math.round(W - col[1]) + "px");
-    d.classList.toggle("is-land", f.land);
-    var rig = d.querySelector(".sd-rig"); if (rig) rig.style.transform = "translate(" + f.tx.toFixed(2) + "px," + f.ty.toFixed(2) + "px) scale(" + f.s.toFixed(5) + ")";
-    seatWide(d, f, 0);
+    var f0 = LD.seatFrame(W, H), grow = box ? box[3] * 0.82 * (OS - 1) * f0.s : 0;
+    /* On a narrow phone the side column is only ~150px, so a long line wraps to 6–7 lines beside the head.
+       Reserve a band under the HUD and put a full-width bubble there, then sit the visitor just below it. */
+    var wideTalk = !isL && W < 600, speechClear = wideTalk ? 88 : 0;
+    function applyFightFrame(extra) {
+      var fr = LD.seatFightFrame(W, H, box, hudB + 4 + grow + extra);
+      d.classList.toggle("is-land", fr.land);
+      var rig = d.querySelector(".sd-rig"); if (rig) rig.style.transform = "translate(" + fr.tx.toFixed(2) + "px," + fr.ty.toFixed(2) + "px) scale(" + fr.s.toFixed(5) + ")";
+      seatWide(d, fr, 0);
+      return fr;
+    }
+    var f = applyFightFrame(speechClear);
+    var talk = d.querySelector(".sd-talk");
+    d.classList.toggle("talk-wide", wideTalk);
+    if (wideTalk) {
+      d.style.setProperty("--tcol", "8px");
+      var bub0 = talk && talk.querySelector("#sc-bubble, .sd-bubble");
+      if (bub0) {
+        var need = Math.round(bub0.getBoundingClientRect().height + 12);
+        if (Math.abs(need - speechClear) > 4) { speechClear = need; f = applyFightFrame(speechClear); }
+        var hd0 = (LD.SEAT.head || {})[art];
+        var hx0 = box ? LD.seatToScreen(f, box[0] + box[2] * (hd0 ? (hd0[0] + hd0[1]) / 2 : 0.5), 0)[0] : W / 2;
+        var tr = talk.getBoundingClientRect(), tail = Math.round(hx0 - tr.left);
+        talk.style.setProperty("--tail", Math.max(18, Math.min(tr.width - 18, tail)) + "px");
+      }
+    } else if (talk) talk.style.removeProperty("--tail");
     var rim = LD.seatToScreen(f, 0, 548)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
-    var it = $("df-intent"), talk = d.querySelector(".sd-talk"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
+    var it = $("df-intent"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
     /* pop-ups (floats, the played-card toast) get their own lane on the table just above the dock */
     var lane = Math.round(dockTop - 20), laneC = f.land ? (col[0] + col[1]) / 2 : W / 2;
     d.style.setProperty("--lane", lane + "px"); d.style.setProperty("--lane-c", Math.round(laneC) + "px");
@@ -1627,8 +1648,11 @@
         var headR = hd ? hx + (LD.seatToScreen(f, box[0] + box[2] * hd[1], 0)[0] - hx) * OS : hx + 34;
         var oy = LD.seatToScreen(f, 0, box[1] + box[3] * 0.82)[1];
         var cf = (LD.SEAT.chin || {})[op.getAttribute("data-art")], chinS = LD.seatToScreen(f, 0, box[1] + box[3] * (cf != null ? cf + 0.025 : (hd ? hd[2] + 0.3 : 0.3)))[1], chin = oy + (chinS - oy) * OS;
-        var cl = Math.round(Math.min(W - 8 - 136 * (W > 500 ? 1.25 : 1), Math.max(W * 0.44, headR + 12)));
-        d.style.setProperty("--tcol", cl + "px"); d.style.setProperty("--headx", Math.round(hx) + "px");
+        if (!wideTalk) {
+          var cl = Math.round(Math.min(W - 8 - 136 * (W > 500 ? 1.25 : 1), Math.max(W * 0.44, headR + 12)));
+          d.style.setProperty("--tcol", cl + "px");
+        }
+        d.style.setProperty("--headx", Math.round(hx) + "px");
         top = (talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB) + 10;
         left = Math.round(headR + 6);
         if (W - 8 - left >= minW + 8) { /* beside the head: no part of the face is under it */

@@ -2091,6 +2091,14 @@ body:has(#screen-tutorial.on) .shell,
 .overlay.fy-mode.fy-narrow .panel { width: min(560px, 100%); }
 .overlay.fy-mode .panel > .btn-row { flex: none; margin-top: 10px; }
 .fy-draft, .fy-pfsheet { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.dk-tabs { display: flex; gap: 6px; flex: none; }
+.dk-tab { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--gold, #ba9448); background: #f4ecdc; color: var(--ink, #2a241c); font: 700 14px/1 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dk-tab.on { background: #b8402f; color: #fff4dc; border-color: #e3c26a; }
+.dk-tab:active { transform: translateY(1px); }
+.fy-pfsheet.is-deck { flex: 1 1 auto; min-height: 0; }
+.fy-pfsheet .dk-in { height: auto; max-height: none; flex: 1 1 auto; min-height: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fy-pfsheet .dk-cards { flex: 1 1 auto; }
+.overlay.fy-mode.deck-mode .panel { width: min(980px, 100%); }
 .fy-head h2 { margin: 2px 0 6px !important; font-size: 26px !important; }
 .fy-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fy-chips .fx-chip { font-size: 13px; }
@@ -4977,7 +4985,7 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
   #door.fb-mode .fb-stage .sc-bubble { font-size: 12px; }
 }
 @media (orientation: landscape) and (min-width: 900px) { #door.fb-mode .door-in.fb { gap: 7px; } }
-@media (prefers-reduced-motion: reduce) { #door.fb-mode .df-hand.dealing .dc, #door.fb-mode .fb-out.df-result, .run-deck.landed img, .run-deck.landed .rd-count { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #door.fb-mode .df-hand.dealing .dc, #door.fb-mode .fb-out.df-result, .run-deck.landed img, .run-deck.landed .rd-count, #btn-portfolio.landed em.dk-pip { animation: none !important; } }
 
 /* ---------- the deck pile on the run screen ---------- */
 .desk .hand.has-deck { grid-template-columns: auto minmax(0, 1fr) !important; align-items: center; column-gap: 10px; }
@@ -5362,6 +5370,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-brass svg { width: calc(38px * var(--k)); height: calc(38px * var(--k)); padding: calc(7px * var(--k)); box-sizing: border-box; border-radius: 50%; fill: none; stroke: #3c2812; stroke-width: 1.8; stroke-linejoin: round;
   background: radial-gradient(circle, #ecd08c 0 60%, #c9a254 62%); box-shadow: 0 0 0 1.5px var(--gold-dk), 2px 3px 0 rgba(20, 12, 8, 0.4); }
 .sd-brass small { font-size: calc(10px * var(--k)); padding: 0 5px; }
+.sd-brass em.dk-pip { left: 2px; right: auto; background: #2c1e0a; color: #f8f0dc; box-shadow: 0 0 0 1px #b8923f; }
+#btn-portfolio.landed em.dk-pip { animation: rd-bump 0.5s cubic-bezier(.2, 1.6, .4, 1); }
 .sd-phone.ringing svg { animation: sdRing 0.9s ease-in-out infinite; }
 @keyframes sdRing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } }
 .sd-endq { min-height: 48px; padding: 4px 14px; border: 2px solid var(--gold); background: #faf3e2; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -17316,44 +17326,54 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var f = state.fy;
     var assets = f.hand.filter(function (hd) { var c = LD.assetById(hd.id); return c && !c.liability; });
     var liab = f.hand.filter(function (hd) { var c = LD.assetById(hd.id); return c && c.liability; });
-    var sel = ui.sel || (assets[0] && assets[0].id) || ((f.drawer || [])[0] && f.drawer[0].id) || null;
-    var h = '<div class="fy-pfsheet bcase"><div class="fy-head"><div class="dz-k">Wall · ' + LD.fySlotsUsed(state) + "/" + f.cap + " · Briefcase " + (f.drawer || []).length + "/" + (f.dcap || 3) + "</div><h2>Trophy wall &amp; briefcase</h2></div>";
-    var fc = LD.fyForecast(state);
-    h += '<p class="fy-fc"><b>At quarter close:</b> ' + (fc.items.length ? fc.items.map(function (it) { return IA(it) + " " + esc(it.text); }).join(" · ") : "nothing automatic.") + "</p>";
-    h += '<div class="bc-grid" style="--n:' + f.cap + '">';
-    for (var i = 0; i < f.cap; i++) {
-      var hd = assets[i];
-      if (!hd) { h += '<div class="bc-tile empty" aria-label="Empty slot"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
-      var c = LD.assetById(hd.id);
-      h += itemTile(c, RCLS[c.r] + (sel === c.id ? " sel" : ""), 'data-bsel="' + c.id + '" aria-pressed="' + (sel === c.id) + '"');
-    }
-    h += "</div>";
-    if (liab.length) h += '<div class="bc-liabs">' + liab.map(function (hd) { var c = LD.assetById(hd.id); return '<button class="bc-liab' + (sel === c.id ? " sel" : "") + '" data-bsel="' + c.id + '">' + IA(c) + " " + esc(c.name) + "</button>"; }).join("") + "</div>";
-    var sets = [];
-    Object.keys(LD.ARCHETYPES).forEach(function (k) {
-      var A = LD.ARCHETYPES[k], n = LD.fyArchCount(state, k); if (!A.set || !n) return;
-      var on = n >= A.set;
-      sets.push('<span class="bc-set' + (on ? " on" : "") + '" title="' + esc(A.setText) + '">' + (on ? "★ " : "") + esc(A.setName) + " " + Math.min(n, A.set) + "/" + A.set + (on ? " · " + esc(A.setText) : "") + "</span>");
+    var tab = ui.tab || "wall";
+    var n = (f.deck || []).length;
+    var bonusOn = (f.level | 0) >= 3;
+    var deckL = bonusOn && n === 11 ? "Deck · 10/10 +1" : n === 10 ? "Deck · 10/10" : "Deck · " + n;
+    var sel = ui.sel || (tab === "items" ? (((f.drawer || [])[0] && f.drawer[0].id) || null) : ((assets[0] && assets[0].id) || ((f.drawer || [])[0] && f.drawer[0].id) || null));
+    var title = tab === "deck" ? "Your deck" : tab === "items" ? "Briefcase items" : "Trophy wall";
+    var kicker = tab === "deck" ? deckL : tab === "items" ? ("Briefcase " + (f.drawer || []).length + "/" + (f.dcap || 3)) : ("Wall · " + LD.fySlotsUsed(state) + "/" + f.cap);
+    var h = '<div class="fy-pfsheet bcase' + (tab === "deck" ? " is-deck" : "") + '"><div class="fy-head"><div class="dz-k">' + kicker + "</div><h2>" + title + "</h2></div>";
+    h += '<div class="dk-tabs" role="tablist">';
+    [["wall", "Wall"], ["items", "Items"], ["deck", deckL]].forEach(function (t) {
+      h += '<button type="button" class="dk-tab' + (tab === t[0] ? " on" : "") + '" role="tab" aria-selected="' + (tab === t[0]) + '" data-pftab="' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + "</button>";
     });
-
-    h += '<div class="dz-k bc-dk">Briefcase · items</div><div class="bc-drawer" style="--n:' + (f.dcap || 3) + '">';
-    for (var j = 0; j < (f.dcap || 3); j++) {
-      var d = (f.drawer || [])[j];
-      if (!d) { h += '<div class="bc-tile empty drawer"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
-      var it = LD.itemById(d.id), why = LD.itemBlock(state, d.id);
-      var status = it.office ? '<span class="bc-st on">Always on</span>' : !LD.itemReady(state, d) ? '<span class="bc-st used">' + (it.per === "act" ? "Used this act" : "Used") + "</span>" : '<span class="bc-st ready">' + (it.per === "act" ? "Once per act" : "Once per run") + "</span>";
-      h += '<div class="bc-dslot ' + RCLS[it.r] + (sel === it.id ? " sel" : "") + '">' + itemTile(it, "drawer", 'data-bsel="' + it.id + '"', status) +
-        (it.office ? "" : '<button class="btn bc-use' + (why ? "" : " btn-coral") + '" data-use="' + it.id + '"' + (why ? ' aria-disabled="true"' : "") + ">" + (why ? "Use" : "Use ▸") + "</button>") + "</div>";
-    }
     h += "</div>";
-    /* Detail line for the selected tile */
-    var dc = sel && (LD.assetById(sel) || LD.itemById(sel));
+    if (tab === "deck") {
+      h += LD.renderDeck(state, { mode: ui.mode || "" });
+      return h + "</div>";
+    }
+    if (tab === "wall") {
+      var fc = LD.fyForecast(state);
+      h += '<p class="fy-fc"><b>At quarter close:</b> ' + (fc.items.length ? fc.items.map(function (it) { return IA(it) + " " + esc(it.text); }).join(" · ") : "nothing automatic.") + "</p>";
+      h += '<div class="bc-grid" style="--n:' + f.cap + '">';
+      for (var i = 0; i < f.cap; i++) {
+        var hd = assets[i];
+        if (!hd) { h += '<div class="bc-tile empty" aria-label="Empty slot"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
+        var c = LD.assetById(hd.id);
+        h += itemTile(c, RCLS[c.r] + (sel === c.id ? " sel" : ""), 'data-bsel="' + c.id + '" aria-pressed="' + (sel === c.id) + '"');
+      }
+      h += "</div>";
+      if (liab.length) h += '<div class="bc-liabs">' + liab.map(function (hd) { var c = LD.assetById(hd.id); return '<button class="bc-liab' + (sel === c.id ? " sel" : "") + '" data-bsel="' + c.id + '">' + IA(c) + " " + esc(c.name) + "</button>"; }).join("") + "</div>";
+    } else {
+      h += '<div class="dz-k bc-dk">Briefcase · items</div><div class="bc-drawer" style="--n:' + (f.dcap || 3) + '">';
+      for (var j = 0; j < (f.dcap || 3); j++) {
+        var d = (f.drawer || [])[j];
+        if (!d) { h += '<div class="bc-tile empty drawer"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
+        var it = LD.itemById(d.id), why = LD.itemBlock(state, d.id);
+        var status = it.office ? '<span class="bc-st on">Always on</span>' : !LD.itemReady(state, d) ? '<span class="bc-st used">' + (it.per === "act" ? "Used this act" : "Used") + "</span>" : '<span class="bc-st ready">' + (it.per === "act" ? "Once per act" : "Once per run") + "</span>";
+        h += '<div class="bc-dslot ' + RCLS[it.r] + (sel === it.id ? " sel" : "") + '">' + itemTile(it, "drawer", 'data-bsel="' + it.id + '"', status) +
+          (it.office ? "" : '<button class="btn bc-use' + (why ? "" : " btn-coral") + '" data-use="' + it.id + '"' + (why ? ' aria-disabled="true"' : "") + ">" + (why ? "Use" : "Use ▸") + "</button>") + "</div>";
+      }
+      h += "</div>";
+    }
+    var dc = tab === "items" ? (sel && LD.itemById(sel)) : (sel && LD.assetById(sel));
     if (dc) {
-      var isItem = !!LD.itemById(sel) && !LD.assetById(sel);
+      var isItem = tab === "items";
       var w2 = isItem ? LD.itemBlock(state, sel) : null;
       var kind = isItem ? (dc.office ? "Office fixture" : dc.per === "act" ? "Active · once per act" : "Active · once per run") : dc.liability ? "Liability" : LD.RARITY[dc.r].name + " · " + LD.ARCHETYPES[dc.arch].name;
       h += '<p class="bc-detail"><b>' + IA(dc) + " " + esc(dc.name) + "</b> <em>" + esc(kind) + "</em> " + esc(dc.text) + (isItem && w2 && !dc.office ? ' <span class="bc-why">' + esc(w2) + "</span>" : "") + "</p>";
-    } else h += '<p class="bc-detail">Tap an Asset or item for details. Assets come from bosses, the Hearing, act openings and calls. Loot rides on fight rewards.</p>';
+    } else h += '<p class="bc-detail">' + (tab === "items" ? "Tap an item for details. Loot rides on fight rewards." : "Tap an Asset for details. Assets come from bosses, the Hearing, act openings and calls.") + "</p>";
     return h + "</div>";
   }
 
@@ -19062,7 +19082,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var infos = deal ? state.offered.map(function (id) { return LD.dealTagInfo(state, id); }).filter(Boolean) : [];
     var hasSel = !!(sel.deal || sel.region || sel.net), props = LD.seatPropsFor(state);
     var era = LD.eraAct ? LD.eraAct(state) : 1;
-    var h = '<div class="desk sd era-' + era + (ui.fan ? " is-fan" : "") + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
+    var h = '<div class="desk sd era-' + era + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
     h += '<div class="sd-bg" aria-hidden="true"></div>';
     var under = props.length ? LD.seatThreadsSvg(state, props, sel.deal) : "";
     props.forEach(function (pr) {
@@ -19119,19 +19139,14 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var deckL = bonusOn && n === 11 ? "Deck · 10/10 +1" : n === 10 ? "Deck · 10/10" : "Deck · " + n;
     var rd = state.fy ? (state.fy.drawer || []).filter(function (d) { return LD.itemReady && LD.itemReady(state, d); }).length : 0;
     h += '<div class="sd-left">';
-    if (state.fy) h += '<button type="button" class="sd-brass sd-case" id="btn-portfolio" aria-label="Briefcase">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M9 7V5h6v2M3 12h18"/></svg><small>Case</small>' + (rd ? "<em>" + rd + "</em>" : "") + "</button>";
+    if (state.fy) h += '<button type="button" class="sd-brass sd-case" id="btn-portfolio" aria-label="Briefcase, ' + deckL + (rd ? ", " + rd + " item" + (rd > 1 ? "s" : "") + " ready" : "") + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M9 7V5h6v2M3 12h18"/></svg><small>Case</small>' +
+      '<em class="dk-pip" aria-hidden="true">' + n + "</em>" +
+      (rd ? '<em class="sd-ready">' + rd + "</em>" : "") + "</button>";
     if (!ui.land && state.phase === "bunker" && !state.ended) h += '<button type="button" class="sd-endq sd-endq-p" id="btn-endq"' + (LD.fyBusy && LD.fyBusy(state) ? " disabled" : "") + "><b>End quarter</b></button>";
     h += "</div>";
     h += '<button type="button" class="sd-bunker" id="house-peek" aria-label="Turn to the bunker"' + (ui.peek ? "" : " hidden") + '><span class="sd-swivel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 3.5v5h-5"/></svg></span><small>Bunker</small>' + (ui.badge ? "<em>" + ui.badge + "</em>" : "") + "</button>";
-    /* the hand: a closed tab (cards down) or the fan (cards up) */
     h += '<div class="fx sd-fx" id="fx" aria-hidden="true"></div>';
-    h += '<div class="sd-hand" id="sd-hand">';
-    h += '<button type="button" class="sd-tab" id="sd-tab" aria-expanded="' + (ui.fan ? "true" : "false") + '" aria-label="' + deckL + ', ' + n + ' cards">' +
-      '<span class="sd-backs" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<img src="assets/ui/card-back.webp" alt="" draggable="false" style="--c:' + i + '">'; }).join("") + "</span>" +
-      '<b class="sd-tabl">' + deckL + ' <i aria-hidden="true">' + (ui.fan ? "▼" : "▲") + "</i></b></button>";
-    h += '<div class="sd-fan" id="sd-fan" role="group" aria-label="Your deck">' + (ui.fan ? deckCards(state) : "") + "</div>";
-    h += '<button type="button" class="sd-all" id="run-deck"' + (ui.fan ? "" : " hidden") + ">Deck list</button>";
-    h += "</div>";
     return h + "</div>";
   };
 
@@ -21223,34 +21238,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   }
   LD.SEAT_PULL_MS = 620;
   function seatSetFan(on) {
-    SD.fan = !!on;
-    var desk = document.querySelector("#screen-desk .desk.sd"); if (!desk) return;
-    var fan = $("sd-fan"), tab = $("sd-tab"), all = $("run-deck");
-    if (SD.fan && fan && !fan.children.length) {
-      /* one card per kind with a count, so the fan stays small enough to read; past the cap a +N opens the full list */
-      var groups = [], byKey = {};
-      (state.fy && state.fy.deck || []).forEach(function (c, i) { var key = c.id + (c.up ? "+" : ""); if (!byKey[key]) { byKey[key] = { c: c, i: i, n: 0 }; groups.push(byKey[key]); } byKey[key].n++; });
-      var W0 = window.innerWidth, cap = LD.seatFanCap(W0, window.innerHeight), shown = groups.length > cap ? groups.slice(0, cap - 1) : groups, rest = groups.length - shown.length;
-      var restN = 0; groups.slice(shown.length).forEach(function (g) { restN += g.n; });
-      fan.innerHTML = shown.map(function (g, i) { return LD.cardFace(g.c.id, g.c.up, { gr: g.c.gr, attrs: ' data-deck="' + g.i + '" style="--c:' + i + '"', cls: "sd-fc" }).replace(/<\/(button|div)>$/, (g.n > 1 ? '<span class="sd-fcn">\u00d7' + g.n + "</span>" : "") + "</$1>"); }).join("") +
-        (rest > 0 ? '<button type="button" class="dc sd-fmore" data-more="1" aria-label="' + restN + ' more cards: open the deck list"><b>+' + restN + "</b><span>more</span></button>" : "");
-      fan.style.setProperty("--n", Math.max(1, fan.children.length));
-      Array.prototype.forEach.call(fan.querySelectorAll(".dc"), function (b) {
-        b.addEventListener("click", function (e) {
-          e.stopPropagation(); tick();
-          if (b.hasAttribute("data-more")) { openDeck(); return; }
-          var was = b.classList.contains("is-lift");
-          Array.prototype.forEach.call(fan.querySelectorAll(".dc.is-lift"), function (o) { o.classList.remove("is-lift"); });
-          if (!was) b.classList.add("is-lift"); layoutFan(desk);
-        });
-      });
-    }
-    if (fan && !fan._dropBound) { fan._dropBound = true; desk.addEventListener("click", function (e) { if (fan.contains(e.target)) return; var lf = fan.querySelectorAll(".dc.is-lift"); if (lf.length) { Array.prototype.forEach.call(lf, function (o) { o.classList.remove("is-lift"); }); layoutFan(desk); } }, true); }
-    if (!SD.fan && fan) Array.prototype.forEach.call(fan.querySelectorAll(".dc.is-lift"), function (o) { o.classList.remove("is-lift"); });
-    desk.classList.toggle("is-fan", SD.fan);
-    layoutFan(desk);
-    if (tab) { tab.setAttribute("aria-expanded", SD.fan ? "true" : "false"); var ic = tab.querySelector(".sd-tabl i"); if (ic) ic.textContent = SD.fan ? "▼" : "▲"; }
-    if (all) all.hidden = !SD.fan;
+    /* The desk fan moved into the Case (MG-22). Callers still close it when a deal is picked. */
+    SD.fan = false;
+    var desk = document.querySelector("#screen-desk .desk.sd");
+    if (desk) desk.classList.remove("is-fan");
   }
   /* The fan as an arc held in the hand: total spread up to 56deg, radius chosen so the outer cards just fit the stage width. */
   function layoutFan(desk) {
@@ -21727,24 +21718,15 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     on("#btn-menu", function () { tick(); openMenu(); });
     on("#btn-endq", function () { tick(); endQuarter(); });
     on("#house-peek", function () { tick(); if (document.body.classList.contains("in-fight") || doorOpen()) { flash("Finish the fight first."); return; } openHouse({ peek: true }); });
-    on("#sd-tab", function () { tick(); seatSetFan(!SD.fan); });
     var stage = desk.querySelector(".sd-clip"), bg = desk.querySelector(".sd-ui");
     [stage, bg].forEach(function (n) { if (n) n.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("button")) return;
-      if (SD.fan) { seatSetFan(false); return; }
       if (PK.busy) return;
       if (PK.id) { clearSel(); seatSelSync(); return; }
       if (sel.deal || sel.region || sel.net) { clearSel(); refreshSelection(); }
     }); });
-    /* swipe up on the tab opens the fan; down closes */
-    var hand = $("sd-hand"), y0 = null;
-    if (hand) {
-      hand.addEventListener("pointerdown", function (e) { y0 = e.clientY; });
-      hand.addEventListener("pointerup", function (e) { if (y0 == null) return; var dy = e.clientY - y0; y0 = null; if (dy < -24 && !SD.fan) seatSetFan(true); else if (dy > 24 && SD.fan) seatSetFan(false); });
-    }
     bindFyDesk();
     bindDossier();
-    if (SD.fan) { SD.fan = false; seatSetFan(true); }
   }
   window.addEventListener("resize", function () { if (seatedNow()) { if (PK.id && !PK.busy && !PK.drag) { seatPeekClose(true); clearSel(); seatSelSync(); } placeSeated(); } if (document.querySelector("#door.sd-fight")) placeSeatFight(); });
   /* the fight uses the same framing as the desk, so the room does not move when the visitor sits down */
@@ -23679,17 +23661,62 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (chip) { chip.classList.remove("pop"); void chip.offsetWidth; chip.classList.add("pop"); }
     fyNext(900);
   }
-  function openPortfolio(fromDraft, sel) {
-    showFy(LD.renderPortfolio(state, { sel: sel }), '<button class="btn btn-coral" id="fy-pf-close">' + (fromDraft ? "Back to the draft" : "Close") + "</button>", function () {
+  var PF = { tab: "wall", mode: "", landed: false };
+  function openPortfolio(fromDraft, sel, tab) {
+    if (tab) PF.tab = tab;
+    else if (PF.landed) { PF.tab = "deck"; PF.landed = false; }
+    else if (sel) {
+      if (LD.itemById && LD.itemById(sel) && !(LD.assetById && LD.assetById(sel))) PF.tab = "items";
+      else if (LD.assetById && LD.assetById(sel)) PF.tab = "wall";
+    }
+    if (!PF.tab) PF.tab = "wall";
+    if (PF.tab !== "deck") PF.mode = "";
+    var acts = "", f = state.fy, inFight = !!(f && f.fight && !f.fight.done), atReward = !!(f && f.reward);
+    if (PF.tab === "deck") {
+      if (!inFight && !atReward && f.freeShreds > 0) acts += '<button class="btn" id="dk-shred">' + (PF.mode === "shred" ? "Stop shredding" : "Free shred (" + f.freeShreds + ")") + "</button>";
+      if (!inFight && f.upTokens > 0) acts += '<button class="btn" id="dk-upg">' + (PF.mode === "upgrade" ? "Stop upgrading" : "Upgrade (" + f.upTokens + ")") + "</button>";
+    }
+    acts += '<button class="btn btn-coral" id="fy-pf-close">' + (fromDraft ? "Back to the draft" : "Close") + "</button>";
+    showFy(LD.renderPortfolio(state, { sel: sel, tab: PF.tab, mode: PF.mode }), acts, function () {
       $("fy-pf-close").addEventListener("click", function () { tick(); if (fromDraft) paintDraft(); else hideOverlay(); });
+      Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-pftab]"), function (b) {
+        b.addEventListener("click", function (e) { e.stopPropagation(); tick(); PF.mode = ""; openPortfolio(fromDraft, sel, b.getAttribute("data-pftab")); });
+      });
       Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-bsel]"), function (b) {
-        b.addEventListener("click", function (e) { e.stopPropagation(); tick(); openPortfolio(fromDraft, b.getAttribute("data-bsel")); });
+        b.addEventListener("click", function (e) { e.stopPropagation(); tick(); openPortfolio(fromDraft, b.getAttribute("data-bsel"), PF.tab); });
       });
       Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-use]"), function (b) {
         b.addEventListener("click", function (e) { e.stopPropagation(); useItem(b.getAttribute("data-use"), fromDraft); });
       });
+      if (PF.tab === "deck") {
+        var s = $("dk-shred"); if (s) s.addEventListener("click", function () { tick(); PF.mode = PF.mode === "shred" ? "" : "shred"; openPortfolio(fromDraft, sel, "deck"); });
+        var u = $("dk-upg"); if (u) u.addEventListener("click", function () { tick(); PF.mode = PF.mode === "upgrade" ? "" : "upgrade"; openPortfolio(fromDraft, sel, "deck"); });
+        Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-fire]"), function (b) {
+          b.addEventListener("click", function () {
+            tick();
+            if (inFight) { flash("Not in the middle of a fight."); return; }
+            var x = LD.fixerById(b.getAttribute("data-fire"));
+            if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Sure? Cards leave"; return; }
+            var res = LD.fyFire(state, x.id); if (!res.ok) { flash(res.error); return; }
+            state = res.state; persistRun(); SFX.play("bad"); openPortfolio(fromDraft, sel, "deck");
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-dk]"), function (b) {
+          b.addEventListener("click", function () {
+            tick();
+            var uu = +b.getAttribute("data-dk");
+            var res = PF.mode === "shred" ? LD.fyReward(state, { kind: "shred", u: uu }) : LD.fyReward(state, { kind: "upgrade", u: uu });
+            if (!res.ok) { SFX.play("bad"); flash(res.error); return; }
+            state = res.state; persistRun(); SFX.play(PF.mode === "shred" ? "bad" : "rare");
+            var f2 = state.fy;
+            PF.mode = (PF.mode === "shred" && f2.freeShreds > 0) || (PF.mode === "upgrade" && f2.upTokens > 0) ? PF.mode : "";
+            openPortfolio(fromDraft, sel, "deck");
+          });
+        });
+        $("overlay").classList.add("deck-mode");
+      }
       if (!fromDraft) $("overlay").onclick = function (e) { if (e.target === $("overlay")) { tick(); hideOverlay(); } };
-    }, true);
+    }, PF.tab !== "deck");
   }
   function useItem(id, fromDraft) {
     var why = LD.itemBlock(state, id);
@@ -24198,13 +24225,18 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* Discover pick: the chosen card flies to the deck pile, an asset to its frame on the office wall, an item to the
      briefcase. When it was the last pick the veil lifts while it flies. */
   var rwBusy = false; /* a pick is flying or the veil is lifting: further taps on the old choices are ignored */
+  function rwLand(target) {
+    var land = typeof target === "string" ? document.querySelector(target) : target;
+    if (!land) return;
+    land.classList.remove("landed"); void land.offsetWidth; land.classList.add("landed");
+  }
   function rwFly(src, target, done) {
     rwBusy = true;
     var tgt = typeof target === "string" ? document.querySelector(target) : target, last = !state.fy.reward, d = doorEl();
     if (last && d) d.classList.add("lifting");
-    if (!src || !tgt || reduced()) { done(); return; }
+    if (!src || !tgt || reduced()) { done(); rwLand(target); return; }
     var a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect();
-    if (!a.width || !b.width) { done(); return; }
+    if (!a.width || !b.width) { done(); rwLand(target); return; }
     var c = src.cloneNode(true); c.removeAttribute("id"); c.classList.remove("sel"); c.classList.add("disc-fly");
     c.style.left = a.left + "px"; c.style.top = a.top + "px"; c.style.width = a.width + "px"; c.style.height = a.height + "px";
     document.body.appendChild(c);
@@ -24218,8 +24250,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     setTimeout(function () {
       if (c.parentNode) c.parentNode.removeChild(c); if (d) d.classList.remove("picking");
       done();
-      var land = typeof target === "string" ? document.querySelector(target) : null;
-      if (land) { land.classList.remove("landed"); void land.offsetWidth; land.classList.add("landed"); }
+      rwLand(target);
     }, 620);
   }
   function wallSlot() { return document.querySelector(".desk .office .of-wallart i.empty") || document.querySelector(".desk .office .of-wallart") || "#btn-portfolio"; }
@@ -24242,7 +24273,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     each("[data-areplace]", function (n) { var id = RW.replaceFor; var r = rwAct({ kind: "asset", id: id, replace: n.getAttribute("data-areplace") }); if (r) { codexMark([id], true); SFX.play("rare"); paintReward(); } });
     on("rw-apass", function () { if (rwAct({ kind: "assetPass" })) paintReward(); });
     each("[data-card]", function (n) { RW.sel = n.getAttribute("data-card"); paintReward(); var t = $("rw-take"); if (t) try { t.focus({ preventScroll: true }); } catch (x) {} });
-    on("rw-take", function () { if (!RW.sel) return; var src = root.querySelector('[data-card="' + RW.sel + '"]'); var r = rwAct({ kind: "card", id: RW.sel }); if (r) { SFX.play("item"); rwFly(src, "#run-deck", paintReward); } });
+    on("rw-take", function () { if (!RW.sel) return; var src = root.querySelector('[data-card="' + RW.sel + '"]'); var r = rwAct({ kind: "card", id: RW.sel }); if (r) { SFX.play("item"); var toCase = !!(LD.seatedOn && LD.seatedOn(state)); if (toCase) PF.landed = true; rwFly(src, toCase ? "#btn-portfolio" : "#run-deck", paintReward); } });
     on("rw-skip", function () { if (rwAct({ kind: "skip" })) { rwBusy = true; SFX.play("coin"); if (!state.fy.reward) doorEl().classList.add("lifting"); setTimeout(paintReward, reduced() ? 0 : 260); } });
     on("rw-shred", function () { RW.shredding = true; paintReward(); });
     on("rw-upg", function () { RW.upgrading = true; paintReward(); });
@@ -24855,9 +24886,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
       target: function () { return pq(".desk.sd .sd-hud"); } },
     { id: "rail", n: 6, face: "wink", next: true,
-      text: "Your <b>Deck</b> is under your hands. The <b>Case</b> holds Assets and items, and when the <b>Phone</b> rings, take the call: headhunters hire fixers, old friends offer a <b>Favour</b>.",
+      text: "Your <b>Deck</b> lives in the <b>Case</b>, with your Assets and items. When the <b>Phone</b> rings, take the call: headhunters hire fixers, old friends offer a <b>Favour</b>.",
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
-      target: function () { return pennyUnion("#btn-portfolio, #btn-phone, #sd-tab"); } },
+      target: function () { return pennyUnion("#btn-portfolio, #btn-phone"); } },
     tourStep("endq"), tourStep("react"),
     /* the house report closes into the chair turn (the TV), not straight back to the deal phase */
     (function () { var r = tourStep("report"); if (!r) return null; var c = {}; for (var k in r) c[k] = r[k];

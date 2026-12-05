@@ -942,6 +942,15 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     ok(/id="btn-phone"/.test(html) && /desk-phone\.webp/.test(html) && /class="sd-rotary/.test(html) && /id="btn-portfolio"/.test(html) && !/sd-brass sd-phone/.test(html), "seated desk has the rotary phone on the table and keeps Case");
     ok(/Deck · 10\/10/.test(html) && !/Deck · 10</.test(html) && !/Deck · 11/.test(html), "starting Case aria reads Deck · 10/10, not 11");
     {
+      /* travel plates for the trip to an away fight: one helper picks the era, the files ship light */
+      const tr = { 1: LD.travelEra({ turn: 2 }), 2: LD.travelEra({ turn: 6 }), 3: LD.travelEra({ turn: 10 }) };
+      ok(tr[1] === 1 && tr[2] === 2 && tr[3] === 3 && LD.travelEra({ turn: 12 }) === 3 && LD.travelEra({}) === 1, "LD.travelEra maps quarters to the 1978 / 2008 / Now plates");
+      ["travel-1978-cab", "travel-2008-ferry", "travel-now-lift", "travel-arrival"].forEach((n) => {
+        const f = path.join(__dirname, "..", "assets/travel", n + ".webp");
+        ok(fs.existsSync(f) && fs.statSync(f).size < 120 * 1024, "travel plate " + n + " ships under 120KB");
+      });
+    }
+    {
       const wall = LD.renderPortfolio(hm, { tab: "wall" });
       const items = LD.renderPortfolio(hm, { tab: "items" });
       const deck = LD.renderPortfolio(hm, { tab: "deck" });

@@ -16,6 +16,9 @@
       bunker: "Resilience Estate", bunkerSub: "Hydroponics, a house AI and a sky garden", window: "Heat haze, sea wall, delivery drones" }
   ];
   LD.eraOf = function (state) { var t = state && state.turn ? state.turn : 1; return LD.actOf ? LD.actOf(Math.min(12, t)) : (t <= 4 ? 1 : t <= 8 ? 2 : 3); };
+  /* Which travel plate to show on the way to a fight: 1 = 1978 cab, 2 = 2008 launch, 3 = Now lift. Today it follows the quarter's era;
+     when the life ladder ships, return the rung's era here and nothing else has to change. */
+  LD.travelEra = function (state) { var e = LD.eraOf ? LD.eraOf(state) : 1; return e < 1 ? 1 : e > 3 ? 3 : e; };
   LD.ERA_NEWS = [null,
     ["STATE TO CALDER: SINK OR SWIM", "Calder Steel banks its last furnace", "Gas lines round the block on Harbor Ave", "Rent strike spreads down Odell Street", "14th Precinct begins 'quality of life' sweeps",
       "Mayor: the water works 'could be sold'", "Local 9 votes to strike. Again.", "Tenement fire on Pell Street: 'electrical', says landlord", "Unemployment 11% in the Flats", "Disco is dead, says man at bus stop"],

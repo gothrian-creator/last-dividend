@@ -19,6 +19,22 @@
   /* Which travel plate to show on the way to a fight: 1 = 1978 cab, 2 = 2008 launch, 3 = Now lift. Today it follows the quarter's era;
      when the life ladder ships, return the rung's era here and nothing else has to change. */
   LD.travelEra = function (state) { var e = LD.eraOf ? LD.eraOf(state) : 1; return e < 1 ? 1 : e > 3 ? 3 : e; };
+  /* Caption on the plate, keyed to the same era as the art. A small pool per era, picked from the fight so the
+     same line does not come up every trip. When travelEra starts reading the rung, these follow. */
+  LD.TRAVEL_LINES = {
+    1: ["A cab through mill town", "Night fare. Meter running.", "Rain on the glass. Drive.", "Across the river, lights low."],
+    2: ["A launch across the bay", "The marina at last light", "Out past the club dock", "Salt on the wind. Go."],
+    3: ["The express car. No stops.", "A private lift. Going up.", "Steel doors. No small talk.", "Up to the floor they keep."]
+  };
+  LD.travelCaption = function (state) {
+    var era = LD.travelEra ? LD.travelEra(state) : 1;
+    var lines = LD.TRAVEL_LINES[era] || LD.TRAVEL_LINES[1];
+    var fg = state && state.fy && state.fy.fight;
+    var s = fg ? String(fg.q || 0) + ":" + (fg.enc || "") + ":" + (fg.opp || "") : String((state && state.turn) || 0);
+    var h = 0, i;
+    for (i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return lines[Math.abs(h) % lines.length];
+  };
   LD.ERA_NEWS = [null,
     ["STATE TO CALDER: SINK OR SWIM", "Calder Steel banks its last furnace", "Gas lines round the block on Harbor Ave", "Rent strike spreads down Odell Street", "14th Precinct begins 'quality of life' sweeps",
       "Mayor: the water works 'could be sold'", "Local 9 votes to strike. Again.", "Tenement fire on Pell Street: 'electrical', says landlord", "Unemployment 11% in the Flats", "Disco is dead, says man at bus stop"],

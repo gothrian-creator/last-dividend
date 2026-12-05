@@ -945,10 +945,18 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
       /* travel plates for the trip to an away fight: one helper picks the era, the files ship light */
       const tr = { 1: LD.travelEra({ turn: 2 }), 2: LD.travelEra({ turn: 6 }), 3: LD.travelEra({ turn: 10 }) };
       ok(tr[1] === 1 && tr[2] === 2 && tr[3] === 3 && LD.travelEra({ turn: 12 }) === 3 && LD.travelEra({}) === 1, "LD.travelEra maps quarters to the 1978 / 2008 / Now plates");
-      ["travel-1978-cab", "travel-2008-ferry", "travel-now-lift", "travel-arrival"].forEach((n) => {
+      ["travel-1978-cab", "travel-2008-ferry", "travel-now-lift"].forEach((n) => {
         const f = path.join(__dirname, "..", "assets/travel", n + ".webp");
         ok(fs.existsSync(f) && fs.statSync(f).size < 120 * 1024, "travel plate " + n + " ships under 120KB");
       });
+      const lines = LD.TRAVEL_LINES;
+      ok(lines[1].length >= 3 && lines[2].length >= 3 && lines[3].length >= 3, "each era has a small pool of travel captions");
+      const all = lines[1].concat(lines[2], lines[3]);
+      ok(all.every((s) => s.length <= 32) && new Set(all).size === all.length, "travel captions stay short (360px) and none repeat");
+      ok(LD.travelCaption({ turn: 2 }) === LD.travelCaption({ turn: 2 }) && lines[1].includes(LD.travelCaption({ turn: 2 })), "a 1978 trip caption is deterministic and from the cab pool");
+      ok(lines[2].includes(LD.travelCaption({ turn: 6 })) && lines[3].includes(LD.travelCaption({ turn: 10 })), "2008 and Now captions come from their own pools, not the place name");
+      const picks = [2, 4, 6, 8, 10, 12].map((q) => LD.travelCaption({ turn: q }));
+      ok(new Set(picks).size >= 3, "the caption pool varies across quarters, not the same line every trip");
     }
     {
       const wall = LD.renderPortfolio(hm, { tab: "wall" });

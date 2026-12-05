@@ -3821,32 +3821,38 @@
       scBurst(n ? "Hit " + n : "Blocked!", n ? "ouch" : "shield", you || "#sc-opp");
     }, reduced() ? 0 : 200);
   }
-  /* ---------- Travel plate: the trip to an away fight. A painted plate per era (cab / launch / lift) fades in and pushes in slowly,
-     the doorway beat crossfades over it, then the fight opens underneath and the plate fades off it. About 1 s before the fight is
-     playable, ~1.35 s on screen. Tap (or Escape / Space / Enter) skips at any point. Transform and opacity only; reduced motion cuts. ---------- */
+  /* ---------- Travel plate: the trip to an away fight. A painted plate per era (cab / launch / lift) fades in and
+     pushes in slowly, then the fight opens underneath and the plate fades off it. About 0.9 s before the fight is
+     playable, ~1.3 s on screen. The caption follows the plate's era, not the fight's place name. Tap (or Escape /
+     Space / Enter) skips at any point. Transform and opacity only; reduced motion cuts. ---------- */
   var TRAVEL_SEATED = true; /* false = only the classic office walk gets the trip */
-  var TV = { files: { 1: "assets/travel/travel-1978-cab.webp", 2: "assets/travel/travel-2008-ferry.webp", 3: "assets/travel/travel-now-lift.webp", arrive: "assets/travel/travel-arrival.webp" },
-    x: { 1: "30%", 2: "60%", 3: "50%", arrive: "68%" }, imgs: {}, on: false };
-  var TV_IN = 180, TV_ARRIVE = 700, TV_DONE = 960, TV_OUT = 380;
-  /* fetch and decode the plates ahead of time (idle, current era + doorway) so the first frame never waits on a decode */
+  var TV = { files: { 1: "assets/travel/travel-1978-cab.webp", 2: "assets/travel/travel-2008-ferry.webp", 3: "assets/travel/travel-now-lift.webp" },
+    x: { 1: "30%", 2: "60%", 3: "50%" }, imgs: {}, on: false };
+  var TV_IN = 180, TV_DONE = 900, TV_OUT = 380;
+  /* Persist that this fight already had its trip, so a reload at round 1 does not play it again. */
+  function markTripPlayed() {
+    var fg = state && state.fy && state.fy.fight;
+    if (fg && !fg.trip) { fg.trip = 1; persistRun(); }
+  }
+  /* fetch and decode the current era plate ahead of time so the first frame never waits on a decode */
   function travelPrime() {
     if (!state || !LD.travelEra) return;
-    [LD.travelEra(state), "arrive"].forEach(function (k) {
-      if (TV.imgs[k] || !TV.files[k]) return;
-      var im = new Image(); im.decoding = "async"; im.src = TV.files[k]; TV.imgs[k] = im;
-      if (im.decode) im.decode().catch(function () {});
-    });
+    var k = LD.travelEra(state);
+    if (TV.imgs[k] || !TV.files[k]) return;
+    var im = new Image(); im.decoding = "async"; im.src = TV.files[k]; TV.imgs[k] = im;
+    if (im.decode) im.decode().catch(function () {});
   }
   function travelPrimeIdle() { try { if (window.requestIdleCallback) window.requestIdleCallback(travelPrime, { timeout: 1500 }); else setTimeout(travelPrime, 400); } catch (e) {} }
   function playTravel(E, done) {
     var era = LD.travelEra ? LD.travelEra(state) : 1;
     if (reduced() || TV.on || !TV.files[era]) { done(false, false); return; }
     TV.on = true;
+    markTripPlayed(); /* stamp it now, so a reload mid-plate does not replay the trip */
+    var cap = LD.travelCaption ? LD.travelCaption(state) : "";
     var el = document.createElement("div"); el.id = "travel"; el.className = "tv e" + era; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Skip the trip");
     el.innerHTML = '<img class="tv-a" alt="" draggable="false" decoding="async" src="' + TV.files[era] + '" style="--tvx:' + TV.x[era] + '">' +
-      '<img class="tv-b" alt="" draggable="false" decoding="async" src="' + TV.files.arrive + '" style="--tvx:' + TV.x.arrive + '">' +
-      (E && E.place ? '<b class="tv-who">→ ' + LD.escapeHtml(E.place) + "</b>" : "") + '<span class="tv-skip">Tap to skip</span>';
-    var timers = [], ended = false, opened = false, a = el.querySelector(".tv-a"), b = el.querySelector(".tv-b");
+      (cap ? '<b class="tv-who">' + LD.escapeHtml(cap) + "</b>" : "") + '<span class="tv-skip">Tap to skip</span>';
+    var timers = [], ended = false, opened = false, a = el.querySelector(".tv-a");
     function after(ms, fn) { timers.push(setTimeout(fn, ms)); }
     function open() { if (opened) return; opened = true; done(true, false); }
     function finish(skipped) {
@@ -3862,23 +3868,26 @@
       if (ended) return;
       document.body.appendChild(el); void el.offsetWidth; el.classList.add("go");
       SFX.play("pick");
-      after(TV_ARRIVE, function () { el.classList.add("arr"); });
       after(TV_DONE, function () { finish(false); }); /* opens the fight, then the plate fades off it */
       after(4000, function () { finish(false); });
     }
     el.addEventListener("pointerdown", onSkip); document.addEventListener("keydown", onKey, true);
-    /* make sure both plates are decoded before the first frame (capped, so a slow device still moves on) */
-    var dec = [a, b].map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); });
+    /* make sure the plate is decoded before the first frame (capped, so a slow device still moves on) */
+    var dec = a && a.decode ? a.decode().catch(function () {}) : Promise.resolve();
     var go = false; function once() { if (go) return; go = true; start(); }
-    Promise.all(dec).then(once); setTimeout(once, 260);
+    Promise.resolve(dec).then(once); setTimeout(once, 260);
   }
 
   /* Fight start: on the hub the office strip plays the arrival (visitor walks in / you leave by the back door),
      then the fight opens directly. Tap skips the strip. FI.key makes it once per fight (a resume doesn't replay it). */
   var FI = { on: false, key: null };
+  function rememberIntro() {
+    markTripPlayed();
+    FI.key = LD.fightIntroKey(state);
+  }
   function fightIntroWanted() {
     var fg = state && state.fy && state.fy.fight;
-    return !!(fg && !fg.done && !fg.played && (fg.round | 0) <= 1 && FI.key !== LD.fightIntroKey(state));
+    return !!(fg && !fg.done && !fg.played && (fg.round | 0) <= 1 && !fg.trip && FI.key !== LD.fightIntroKey(state));
   }
   function startFight() {
     if (FI.on) return;
@@ -3888,14 +3897,14 @@
       var Es = LD.officeEntrance ? LD.officeEntrance(state) : null;
       if (Es && Es.away) {
         FI.on = true;
-        playTravel(Es, function () { FI.on = false; FI.key = LD.fightIntroKey(state); openFight(); });
+        playTravel(Es, function () { FI.on = false; rememberIntro(); openFight(); });
         return;
       }
     }
-    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) { if (want) FI.key = LD.fightIntroKey(state); openFight(); return; }
+    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) { if (want) rememberIntro(); openFight(); return; }
     try {
       FI.on = true;
-      var go = function () { FI.on = false; FI.key = LD.fightIntroKey(state); DF.settle = true; openFight(); };
+      var go = function () { FI.on = false; rememberIntro(); DF.settle = true; openFight(); };
       /* an away fight: after the door walk, the trip plate, then the fight opens (a skipped walk skips the trip too) */
       var enter = function (ok, skipped) {
         var E = ok && !skipped && LD.officeEntrance ? LD.officeEntrance(state) : null;

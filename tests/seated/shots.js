@@ -12,9 +12,10 @@ const STOP=process.env.STOP||"deal:3", SEED=+(process.env.SEED||13);
   const info=await p.evaluate(()=>({sd:!!document.querySelector(".desk.sd"),turn:JSON.parse(localStorage.getItem(LD.HOUSE_SAVE_KEY)).midRun.turn}));
   console.log(sz,JSON.stringify(info));
   await p.screenshot({path:`${OUT}/${sz}-1-rest.png`});
-  await p.click("#sd-tab");await p.waitForTimeout(450);
-  await p.screenshot({path:`${OUT}/${sz}-2-fan.png`});
-  await p.click("#sd-tab");await p.waitForTimeout(400);
+  await p.click("#btn-portfolio");await p.waitForTimeout(450);
+  const deckTab=await p.$('#overlay [data-pftab="deck"]');if(deckTab){await deckTab.click();await p.waitForTimeout(400);}
+  await p.screenshot({path:`${OUT}/${sz}-2-case-deck.png`});
+  const close=await p.$("#fy-pf-close");if(close){await close.click();await p.waitForTimeout(300);}
   const tag=await p.$(".sd-prop");if(tag){await tag.click();await p.waitForTimeout(500);}
   await p.screenshot({path:`${OUT}/${sz}-3-dossier.png`});
   const sign=await p.$("#btn-sign:not([disabled])");if(sign){await sign.click();}else{const c=await p.$("#dossier .dz-choice:not([disabled])");if(c)await c.click();}

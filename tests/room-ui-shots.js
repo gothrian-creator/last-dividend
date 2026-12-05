@@ -153,10 +153,10 @@ const META = { dividends: 240, finished: 3, wins: 1, owned: ["exec:julian"], coa
     await page.waitForSelector("#screen-desk.on .desk.sd", { timeout: 10000 }).catch(() => errors.push(vp + " idle desk missing"));
     await ready(); await sleep(400); await hidePenny();
     const idleInfo = await page.evaluate(() => {
-      const ph = document.getElementById("btn-phone"), tab = document.querySelector(".sd-tabl"), cas = document.getElementById("btn-portfolio");
+      const ph = document.getElementById("btn-phone"), pip = document.querySelector("#btn-portfolio em.dk-pip"), cas = document.getElementById("btn-portfolio");
       const b = ph ? ph.getBoundingClientRect() : null;
       return { phone: !!(ph && b && b.width >= 44 && b.height >= 44), ringing: ph && ph.classList.contains("ringing"), off: ph && ph.classList.contains("offhook"),
-        tab: tab ? tab.textContent.replace(/\s+/g, " ").trim() : "", case: !!cas, left: b && Math.round(b.left), top: Math.round(b && b.top), w: Math.round(b && b.width), h: Math.round(b && b.height) };
+        tab: pip ? pip.textContent.replace(/\s+/g, " ").trim() : "", case: !!cas, left: b && Math.round(b.left), top: Math.round(b && b.top), w: Math.round(b && b.width), h: Math.round(b && b.height) };
     });
     if (!idleInfo.phone) errors.push(vp + " idle phone missing/small " + JSON.stringify(idleInfo));
     if (idleInfo.ringing) errors.push(vp + " idle phone should be still");

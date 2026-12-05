@@ -938,9 +938,17 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const html = LD.renderSeatedDesk(hm, { land: false });
     const pins = (html.match(/class="sd-pin /g) || []).length, props = (html.match(/class="sd-prop /g) || []).length;
     ok(hm.phase === "deal" && pins === hm.offered.length && props === Math.min(3, hm.offered.length) && !/sd-tag|sd-lines/.test(html), "every offered deal gets a pin and a prop on the table map, and the old wall tags and lines are gone (" + pins + ")");
-    ok(/id="house-peek"/.test(html) && /id="sd-tab"/.test(html) && /id="sd-fan"/.test(html) && /id="fx"/.test(html) && /id="dossier"/.test(html), "seated desk has bunker swivel, deck tab, fan, fx layer and dossier");
+    ok(/id="house-peek"/.test(html) && /id="btn-portfolio"/.test(html) && /dk-pip/.test(html) && !/id="sd-tab"/.test(html) && !/id="sd-fan"/.test(html) && /id="fx"/.test(html) && /id="dossier"/.test(html), "seated desk has bunker swivel, Case with deck pip, fx layer and dossier, no desk fan");
     ok(/id="btn-phone"/.test(html) && /desk-phone\.webp/.test(html) && /class="sd-rotary/.test(html) && /id="btn-portfolio"/.test(html) && !/sd-brass sd-phone/.test(html), "seated desk has the rotary phone on the table and keeps Case");
-    ok(/Deck · 10\/10/.test(html) && !/Deck · 10</.test(html) && !/Deck · 11/.test(html), "starting desk tab reads Deck · 10/10, not 11");
+    ok(/Deck · 10\/10/.test(html) && !/Deck · 10</.test(html) && !/Deck · 11/.test(html), "starting Case aria reads Deck · 10/10, not 11");
+    {
+      const wall = LD.renderPortfolio(hm, { tab: "wall" });
+      const items = LD.renderPortfolio(hm, { tab: "items" });
+      const deck = LD.renderPortfolio(hm, { tab: "deck" });
+      ok(/data-pftab="wall"/.test(wall) && /data-pftab="items"/.test(wall) && /data-pftab="deck"/.test(wall) && /Trophy wall/.test(wall) && /bc-grid/.test(wall) && !/class="dk-in"/.test(wall), "Case Wall tab shows the trophy wall and three tabs");
+      ok(/Briefcase items/.test(items) && /bc-drawer/.test(items) && !/class="dk-in"/.test(items), "Case Items tab shows the briefcase drawer");
+      ok(/Your deck/.test(deck) && /class="dk-in"/.test(deck) && /dk-cards/.test(deck) && /Deck · 10\/10/.test(deck), "Case Deck tab reuses the deck book");
+    }
 
     ok(!/desk-head|class="board/.test(html), "seated desk does not pull in the old dashboard header or board");
     ok(/sd-quarter/.test(LD.renderSeatedDesk(hm, { land: true })) && !/sd-quarter/.test(html), "landscape gets the This quarter panel, portrait does not");

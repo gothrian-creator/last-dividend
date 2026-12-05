@@ -87,44 +87,54 @@
     var f = state.fy;
     var assets = f.hand.filter(function (hd) { var c = LD.assetById(hd.id); return c && !c.liability; });
     var liab = f.hand.filter(function (hd) { var c = LD.assetById(hd.id); return c && c.liability; });
-    var sel = ui.sel || (assets[0] && assets[0].id) || ((f.drawer || [])[0] && f.drawer[0].id) || null;
-    var h = '<div class="fy-pfsheet bcase"><div class="fy-head"><div class="dz-k">Wall · ' + LD.fySlotsUsed(state) + "/" + f.cap + " · Briefcase " + (f.drawer || []).length + "/" + (f.dcap || 3) + "</div><h2>Trophy wall &amp; briefcase</h2></div>";
-    var fc = LD.fyForecast(state);
-    h += '<p class="fy-fc"><b>At quarter close:</b> ' + (fc.items.length ? fc.items.map(function (it) { return IA(it) + " " + esc(it.text); }).join(" · ") : "nothing automatic.") + "</p>";
-    h += '<div class="bc-grid" style="--n:' + f.cap + '">';
-    for (var i = 0; i < f.cap; i++) {
-      var hd = assets[i];
-      if (!hd) { h += '<div class="bc-tile empty" aria-label="Empty slot"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
-      var c = LD.assetById(hd.id);
-      h += itemTile(c, RCLS[c.r] + (sel === c.id ? " sel" : ""), 'data-bsel="' + c.id + '" aria-pressed="' + (sel === c.id) + '"');
-    }
-    h += "</div>";
-    if (liab.length) h += '<div class="bc-liabs">' + liab.map(function (hd) { var c = LD.assetById(hd.id); return '<button class="bc-liab' + (sel === c.id ? " sel" : "") + '" data-bsel="' + c.id + '">' + IA(c) + " " + esc(c.name) + "</button>"; }).join("") + "</div>";
-    var sets = [];
-    Object.keys(LD.ARCHETYPES).forEach(function (k) {
-      var A = LD.ARCHETYPES[k], n = LD.fyArchCount(state, k); if (!A.set || !n) return;
-      var on = n >= A.set;
-      sets.push('<span class="bc-set' + (on ? " on" : "") + '" title="' + esc(A.setText) + '">' + (on ? "★ " : "") + esc(A.setName) + " " + Math.min(n, A.set) + "/" + A.set + (on ? " · " + esc(A.setText) : "") + "</span>");
+    var tab = ui.tab || "wall";
+    var n = (f.deck || []).length;
+    var bonusOn = (f.level | 0) >= 3;
+    var deckL = bonusOn && n === 11 ? "Deck · 10/10 +1" : n === 10 ? "Deck · 10/10" : "Deck · " + n;
+    var sel = ui.sel || (tab === "items" ? (((f.drawer || [])[0] && f.drawer[0].id) || null) : ((assets[0] && assets[0].id) || ((f.drawer || [])[0] && f.drawer[0].id) || null));
+    var title = tab === "deck" ? "Your deck" : tab === "items" ? "Briefcase items" : "Trophy wall";
+    var kicker = tab === "deck" ? deckL : tab === "items" ? ("Briefcase " + (f.drawer || []).length + "/" + (f.dcap || 3)) : ("Wall · " + LD.fySlotsUsed(state) + "/" + f.cap);
+    var h = '<div class="fy-pfsheet bcase' + (tab === "deck" ? " is-deck" : "") + '"><div class="fy-head"><div class="dz-k">' + kicker + "</div><h2>" + title + "</h2></div>";
+    h += '<div class="dk-tabs" role="tablist">';
+    [["wall", "Wall"], ["items", "Items"], ["deck", deckL]].forEach(function (t) {
+      h += '<button type="button" class="dk-tab' + (tab === t[0] ? " on" : "") + '" role="tab" aria-selected="' + (tab === t[0]) + '" data-pftab="' + t[0] + '"' + (tab === t[0] ? ' aria-current="page"' : "") + ">" + t[1] + "</button>";
     });
-
-    h += '<div class="dz-k bc-dk">Briefcase · items</div><div class="bc-drawer" style="--n:' + (f.dcap || 3) + '">';
-    for (var j = 0; j < (f.dcap || 3); j++) {
-      var d = (f.drawer || [])[j];
-      if (!d) { h += '<div class="bc-tile empty drawer"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
-      var it = LD.itemById(d.id), why = LD.itemBlock(state, d.id);
-      var status = it.office ? '<span class="bc-st on">Always on</span>' : !LD.itemReady(state, d) ? '<span class="bc-st used">' + (it.per === "act" ? "Used this act" : "Used") + "</span>" : '<span class="bc-st ready">' + (it.per === "act" ? "Once per act" : "Once per run") + "</span>";
-      h += '<div class="bc-dslot ' + RCLS[it.r] + (sel === it.id ? " sel" : "") + '">' + itemTile(it, "drawer", 'data-bsel="' + it.id + '"', status) +
-        (it.office ? "" : '<button class="btn bc-use' + (why ? "" : " btn-coral") + '" data-use="' + it.id + '"' + (why ? ' aria-disabled="true"' : "") + ">" + (why ? "Use" : "Use ▸") + "</button>") + "</div>";
-    }
     h += "</div>";
-    /* Detail line for the selected tile */
-    var dc = sel && (LD.assetById(sel) || LD.itemById(sel));
+    if (tab === "deck") {
+      h += LD.renderDeck(state, { mode: ui.mode || "" });
+      return h + "</div>";
+    }
+    if (tab === "wall") {
+      var fc = LD.fyForecast(state);
+      h += '<p class="fy-fc"><b>At quarter close:</b> ' + (fc.items.length ? fc.items.map(function (it) { return IA(it) + " " + esc(it.text); }).join(" · ") : "nothing automatic.") + "</p>";
+      h += '<div class="bc-grid" style="--n:' + f.cap + '">';
+      for (var i = 0; i < f.cap; i++) {
+        var hd = assets[i];
+        if (!hd) { h += '<div class="bc-tile empty" aria-label="Empty slot"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
+        var c = LD.assetById(hd.id);
+        h += itemTile(c, RCLS[c.r] + (sel === c.id ? " sel" : ""), 'data-bsel="' + c.id + '" aria-pressed="' + (sel === c.id) + '"');
+      }
+      h += "</div>";
+      if (liab.length) h += '<div class="bc-liabs">' + liab.map(function (hd) { var c = LD.assetById(hd.id); return '<button class="bc-liab' + (sel === c.id ? " sel" : "") + '" data-bsel="' + c.id + '">' + IA(c) + " " + esc(c.name) + "</button>"; }).join("") + "</div>";
+    } else {
+      h += '<div class="dz-k bc-dk">Briefcase · items</div><div class="bc-drawer" style="--n:' + (f.dcap || 3) + '">';
+      for (var j = 0; j < (f.dcap || 3); j++) {
+        var d = (f.drawer || [])[j];
+        if (!d) { h += '<div class="bc-tile empty drawer"><span class="bc-ico">＋</span><span class="bc-nm">Empty</span></div>'; continue; }
+        var it = LD.itemById(d.id), why = LD.itemBlock(state, d.id);
+        var status = it.office ? '<span class="bc-st on">Always on</span>' : !LD.itemReady(state, d) ? '<span class="bc-st used">' + (it.per === "act" ? "Used this act" : "Used") + "</span>" : '<span class="bc-st ready">' + (it.per === "act" ? "Once per act" : "Once per run") + "</span>";
+        h += '<div class="bc-dslot ' + RCLS[it.r] + (sel === it.id ? " sel" : "") + '">' + itemTile(it, "drawer", 'data-bsel="' + it.id + '"', status) +
+          (it.office ? "" : '<button class="btn bc-use' + (why ? "" : " btn-coral") + '" data-use="' + it.id + '"' + (why ? ' aria-disabled="true"' : "") + ">" + (why ? "Use" : "Use ▸") + "</button>") + "</div>";
+      }
+      h += "</div>";
+    }
+    var dc = tab === "items" ? (sel && LD.itemById(sel)) : (sel && LD.assetById(sel));
     if (dc) {
-      var isItem = !!LD.itemById(sel) && !LD.assetById(sel);
+      var isItem = tab === "items";
       var w2 = isItem ? LD.itemBlock(state, sel) : null;
       var kind = isItem ? (dc.office ? "Office fixture" : dc.per === "act" ? "Active · once per act" : "Active · once per run") : dc.liability ? "Liability" : LD.RARITY[dc.r].name + " · " + LD.ARCHETYPES[dc.arch].name;
       h += '<p class="bc-detail"><b>' + IA(dc) + " " + esc(dc.name) + "</b> <em>" + esc(kind) + "</em> " + esc(dc.text) + (isItem && w2 && !dc.office ? ' <span class="bc-why">' + esc(w2) + "</span>" : "") + "</p>";
-    } else h += '<p class="bc-detail">Tap an Asset or item for details. Assets come from bosses, the Hearing, act openings and calls. Loot rides on fight rewards.</p>';
+    } else h += '<p class="bc-detail">' + (tab === "items" ? "Tap an item for details. Loot rides on fight rewards." : "Tap an Asset for details. Assets come from bosses, the Hearing, act openings and calls.") + "</p>";
     return h + "</div>";
   }
 

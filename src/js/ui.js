@@ -1106,34 +1106,10 @@
   }
   LD.SEAT_PULL_MS = 620;
   function seatSetFan(on) {
-    SD.fan = !!on;
-    var desk = document.querySelector("#screen-desk .desk.sd"); if (!desk) return;
-    var fan = $("sd-fan"), tab = $("sd-tab"), all = $("run-deck");
-    if (SD.fan && fan && !fan.children.length) {
-      /* one card per kind with a count, so the fan stays small enough to read; past the cap a +N opens the full list */
-      var groups = [], byKey = {};
-      (state.fy && state.fy.deck || []).forEach(function (c, i) { var key = c.id + (c.up ? "+" : ""); if (!byKey[key]) { byKey[key] = { c: c, i: i, n: 0 }; groups.push(byKey[key]); } byKey[key].n++; });
-      var W0 = window.innerWidth, cap = LD.seatFanCap(W0, window.innerHeight), shown = groups.length > cap ? groups.slice(0, cap - 1) : groups, rest = groups.length - shown.length;
-      var restN = 0; groups.slice(shown.length).forEach(function (g) { restN += g.n; });
-      fan.innerHTML = shown.map(function (g, i) { return LD.cardFace(g.c.id, g.c.up, { gr: g.c.gr, attrs: ' data-deck="' + g.i + '" style="--c:' + i + '"', cls: "sd-fc" }).replace(/<\/(button|div)>$/, (g.n > 1 ? '<span class="sd-fcn">\u00d7' + g.n + "</span>" : "") + "</$1>"); }).join("") +
-        (rest > 0 ? '<button type="button" class="dc sd-fmore" data-more="1" aria-label="' + restN + ' more cards: open the deck list"><b>+' + restN + "</b><span>more</span></button>" : "");
-      fan.style.setProperty("--n", Math.max(1, fan.children.length));
-      Array.prototype.forEach.call(fan.querySelectorAll(".dc"), function (b) {
-        b.addEventListener("click", function (e) {
-          e.stopPropagation(); tick();
-          if (b.hasAttribute("data-more")) { openDeck(); return; }
-          var was = b.classList.contains("is-lift");
-          Array.prototype.forEach.call(fan.querySelectorAll(".dc.is-lift"), function (o) { o.classList.remove("is-lift"); });
-          if (!was) b.classList.add("is-lift"); layoutFan(desk);
-        });
-      });
-    }
-    if (fan && !fan._dropBound) { fan._dropBound = true; desk.addEventListener("click", function (e) { if (fan.contains(e.target)) return; var lf = fan.querySelectorAll(".dc.is-lift"); if (lf.length) { Array.prototype.forEach.call(lf, function (o) { o.classList.remove("is-lift"); }); layoutFan(desk); } }, true); }
-    if (!SD.fan && fan) Array.prototype.forEach.call(fan.querySelectorAll(".dc.is-lift"), function (o) { o.classList.remove("is-lift"); });
-    desk.classList.toggle("is-fan", SD.fan);
-    layoutFan(desk);
-    if (tab) { tab.setAttribute("aria-expanded", SD.fan ? "true" : "false"); var ic = tab.querySelector(".sd-tabl i"); if (ic) ic.textContent = SD.fan ? "▼" : "▲"; }
-    if (all) all.hidden = !SD.fan;
+    /* The desk fan moved into the Case (MG-22). Callers still close it when a deal is picked. */
+    SD.fan = false;
+    var desk = document.querySelector("#screen-desk .desk.sd");
+    if (desk) desk.classList.remove("is-fan");
   }
   /* The fan as an arc held in the hand: total spread up to 56deg, radius chosen so the outer cards just fit the stage width. */
   function layoutFan(desk) {
@@ -1610,24 +1586,15 @@
     on("#btn-menu", function () { tick(); openMenu(); });
     on("#btn-endq", function () { tick(); endQuarter(); });
     on("#house-peek", function () { tick(); if (document.body.classList.contains("in-fight") || doorOpen()) { flash("Finish the fight first."); return; } openHouse({ peek: true }); });
-    on("#sd-tab", function () { tick(); seatSetFan(!SD.fan); });
     var stage = desk.querySelector(".sd-clip"), bg = desk.querySelector(".sd-ui");
     [stage, bg].forEach(function (n) { if (n) n.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest("button")) return;
-      if (SD.fan) { seatSetFan(false); return; }
       if (PK.busy) return;
       if (PK.id) { clearSel(); seatSelSync(); return; }
       if (sel.deal || sel.region || sel.net) { clearSel(); refreshSelection(); }
     }); });
-    /* swipe up on the tab opens the fan; down closes */
-    var hand = $("sd-hand"), y0 = null;
-    if (hand) {
-      hand.addEventListener("pointerdown", function (e) { y0 = e.clientY; });
-      hand.addEventListener("pointerup", function (e) { if (y0 == null) return; var dy = e.clientY - y0; y0 = null; if (dy < -24 && !SD.fan) seatSetFan(true); else if (dy > 24 && SD.fan) seatSetFan(false); });
-    }
     bindFyDesk();
     bindDossier();
-    if (SD.fan) { SD.fan = false; seatSetFan(true); }
   }
   window.addEventListener("resize", function () { if (seatedNow()) { if (PK.id && !PK.busy && !PK.drag) { seatPeekClose(true); clearSel(); seatSelSync(); } placeSeated(); } if (document.querySelector("#door.sd-fight")) placeSeatFight(); });
   /* the fight uses the same framing as the desk, so the room does not move when the visitor sits down */
@@ -3562,17 +3529,62 @@
     if (chip) { chip.classList.remove("pop"); void chip.offsetWidth; chip.classList.add("pop"); }
     fyNext(900);
   }
-  function openPortfolio(fromDraft, sel) {
-    showFy(LD.renderPortfolio(state, { sel: sel }), '<button class="btn btn-coral" id="fy-pf-close">' + (fromDraft ? "Back to the draft" : "Close") + "</button>", function () {
+  var PF = { tab: "wall", mode: "", landed: false };
+  function openPortfolio(fromDraft, sel, tab) {
+    if (tab) PF.tab = tab;
+    else if (PF.landed) { PF.tab = "deck"; PF.landed = false; }
+    else if (sel) {
+      if (LD.itemById && LD.itemById(sel) && !(LD.assetById && LD.assetById(sel))) PF.tab = "items";
+      else if (LD.assetById && LD.assetById(sel)) PF.tab = "wall";
+    }
+    if (!PF.tab) PF.tab = "wall";
+    if (PF.tab !== "deck") PF.mode = "";
+    var acts = "", f = state.fy, inFight = !!(f && f.fight && !f.fight.done), atReward = !!(f && f.reward);
+    if (PF.tab === "deck") {
+      if (!inFight && !atReward && f.freeShreds > 0) acts += '<button class="btn" id="dk-shred">' + (PF.mode === "shred" ? "Stop shredding" : "Free shred (" + f.freeShreds + ")") + "</button>";
+      if (!inFight && f.upTokens > 0) acts += '<button class="btn" id="dk-upg">' + (PF.mode === "upgrade" ? "Stop upgrading" : "Upgrade (" + f.upTokens + ")") + "</button>";
+    }
+    acts += '<button class="btn btn-coral" id="fy-pf-close">' + (fromDraft ? "Back to the draft" : "Close") + "</button>";
+    showFy(LD.renderPortfolio(state, { sel: sel, tab: PF.tab, mode: PF.mode }), acts, function () {
       $("fy-pf-close").addEventListener("click", function () { tick(); if (fromDraft) paintDraft(); else hideOverlay(); });
+      Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-pftab]"), function (b) {
+        b.addEventListener("click", function (e) { e.stopPropagation(); tick(); PF.mode = ""; openPortfolio(fromDraft, sel, b.getAttribute("data-pftab")); });
+      });
       Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-bsel]"), function (b) {
-        b.addEventListener("click", function (e) { e.stopPropagation(); tick(); openPortfolio(fromDraft, b.getAttribute("data-bsel")); });
+        b.addEventListener("click", function (e) { e.stopPropagation(); tick(); openPortfolio(fromDraft, b.getAttribute("data-bsel"), PF.tab); });
       });
       Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-use]"), function (b) {
         b.addEventListener("click", function (e) { e.stopPropagation(); useItem(b.getAttribute("data-use"), fromDraft); });
       });
+      if (PF.tab === "deck") {
+        var s = $("dk-shred"); if (s) s.addEventListener("click", function () { tick(); PF.mode = PF.mode === "shred" ? "" : "shred"; openPortfolio(fromDraft, sel, "deck"); });
+        var u = $("dk-upg"); if (u) u.addEventListener("click", function () { tick(); PF.mode = PF.mode === "upgrade" ? "" : "upgrade"; openPortfolio(fromDraft, sel, "deck"); });
+        Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-fire]"), function (b) {
+          b.addEventListener("click", function () {
+            tick();
+            if (inFight) { flash("Not in the middle of a fight."); return; }
+            var x = LD.fixerById(b.getAttribute("data-fire"));
+            if (!b.classList.contains("armed")) { b.classList.add("armed"); b.textContent = "Sure? Cards leave"; return; }
+            var res = LD.fyFire(state, x.id); if (!res.ok) { flash(res.error); return; }
+            state = res.state; persistRun(); SFX.play("bad"); openPortfolio(fromDraft, sel, "deck");
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("#overlay [data-dk]"), function (b) {
+          b.addEventListener("click", function () {
+            tick();
+            var uu = +b.getAttribute("data-dk");
+            var res = PF.mode === "shred" ? LD.fyReward(state, { kind: "shred", u: uu }) : LD.fyReward(state, { kind: "upgrade", u: uu });
+            if (!res.ok) { SFX.play("bad"); flash(res.error); return; }
+            state = res.state; persistRun(); SFX.play(PF.mode === "shred" ? "bad" : "rare");
+            var f2 = state.fy;
+            PF.mode = (PF.mode === "shred" && f2.freeShreds > 0) || (PF.mode === "upgrade" && f2.upTokens > 0) ? PF.mode : "";
+            openPortfolio(fromDraft, sel, "deck");
+          });
+        });
+        $("overlay").classList.add("deck-mode");
+      }
       if (!fromDraft) $("overlay").onclick = function (e) { if (e.target === $("overlay")) { tick(); hideOverlay(); } };
-    }, true);
+    }, PF.tab !== "deck");
   }
   function useItem(id, fromDraft) {
     var why = LD.itemBlock(state, id);
@@ -4081,13 +4093,18 @@
   /* Discover pick: the chosen card flies to the deck pile, an asset to its frame on the office wall, an item to the
      briefcase. When it was the last pick the veil lifts while it flies. */
   var rwBusy = false; /* a pick is flying or the veil is lifting: further taps on the old choices are ignored */
+  function rwLand(target) {
+    var land = typeof target === "string" ? document.querySelector(target) : target;
+    if (!land) return;
+    land.classList.remove("landed"); void land.offsetWidth; land.classList.add("landed");
+  }
   function rwFly(src, target, done) {
     rwBusy = true;
     var tgt = typeof target === "string" ? document.querySelector(target) : target, last = !state.fy.reward, d = doorEl();
     if (last && d) d.classList.add("lifting");
-    if (!src || !tgt || reduced()) { done(); return; }
+    if (!src || !tgt || reduced()) { done(); rwLand(target); return; }
     var a = src.getBoundingClientRect(), b = tgt.getBoundingClientRect();
-    if (!a.width || !b.width) { done(); return; }
+    if (!a.width || !b.width) { done(); rwLand(target); return; }
     var c = src.cloneNode(true); c.removeAttribute("id"); c.classList.remove("sel"); c.classList.add("disc-fly");
     c.style.left = a.left + "px"; c.style.top = a.top + "px"; c.style.width = a.width + "px"; c.style.height = a.height + "px";
     document.body.appendChild(c);
@@ -4101,8 +4118,7 @@
     setTimeout(function () {
       if (c.parentNode) c.parentNode.removeChild(c); if (d) d.classList.remove("picking");
       done();
-      var land = typeof target === "string" ? document.querySelector(target) : null;
-      if (land) { land.classList.remove("landed"); void land.offsetWidth; land.classList.add("landed"); }
+      rwLand(target);
     }, 620);
   }
   function wallSlot() { return document.querySelector(".desk .office .of-wallart i.empty") || document.querySelector(".desk .office .of-wallart") || "#btn-portfolio"; }
@@ -4125,7 +4141,7 @@
     each("[data-areplace]", function (n) { var id = RW.replaceFor; var r = rwAct({ kind: "asset", id: id, replace: n.getAttribute("data-areplace") }); if (r) { codexMark([id], true); SFX.play("rare"); paintReward(); } });
     on("rw-apass", function () { if (rwAct({ kind: "assetPass" })) paintReward(); });
     each("[data-card]", function (n) { RW.sel = n.getAttribute("data-card"); paintReward(); var t = $("rw-take"); if (t) try { t.focus({ preventScroll: true }); } catch (x) {} });
-    on("rw-take", function () { if (!RW.sel) return; var src = root.querySelector('[data-card="' + RW.sel + '"]'); var r = rwAct({ kind: "card", id: RW.sel }); if (r) { SFX.play("item"); rwFly(src, "#run-deck", paintReward); } });
+    on("rw-take", function () { if (!RW.sel) return; var src = root.querySelector('[data-card="' + RW.sel + '"]'); var r = rwAct({ kind: "card", id: RW.sel }); if (r) { SFX.play("item"); var toCase = !!(LD.seatedOn && LD.seatedOn(state)); if (toCase) PF.landed = true; rwFly(src, toCase ? "#btn-portfolio" : "#run-deck", paintReward); } });
     on("rw-skip", function () { if (rwAct({ kind: "skip" })) { rwBusy = true; SFX.play("coin"); if (!state.fy.reward) doorEl().classList.add("lifting"); setTimeout(paintReward, reduced() ? 0 : 260); } });
     on("rw-shred", function () { RW.shredding = true; paintReward(); });
     on("rw-upg", function () { RW.upgrading = true; paintReward(); });
@@ -4738,9 +4754,9 @@
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
       target: function () { return pq(".desk.sd .sd-hud"); } },
     { id: "rail", n: 6, face: "wink", next: true,
-      text: "Your <b>Deck</b> is under your hands. The <b>Case</b> holds Assets and items, and when the <b>Phone</b> rings, take the call: headhunters hire fixers, old friends offer a <b>Favour</b>.",
+      text: "Your <b>Deck</b> lives in the <b>Case</b>, with your Assets and items. When the <b>Phone</b> rings, take the call: headhunters hire fixers, old friends offer a <b>Favour</b>.",
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
-      target: function () { return pennyUnion("#btn-portfolio, #btn-phone, #sd-tab"); } },
+      target: function () { return pennyUnion("#btn-portfolio, #btn-phone"); } },
     tourStep("endq"), tourStep("react"),
     /* the house report closes into the chair turn (the TV), not straight back to the deal phase */
     (function () { var r = tourStep("report"); if (!r) return null; var c = {}; for (var k in r) c[k] = r[k];

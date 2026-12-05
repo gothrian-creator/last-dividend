@@ -18,21 +18,23 @@ const R=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right
       hudClip:hudKids.filter(k=>k.b>hud.b-14||k.t<hud.t).length,scrollX:document.scrollingElement.scrollWidth>innerWidth,scrollY:document.scrollingElement.scrollHeight>innerHeight+1};});
   ok(d.sd,sz+" seated desk rendered");ok(d.tags>=1&&!d.tagOv,sz+" deal tags present and not overlapping "+JSON.stringify(d));
   ok(!d.tagsOff,sz+" tags on screen, below the HUD");ok(!d.hudClip,sz+" HUD contents inside the bar (not in the stepped edge)");ok(!d.scrollX&&!d.scrollY,sz+" no page scroll");
-  // fan
-  await p.click("#sd-tab");await p.waitForTimeout(500);
-  const f=await p.evaluate(()=>{const R=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};};
-    const cards=[...document.querySelectorAll("#sd-fan .dc")].map(R);const all=R(document.getElementById("run-deck")),bk=document.getElementById("house-peek"),tab=R(document.querySelector(".sd-tabl"));
-    const ov=(a,b)=>Math.min(a.r,b.r)-Math.max(a.l,b.l)>1&&Math.min(a.b,b.b)-Math.max(a.t,b.t)>1;
-    const L=document.querySelector(".desk.sd").classList.contains("is-land"),col=L?LD.seatColumn(innerWidth,innerHeight):[0,innerWidth];
-    const vis=c=>Math.max(0,Math.min(c.r,col[1])-Math.max(c.l,col[0]))/(c.r-c.l);
-    return {n:cards.length,off:cards.filter(c=>(c.l+c.r)/2<col[0]||(c.l+c.r)/2>col[1]||c.l<col[0]-1||c.r>col[1]+1||c.b>innerHeight+1).length,allBk:bk&&!bk.hidden?ov(all,R(bk.querySelector("small"))):false,allTab:ov(all,tab),allOff:all.r>innerWidth||all.l<0};});
-  ok(f.n>0&&!f.off,sz+" every fan card whole on screen "+JSON.stringify(f));ok(!f.allBk&&!f.allTab&&!f.allOff,sz+" Deck list clear of the Bunker label and the tab "+JSON.stringify(f));
-  ok(f.n<=LD_CAP(sz)+1,sz+" fan shows at most the cap of kinds plus a +N "+f.n);
-  { const c=await p.$("#sd-fan .dc:nth-child(2)");const bb=await c.boundingBox();await p.mouse.click(bb.x+10,bb.y+bb.height*0.4);await p.waitForTimeout(350);
-    const L=await p.evaluate(()=>{const c=document.querySelector("#sd-fan .dc.is-lift");if(!c)return null;const r=c.getBoundingClientRect();return {l:r.left,r:r.right,t:r.top,b:r.bottom,W:innerWidth,H:innerHeight,top:document.elementFromPoint((r.left+r.right)/2,r.top+r.height*0.75)===c||c.contains(document.elementFromPoint((r.left+r.right)/2,r.top+r.height*0.75))};});
-    ok(L&&L.l>=0&&L.r<=L.W&&L.b<=L.H+1&&L.top,sz+" tapped card lifts whole and on top "+JSON.stringify(L));
-    await p.mouse.click((L.l+L.r)/2,L.t+(L.b-L.t)*0.6);await p.waitForTimeout(300);ok(!(await p.$("#sd-fan .dc.is-lift")),sz+" tapping the lifted card sets it back"); }
-  await p.click("#sd-tab");await p.waitForTimeout(400);
+  // Case deck tab
+  await p.click("#btn-portfolio");await p.waitForTimeout(500);
+  const opened=await p.evaluate(()=>!!document.querySelector("#overlay.on .dk-tabs"));
+  ok(opened,sz+" Case opens with Wall / Items / Deck tabs");
+  const deckTab=await p.$('#overlay [data-pftab="deck"]');
+  ok(!!deckTab,sz+" Deck tab is in the Case");
+  if(deckTab){await deckTab.click();await p.waitForTimeout(400);}
+  const f=await p.evaluate(()=>{
+    const tabs=[...document.querySelectorAll("#overlay .dk-tab")];
+    const cards=[...document.querySelectorAll("#overlay .dk-cards .dc")];
+    const ov=document.getElementById("overlay");
+    return {n:cards.length,tabH:tabs.map(t=>Math.round(t.getBoundingClientRect().height)),on:tabs.filter(t=>t.classList.contains("on")).map(t=>t.getAttribute("data-pftab")),narrow:ov.classList.contains("fy-narrow"),deckMode:ov.classList.contains("deck-mode")};
+  });
+  ok(f.on[0]==="deck"&&f.n>0,sz+" Deck tab shows the deck book "+JSON.stringify(f));
+  ok(f.tabH.length===3&&f.tabH.every(h=>h>=44),sz+" Case tabs are at least 44px tall "+JSON.stringify(f.tabH));
+  ok(!f.narrow&&f.deckMode,sz+" Deck tab uses the wide deck panel "+JSON.stringify({narrow:f.narrow,deckMode:f.deckMode}));
+  const close=await p.$("#fy-pf-close");if(close){await close.click();await p.waitForTimeout(300);}
   // dossier
   await (await p.$(".sd-prop")).click();await p.waitForTimeout(500);
   const z=await p.evaluate(()=>{const sl=document.querySelector("#sd-peek .pk-slip");if(sl){const t=getComputedStyle(sl.querySelector(".ps-t"));

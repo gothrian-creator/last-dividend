@@ -2079,6 +2079,14 @@ body:has(#screen-tutorial.on) .shell,
 .overlay.fy-mode.fy-narrow .panel { width: min(560px, 100%); }
 .overlay.fy-mode .panel > .btn-row { flex: none; margin-top: 10px; }
 .fy-draft, .fy-pfsheet { display: flex; flex-direction: column; min-height: 0; gap: 10px; }
+.dk-tabs { display: flex; gap: 6px; flex: none; }
+.dk-tab { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--gold, #ba9448); background: #f4ecdc; color: var(--ink, #2a241c); font: 700 14px/1 var(--font-sans); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dk-tab.on { background: #b8402f; color: #fff4dc; border-color: #e3c26a; }
+.dk-tab:active { transform: translateY(1px); }
+.fy-pfsheet.is-deck { flex: 1 1 auto; min-height: 0; }
+.fy-pfsheet .dk-in { height: auto; max-height: none; flex: 1 1 auto; min-height: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.fy-pfsheet .dk-cards { flex: 1 1 auto; }
+.overlay.fy-mode.deck-mode .panel { width: min(980px, 100%); }
 .fy-head h2 { margin: 2px 0 6px !important; font-size: 26px !important; }
 .fy-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .fy-chips .fx-chip { font-size: 13px; }
@@ -4965,7 +4973,7 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
   #door.fb-mode .fb-stage .sc-bubble { font-size: 12px; }
 }
 @media (orientation: landscape) and (min-width: 900px) { #door.fb-mode .door-in.fb { gap: 7px; } }
-@media (prefers-reduced-motion: reduce) { #door.fb-mode .df-hand.dealing .dc, #door.fb-mode .fb-out.df-result, .run-deck.landed img, .run-deck.landed .rd-count { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #door.fb-mode .df-hand.dealing .dc, #door.fb-mode .fb-out.df-result, .run-deck.landed img, .run-deck.landed .rd-count, #btn-portfolio.landed em.dk-pip { animation: none !important; } }
 
 /* ---------- the deck pile on the run screen ---------- */
 .desk .hand.has-deck { grid-template-columns: auto minmax(0, 1fr) !important; align-items: center; column-gap: 10px; }
@@ -5350,6 +5358,8 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-brass svg { width: calc(38px * var(--k)); height: calc(38px * var(--k)); padding: calc(7px * var(--k)); box-sizing: border-box; border-radius: 50%; fill: none; stroke: #3c2812; stroke-width: 1.8; stroke-linejoin: round;
   background: radial-gradient(circle, #ecd08c 0 60%, #c9a254 62%); box-shadow: 0 0 0 1.5px var(--gold-dk), 2px 3px 0 rgba(20, 12, 8, 0.4); }
 .sd-brass small { font-size: calc(10px * var(--k)); padding: 0 5px; }
+.sd-brass em.dk-pip { left: 2px; right: auto; background: #2c1e0a; color: #f8f0dc; box-shadow: 0 0 0 1px #b8923f; }
+#btn-portfolio.landed em.dk-pip { animation: rd-bump 0.5s cubic-bezier(.2, 1.6, .4, 1); }
 .sd-phone.ringing svg { animation: sdRing 0.9s ease-in-out infinite; }
 @keyframes sdRing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); } 60% { transform: rotate(-6deg); } }
 .sd-endq { min-height: 48px; padding: 4px 14px; border: 2px solid var(--gold); background: #faf3e2; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center;

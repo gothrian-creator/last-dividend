@@ -617,7 +617,7 @@
     var infos = deal ? state.offered.map(function (id) { return LD.dealTagInfo(state, id); }).filter(Boolean) : [];
     var hasSel = !!(sel.deal || sel.region || sel.net), props = LD.seatPropsFor(state);
     var era = LD.eraAct ? LD.eraAct(state) : 1;
-    var h = '<div class="desk sd era-' + era + (ui.fan ? " is-fan" : "") + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
+    var h = '<div class="desk sd era-' + era + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
     h += '<div class="sd-bg" aria-hidden="true"></div>';
     var under = props.length ? LD.seatThreadsSvg(state, props, sel.deal) : "";
     props.forEach(function (pr) {
@@ -674,19 +674,14 @@
     var deckL = bonusOn && n === 11 ? "Deck · 10/10 +1" : n === 10 ? "Deck · 10/10" : "Deck · " + n;
     var rd = state.fy ? (state.fy.drawer || []).filter(function (d) { return LD.itemReady && LD.itemReady(state, d); }).length : 0;
     h += '<div class="sd-left">';
-    if (state.fy) h += '<button type="button" class="sd-brass sd-case" id="btn-portfolio" aria-label="Briefcase">' + '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M9 7V5h6v2M3 12h18"/></svg><small>Case</small>' + (rd ? "<em>" + rd + "</em>" : "") + "</button>";
+    if (state.fy) h += '<button type="button" class="sd-brass sd-case" id="btn-portfolio" aria-label="Briefcase, ' + deckL + (rd ? ", " + rd + " item" + (rd > 1 ? "s" : "") + " ready" : "") + '">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="12" rx="1.5"/><path d="M9 7V5h6v2M3 12h18"/></svg><small>Case</small>' +
+      '<em class="dk-pip" aria-hidden="true">' + n + "</em>" +
+      (rd ? '<em class="sd-ready">' + rd + "</em>" : "") + "</button>";
     if (!ui.land && state.phase === "bunker" && !state.ended) h += '<button type="button" class="sd-endq sd-endq-p" id="btn-endq"' + (LD.fyBusy && LD.fyBusy(state) ? " disabled" : "") + "><b>End quarter</b></button>";
     h += "</div>";
     h += '<button type="button" class="sd-bunker" id="house-peek" aria-label="Turn to the bunker"' + (ui.peek ? "" : " hidden") + '><span class="sd-swivel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 3.5v5h-5"/></svg></span><small>Bunker</small>' + (ui.badge ? "<em>" + ui.badge + "</em>" : "") + "</button>";
-    /* the hand: a closed tab (cards down) or the fan (cards up) */
     h += '<div class="fx sd-fx" id="fx" aria-hidden="true"></div>';
-    h += '<div class="sd-hand" id="sd-hand">';
-    h += '<button type="button" class="sd-tab" id="sd-tab" aria-expanded="' + (ui.fan ? "true" : "false") + '" aria-label="' + deckL + ', ' + n + ' cards">' +
-      '<span class="sd-backs" aria-hidden="true">' + [0, 1, 2, 3].map(function (i) { return '<img src="assets/ui/card-back.webp" alt="" draggable="false" style="--c:' + i + '">'; }).join("") + "</span>" +
-      '<b class="sd-tabl">' + deckL + ' <i aria-hidden="true">' + (ui.fan ? "▼" : "▲") + "</i></b></button>";
-    h += '<div class="sd-fan" id="sd-fan" role="group" aria-label="Your deck">' + (ui.fan ? deckCards(state) : "") + "</div>";
-    h += '<button type="button" class="sd-all" id="run-deck"' + (ui.fan ? "" : " hidden") + ">Deck list</button>";
-    h += "</div>";
     return h + "</div>";
   };
 

@@ -4227,24 +4227,21 @@ body:has(#screen-end.rc-host.on) .shell { width: 100% !important; max-width: non
 @keyframes fiFade { to { opacity: 1; } }
 
 /* ---------- Hub office strip entrance (visitor walks in / exec leaves, vehicle in the window) ---------- */
-/* Travel plate (trip to an away fight): opacity + transform only. JS adds .go, .arr, .out (and .fast on a skip). */
+/* Travel plate (trip to an away fight): opacity + transform only. JS adds .go, .out (and .fast on a skip). */
 #travel { position: fixed; inset: 0; z-index: 8460; background: #0c0a08; opacity: 0; overflow: hidden; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; contain: layout paint; }
 #travel.go { animation: tvIn 0.18s ease-out forwards; }
-#travel .tv-a, #travel .tv-b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--tvx, 50%) 50%; user-select: none; -webkit-user-drag: none; }
-#travel .tv-a { transform-origin: 55% 55%; transform: scale(1.04); will-change: transform; }
-#travel.go .tv-a { animation: tvPush 1.1s cubic-bezier(.25, .1, .35, 1) forwards; }
-#travel .tv-b { opacity: 0; transform: scale(1.08); will-change: transform, opacity; }
-#travel.arr .tv-b { animation: tvArrive 0.28s ease-out forwards; }
+#travel .tv-a { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--tvx, 50%) 50%; user-select: none; -webkit-user-drag: none; transform-origin: 55% 55%; transform: scale(1.04); will-change: transform; }
+#travel.go .tv-a { animation: tvPush 1.2s cubic-bezier(.25, .1, .35, 1) forwards; }
 #travel.out { animation: tvOut 0.38s ease-in forwards; pointer-events: none; }
 #travel.out.fast { animation-duration: 0.16s; }
 #travel::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(8, 6, 4, 0.55)); pointer-events: none; }
-#travel .tv-who { position: absolute; z-index: 2; left: 14px; bottom: 16px; max-width: calc(100% - 28px); padding: 6px 10px; font: 700 13px/1.2 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #f8eedb; background: rgba(23, 18, 12, 0.72); border-left: 3px solid #c9a24a; }
+#travel .tv-who { position: absolute; z-index: 2; left: 14px; bottom: 16px; max-width: calc(100% - 28px); padding: 6px 10px; font: 700 13px/1.25 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: #f8eedb; background: rgba(23, 18, 12, 0.72); border-left: 3px solid #c9a24a; }
 #travel .tv-skip { position: absolute; z-index: 2; right: 12px; top: 10px; padding: 6px 9px; border-radius: 3px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: #f8eedb; background: rgba(23, 35, 58, 0.82); }
 @keyframes tvIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tvOut { from { opacity: 1; } to { opacity: 0; } }
 @keyframes tvPush { from { transform: scale(1.04) translate3d(1.2%, 0, 0); } to { transform: scale(1.14) translate3d(-1.8%, 0, 0); } }
-@keyframes tvArrive { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { #travel, #travel .tv-a, #travel .tv-b { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #travel, #travel .tv-a { animation: none !important; } }
+@media (max-width: 400px) { #travel .tv-who { font-size: 12px; letter-spacing: 0.06em; left: 10px; bottom: 12px; max-width: calc(100% - 20px); } }
 #ofx-shield { position: fixed; inset: 0; z-index: 8450; cursor: pointer; background: transparent; -webkit-tap-highlight-color: transparent; }
 #ofx-shield .ofx-skip { opacity: 0; animation: fiFade 0.3s ease-out 0.4s both; position: fixed; right: 12px; top: 10px; font: 700 12px/1 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: #f8eedb; background: rgba(23, 35, 58, 0.82); padding: 6px 9px; border-radius: 3px; }
 .desk .office.ofx-focus { position: relative; z-index: 8401; transform: scale(var(--ofx-s, 1)); transition: transform 0.22s ease-out; box-shadow: 0 0 0 3px #1f2e2f, 0 0 0 6px #c9942a, 5px 7px 0 6px rgba(20, 32, 33, 0.45); border-radius: 12px; }
@@ -14132,6 +14129,22 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* Which travel plate to show on the way to a fight: 1 = 1978 cab, 2 = 2008 launch, 3 = Now lift. Today it follows the quarter's era;
      when the life ladder ships, return the rung's era here and nothing else has to change. */
   LD.travelEra = function (state) { var e = LD.eraOf ? LD.eraOf(state) : 1; return e < 1 ? 1 : e > 3 ? 3 : e; };
+  /* Caption on the plate, keyed to the same era as the art. A small pool per era, picked from the fight so the
+     same line does not come up every trip. When travelEra starts reading the rung, these follow. */
+  LD.TRAVEL_LINES = {
+    1: ["A cab through mill town", "Night fare. Meter running.", "Rain on the glass. Drive.", "Across the river, lights low."],
+    2: ["A launch across the bay", "The marina at last light", "Out past the club dock", "Salt on the wind. Go."],
+    3: ["The express car. No stops.", "A private lift. Going up.", "Steel doors. No small talk.", "Up to the floor they keep."]
+  };
+  LD.travelCaption = function (state) {
+    var era = LD.travelEra ? LD.travelEra(state) : 1;
+    var lines = LD.TRAVEL_LINES[era] || LD.TRAVEL_LINES[1];
+    var fg = state && state.fy && state.fy.fight;
+    var s = fg ? String(fg.q || 0) + ":" + (fg.enc || "") + ":" + (fg.opp || "") : String((state && state.turn) || 0);
+    var h = 0, i;
+    for (i = 0; i < s.length; i++) h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    return lines[Math.abs(h) % lines.length];
+  };
   LD.ERA_NEWS = [null,
     ["STATE TO CALDER: SINK OR SWIM", "Calder Steel banks its last furnace", "Gas lines round the block on Harbor Ave", "Rent strike spreads down Odell Street", "14th Precinct begins 'quality of life' sweeps",
       "Mayor: the water works 'could be sold'", "Local 9 votes to strike. Again.", "Tenement fire on Pell Street: 'electrical', says landlord", "Unemployment 11% in the Flats", "Disco is dead, says man at bus stop"],
@@ -23977,32 +23990,38 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       scBurst(n ? "Hit " + n : "Blocked!", n ? "ouch" : "shield", you || "#sc-opp");
     }, reduced() ? 0 : 200);
   }
-  /* ---------- Travel plate: the trip to an away fight. A painted plate per era (cab / launch / lift) fades in and pushes in slowly,
-     the doorway beat crossfades over it, then the fight opens underneath and the plate fades off it. About 1 s before the fight is
-     playable, ~1.35 s on screen. Tap (or Escape / Space / Enter) skips at any point. Transform and opacity only; reduced motion cuts. ---------- */
+  /* ---------- Travel plate: the trip to an away fight. A painted plate per era (cab / launch / lift) fades in and
+     pushes in slowly, then the fight opens underneath and the plate fades off it. About 0.9 s before the fight is
+     playable, ~1.3 s on screen. The caption follows the plate's era, not the fight's place name. Tap (or Escape /
+     Space / Enter) skips at any point. Transform and opacity only; reduced motion cuts. ---------- */
   var TRAVEL_SEATED = true; /* false = only the classic office walk gets the trip */
-  var TV = { files: { 1: "assets/travel/travel-1978-cab.webp", 2: "assets/travel/travel-2008-ferry.webp", 3: "assets/travel/travel-now-lift.webp", arrive: "assets/travel/travel-arrival.webp" },
-    x: { 1: "30%", 2: "60%", 3: "50%", arrive: "68%" }, imgs: {}, on: false };
-  var TV_IN = 180, TV_ARRIVE = 700, TV_DONE = 960, TV_OUT = 380;
-  /* fetch and decode the plates ahead of time (idle, current era + doorway) so the first frame never waits on a decode */
+  var TV = { files: { 1: "assets/travel/travel-1978-cab.webp", 2: "assets/travel/travel-2008-ferry.webp", 3: "assets/travel/travel-now-lift.webp" },
+    x: { 1: "30%", 2: "60%", 3: "50%" }, imgs: {}, on: false };
+  var TV_IN = 180, TV_DONE = 900, TV_OUT = 380;
+  /* Persist that this fight already had its trip, so a reload at round 1 does not play it again. */
+  function markTripPlayed() {
+    var fg = state && state.fy && state.fy.fight;
+    if (fg && !fg.trip) { fg.trip = 1; persistRun(); }
+  }
+  /* fetch and decode the current era plate ahead of time so the first frame never waits on a decode */
   function travelPrime() {
     if (!state || !LD.travelEra) return;
-    [LD.travelEra(state), "arrive"].forEach(function (k) {
-      if (TV.imgs[k] || !TV.files[k]) return;
-      var im = new Image(); im.decoding = "async"; im.src = TV.files[k]; TV.imgs[k] = im;
-      if (im.decode) im.decode().catch(function () {});
-    });
+    var k = LD.travelEra(state);
+    if (TV.imgs[k] || !TV.files[k]) return;
+    var im = new Image(); im.decoding = "async"; im.src = TV.files[k]; TV.imgs[k] = im;
+    if (im.decode) im.decode().catch(function () {});
   }
   function travelPrimeIdle() { try { if (window.requestIdleCallback) window.requestIdleCallback(travelPrime, { timeout: 1500 }); else setTimeout(travelPrime, 400); } catch (e) {} }
   function playTravel(E, done) {
     var era = LD.travelEra ? LD.travelEra(state) : 1;
     if (reduced() || TV.on || !TV.files[era]) { done(false, false); return; }
     TV.on = true;
+    markTripPlayed(); /* stamp it now, so a reload mid-plate does not replay the trip */
+    var cap = LD.travelCaption ? LD.travelCaption(state) : "";
     var el = document.createElement("div"); el.id = "travel"; el.className = "tv e" + era; el.setAttribute("role", "button"); el.setAttribute("aria-label", "Skip the trip");
     el.innerHTML = '<img class="tv-a" alt="" draggable="false" decoding="async" src="' + TV.files[era] + '" style="--tvx:' + TV.x[era] + '">' +
-      '<img class="tv-b" alt="" draggable="false" decoding="async" src="' + TV.files.arrive + '" style="--tvx:' + TV.x.arrive + '">' +
-      (E && E.place ? '<b class="tv-who">→ ' + LD.escapeHtml(E.place) + "</b>" : "") + '<span class="tv-skip">Tap to skip</span>';
-    var timers = [], ended = false, opened = false, a = el.querySelector(".tv-a"), b = el.querySelector(".tv-b");
+      (cap ? '<b class="tv-who">' + LD.escapeHtml(cap) + "</b>" : "") + '<span class="tv-skip">Tap to skip</span>';
+    var timers = [], ended = false, opened = false, a = el.querySelector(".tv-a");
     function after(ms, fn) { timers.push(setTimeout(fn, ms)); }
     function open() { if (opened) return; opened = true; done(true, false); }
     function finish(skipped) {
@@ -24018,23 +24037,26 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       if (ended) return;
       document.body.appendChild(el); void el.offsetWidth; el.classList.add("go");
       SFX.play("pick");
-      after(TV_ARRIVE, function () { el.classList.add("arr"); });
       after(TV_DONE, function () { finish(false); }); /* opens the fight, then the plate fades off it */
       after(4000, function () { finish(false); });
     }
     el.addEventListener("pointerdown", onSkip); document.addEventListener("keydown", onKey, true);
-    /* make sure both plates are decoded before the first frame (capped, so a slow device still moves on) */
-    var dec = [a, b].map(function (im) { return im.decode ? im.decode().catch(function () {}) : Promise.resolve(); });
+    /* make sure the plate is decoded before the first frame (capped, so a slow device still moves on) */
+    var dec = a && a.decode ? a.decode().catch(function () {}) : Promise.resolve();
     var go = false; function once() { if (go) return; go = true; start(); }
-    Promise.all(dec).then(once); setTimeout(once, 260);
+    Promise.resolve(dec).then(once); setTimeout(once, 260);
   }
 
   /* Fight start: on the hub the office strip plays the arrival (visitor walks in / you leave by the back door),
      then the fight opens directly. Tap skips the strip. FI.key makes it once per fight (a resume doesn't replay it). */
   var FI = { on: false, key: null };
+  function rememberIntro() {
+    markTripPlayed();
+    FI.key = LD.fightIntroKey(state);
+  }
   function fightIntroWanted() {
     var fg = state && state.fy && state.fy.fight;
-    return !!(fg && !fg.done && !fg.played && (fg.round | 0) <= 1 && FI.key !== LD.fightIntroKey(state));
+    return !!(fg && !fg.done && !fg.played && (fg.round | 0) <= 1 && !fg.trip && FI.key !== LD.fightIntroKey(state));
   }
   function startFight() {
     if (FI.on) return;
@@ -24044,14 +24066,14 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       var Es = LD.officeEntrance ? LD.officeEntrance(state) : null;
       if (Es && Es.away) {
         FI.on = true;
-        playTravel(Es, function () { FI.on = false; FI.key = LD.fightIntroKey(state); openFight(); });
+        playTravel(Es, function () { FI.on = false; rememberIntro(); openFight(); });
         return;
       }
     }
-    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) { if (want) FI.key = LD.fightIntroKey(state); openFight(); return; }
+    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) { if (want) rememberIntro(); openFight(); return; }
     try {
       FI.on = true;
-      var go = function () { FI.on = false; FI.key = LD.fightIntroKey(state); DF.settle = true; openFight(); };
+      var go = function () { FI.on = false; rememberIntro(); DF.settle = true; openFight(); };
       /* an away fight: after the door walk, the trip plate, then the fight opens (a skipped walk skips the trip too) */
       var enter = function (ok, skipped) {
         var E = ok && !skipped && LD.officeEntrance ? LD.officeEntrance(state) : null;

@@ -1543,7 +1543,9 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(!legacy.ladder && legacy.fy.rules.finalQ === 12, "a classic mid-run is left to finish on its own rules");
 
   /* ---------- rungs 2-3: bosses, the gate, the home's powers, trophies, homes ---------- */
-  ok(LD.LADDER_PACKETS.loomis.s === 24 && LD.LADDER_PACKETS.rourke.s === 26 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S24 / TS3, Ike S26 / TS3");
+  ok(LD.LADDER_PACKETS.loomis.s === 29 && LD.LADDER_PACKETS.rourke.s === 35 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S29 / TS3, Ike S35 / TS3");
+  ok(LD.cardDef("externalize").cost === 1 && LD.cardDef("layoff").cost === 1, "Externalize and Layoff (Restructuring Memo) cost 1");
+  ok(!LD.INTENTS.lm_bond.ramp && LD.INTENTS.lm_bond.bribeUp === 2 && !LD.INTENTS.ik_general.heal && LD.INTENTS.ik_general.mult === 1.5 && LD.INTENTS.ik_june.ramp === 2, "round-3 Bond Pile-On ramp and General Strike heal are dropped; June's round-1 ramp stays");
   ok(LD.RES_BOSS.loomis.w === "f:law" && LD.RES_BOSS.loomis.r[0] === "f:money" && LD.RES_BOSS.rourke.im === "t:Lobbyist" && LD.RES_BOSS.rourke.w === "p:solidarity", "boss tags as the dossier: Loomis resists Money, weak to Law; Ike immune to Lobbyists, weak to Solidarity");
   const g2 = LD.createRun({ seed: "lad-gate", executiveId: "mara", rating: 0, perks: [], packs: [], level: 2, ladder: { rung: 2 } });
   ok(LD.bossOpp(g2, "loomis") === "loomis_b" && LD.oppById("loomis_b").who === "Ned Loomis" && LD.bossOpp(g2, "rourke") === "ike_b" && LD.oppById("ike_b").who === "Ike Rourke", "rung 2-3 bosses are Ned Loomis and Ike Rourke");
@@ -1556,11 +1558,11 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.ladderBossAt ? LD.bossQuarters(g2).indexOf(2) === -1 : true, "not taken: no boss this quarter");
   const tk = LD.ladderTakeMeeting(g2);
   ok(tk.ok && tk.state.ladder.gate.q === 2 && LD.bossQuarters(tk.state).indexOf(2) !== -1 && LD.bossInfo(tk.state, 2).id === "loomis", "Take the meeting: Loomis this quarter");
-  ok(LD.bossInfo(tk.state, 2).scrutiny === 24 && /Scrutiny 24/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
+  ok(LD.bossInfo(tk.state, 2).scrutiny === 29 && /Scrutiny 29/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
   const kb = LD.ladderKeepBuilding(g2);
   ok(kb.ok && kb.state.ladder.declined === 2 && !LD.ladderGate(kb.state).choice, "Finish the year: the hub stops asking this quarter");
   const w3 = JSON.parse(JSON.stringify(g2)); w3.turn = 3;
-  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(24 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S26), and the meeting is offered again");
+  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(29 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S31), and the meeting is offered again");
   const pw = LD.ladderPowers(g2);
   ok(pw.pres === 1 && pw.deny === 1 && pw.cash === 1 && pw.draw === 0 && pw.door === true, "home powers at rung 2 with the rooms at Lv 1 (door on with the goal met)");
   ok(LD.ladderCardBonus(g2, {}, 4, 0).p === 1 && LD.ladderCardBonus(g2, {}, 0, 3).d === 1 && LD.ladderCardBonus(g2, {}, 0, 0) === null, "Typewriter adds Pressure, Bed adds Deniability, only to cards that have it");

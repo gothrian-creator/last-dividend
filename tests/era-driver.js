@@ -31,7 +31,13 @@ function eraDrive(LD, o) {
     }
     if (f && f.reward) {
       var rw = f.reward;
-      if (!rw.cardDone) { var rc = rw.cards && rw.cards[0] && o.takeCards ? LD.fyReward(state, { kind: "card", id: rw.cards[0] }) : LD.fyReward(state, { kind: "skip" }); state = rc.ok ? rc.state : LD.fyReward(state, { kind: "skip" }).state; continue; }
+      if (!rw.cardDone) {
+        var cid = null;
+        if (typeof o.pickCard === "function") cid = o.pickCard(rw.cards || [], state);
+        else if (o.takeCards && rw.cards && rw.cards[0]) cid = rw.cards[0];
+        var rc = cid ? LD.fyReward(state, { kind: "card", id: cid }) : LD.fyReward(state, { kind: "skip" });
+        state = rc.ok ? rc.state : LD.fyReward(state, { kind: "skip" }).state; continue;
+      }
       if (!rw.assetDone) { var ra = rw.asset && rw.asset[0] ? LD.fyReward(state, { kind: "asset", id: rw.asset[0] }) : null; state = ra && ra.ok ? ra.state : LD.fyReward(state, { kind: "assetPass" }).state; continue; }
       if (!rw.itemDone) { var ri = LD.fyReward(state, { kind: "item", keep: true }); state = ri.ok ? ri.state : LD.fyReward(state, { kind: "item", keep: false }).state; continue; }
     }

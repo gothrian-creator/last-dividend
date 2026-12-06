@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 "use strict";
-/* 1978 ladder bosses: play each boss fight from a real run (the shared driver builds the home and takes rewards to Q4),
-   once with the home's rooms on and once with them off (LD.LADDER_POWERS_OFF), with a greedy bot.
-   N=200 node tests/ladder-boss-sim.js   ·   S2= / S3= override Loomis's / Ike's Scrutiny */
+/* 1978 ladder bosses: play each fight from a real 4-quarter run, once with the home's rooms on and once
+   with them off (LD.LADDER_POWERS_OFF). The fight bot is greedy. Rewards use a best-of-three picker
+   (the realistic player); REWARD=first keeps the old take-the-first-card rule. Typical-player grades
+   (diversions earned on earlier rungs, spent on Talking Points / No Comment) ride on the File.
+   N=200 node tests/ladder-boss-sim.js
+   S2= / S3= override Loomis's / Ike's Scrutiny
+   GRID=24,28,32,... sweeps S
+   CHEESE=1 also runs the 4 Talking Point + 2 Externalize + 2 Layoff File, rooms off */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.resolve(__dirname, "..");
 const src = fs.readFileSync(path.join(ROOT, "tests/run-tests.js"), "utf8");
@@ -18,6 +23,37 @@ const eraDrive = new Function("module", fs.readFileSync(path.join(ROOT, "tests/e
 const N = +(process.env.N || 120), EX = ["mara", "reid", "imani", "julian", "soren", "cassius"];
 if (process.env.S2) LD.LADDER_PACKETS.loomis.s = +process.env.S2;
 if (process.env.S3) LD.LADDER_PACKETS.rourke.s = +process.env.S3;
+
+/* Diversions in hand before this rung (one clean first clear of each earlier year). Spent on the starter pair. */
+const DIV_BEFORE = [0, 0, 48, 117, 204, 311, 418, 525, 664, 803, 942];
+function typGrades(rung) {
+  let b = DIV_BEFORE[rung] || 0; const g = {};
+  [["talking", 2, 50], ["nocomment", 2, 50], ["talking", 3, 200], ["nocomment", 3, 200]].forEach((step) => {
+    if (b >= step[2]) { b -= step[2]; g[step[0]] = step[1]; }
+  });
+  return g;
+}
+function cardValue(id) {
+  const c = LD.cardDef(id); if (!c || c.t === "Curse") return 0;
+  const cost = Math.max(0.6, c.cost || 0), cashPen = c.cash ? c.cash * 0.25 : 0;
+  return ((c.p || 0) + 0.6 * (c.d || 0) + (c.draw || 0) * 2 + (c.sp === "cancel" ? 4 : 0) + (c.gain || 0) * 0.3 - cashPen) / cost + (c.cost ? 0 : 1);
+}
+function pickReward(cards) {
+  if (!cards || !cards.length) return null;
+  if ((process.env.REWARD || "smart") === "first") return cards[0];
+  let best = null, bv = 0;
+  cards.forEach((id) => { const v = cardValue(id); if (v > bv) { bv = v; best = id; } });
+  return bv >= 4.4 ? best : null;
+}
+
+const origCreate = LD.createRun;
+LD.createRun = function (opts) {
+  opts = Object.assign({}, opts);
+  if (LD._simLoadout) opts.loadout = LD._simLoadout;
+  if (LD._simGrades !== undefined) opts.grades = LD._simGrades;
+  else if (opts.ladder && opts.ladder.rung && !opts.grades) opts.grades = typGrades(opts.ladder.rung);
+  return origCreate(opts);
+};
 
 /* Greedy bot: Pressure first; block only what would get through; never settle (off against the boss). */
 function playFight(st) {
@@ -39,25 +75,38 @@ function playFight(st) {
   }
   return st;
 }
-function atBoss(seed, ex, rung) {
-  const opp = rung === 2 ? "loomis_b" : "ike_b,june_r3";
-  const s = eraDrive(LD, { seed, exec: ex, style: "crush", ladder: { rung }, level: rung, homeBuild: true, homeOrder: ["air", "food", "water", "power"].sort((a, b) => (a === "power" ? -1 : 0) - (b === "power" ? -1 : 0)), takeCards: true, stop: "fight:" + opp });
-  return s;
-}
-for (const rung of [2, 3]) {
-  const P = LD.LADDER_PACKETS[rung === 2 ? "loomis" : "rourke"], tag = (rung === 2 ? "Ned Loomis (rung 2" : "Ike Rourke (rung 3") + ", S " + P.s + " / TS " + P.tsk + " / R " + (P.s + 3 * P.tsk) + ")";
-  const res = { on: { n: 0, win: 0, left: 0, dealt: 0, un: 0, co: 0 }, off: { n: 0, win: 0, left: 0, dealt: 0, un: 0, co: 0 } };
+
+function runCell(rung, sVal, opts) {
+  opts = opts || {};
+  const id = rung === 2 ? "loomis" : "rourke";
+  const keep = LD.LADDER_PACKETS[id].s;
+  if (sVal != null) LD.LADDER_PACKETS[id].s = sVal;
+  const modes = opts.modes || ["on", "off"];
+  const res = {}; modes.forEach((m) => { res[m] = { n: 0, win: 0, left: 0, dealt: 0, un: 0, co: 0 }; });
   let reached = 0, tried = 0;
-  for (let i = 0; i < N; i++) {
+  LD._simLoadout = opts.loadout || null;
+  LD._simGrades = opts.grades !== undefined ? opts.grades : undefined;
+  const n = opts.n || N;
+  const pick = opts.pickCard === undefined ? pickReward : opts.pickCard;
+  for (let i = 0; i < n; i++) {
     tried++;
-    let s0 = atBoss("lb-" + rung + "-" + i, EX[i % 6], rung);
+    const s0 = eraDrive(LD, {
+      seed: (opts.seedPrefix || "lb-") + rung + "-" + i, exec: EX[i % 6], style: "crush",
+      ladder: { rung }, level: rung, homeBuild: opts.homeBuild !== false,
+      homeOrder: ["air", "food", "water", "power"].sort((a, b) => (a === "power" ? -1 : 0) - (b === "power" ? -1 : 0)),
+      takeCards: true, pickCard: pick,
+      stop: "fight:" + (rung === 2 ? "loomis_b" : "ike_b,june_r3")
+    });
     if (!s0) continue;
     reached++;
-    for (const mode of ["on", "off"]) {
+    for (const mode of modes) {
       LD.LADDER_POWERS_OFF = mode === "off";
       let st = JSON.parse(JSON.stringify(s0));
-      /* the hand at round 1 was drawn with the rooms on (Pantry draw): redraw for the off case */
-      if (mode === "off") { const fg = st.fy.fight; fg.draw = fg.hand.concat(fg.draw); fg.hand = []; fg.inf = LD.DOOR.INF; fg.draw.splice(0, 0); for (let k = 0; k < LD.DOOR.HAND; k++) fg.hand.push(fg.draw.shift()); }
+      if (mode === "off") {
+        const fg = st.fy.fight;
+        fg.draw = fg.hand.concat(fg.draw); fg.hand = []; fg.inf = LD.DOOR.INF;
+        for (let k = 0; k < LD.DOOR.HAND; k++) if (fg.draw.length) fg.hand.push(fg.draw.shift());
+      }
       const u0 = st.unrest, c0 = st.collapse, max = st.fy.fight.max;
       st = playFight(st);
       const fg = st.fy.fight, R = res[mode];
@@ -66,7 +115,43 @@ for (const rung of [2, 3]) {
     }
     LD.LADDER_POWERS_OFF = false;
   }
-  console.log(tag + " · run deck" + " · reached the boss in " + reached + "/" + tried + " runs");
-  ["on", "off"].forEach((m) => { const R = res[m]; if (!R.n) return;
-    console.log("  rooms " + m.padEnd(3) + " win " + R.win + "/" + R.n + " (" + Math.round(100 * R.win / R.n) + "%)  avg Scrutiny left " + (R.left / R.n).toFixed(1) + "  avg dealt " + (R.dealt / R.n).toFixed(1) + "  meters +" + (R.un / R.n).toFixed(1) + " unrest, +" + (R.co / R.n).toFixed(1) + " collapse"); });
+  LD._simLoadout = null; LD._simGrades = undefined;
+  LD.LADDER_PACKETS[id].s = keep;
+  return { reached, tried, res, s: sVal != null ? sVal : keep, tsk: LD.LADDER_PACKETS[id].tsk };
+}
+function line(tag, out, note) {
+  console.log(tag + " S " + out.s + " / TS " + out.tsk + " / R " + (out.s + 3 * out.tsk) + (note ? " · " + note : "") + " · reached the boss in " + out.reached + "/" + out.tried + " runs");
+  Object.keys(out.res).forEach((m) => {
+    const R = out.res[m]; if (!R.n) return;
+    console.log("  rooms " + m.padEnd(3) + " win " + R.win + "/" + R.n + " (" + Math.round(100 * R.win / R.n) + "%)  avg Scrutiny left " + (R.left / R.n).toFixed(1) + "  avg dealt " + (R.dealt / R.n).toFixed(1) + "  meters +" + (R.un / R.n).toFixed(1) + " unrest, +" + (R.co / R.n).toFixed(1) + " collapse");
+  });
+}
+
+const CHEESE = ["talking", "talking", "talking", "talking", "externalize", "externalize", "layoff", "layoff"];
+
+function cheeseCell(rung, s) {
+  return runCell(rung, s, {
+    loadout: CHEESE, grades: {}, homeBuild: true, modes: ["off"], seedPrefix: "ch-",
+    pickCard: function () { return null; }
+  });
+}
+if (process.env.GRID) {
+  const grid = (process.env.GRID === "1" ? "24,26,28,30,32,34,36,38,40" : process.env.GRID).split(",").map(Number);
+  for (const rung of [2, 3]) {
+    for (const s of grid) {
+      line(rung === 2 ? "Ned Loomis (rung 2)" : "Ike Rourke (rung 3)", runCell(rung, s), "best-of-three typ");
+      if (process.env.CHEESE) line(rung === 2 ? "Ned Loomis CHEESE" : "Ike Rourke CHEESE", cheeseCell(rung, s), "4 Talking Point + 2 Externalize + 2 Layoff · rooms off, no reward picks");
+    }
+  }
+} else {
+  for (const rung of [2, 3]) {
+    const id = rung === 2 ? "loomis" : "rourke";
+    line(rung === 2 ? "Ned Loomis (rung 2)" : "Ike Rourke (rung 3)", runCell(rung, LD.LADDER_PACKETS[id].s), "best-of-three typ File");
+  }
+  if (process.env.CHEESE !== "0") {
+    for (const rung of [2, 3]) {
+      const id = rung === 2 ? "loomis" : "rourke";
+      line(rung === 2 ? "Ned Loomis CHEESE" : "Ike Rourke CHEESE", cheeseCell(rung, LD.LADDER_PACKETS[id].s), "4 Talking Point + 2 Externalize + 2 Layoff · rooms off, no reward picks");
+    }
+  }
 }

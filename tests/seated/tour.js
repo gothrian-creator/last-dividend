@@ -15,7 +15,10 @@ async function ps(p){return p.evaluate(()=>{const el=document.getElementById("pe
   sd:!!document.querySelector(".desk.sd"),scroll:document.scrollingElement.scrollHeight>innerHeight+1||document.scrollingElement.scrollWidth>innerWidth+1};});}
 async function vclick(p,sels){for(const s of sels){const h=await p.$(s);if(h&&await h.isVisible().catch(()=>false)){await h.click({timeout:2500}).catch(()=>{});return s;}}return null;}
 async function fresh(p,origin){await p.goto(origin);await p.evaluate(()=>localStorage.clear());await p.goto(origin);await p.waitForTimeout(900);
- await p.click("#btn-new");await p.waitForTimeout(700);await p.click("#btn-start");await p.waitForTimeout(2000);
+ await p.click("#btn-new");await p.waitForTimeout(700);await p.click("#btn-start");await p.waitForTimeout(1200);
+ /* every new run is a ladder run: the Card File, then the home ("Find work") and the departure card */
+ for (const sel of ["#btn-cf-done", "#ld-go"]) { const b = await p.$(sel); if (b && await b.isVisible()) { await b.click(); await p.waitForTimeout(1200); } }
+ await p.waitForTimeout(1800);
  for(let i=0;i<4;i++){if(await vclick(p,["#fy-boss-ok"]))await p.waitForTimeout(800);}}
 (async()=>{const env=await H.start(process.env.DIST||"/workspace/last-dividend-v3/dist");
  for(const sz of SIZES){const [w,h]=sz.split("x").map(Number);

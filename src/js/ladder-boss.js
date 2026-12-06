@@ -1,12 +1,14 @@
 /* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
-   mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5, heal). The home's rooms are the
+   mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):
      Typewriter (power) Pressure +1 / +2 on each Pressure card · Bed (air) Deniability +1 / +2 on each Deniability card
      Kitchen table (water) cash cards cost 1 / 2 less · Pantry (food) round 1: Lv 1 draw +1, Lv 2 also +1◆
      Hardened Door (sh_sig, rung 2 and up, once the home is complete): the first hit that gets through each fight is halved.
    Not built (flagged F in the dossier, not approved): Foreman's Pass (wk_sig vs Thick Skin), the noheal card,
-   and the PR type tax on the General Strike (new attack code). Loaded after ladder.js. */
+   and the PR type tax on the General Strike (new attack code).
+   Ike's round-3 heal and the Bond Pile-On's ramp (a round-3 move) were dropped: in a 3-round fight they never
+   land a second time, so they cannot change the door. Loaded after ladder.js. */
 (function (root) {
   "use strict";
   var LD = root.LD = root.LD || {};
@@ -16,10 +18,11 @@
 
   /* ---------- Packets (S / Thick Skin / required R = S + 3×TS) ----------
      The dossier's 47 / 51 were written for a twelve-quarter deck (a perfect all-in run reaching 54). A ladder year is
-     four quarters, three rewards: tests/ladder-boss-sim.js has the greedy bot dealing about 25 with the rooms on, so the
-     dossier packets are 1% / 10% wins. Retuned so the rooms are what wins it (sim, N=150): Loomis 24 → 55% with the
-     rooms, 26% without; Ike 26 → 49% with, 15% without. Thick Skin, tags and moves are as written. */
-  LD.LADDER_PACKETS = { loomis: { s: 24, tsk: 3, dossier: 47 }, rourke: { s: 26, tsk: 3, dossier: 51 } };
+     four quarters, three rewards. Retuned in tests/ladder-boss-sim.js (greedy fight bot, best-of-three reward picker,
+     typ grades, N=200): Loomis 29 → 52% with the rooms, 21% without; Ike 35 → 49% with, 11% without. Thick Skin, tags
+     and (non-round-3) moves stay as written. Externalize and Layoff cost 1◆. The cheese File (4 Talking Point +
+     2 Externalize + 2 Layoff, rooms off) is 45% into Ike, but still clears Loomis (he's weak to Law / Precarity). */
+  LD.LADDER_PACKETS = { loomis: { s: 29, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
@@ -37,11 +40,11 @@
   var MOVES = {
     lm_walk: { label: "Walk the Books", meter: "unrest", bribeUp: 2, rtext: "the stair hears every word \u00b7 +2 for every paid card you've played", say: "Walk us through the miss. Slowly." },
     lm_miss: { label: "You Missed the Number", meter: "collapse", rtext: "the adding machine prints it", say: "The adding machine does not lie." },
-    lm_bond: { label: "The Bond Pile-On", meter: "unrest", ramp: 3, bribeUp: 2, rtext: "the whole stair hears the bond desk \u00b7 grows +3 each time it lands \u00b7 +2 per paid card", say: "The bond desk has a question. And another." },
+    lm_bond: { label: "The Bond Pile-On", meter: "unrest", bribeUp: 2, rtext: "the whole stair hears the bond desk \u00b7 +2 per paid card", say: "The bond desk has a question. And another." },
     ik_down: { label: "Down Tools", meter: "unrest", protest: true, rtext: "the mills walk out", say: "Twenty-two years at that furnace. Nobody crosses." },
     ik_june: { label: "Down Tools", meter: "unrest", protest: true, ramp: 2, rtext: "grows +2 each time it lands", say: "You took the job. You don't get the city." },
     ik_picket: { label: "Picket Line", meter: "unrest", protest: true, mult: 1.5, rtext: "\u00d71.5", say: "The gate holds." },
-    ik_general: { label: "General Strike", meter: "unrest", protest: true, mult: 1.5, heal: 3, rtext: "\u00d71.5 \u00b7 the city joins: they rally 3", say: "Week twelve. Still here." }
+    ik_general: { label: "General Strike", meter: "unrest", protest: true, mult: 1.5, rtext: "\u00d71.5", say: "Week twelve. Still here." }
   };
   Object.keys(MOVES).forEach(function (k) { if (LD.INTENTS) LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
   var FACES = {

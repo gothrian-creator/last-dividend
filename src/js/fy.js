@@ -905,7 +905,7 @@
   LD.CARDS = [
     { id: "talking", t: "Shared", r: "S", icon: "🗣️", name: "Talking Points", cost: 1, p: 4, up: { p: 6 } },
     { id: "nocomment", t: "Shared", r: "S", icon: "🤐", name: "No Comment", cost: 1, d: 4, up: { d: 6 } },
-    { id: "externalize", t: "Shared", r: "C", icon: "🏭", name: "Externalize", cost: 0, p: 7, col: 2, up: { p: 10 }, flavor: "The window shows where it went." },
+    { id: "externalize", t: "Shared", r: "C", icon: "🏭", name: "Externalize", cost: 1, p: 7, col: 2, up: { p: 10 }, flavor: "The window shows where it went." },
     { id: "codb", t: "Shared", r: "C", icon: "💸", name: "Cost of Doing Business", cost: 0, sp: "codb", up: { mult: 1.2 } },
     { id: "synergy", t: "Shared", r: "C", icon: "📎", name: "Synergy Memo", cost: 1, p: 2, draw: 2, up: { p: 4 } },
     { id: "golden", t: "Shared", r: "C", icon: "🪙", name: "Golden Handshake", cost: 0, cash: 4, d: 7, up: { d: 10 } },
@@ -963,7 +963,7 @@
     { id: "margincall", t: "Lobbyist", r: "R", icon: "☎️", name: "Margin Call", cost: 2, p: 4, per: 2, up: { per: 3 } },
     { id: "consent", t: "Lawyer", r: "U", era: 2, icon: "📕", name: "Consent Decree", cost: 2, d: 10, sp: "nextinf", up: { d: 13 } },
     { id: "arbitration", t: "Lawyer", r: "U", era: 3, icon: "🚪", name: "Forced Arbitration", cost: 1, cap: 6, up: { cap: 4 } },
-    { id: "layoff", t: "Shared", r: "C", icon: "📦", name: "Restructuring Memo", cost: 0, p: 6, un: 2, up: { p: 8 } },
+    { id: "layoff", t: "Shared", r: "C", icon: "📦", name: "Restructuring Memo", cost: 1, p: 6, un: 2, up: { p: 8 } },
     { id: "eviction", t: "Lawyer", r: "C", era: 1, icon: "🛏️", name: "Eviction Notice", cost: 1, p: 7, un: 1, up: { p: 9 } },
     { id: "gig", t: "Lawyer", r: "C", era: 3, icon: "🛵", name: "Reclassify as Contractors", cost: 1, p: 5, draw: 1, up: { p: 7 } },
     { id: "boardseat", t: "Lobbyist", r: "R", icon: "🪑", name: "Board Seat", cost: 2, p: 6, solo: 6, up: { solo: 9 } },

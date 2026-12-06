@@ -920,10 +920,12 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
       LD.seatUseExec("mara");
       ok(LD.SEAT.mara.src.indexOf("sd-mara-ots") >= 0 && LD.HOUSE_FRAMES[3].src.indexOf("turn-4-spin2b") >= 0, "back to Mara restores the original layers");
     }
-    [[360, 800], [412, 915], [800, 1280], [1280, 800]].forEach(([W, H]) => {
+    [[360, 800], [412, 915], [800, 1150], [800, 1280], [800, 1130], [1280, 800]].forEach(([W, H]) => {
       const f = LD.seatFrame(W, H), r = LD.seatRigFrame(W, H);
-      if (!f.land) ok(f.tx <= 0.5 && f.tx + 720 * f.s >= W - 0.5 && f.ty <= 0.5 && f.ty + 1280 * f.s >= H - 0.5, "desk frame covers the screen at " + W + "x" + H);
-      else ok(260 * f.s + f.ty >= 120 && f.ty + 1280 * f.s >= H - 0.5 && f.ty <= 0, "landscape desk frame keeps a visitor's head under the HUD at " + W + "x" + H);
+      if (!f.land) {
+        ok(f.tx <= 0.5 && f.tx + 720 * f.s >= W - 0.5 && f.ty <= 0.5 && f.ty + 1280 * f.s >= H - 0.5, "desk frame covers the screen at " + W + "x" + H);
+        ok(260 * f.s + f.ty >= 120, "portrait desk frame keeps a visitor's head under the HUD at " + W + "x" + H + " (head y " + (260 * f.s + f.ty).toFixed(1) + ")");
+      } else ok(260 * f.s + f.ty >= 120 && f.ty + 1280 * f.s >= H - 0.5 && f.ty <= 0, "landscape desk frame keeps a visitor's head under the HUD at " + W + "x" + H);
       const a = LD.seatLerpFrame(f, r, 0), b = LD.seatLerpFrame(f, r, 1);
       ok(Math.abs(a.s - f.s) < 1e-9 && Math.abs(b.s - r.s) < 1e-9 && Math.abs(b.tx - r.tx) < 1e-9 && Math.abs(b.ty - r.ty) < 1e-9, "pull-back lands exactly on the turn rig at " + W + "x" + H);
       const c = LD.seatColumn(W, H); if (f.land) ok(c[0] >= -0.5 && c[1] <= W + 0.5 && c[1] > c[0], "stage column inside the screen at " + W + "x" + H);

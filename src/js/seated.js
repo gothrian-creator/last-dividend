@@ -90,6 +90,11 @@
       ty = Math.min(0, Math.max(ty, 124 - 260 * s)); return { s: s, tx: tx, ty: ty, land: true }; }
     s = Math.max(W / (720 - x0), H / (y1 - SEAT.FP[1]));
     tx = W / 2 - 410 * s; tx = Math.min(-x0 * s, Math.max(W - 720 * s, tx)); ty = H - y1 * s;
+    /* keep a seated visitor's head (plate y ~260) clear of the HUD: same rule as landscape.
+       Short portrait tablets (a browser bar eats height off an 800x1280 tab) bottom-anchor
+       the plate and lose the top; slide down into the spare bottom rather than covering the face. */
+    var hud = W > 500 ? 100 : 112;
+    ty = Math.min(0, Math.max(ty, hud + 24 - 260 * s));
     return { s: s, tx: tx, ty: ty, land: false };
   };
   /* Each visitor's head across their box: [left, right, top] as fractions of the box (measured off the idle art's alpha),

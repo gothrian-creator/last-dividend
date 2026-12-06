@@ -97,7 +97,7 @@
     var before = loadMeta();
     var applied = LD.applyRunEnd(before, state);
     var meta = applied.meta;
-    lastEnd = { payout: applied.payout, newRating: applied.newRating, seed: state.seed, turn: state.turn, xp: applied.xp, toastShown: false };
+    lastEnd = { payout: applied.payout, newRating: applied.newRating, seed: state.seed, turn: state.turn, xp: applied.xp, toastShown: false, ladder: applied.ladder || null };
     meta.finished += 1;
     if (state.ending && state.ending.kind === "win") meta.wins += 1;
     lastEnd.unlocks = unlockDiff(before, meta, applied, state);
@@ -253,7 +253,9 @@
     if (typeof PN !== "undefined" && PN.on && (name !== "desk" || PN.mode === "tip")) pennyStop();
     screen = name;
     document.body.classList.toggle("on-desk", name === "desk");
-    ["title", "tutorial", "exec", "deal", "bunker", "desk", "end", "history", "boardroom", "cardfile"].forEach(function (id) {
+    if (LD.setMoneyCtx) LD.setMoneyCtx((name === "desk" || name === "end") && state && state.ladder ? state : null);
+    if (name !== "desk" && typeof ladderCloseAll === "function") ladderCloseAll();
+    ["title", "tutorial", "exec", "deal", "bunker", "desk", "end", "history", "boardroom", "cardfile", "ladder"].forEach(function (id) {
       var el = $("screen-" + id);
       if (!el) return;
       el.classList.toggle("on", id === name);
@@ -321,6 +323,7 @@
           if (state && LD.ensureSupply) LD.ensureSupply(state);
           if (state && LD.ensureWorld) LD.ensureWorld(state);
           if (state && LD.ensureFY) LD.ensureFY(state);
+          if (state && LD.ladderMigrateRun) LD.ladderMigrateRun(state);
           crisisOpen = null;
           enterPlay();
           if (state && !state.ended) fyAfterOpen();
@@ -503,6 +506,7 @@
     on("#btn-cf-done", function () {
       if (cfUi.from === "depart") {
         selectedExec = cfUi.exec || selectedExec;
+        if (LD.ladderOn && LD.ladderOn()) { goLadderHome(selectedExec); return; }
         jyDepart({ label: "Admit one · " + LD.execById(selectedExec).name, stamp: "Departed", era: 1, sub: "Port Calder · " + LD.ratingName(currentRating(loadMeta())) }, startRun);
         return;
       }
@@ -798,10 +802,177 @@
     });
   }
 
-  function startRun() {
+  /* ---------- Life ladder: the home hub, Port Calder and the ladder end (ladder.js / ladder-ui.js) ---------- */
+  var LH = { rung: null, sel: null, lastStage: 0, open: false, map: false, mapSel: null, zoom: null, flashT: 0 };
+  function ladderScreen() {
+    var el = $("screen-ladder");
+    if (!el) { el = document.createElement("section"); el.id = "screen-ladder"; el.className = "screen ld-screen"; var sh = document.querySelector(".shell") || document.body; sh.appendChild(el); }
+    return el;
+  }
+  function vw() { return window.innerWidth; }
+  function vh() { return window.innerHeight; }
+  function goLadderHome(execId) {
+    selectedExec = execId || selectedExec;
+    var meta = loadMeta();
+    LH.rung = LD.ladderRung(meta, selectedExec); LH.sel = null; LH.lastStage = 0;
+    ladderScreen();
+    show("ladder");
+    paintLadderHome();
+  }
+  LD.goLadderHome = goLadderHome;
+  function ladderFlash(host, msg) {
+    var f = host.querySelector(".ld-flash");
+    if (!f) { f = document.createElement("div"); f.className = "ld-flash"; f.setAttribute("role", "status"); host.appendChild(f); }
+    f.textContent = msg; f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+    clearTimeout(LH.flashT); LH.flashT = setTimeout(function () { f.classList.remove("on"); }, 2200);
+  }
+  function crossfadeWindow(host) {
+    var hub = host.querySelector("#ld-hub"); if (!hub) return;
+    var st = +hub.getAttribute("data-stage");
+    var go = function () { Array.prototype.forEach.call(hub.querySelectorAll(".ld-win"), function (im) { im.classList.toggle("on", +im.getAttribute("data-st") === st); }); };
+    if (+hub.getAttribute("data-prev") !== st && !reduced()) requestAnimationFrame(function () { requestAnimationFrame(go); }); else go();
+    LH.lastStage = st;
+  }
+  function paintLadderHome() {
+    var el = ladderScreen(), meta = loadMeta();
+    el.innerHTML = LD.renderLadderHome({ mode: "pre", meta: meta, exec: selectedExec, rung: LH.rung, sel: LH.sel, w: vw(), h: vh(), lastStage: LH.lastStage });
+    crossfadeWindow(el);
+    bindLadderCommon(el, false);
+    var go = $("ld-go");
+    if (go) go.addEventListener("click", function () {
+      tick();
+      var r = LH.rung, ex = LD.execById(selectedExec);
+      jyDepart({ label: "Admit one \u00b7 " + ex.name, stamp: "Departed", era: 1, sub: "Port Calder \u00b7 Rung " + r }, function () { startRun({ rung: r }); });
+    });
+    var se = $("ld-seats"); if (se) se.addEventListener("click", function () { tick(); goExec(); });
+    Array.prototype.forEach.call(el.querySelectorAll(".ld-rung[data-rung]:not([disabled])"), function (b) {
+      b.addEventListener("click", function () { tick(); LH.rung = +b.getAttribute("data-rung"); LH.sel = null; paintLadderHome(); });
+    });
+  }
+  function bindLadderCommon(host, run) {
+    Array.prototype.forEach.call(host.querySelectorAll(".ld-spot[data-room], .ld-tab[data-room]"), function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); tick(); var k = b.getAttribute("data-room"); LH.sel = LH.sel === k ? null : k; run ? paintLadderHub() : paintLadderHome(); });
+    });
+    var sx = host.querySelector("#ld-sheet-x"); if (sx) sx.addEventListener("click", function () { tick(); LH.sel = null; run ? paintLadderHub() : paintLadderHome(); });
+    var wc = host.querySelector("#ld-wchip");
+    if (wc) wc.addEventListener("click", function () {
+      tick();
+      var r = run ? LD.rungOf(state) : LH.rung, m = LD.meterView("collapse", r), v = run ? state.collapse : 20, stg = m.stages[LD.ladderStage(v) - 1] || ["", ""];
+      ladderFlash(host, m.name + ": " + stg[1]);
+    });
+    var mp = host.querySelector("#ld-map"); if (mp) mp.addEventListener("click", function () { tick(); openPortCalder(); });
+  }
+  /* In-run hub: the house turn is replaced by the home plate. */
+  function openLadderHub() {
+    if (!state || !state.ladder) return;
+    if (document.body.classList.contains("in-fight") || (typeof doorOpen === "function" && doorOpen())) return;
+    LH.open = true;
+    var sb = $("house-peek"); if (sb) sb.hidden = true;
+    paintLadderHub();
+  }
+  function paintLadderHub() {
+    var root = $("house-root"); if (!root || !state) return;
+    root.hidden = false; root.classList.add("is-open", "ld-host");
+    root.innerHTML = LD.renderLadderHome({ mode: "run", state: state, meta: loadMeta(), sel: LH.sel, w: vw(), h: vh(), lastStage: LH.lastStage, canEnd: houseCanEndQ() });
+    crossfadeWindow(root);
+    bindLadderCommon(root, true);
+    var dk = $("ld-desk"); if (dk) dk.addEventListener("click", function () { tick(); closeLadderHub(); });
+    var eq = $("ld-endq"); if (eq) eq.addEventListener("click", function () { tick(); closeLadderHub(true); endQuarter(); });
+    var bu = $("ld-build");
+    if (bu) bu.addEventListener("click", function () {
+      tick();
+      var why = bu.getAttribute("data-why"); if (why) { ladderFlash(root, why); return; }
+      var k = bu.getAttribute("data-room"), r = LD.eraUpgrade(state, k);
+      if (!r.ok) { ladderFlash(root, r.error); return; }
+      state = r.state; persistRun(); paintLadderHub();
+      ladderFlash($("house-root"), LD.LADDER_ROOMS[k].name + " ordered. Ready at the close of Q" + state.turn + ".");
+    });
+  }
+  function closeLadderHub(quiet) {
+    if (!LH.open) return;
+    LH.open = false; LH.sel = null;
+    var root = $("house-root"); if (root) { root.innerHTML = ""; root.hidden = true; root.classList.remove("is-open", "ld-host"); }
+    if (!quiet) { if (seatedNow() && SD.t > 0) seatPull("in"); attachHousePeek(); }
+    else if (seatedNow() && SD.t > 0) seatPull("in");
+  }
+  /* Port Calder overlay: one per page, over whatever is under it. */
+  function openPortCalder(sel) {
+    LH.map = true; LH.mapSel = sel || null; LH.zoom = null;
+    var meta = loadMeta(), r = state && state.ladder && !state.ended && LH.open ? LD.rungOf(state) : LH.rung || 1;
+    var seen = (meta.ladderSeen || {})[selectedExec + ":map"] | 0, reveal = null;
+    if (r >= 2 && seen < r && seen >= 1) reveal = "market";
+    if (seen < r) { meta.ladderSeen = meta.ladderSeen || {}; meta.ladderSeen[selectedExec + ":map"] = r; saveMeta(meta); }
+    paintPortCalder(reveal);
+  }
+  function paintPortCalder(reveal) {
+    var host = $("ld-map-host");
+    if (!host) { host = document.createElement("div"); host.id = "ld-map-host"; document.body.appendChild(host); }
+    var live = state && state.ladder && !state.ended && LH.open ? state : null;
+    var r = live ? LD.rungOf(live) : LH.rung || 1;
+    host.innerHTML = LD.renderPortCalder({ state: live, rung: r, w: vw(), h: vh(), reveal: reveal || null, sel: LH.mapSel });
+    host.hidden = false;
+    if (reveal) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      Array.prototype.forEach.call(host.querySelectorAll(".pc-veil.lifting"), function (v) { v.classList.add("gone"); });
+      Array.prototype.forEach.call(host.querySelectorAll(".pc-label.fresh"), function (v) { v.classList.add("in"); });
+    }); });
+    var x = $("pc-x"); if (x) x.addEventListener("click", function () { tick(); closePortCalder(); });
+    Array.prototype.forEach.call(host.querySelectorAll(".pc-pin[data-deal]"), function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); tick(); LH.mapSel = b.getAttribute("data-deal"); paintPortCalder(); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".pc-lock[data-district]"), function (b) {
+      b.addEventListener("click", function (e) { e.stopPropagation(); tick(); var d = LD.PORT_CALDER.districts.filter(function (q) { return q.id === b.getAttribute("data-district"); })[0]; ladderFlash(host, d.name + " opens at " + d.req.toLowerCase() + "."); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll(".pc-label[data-district]"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation(); tick();
+        var z = $("pc-zoom"), id = b.getAttribute("data-district"); if (!z) return;
+        if (LH.zoom === id) { LH.zoom = null; z.style.transform = ""; z.classList.remove("zoomed"); return; }
+        LH.zoom = id;
+        var rc = b.getBoundingClientRect(), ox = rc.left + rc.width / 2, oy = rc.top + rc.height / 2;
+        z.style.transformOrigin = Math.round(ox) + "px " + Math.round(oy) + "px"; z.classList.add("zoomed"); z.style.transform = "scale(1.6)";
+      });
+    });
+    var cl = $("ldc-close"), sc = $("ldc-scrim");
+    [cl, sc].forEach(function (n) { if (n) n.addEventListener("click", function () { tick(); LH.mapSel = null; paintPortCalder(); }); });
+    var tk = $("ldc-take");
+    if (tk) tk.addEventListener("click", function () {
+      tick();
+      var id = tk.getAttribute("data-deal");
+      closePortCalder(); closeLadderHub(); 
+      setTimeout(function () { selectDealPin(id); }, 60);
+    });
+  }
+  function closePortCalder() {
+    LH.map = false; LH.mapSel = null;
+    var host = $("ld-map-host"); if (host) { host.innerHTML = ""; host.hidden = true; }
+  }
+  function ladderCloseAll() { if (LH.map) closePortCalder(); if (LH.open) closeLadderHub(true); }
+  window.addEventListener("resize", function () {
+    if (LH.map) paintPortCalder();
+    if (LH.open) paintLadderHub();
+    else if (screen === "ladder") paintLadderHome();
+    else if (screen === "end" && state && state.ladder) paintLadderEnd(endInfo());
+  });
+  /* QA hatch (?qa=1 only): record and show a finished run built headless, for the ladder end screenshots. */
+  try { if (/[?&]qa=1(?:&|$)/.test(location.search)) LD.qaEnd = function (st) { state = st; recordEnding(); showEnd(); }; } catch (e) {}
+  function paintLadderEnd(info) {
+    var host = $("screen-end"), meta = loadMeta();
+    host.classList.remove("rc-host");
+    host.innerHTML = LD.renderLadderEnd(state, info, meta, vw(), vh());
+    if (info && !info.soundDone) { info.soundDone = true; SFX.play(state.ending && state.ending.kind === "win" ? "win" : "lose"); }
+    $("ld-end-home").addEventListener("click", function () { tick(); goLadderHome(state.executiveId); });
+    $("ld-end-again").addEventListener("click", function () { tick(); selectedExec = state.executiveId; seedDraft = ""; var r = LD.rungOf(state); startRun({ rung: r }); });
+    $("ld-end-title").addEventListener("click", function () { tick(); show("title"); renderTitle(); });
+  }
+
+  function startRun(ladder) {
     var meta = loadMeta();
     var rating = currentRating(meta);
-    state = LD.createRun({ seed: seedDraft, executiveId: selectedExec, rating: rating, perks: meta.equipped.slice(0, LD.perkSlots(meta, rating)), packs: LD.activePacks(meta), level: LD.execLevel ? LD.execLevel(meta, selectedExec) : 1, loadout: LD.deckFor ? LD.deckFor(meta, selectedExec) : null, grades: LD.gradesFor ? LD.gradesFor(meta) : null });
+    /* Every new run is a ladder run (the twelve-quarter run is retired); ?classic=1 and ?fullyear=1 stay QA hatches. */
+    if (!ladder && LD.ladderOn && LD.ladderOn()) ladder = { rung: LD.ladderRung(meta, selectedExec) };
+    if (ladder && LD.ladderRung) { var cur = LD.ladderRung(meta, selectedExec); ladder = { rung: Math.min(ladder.rung || cur, cur), replay: (ladder.rung || cur) < cur }; }
+    state = LD.createRun({ seed: seedDraft, executiveId: selectedExec, rating: rating, perks: meta.equipped.slice(0, LD.perkSlots(meta, rating)), packs: LD.activePacks(meta), level: LD.execLevel ? LD.execLevel(meta, selectedExec) : 1, loadout: LD.deckFor ? LD.deckFor(meta, selectedExec) : null, grades: LD.gradesFor ? LD.gradesFor(meta) : null, ladder: ladder || undefined });
+    LH.sel = null; LH.lastStage = 0;
     if (state.fy) state.fy.actIntro = 1;
     lastEnd = null;
     crisisOpen = null;
@@ -2541,6 +2712,7 @@
   }
   function openHouse(opts) {
     opts = opts || {};
+    if (state && state.ladder) { openLadderHub(opts); return; }
     if (!state || !(LD.isHouse && LD.isHouse(state))) return;
     if (document.body.classList.contains("in-fight") || (typeof doorOpen === "function" && doorOpen())) return;
     if (HV.facing && !HV.turning) { paintHouse("after"); return; }
@@ -2556,6 +2728,7 @@
     go();
   }
   function closeHouse() {
+    if (LH.open) { closeLadderHub(); return; }
     if (!HV.open && !HV.facing) return;
     if (HV.turning && HV.dir === "back") return;
     if (!HV.facing && !HV.turning) { finishHouseTurn(); return; }
@@ -2572,6 +2745,7 @@
   }
   function maybeAutoHouse() {
     if (!state || !(LD.isHouse && LD.isHouse(state)) || state.ended) return;
+    if (state.ladder && (LH.open || LH.map)) return;
     if (HV.facing || HV.turning || HV.open) return;
     if (document.body.classList.contains("in-fight") || (typeof doorOpen === "function" && doorOpen())) return;
     var ov = $("overlay");
@@ -4518,6 +4692,7 @@
     if (recapPlayer) { recapPlayer.end = function () {}; recapPlayer = null; }
     var meta = loadMeta();
     var info = endInfo();
+    if (state && state.ladder && LD.renderLadderEnd) { paintLadderEnd(info); return; }
     if (endLetter) {
       $("screen-end").innerHTML = LD.renderEnd(state, { payout: info ? info.payout : null, newRating: info ? info.newRating : null, meta: meta, letter: true, xp: info ? info.xp : null });
       $("screen-end").classList.remove("rc-host");

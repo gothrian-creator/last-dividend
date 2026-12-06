@@ -680,7 +680,7 @@
       (rd ? '<em class="sd-ready">' + rd + "</em>" : "") + "</button>";
     if (!ui.land && state.phase === "bunker" && !state.ended) h += '<button type="button" class="sd-endq sd-endq-p" id="btn-endq"' + (LD.fyBusy && LD.fyBusy(state) ? " disabled" : "") + "><b>End quarter</b></button>";
     h += "</div>";
-    h += '<button type="button" class="sd-bunker" id="house-peek" aria-label="Turn to the bunker"' + (ui.peek ? "" : " hidden") + '><span class="sd-swivel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 3.5v5h-5"/></svg></span><small>Bunker</small>' + (ui.badge ? "<em>" + ui.badge + "</em>" : "") + "</button>";
+    h += '<button type="button" class="sd-bunker" id="house-peek" aria-label="' + (state.ladder ? "Turn to your home" : "Turn to the bunker") + '"' + (ui.peek ? "" : " hidden") + '><span class="sd-swivel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.05-4.95"/><path d="M19.5 3.5v5h-5"/></svg></span><small>' + (state.ladder ? "Home" : "Bunker") + '</small>' + (ui.badge ? "<em>" + ui.badge + "</em>" : "") + "</button>";
     h += '<div class="fx sd-fx" id="fx" aria-hidden="true"></div>';
     return h + "</div>";
   };

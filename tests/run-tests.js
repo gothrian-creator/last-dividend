@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, "..");
 const JS_NAMES = [
   "viewport.js", "rng.js", "data.js", "game.js", "world.js", "meta.js",
   "rivals.js", "fy.js", "house.js", "house-view.js", "eras.js", "lore.js", "missions.js", "worldmap-data.js", "assets.js", "render.js",
-  "desk.js", "bunker.js", "fy-render.js", "seated.js", "recap.js"
+  "desk.js", "bunker.js", "fy-render.js", "seated.js", "recap.js", "ladder.js", "ladder-ui.js"
 ];
 
 const styleStub = { setProperty() {}, getPropertyValue() { return ""; } };
@@ -1463,6 +1463,83 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(/card-injunction-s2\.webp/.test(f2) && /\bg2\b/.test(f2) && /card-injunction-s3\.webp/.test(f3) && /\bg3\b/.test(f3) &&
     /card-injunction\.webp/.test(f0) && !/-s[23]/.test(f0),
     "Injunction ★2/★3 faces use the sample paintings and the brass/gold frame; ★1 stays on the field print");
+}
+
+/* ---------- Life ladder, 1978 slice (rungs 1-3) ---------- */
+{
+  const { eraDrive } = require("./era-driver.js");
+  const lrun = (rung, o) => eraDrive(LD, Object.assign({ seed: "lad-" + rung, exec: "mara", ladder: { rung }, level: rung, smart: true, homeBuild: true, full: true }, o || {}));
+  // money: one price table, a display unit per rung
+  ok(LD.fmtMoney(30, 1) === "$300" && LD.fmtMoney(30, 2) === "$1.2K" && LD.fmtMoney(30, 3) === "$3.9K" && LD.fmtMoney(15, 3) === "$2K" && LD.fmtMoney(-8, 1) === "\u2212$80" && LD.fmtMoney(30, 10) === "$1.2B",
+    "fmtMoney: $300 / $1.2K / $3.9K / $2K / \u2212$80 / $1.2B from the same points");
+  ok(LD.ladderText("+$18M. In 2Q: Unrest +12, collapse +3.", 1) === "+$180. In 2Q: Landlord +12, street +3." && LD.ladderText("\u2212$6M", 2) === "\u2212$240",
+    "display rewrite: $NM to the rung's unit, meters to the rung's names");
+  ok(LD.meterView("unrest", 1).name === "Landlord" && LD.meterView("collapse", 1).name === "Street" && LD.meterView("unrest", 2).name === "Neighbours" && LD.meterView("collapse", 3).name === "Ward" && LD.meterView("collapse", 1).stages.length === 4,
+    "meter names match the rung (Landlord/Street, Neighbours/Block, Union/Ward) with four window stages");
+  ok(LD.ladderWindowStage(0) === 1 && LD.ladderWindowStage(24) === 1 && LD.ladderWindowStage(25) === 2 && LD.ladderWindowStage(50) === 3 && LD.ladderWindowStage(99) === 4, "window stages at 25 / 50 / 75");
+  // deal band
+  const p1 = LD.ladderDealPool(1), p3 = LD.ladderDealPool(3);
+  ok(p1.length === 10 && p1.indexOf("the-overflow-contract") === -1 && p3.length === 13 && p3.indexOf("rush-the-sign-off") !== -1, "1978 pool: 7 jobs + 3 crises at rung 1, +3 jobs at rung 3 (" + p1.length + "/" + p3.length + ")");
+  const st1 = LD.createRun({ seed: "lad-offer", executiveId: "julian", rating: 0, perks: [], packs: [], level: 1, ladder: { rung: 1 } });
+  ok(st1.ladder.rung === 1 && st1.ruleset === "house" && st1.offered.length === 3 && st1.offered.every((id) => LD.dealById(id).band === 1978), "a ladder run offers only 1978 deals " + st1.offered);
+  ok(st1.cash <= 30 + 3 && st1.unrest <= 14 && st1.fy.rules.finalQ === 4 && LD.SYSTEMS.every((x) => !st1.house.rooms[x.id].on), "ladder start: poor (Julian's float waits), no start rooms, four quarters");
+  const classic = LD.createRun({ seed: "lad-classic", executiveId: "mara", rating: 0, perks: [], packs: [], level: 1 });
+  ok(!classic.ladder && classic.offered.every((id) => !LD.dealById(id).band), "a classic run never sees a 1978 band deal");
+  ok(LD.LADDER_DEAL_IDS.every((id) => LD.dealById(id) && LD.MISSIONS[id]), "every 1978 deal exists, kebab ids, with fight lines");
+  // progression
+  const w1 = lrun(1);
+  ok(w1 && w1.ended && w1.ending.kind === "win" && w1.ending.reason === "ladder-win" && w1.turn === 4, "rung 1: the bedsit goal by Q4 wins, no boss " + (w1 && w1.ending && w1.ending.reason));
+  let meta = LD.migrateMeta({ history: [] });
+  ok(LD.ladderRung(meta, "mara") === 1 && LD.ladderPromo(meta, "mara") === 1, "fresh exec lives at rung 1");
+  let ap = LD.applyRunEnd(meta, w1); meta = ap.meta;
+  ok(ap.ladder.promoted && LD.ladderPromo(meta, "mara") === 2 && LD.execLevel(meta, "mara") >= 2 && LD.ladderRung(meta, "mara") === 2, "a rung 1 win promotes to rung 2 (Lv " + LD.execLevel(meta, "mara") + ")");
+  ok(ap.payout.ladder && ap.payout.lines.every((l) => !/Successful exit|Headroom/.test(l.label)), "ladder payout uses its own lines");
+  const miss = lrun(1, { homeBuild: false });
+  ok(miss.ending.kind === "lose" && miss.ending.reason === "ladder-goal", "rung 1 without the rooms: the year runs out");
+  const m2 = LD.applyRunEnd(meta, miss).meta;
+  ok(LD.ladderPromo(m2, "mara") === 2, "a loss never demotes");
+  const lose2 = lrun(2, { style: "lose", seed: "lad-b2" });
+  ok(lose2.ending.kind === "lose" && lose2.ending.reason === "ladder-boss" && lose2.fy.bossLog.some((b) => b.q === 4), "rung 2: rooms done but the Q4 boss lost = loss");
+  ok(LD.applyRunEnd(meta, lose2).meta.promotions.mara === 2, "no promotion without the boss");
+  const rep = eraDrive(LD, { seed: "lad-rep", exec: "mara", ladder: { rung: 1, replay: true }, level: 2, smart: true, homeBuild: true, full: true });
+  const apr = LD.applyRunEnd(meta, rep);
+  ok(rep.ladder.replay && apr.xp.gain === Math.round(LD.runXp(Object.assign({}, rep, { ladder: Object.assign({}, rep.ladder, { replay: false }) })) / 2) && !apr.ladder.promoted, "replaying a lower rung: half XP, no promotion");
+  ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: { mara: 9 } }, "mara") === 3, "rungs above 3 are capped as coming");
+  ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: {} }, "mara") === 1, "a high-level save is not auto-promoted");
+  // collapse 100 rule
+  const f1 = lrun(1, { patchEach: "if(st.turn===3&&st.phase==='bunker')st.collapse=100;" });
+  ok(f1.ending.kind === "win" && f1.ending.reason === "ladder-forced-win" && /You still closed the door/.test(f1.ending.title), "rung 1, Street 100 with the goal met: win");
+  const f0 = lrun(1, { homeBuild: false, patchEach: "if(st.turn===2&&st.phase==='bunker')st.collapse=100;" });
+  ok(f0.ending.kind === "lose" && f0.ending.reason === "collapse" && f0.ending.body.indexOf("The street is gone") === 0, "Street 100 without the goal: the not-ready loss");
+  const ready = "if(st.turn===2&&st.phase==='bunker'){['water','air','power','food'].forEach(k=>st.house.era.company[k].lv=1);st.collapse=100;}";
+  const fw = lrun(2, { homeBuild: false, style: "bribe", seed: "fbribe", patchEach: ready });
+  ok(fw.ladder.forced && fw.ladder.forced.q === 3 && fw.fy.bossLog.some((b) => b.q === 3) && fw.turn === 3, "rung 2, Block 100 with the goal met: the boss is forced next quarter");
+  ok(fw.ending.reason === (fw.fy.bossLog.filter((b) => b.q === 3)[0].beaten ? "ladder-forced-win" : "ladder-forced-loss"), "the forced fight decides the run (" + fw.ending.reason + ")");
+  const fl = lrun(2, { homeBuild: false, style: "lose", seed: "flose", patchEach: ready });
+  ok(fl.ending.kind === "lose" && fl.ending.reason === "ladder-forced-loss" && fl.turn === 3, "losing the forced fight loses the run, no retry");
+  const fu = lrun(1, { patchEach: "if(st.turn===2&&st.phase==='bunker')st.unrest=100;" });
+  ok(fu.ending.kind === "lose" && fu.ending.reason === "unrest" && /locks are changed/.test(fu.ending.body), "Landlord 100: the rung's lose line");
+  // map unlocks
+  const mp1 = LD.ladderMap(null, 1), mp2 = LD.ladderMap(null, 2), mp3 = LD.ladderMap(null, 3);
+  const open = (m) => m.districts.filter((d) => d.open).map((d) => d.id).join(",");
+  ok(open(mp1) === "millside,harbour" && open(mp2) === "millside,harbour,market" && open(mp3) === open(mp2), "Port Calder: rung 2 lifts Market & flats; Heights (5) and Lighthouse (9) stay locked");
+  ok(mp1.districts.filter((d) => !d.open).map((d) => d.req).join("|") === "Rung 2 \u00b7 shared flat|Rung 5 \u00b7 hills house|Rung 9", "lock tags carry the rung");
+  const mps = LD.ladderMap(st1);
+  ok(mps.count === st1.offered.length && mps.pins.every((p) => ["millside", "harbour"].indexOf(p.district) !== -1) && /Home \u00b7 bedsit/.test(mps.home.label), "deal pins land on open districts; Home \u00b7 bedsit marker");
+  const html = LD.renderPortCalder({ state: st1, w: 412, h: 915 });
+  ok(/3 deals open this quarter/.test(html) && (html.match(/class="pc-pin/g) || []).length === 3 && (html.match(/class="pc-lock"/g) || []).length === 3, "map renders pins, three locks and the footer count");
+  const hub = LD.renderLadderHome({ mode: "run", state: st1, meta: meta, w: 412, h: 915, canEnd: false });
+  ok(/Landlord/.test(hub) && /Street/.test(hub) && /\$300|\$330/.test(hub) && (hub.match(/class="ld-win( on)?" data-st/g) || []).length === 4, "hub: Landlord / Street strip, rung money, four window stages");
+  const card = LD.renderLadderCard(LD.dealById("night-shift"), 1, {});
+  ok(/\+\$180/.test(card) && /Landlord \+12/.test(card), "deal card prints rung money and meter names");
+  // save migration
+  const oldMeta = LD.migrateMeta({ xp: { reid: 400 }, history: [], dividends: 5 });
+  ok(oldMeta.promotions && typeof oldMeta.promotions === "object" && oldMeta.ladderV === 1 && oldMeta.xp.reid === 400 && LD.ladderRung(oldMeta, "reid") === 1, "meta migration adds promotions, keeps XP");
+  const oldRun = JSON.parse(JSON.stringify(st1)); delete oldRun.ladder.v; delete oldRun.ladder.forced; oldRun.fy.rules.finalQ = 12;
+  LD.ladderMigrateRun(oldRun);
+  ok(oldRun.ladder.v === 1 && oldRun.ladder.forced === null && oldRun.fy.rules.finalQ === 4, "ladder mid-run migration fills defaults");
+  const legacy = JSON.parse(JSON.stringify(classic)); LD.ladderMigrateRun(legacy);
+  ok(!legacy.ladder && legacy.fy.rules.finalQ === 12, "a classic mid-run is left to finish on its own rules");
 }
 
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");

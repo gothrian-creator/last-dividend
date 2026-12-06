@@ -1,7 +1,7 @@
 "use strict";
 /* Shared headless driver: plays a run to a stop condition. Used by the era sim search and the screenshot tour (runs in the page too). */
 function eraDrive(LD, o) {
-  var state = LD.createRun({ seed: o.seed, executiveId: o.exec || "mara", rating: 0, perks: [], packs: [], level: 1 });
+  var state = LD.createRun({ seed: o.seed, executiveId: o.exec || "mara", rating: 0, perks: [], packs: [], level: o.level || 1, ladder: o.ladder || undefined });
   var guard = 0, stop = o.stop || "";
   function hit(st) {
     var f = st.fy || {}, fg = f.fight;
@@ -49,6 +49,10 @@ function eraDrive(LD, o) {
         for (var j = 0; j < chs.length; j++) { var r2 = LD.selectDeal(state, state.offered[i], chs[j].id); if (r2.ok) { state = r2.state; done = true; break; } } }
       if (!done) break; continue;
     }
+    if (o.homeBuild && state.ladder) { /* ladder: one job on the home a quarter, rooms in order */
+      ["water", "air", "power", "food"].sort(function (a, b) { return (LD.eraLevel(state, 1, a) ? 1 : 0) - (LD.eraLevel(state, 1, b) ? 1 : 0); }).some(function (k) { var hu = LD.eraUpgrade(state, k); if (hu.ok) { state = hu.state; return true; } return false; });
+    }
+    if (o.patchEach) new Function("st", "LD", o.patchEach)(state, LD);
     if (o.build && !state.bunkerActedThisTurn) {
       var ids = ["air", "water", "power", "food"].sort(function (a, b) { return state.bunker[a].level - state.bunker[b].level; });
       for (var k = 0; k < ids.length; k++) { var bu = LD.buyUpgrade(state, ids[k], "sound"); if (bu && bu.ok) { state = bu.state; break; } bu = LD.buyUpgrade(state, ids[k], "cheap"); if (bu && bu.ok) { state = bu.state; break; } }

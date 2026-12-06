@@ -97,6 +97,8 @@
       rngState: numericSeed,
       track: { v: 1, q: [], eraQ: { 1: 1 }, deals: [] }
     };
+    /* Life ladder (ladder.js): the rung's own start, set before the first offer so the era band applies. */
+    if (opts.ladder && LD.ladderSetup) LD.ladderSetup(state, opts.ladder);
     var rng = LD.createRng(numericSeed);
     state = offerDeals(state, rng);
     state.rngState = rng.state();
@@ -105,6 +107,7 @@
     if (LD.applyStartWorldMods) LD.applyStartWorldMods(state);
     if (LD.fyInit) LD.fyInit(state, opts);
     if (LD.houseInit) LD.houseInit(state);
+    if (state.ladder && LD.ladderAfterInit) LD.ladderAfterInit(state);
     pushLog(state, "Q" + state.turn + " opens. " + exec.name + ", " + exec.firm + (LD.ratingName ? " · rated " + LD.ratingName(rating) : "") + ".");
     return state;
   }
@@ -279,9 +282,16 @@
     };
   }
 
+  /* Ladder runs draw only their era band's deals (ladder.js); every other run never sees a band deal. */
+  function bandOk(state, deal) {
+    if (state.ladder) return LD.ladderDealOk ? LD.ladderDealOk(state, deal) : !deal.band;
+    return !deal.band;
+  }
+
   function eligibleDeal(state, deal) {
     if (!deal) return false;
     if (deal.pack && (state.packs || []).indexOf(deal.pack) === -1) return false;
+    if (!bandOk(state, deal)) return false;
     if (deal.unique && state.usedUnique.indexOf(deal.id) !== -1) return false;
     if (deal.minTurn && state.turn < deal.minTurn) return false;
     if (deal.minUnrest && state.unrest < deal.minUnrest) return false;
@@ -330,6 +340,7 @@
         if (picked.indexOf(d.id) !== -1) return;
         if (d.isCrisis) return;
         if (d.pack && (state.packs || []).indexOf(d.pack) === -1) return;
+        if (!bandOk(state, d)) return;
         if (d.unique && state.usedUnique.indexOf(d.id) !== -1) return;
         picked.push(d.id);
       });
@@ -942,6 +953,7 @@
 
   function maybeEnd(state) {
     if (state.ended) return;
+    if (state.ladder && LD.ladderMaybeEnd && LD.ladderMaybeEnd(state)) return;
     if (state.unrest >= LD.MAX_UNREST) {
       state.ended = true;
       state.ending = {

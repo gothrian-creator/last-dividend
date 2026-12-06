@@ -44,9 +44,19 @@ JS_NAMES = [
     "office-data.js",
     "office.js",
     "recap.js",
+    "ladder.js",
+    "ladder-ui.js",
     "ui.js",
 ]
 PAGES = Path("/workspace/last-dividend-pages/index.html")
+
+
+def deal_art_manifest() -> str:
+    """Card art present on disk for the 1978 ladder deals (assets/deals/1978/<id>.webp). Only listed ids are requested,
+    so a missing painting falls back to the text card without a 404."""
+    d = ROOT / "assets" / "deals" / "1978"
+    ids = sorted(p.stem for p in d.glob("*.webp")) if d.exists() else []
+    return "LD.DEAL_ART_1978 = " + json.dumps(ids) + ";"
 
 
 def build(out: Path) -> Path:
@@ -57,6 +67,8 @@ def build(out: Path) -> Path:
     betweens = parts["between_scripts"]
     for i, name in enumerate(JS_NAMES):
         js = (SRC / "js" / name).read_text(encoding="utf-8")
+        if name == "ladder.js":
+            js += "\n" + deal_art_manifest()
         chunks.append("<script>")
         chunks.append(js)
         chunks.append("</script>")

@@ -232,9 +232,13 @@
   /* Drop 1: Cartels (set bonuses) are cut; synergies live on cards. */
   function setOn() { return false; }
   function slotsUsed(state) { return fy(state).hand.filter(function (h) { var c = cardById(h.id); return c && (!c.liability || h.id === "stranded"); }).length; }
-  function bossQuarters(state) { return [4, 8, fy(state) ? fy(state).rules.finalQ : 12]; }
+  function bossQuarters(state) {
+    if (state && state.ladder && LD.ladderBossQuarters) return LD.ladderBossQuarters(state);
+    return [4, 8, fy(state) ? fy(state).rules.finalQ : 12];
+  }
   function bossAt(state, q) {
     var f = fy(state); if (!f) return null;
+    if (state.ladder && LD.ladderBossAt) return LD.ladderBossAt(state, q);
     if (q === 4) return f.bossI || "earnings";
     if (q === 8) return f.bossII;
     if (q === f.rules.finalQ) return f.bossIII || "reckoning";

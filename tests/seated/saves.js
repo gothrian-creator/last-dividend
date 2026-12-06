@@ -10,7 +10,9 @@ const SZ=(process.env.SIZE||"412x915").split("x").map(Number);let bad=0,n=0;func
 const PEN={penny:{offered:true,done:true,tipsOff:true,tips:{}},audioOff:true,seenTutorial:true,coachDone:true};
 async function freshStart(p,url){await p.goto(url);await p.evaluate(()=>localStorage.clear());await p.goto(url);await p.waitForTimeout(800);
  await p.evaluate(m=>{localStorage.setItem("lastDividend.v1",JSON.stringify(m));localStorage.setItem("lastDividend.house.v1",JSON.stringify(m));},PEN);await p.goto(url);await p.waitForTimeout(800);
- await p.click("#btn-new");await p.waitForTimeout(700);await p.click("#btn-start");await p.waitForTimeout(2200);
+ await p.click("#btn-new");await p.waitForTimeout(700);await p.click("#btn-start");await p.waitForTimeout(1200);
+ for(const sel of ["#btn-cf-done","#ld-go"]){const b=await p.$(sel);if(b&&await b.isVisible()){await b.click();await p.waitForTimeout(1200);}}
+ await p.waitForTimeout(1000);
  for(let i=0;i<3;i++){const b=await p.$("#fy-boss-ok");if(b&&await b.isVisible()){await b.click();await p.waitForTimeout(700);}}}
 const look=p=>p.evaluate(()=>{const g=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};const m=g("lastDividend.v1"),h=g("lastDividend.house.v1");
  return {sd:!!document.querySelector("#screen-desk .desk.sd"),old:!!document.querySelector("#screen-desk .desk")&&!document.querySelector(".desk.sd"),flag:LD.HOUSE_RULES,

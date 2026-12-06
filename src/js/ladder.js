@@ -1,0 +1,507 @@
+/* Life ladder, first slice (2026-12-06): the 1978 era, rungs 1-3 (plan rev 4.3, /workspace/lw/era-runs/plan.md).
+   A ladder run is a four-quarter house run at one rung of one executive's life. Underneath it is the same game:
+   the same meters, ticks, fights and deal shapes. What changes is what the player reads (meter names and the money
+   unit per rung), the 1978 deal band, the rooms of the home, a Q4 goal and the Collapse-100 rule.
+   Loaded after every engine file and before ui.js; it wraps engine hooks through LD.* only. */
+(function (root) {
+  "use strict";
+  var LD = root.LD = root.LD || {};
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function log(state, text) { if (state && state.log) state.log.unshift({ turn: state.turn, text: text }); }
+
+  LD.LADDER_BUILT = 3;          /* rungs above this show as "coming" */
+  /* New runs are ladder runs. ?fullyear=1 is a QA hatch for the retired twelve-quarter run (not in any menu). */
+  LD.LADDER_ON = true;
+  try { if (typeof location !== "undefined" && /[?&]fullyear=1(?:&|$)/.test(location.search || "")) LD.LADDER_ON = false; } catch (e) {}
+  LD.ladderOn = function () { return !!(LD.LADDER_ON && LD.HOUSE_RULES); };
+  LD.LADDER_QUARTERS = 4;       /* a 1978 ladder run is one year */
+
+  /* ---------- Meters per rung (§6b). Same variables underneath. ---------- */
+  var ICON = {
+    key: '<path d="M8 14a4 4 0 1 1 3.5-6H21v3h-2v3h-3v-3h-4.5A4 4 0 0 1 8 14z"/>',
+    board: '<path d="M6 3h12v18H6z"/><path d="M4 8l16 3M4 15l16-3"/>',
+    peep: '<path d="M6 3h12v18H6z"/><circle cx="12" cy="9" r="1.6"/><path d="M15 13v2"/>',
+    block: '<path d="M5 21V5h9v16M14 21V10h5v11"/><path d="M8 8h3M8 12h3M8 16h3"/>',
+    band: '<path d="M4 9h16v6H4z"/><path d="M8 9v6M16 9v6"/>',
+    chimney: '<path d="M3 21h18M5 21v-8l5 3v-3l5 3V6h3v15"/>'
+  };
+  function svg(k) { return '<svg class="ld-ico" viewBox="0 0 24 24" aria-hidden="true">' + (ICON[k] || ICON.key) + "</svg>"; }
+  var METERS = {
+    1: { unrest: ["Landlord", "key", "The landlord's patience with you", "The locks are changed. Your things are on the stair.", "Locked out"],
+         collapse: ["Street", "board", "Your street going under", "The street is gone. You carry what you can.", "The street went under"] },
+    2: { unrest: ["Neighbours", "peep", "The stair and the walls listening", "The whole stair is at your door. Nobody lets you back in.", "Shut out"],
+         collapse: ["Block", "block", "The block being condemned", "The block is condemned. Everyone is on the pavement.", "Condemned"] },
+    3: { unrest: ["Union", "band", "The workforce at your gate", "The line holds the gate. You are the one outside.", "Outside the gate"],
+         collapse: ["Ward", "chimney", "Your ward's industry closing", "The ward is shut. You are on the last bus out.", "Last bus out"] },
+    4: { unrest: ["Foreclosed"], collapse: ["District"] }, 5: { unrest: ["Claimants"], collapse: ["Suburbs"] },
+    6: { unrest: ["Outrage"], collapse: ["Harbour"] }, 7: { unrest: ["Scandal"], collapse: ["City"] },
+    8: { unrest: ["Residents"], collapse: ["Coast"] }, 9: { unrest: ["Fury"], collapse: ["Region"] },
+    10: { unrest: ["Public Fury", null, null, null, null, "Fury"], collapse: ["Horizon"] }
+  };
+  /* Window and threat stages for the 1978 homes: 0-24, 25-49, 50-74, 75-100. */
+  var STAGES = {
+    1: { collapse: [["The mill shut", "Quiet. Rent is due."], ["Men at the gate", "Drums burning, glass going."], ["The street turns", "Fence down, police on the corner."], ["Millside burns", "At 100: boss fight if your goal is met, else lost."]],
+         unrest: [["Paid up", "He nods on the stair."], ["A note", "A note under the door, his car below."], ["Banging", "Him on the landing, the stair listening."], ["At the door", "A locksmith's van outside."]] },
+    2: { collapse: [["Quiet on the stair", "The bins still get emptied."], ["Queues for gas", "Shops boarding up below."], ["Shutters down", "Notices on every door."], ["The block burns", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Polite", "Nods on the stair."], ["A note", "Something pushed under the door."], ["Banging", "The walls are listening."], ["At the door", "The whole stair outside."]] },
+    3: { collapse: [["The ward ticks over", "Two shifts, smoke in the stacks."], ["Chimneys cold", "Queues at the labour office."], ["Gates chained", "No buses past the yard."], ["The ward burns", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Quiet yard", "The men clock in."], ["A note", "A list of demands on the board."], ["Banging", "Pickets at the gate at dawn."], ["At the door", "The line is at your office."]] }
+  };
+  LD.ladderStage = function (v) { v = v | 0; return v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : 1; };
+  LD.ladderWindowStage = function (collapse) { return LD.ladderStage(collapse); };
+  LD.meterView = function (kind, rung) {
+    var r = clamp(rung | 0 || 1, 1, 10), m = METERS[r] && METERS[r][kind];
+    if (!m) return { name: kind === "unrest" ? "Unrest" : "Collapse", short: kind === "unrest" ? "Unrest" : "Collapse", icon: "", stages: [], lose: "" };
+    var st = STAGES[r] && STAGES[r][kind] || [];
+    return { name: m[0], short: m[5] || m[0], icon: m[1] ? svg(m[1]) : "", what: m[2] || "", lose: m[3] || "", loseTitle: m[4] || "", stages: st };
+  };
+
+  /* ---------- Money (§6c): points everywhere, a display unit per rung ---------- */
+  LD.LADDER_UNIT = [1, 10, 40, 130, 400, 2900, 20000, 150000, 1e6, 6e6, 4e7];
+  function short(d) {
+    var a = Math.abs(d), u = "", v = a;
+    if (a >= 1e9) { v = a / 1e9; u = "B"; } else if (a >= 1e6) { v = a / 1e6; u = "M"; } else if (a >= 1000) { v = a / 1000; u = "K"; }
+    if (!u) return String(Math.round(a));
+    var t = v < 10 ? Math.round(v * 10) / 10 : Math.round(v);
+    if (t >= 1000 && u !== "B") { return short(Math.sign(d) * t * (u === "K" ? 1000 : 1e6)); }
+    return String(t).replace(/\.0$/, "") + u;
+  }
+  LD.fmtMoney = function (points, rung) {
+    var n = +points || 0, r = clamp(rung | 0 || 1, 1, 10);
+    var d = n * LD.LADDER_UNIT[r];
+    return (d < 0 ? "\u2212$" : "$") + short(d).replace(/^-/, "");
+  };
+  LD.MONEY_RUNG = 0;
+  LD.$m = function (n) { return LD.MONEY_RUNG ? LD.fmtMoney(n, LD.MONEY_RUNG) : (n < 0 ? "\u2212$" : "$") + Math.abs(n) + "M"; };
+
+  /* ---------- The rungs ---------- */
+  LD.LADDER = [null,
+    { n: 1, era: 1, year: "1978", who: "Single, unemployed", home: "Bedsit over the laundromat", homeShort: "bedsit", district: "Millside", job: "Payphone and the classifieds",
+      rooms: ["water", "air"], maxLv: 1, power: 0, boss: null, goal: "Set up the Kitchen table and the Bed by Q4",
+      next: "Shared flat \u00b7 Clerk in the typing pool", nextNeed: "the bedsit goal" },
+    { n: 2, era: 1, year: "1978", who: "Clerk in the typing pool", home: "Shared flat", homeShort: "shared flat", district: "Market & flats", job: "A desk in the typing pool",
+      rooms: ["water", "air", "power"], maxLv: 1, power: 0, boss: "earnings", bossName: "The Earnings Call", goal: "Table, Bed and Typewriter by Q4, then the Q4 boss",
+      next: "Row house \u00b7 your own small firm", nextNeed: "the Q4 boss" },
+    { n: 3, era: 1, year: "1978", who: "Married, your own small firm", home: "Row house", homeShort: "row house", district: "Harbour Row", job: "Your name on the glass door",
+      rooms: ["water", "air", "power", "food"], maxLv: 2, power: 1, boss: "strike", bossName: "General Strike", goal: "All four rooms by Q4, then the Q4 boss",
+      next: "Condo \u00b7 2008", nextNeed: "the Q4 boss" },
+    { n: 4, era: 2, year: "2008", who: "Condo owner", home: "Condo", coming: true },
+    { n: 5, era: 2, year: "2008", who: "Hills house", home: "Hills house", coming: true },
+    { n: 6, era: 2, year: "2008", who: "Villa", home: "Villa", coming: true },
+    { n: 7, era: 3, year: "Now", who: "Penthouse", home: "Penthouse", coming: true },
+    { n: 8, era: 3, year: "Now", who: "Estate", home: "Estate", coming: true },
+    { n: 9, era: 3, year: "Now", who: "Bunker estate", home: "Bunker estate", coming: true },
+    { n: 10, era: 3, year: "Now", who: "The bunker", home: "Bunker", coming: true }
+  ];
+  function rungDef(n) { return LD.LADDER[clamp(n | 0 || 1, 1, 10)]; }
+  LD.rungDef = rungDef;
+  function rungOf(state) { return state && state.ladder ? clamp(state.ladder.rung | 0 || 1, 1, LD.LADDER_BUILT) : 0; }
+  LD.rungOf = rungOf;
+
+  /* ---------- Rooms of the home, on the era-1 company slots ---------- */
+  LD.LADDER_ROOMS = {
+    water: { name: "Kitchen table", short: "Table", tag: "Cash", from: 1, cost: [8, 14], fx: function (lv) { return "+" + LD.$m(3 * lv) + " a quarter"; } },
+    air: { name: "Bed", short: "Bed", tag: "Stamina", from: 1, cost: [12, 20], fx: function (lv, r) { return LD.meterView("unrest", r).name + " \u2212" + lv + " a quarter"; } },
+    power: { name: "Typewriter", short: "Desk", tag: "Deals", from: 2, cost: [10, 18], fx: function (lv) { return "+" + LD.$m(2 * lv) + " on every deal"; } },
+    food: { name: "Pantry", short: "Pantry", tag: "Stores", from: 3, cost: [10, 16], fx: function (lv, r) { return LD.meterView("collapse", r).name + " \u2212" + lv + " a quarter"; } }
+  };
+  LD.LADDER_ROOM_ORDER = ["water", "air", "power", "food"];
+  function company(state) { return state && state.house && state.house.era ? state.house.era.company : null; }
+  LD.ladderRooms = function (state) {
+    var r = rungOf(state) || 1, d = rungDef(r), co = company(state) || {};
+    return LD.LADDER_ROOM_ORDER.map(function (k) {
+      var R = LD.LADDER_ROOMS[k], s = co[k] || { lv: 0, build: 0 }, open = R.from <= r;
+      return { id: k, name: R.name, short: R.short, tag: R.tag, open: open, from: R.from, lv: s.lv | 0, build: s.build | 0, max: open ? d.maxLv : 0, need: d.rooms.indexOf(k) !== -1 };
+    });
+  };
+  LD.ladderGoalMet = function (state) {
+    var co = company(state); if (!co) return false;
+    return rungDef(rungOf(state)).rooms.every(function (k) { return (co[k].lv | 0) >= 1; });
+  };
+  LD.ladderMissing = function (state) {
+    var co = company(state) || {};
+    return rungDef(rungOf(state)).rooms.filter(function (k) { return !(co[k] && co[k].lv >= 1); }).map(function (k) { return LD.LADDER_ROOMS[k].name; });
+  };
+
+  /* ---------- The 1978 deals (§6d): existing LD.DEALS shapes, new words ---------- */
+  var B = 1978;
+  LD.LADDER_DEAL_IDS = ["night-shift", "the-numbers-book", "skim-the-sublets", "the-neighbours-furniture", "stand-a-round", "the-stair-light", "a-soft-word",
+    "the-overflow-contract", "quiet-the-rent-man", "rush-the-sign-off"];
+  LD.LADDER_CRISIS_IDS = ["crisis-rent", "crisis-stair", "crisis-gas"];
+  var DEALS_1978 = [
+    { id: "night-shift", band: B, title: "Night Shift", kicker: "Operations", body: "Twelve hours on a cold floor. Cash in the morning.",
+      hint: "+$18M. In 2Q: Unrest +12.", immediate: { cash: 18 }, delay: { turns: 2, unrest: 12, log: "The foreman wants your bed for his cousin. Word gets to the landlord." }, tags: ["extractive"], weight: 11 },
+    { id: "the-numbers-book", band: B, claims: true, title: "The Numbers Book", kicker: "Finance", body: "You carry the slips and keep a cut.",
+      hint: "+$20M. In 2Q: Unrest +8.", immediate: { cash: 20 }, delay: { turns: 2, unrest: 8, log: "A runner gets lifted on the corner. Your name is in his pocket." }, tags: ["extractive"], weight: 10 },
+    { id: "skim-the-sublets", band: B, title: "Skim the Sublets", kicker: "Off-books", body: "Three names on one book. You keep the difference.",
+      hint: "+$24M, Unrest +6 now. In 2Q: Collapse +8.", immediate: { cash: 24, unrest: 6 }, delay: { turns: 2, collapse: 8, log: "Two of the three names move out. The roof leak does not." }, tags: ["extractive"], weight: 9 },
+    { id: "the-neighbours-furniture", band: B, claims: true, title: "The Neighbour's Furniture", kicker: "Acquisition", body: "She died Tuesday. The van is Saturday.",
+      hint: "+$18M. In 2Q: Collapse +7.", immediate: { cash: 18 }, delay: { turns: 2, collapse: 7, log: "Her flat stands empty. Then it stands open. Then it burns." }, tags: ["extractive"], weight: 10 },
+    { id: "stand-a-round", band: B, title: "Stand a Round", kicker: "Communications", body: "A tab at the Harbour pub buys a week of quiet.",
+      hint: "Costs $8M. Unrest \u221210.", cost: 8, immediate: { cash: -8, unrest: -10 }, tags: ["restraint"], weight: 10 },
+    { id: "the-stair-light", band: B, title: "The Stair Light", kicker: "Concession", body: "Everyone chips in, or the stair stays dark.",
+      hint: "Costs $10M. Unrest \u22128. In 1Q: Collapse \u22124.", cost: 10, immediate: { cash: -10, unrest: -8, flags: ["stairLight"] },
+      delay: { turns: 1, collapse: -4, log: "The stair light comes on. Somebody sweeps the landing." }, tags: ["restraint"], weight: 10 },
+    { id: "a-soft-word", band: B, title: "A Soft Word", kicker: "Legal", body: "A short letter to the landlord. Stamped and gone.",
+      hint: "Costs $6M. Unrest \u22125. Next Collapse tick is \u22122.", cost: 6, immediate: { cash: -6, unrest: -5, flags: ["softQuarter"] }, tags: ["restraint"], weight: 11 },
+    { id: "the-overflow-contract", band: B, minRung: 3, title: "The Overflow Contract", kicker: "Procurement", body: "The firm down the road has more crates than hands.",
+      hint: "+$26M. In 2Q: Unrest +10, Collapse +5.", immediate: { cash: 26 }, delay: { turns: 2, unrest: 10, collapse: 5, log: "The crates go out short. The firm down the road notices." }, tags: ["extractive"], weight: 10 },
+    { id: "quiet-the-rent-man", band: B, minRung: 3, unique: true, title: "Quiet the Rent Man", kicker: "Compliance", body: "A revised finding. A quieter desk.",
+      hint: "+$16M. In 3Q: Collapse +8 unless the stair light is paid for.", immediate: { cash: 16 },
+      delay: { turns: 3, log: "The rent office's report, never filed, shows in the damp.", effectsIf: { unlessFlag: "stairLight", collapse: 8 } }, tags: ["extractive"], weight: 10 },
+    { id: "rush-the-sign-off", band: B, minRung: 3, claims: true, title: "Rush the Sign-Off", kicker: "Lobby", body: "The sign goes up Monday. The neighbours find out Tuesday.",
+      hint: "+$22M, Collapse +4 now. In 2Q: Collapse +6.", immediate: { cash: 22, collapse: 4 }, delay: { turns: 2, collapse: 6, log: "The yard goes up where the allotments were." }, tags: ["extractive"], weight: 11 },
+    { id: "crisis-rent", band: B, title: "The Rent Is Due", kicker: "Crisis", body: "A brown envelope, a red stamp, a date that was yesterday.", isCrisis: true, unique: true, minUnrest: 30,
+      hint: "Pay up ($12M, Unrest \u22128), lose the book (in 2Q: Unrest +16), or blame the flatmate (+$8M, Unrest +8).",
+      choices: [
+        { id: "pay", label: "Pay up", hint: "Costs $12M. Unrest \u22128.", cost: 12, immediate: { cash: -12, unrest: -8 } },
+        { id: "lose", label: "Lose the rent book", hint: "In 2Q: Unrest +16.", delay: { turns: 2, unrest: 16, log: "The rent book turns up. So does the landlord." } },
+        { id: "blame", label: "Blame the flatmate", hint: "+$8M, Unrest +8.", immediate: { cash: 8, unrest: 8 } }
+      ], weight: 18 },
+    { id: "crisis-stair", band: B, title: "The Stair Walks Out", kicker: "Crisis", body: "Every door on the stair is shut, and every tenant is on the step.", isCrisis: true, unique: true, minUnrest: 40,
+      hint: "Pay them ($15M, Unrest \u221212), break the line (+$20M, in 1Q: Unrest +18), or promise a meeting (Unrest +6 now, +14 in 2Q).",
+      choices: [
+        { id: "pay", label: "Pay them", hint: "Costs $15M. Unrest \u221212.", cost: 15, immediate: { cash: -15, unrest: -12 } },
+        { id: "break", label: "Break the line", hint: "+$20M. In 1Q: Unrest +18.", immediate: { cash: 20 }, delay: { turns: 1, unrest: 18, log: "The stair goes back in. Nobody says hello any more." } },
+        { id: "promise", label: "Promise a meeting", hint: "Unrest +6 now. In 2Q: Unrest +14.", immediate: { unrest: 6 }, delay: { turns: 2, unrest: 14, log: "The meeting never happens. The stair remembers." } }
+      ], weight: 20 },
+    { id: "crisis-gas", band: B, title: "The Gas Line Gives Out", kicker: "Crisis", body: "The rings go blue, then out. The whole street is cooking on the one stove.", isCrisis: true, unique: true, minCollapse: 40,
+      hint: "Pay the fitter ($12M, Collapse \u22123, Unrest \u22125), sell the last canisters (+$24M, Unrest +12), or blame the weather (Unrest +8).",
+      choices: [
+        { id: "fix", label: "Pay the fitter", hint: "Costs $12M. Collapse \u22123, Unrest \u22125.", cost: 12, immediate: { cash: -12, collapse: -3, unrest: -5 } },
+        { id: "sell", label: "Sell the last canisters", hint: "+$24M, Unrest +12.", immediate: { cash: 24, unrest: 12 } },
+        { id: "wait", label: "Blame the weather", hint: "Unrest +8.", immediate: { unrest: 8 } }
+      ], weight: 16 }
+  ];
+  if (LD.DEALS && !LD.DEALS.some(function (d) { return d.band === B; })) DEALS_1978.forEach(function (d) { LD.DEALS.push(d); });
+  /* What each 1978 job is, for the fight lines ({doing}, {it}, {stake}); themes match the shapes they mirror. */
+  var MISSIONS_1978 = {
+    "night-shift": { d: "working a double night shift off the books", it: "the night shift", st: "the man whose shift you took", th: ["labour", "health"] },
+    "the-numbers-book": { d: "running numbers slips on the corner", it: "the numbers book", st: "the corner's wages", th: ["finance", "power"] },
+    "skim-the-sublets": { d: "skimming three sublets on one rent book", it: "the rent book", st: "the tenants on the top floor", th: ["politics", "relief", "land"] },
+    "the-neighbours-furniture": { d: "selling a dead neighbour's furniture", it: "her furniture", st: "her family", th: ["food", "land"] },
+    "stand-a-round": { d: "buying the whole pub a round", it: "the bar tab", st: "what the street says about you", th: ["media", "politics"] },
+    "the-stair-light": { d: "paying for the stair light", it: "the stair light", st: "the dark landing", th: ["water", "land"] },
+    "a-soft-word": { d: "writing the landlord a soft letter", it: "the letter", st: "the arrears", th: ["finance", "media"] },
+    "the-overflow-contract": { d: "taking the overflow contract from the firm down the road", it: "the overflow crates", st: "the firm's own men", th: ["relief", "politics"] },
+    "quiet-the-rent-man": { d: "leaning on the rent office", it: "the rent officer's report", st: "the damp in every flat", th: ["politics", "water"] },
+    "rush-the-sign-off": { d: "rushing the yard's planning sign-off", it: "the sign-off", st: "the allotments", th: ["politics", "land"] },
+    "crisis-rent": { d: "dodging the rent man", it: "the rent", st: "your room", th: ["politics", "media", "law"] },
+    "crisis-stair": { d: "facing down the whole stair", it: "the stair meeting", st: "the building", th: ["labour"] },
+    "crisis-gas": { d: "working the gas outage", it: "the gas", st: "the stoves on the street", th: ["power", "relief"] }
+  };
+  if (LD.MISSIONS) Object.keys(MISSIONS_1978).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_1978[k]; });
+  LD.ladderDealOk = function (state, d) {
+    if (!d || d.band !== B) return false;
+    var r = rungOf(state) || 1;
+    if (rungDef(r).era !== 1) return false;
+    return (d.minRung || 1) <= r;
+  };
+  LD.ladderDealPool = function (rung) { return LD.DEALS.filter(function (d) { return LD.ladderDealOk({ ladder: { rung: rung } }, d); }).map(function (d) { return d.id; }); };
+  LD.DEAL_ART_1978 = LD.DEAL_ART_1978 || [];
+  LD.ladderDealArt = function (id) { return (LD.DEAL_ART_1978 || []).indexOf(id) !== -1 ? "assets/deals/1978/" + id + ".webp" : null; };
+
+  /* ---------- Run setup (createRun hooks in game.js) ---------- */
+  LD.ladderSetup = function (state, opts) {
+    var n = clamp((opts && opts.rung) | 0 || 1, 1, LD.LADDER_BUILT);
+    state.ladder = { v: 1, rung: n, era: rungDef(n).era, replay: !!(opts && opts.replay), forced: null };
+    state.ruleset = "house";
+    /* Start kits: everyone starts poor (Julian's and Cassius's floats arrive later on the ladder) and with no rooms. */
+    state.cash = Math.min(state.cash, 30);
+    state.unrest = Math.min(state.unrest, 14);
+    Object.keys(state.bunker || {}).forEach(function (k) { if (state.bunker[k] && state.bunker[k].level) { state.bunker[k].level = 0; } });
+    return state;
+  };
+  LD.ladderAfterInit = function (state) {
+    var f = state.fy; if (f) { f.rules.finalQ = LD.LADDER_QUARTERS; f.memoQs = []; }
+    var co = company(state), d = rungDef(rungOf(state));
+    if (co) LD.LADDER_ROOM_ORDER.forEach(function (k) { co[k].lv = 0; co[k].build = 0; });
+    if (co && d.power) co.power.lv = d.power;
+    return state;
+  };
+  LD.ladderMigrateRun = function (state) {
+    if (!state || !state.ladder) return state;
+    var L = state.ladder;
+    if (!L.v) L.v = 1;
+    if (L.forced === undefined) L.forced = null;
+    if (!L.rung) L.rung = 1;
+    if (state.fy && state.fy.rules) state.fy.rules.finalQ = LD.LADDER_QUARTERS;
+    return state;
+  };
+
+  /* ---------- Bosses ---------- */
+  function bossLogFor(state) { return (state.fy && state.fy.bossLog) || []; }
+  function bossBeaten(state) { return bossLogFor(state).some(function (b) { return b.beaten; }); }
+  LD.ladderBossAt = function (state, q) {
+    var L = state.ladder, d = rungDef(rungOf(state));
+    if (!d.boss) return null;
+    if (L.forced && q === L.forced.q) return d.boss;
+    if (q === LD.LADDER_QUARTERS) return d.boss;
+    return null;
+  };
+  LD.ladderBossQuarters = function (state) {
+    var L = state.ladder, d = rungDef(rungOf(state));
+    if (!d.boss) return [];
+    return L.forced ? [L.forced.q] : [LD.LADDER_QUARTERS];
+  };
+
+  /* ---------- Endings ---------- */
+  function end(state, kind, reason, title, body, extra) {
+    state.ended = true; state.phase = "ended";
+    state.ending = { kind: kind, reason: reason, title: title, body: body,
+      ladder: Object.assign({ rung: rungOf(state), goal: LD.ladderGoalMet(state), beaten: bossBeaten(state), forced: !!state.ladder.forced }, extra || {}) };
+    log(state, "Run ends: " + title);
+    return true;
+  }
+  var WIN = {
+    1: ["Out of the bedsit", "The table is set and the bed is made. Someone on the stair says the typing pool wants a clerk, and there is a room going in a shared flat."],
+    2: ["Your own key", "The call went your way. The flat is in your name now, and a row house on Harbour Row has a card in the window."],
+    3: ["A firm with your name on it", "The line broke before you did. The row house is paid for and the plate is on the door. 2008 is coming."]
+  };
+  function forcedWin(state) {
+    var r = rungOf(state), c = LD.meterView("collapse", r).name;
+    return end(state, "win", "ladder-forced-win", "The " + c.toLowerCase() + " gave out. You still closed the door.",
+      c + " hit 100 with the home ready. " + (rungDef(r).boss ? "You took the fight it forced, and you won it." : "You had the table set and the bed made. That was enough."), { forcedWin: true });
+  }
+  function forcedLoss(state) {
+    var r = rungOf(state), c = LD.meterView("collapse", r).name;
+    return end(state, "lose", "ladder-forced-loss", "The " + c.toLowerCase() + " gave out, and so did you",
+      c + " hit 100 with the home ready. " + (rungDef(r).bossName || "The boss") + " had the last word. There is no second try at 100.", { forcedLoss: true });
+  }
+  LD.ladderMaybeEnd = function (state) {
+    if (!state.ladder || state.ended) return false;
+    var L = state.ladder, r = rungOf(state), d = rungDef(r);
+    if (L.forced) {
+      var entry = bossLogFor(state).filter(function (b) { return b.q === L.forced.q; })[0];
+      if (entry) return entry.beaten ? forcedWin(state) : forcedLoss(state);
+      if (state.turn >= L.forced.q) return forcedLoss(state);
+      state.collapse = Math.min(state.collapse, LD.MAX_COLLAPSE - 1);
+      if (state.unrest >= LD.MAX_UNREST) state.unrest = LD.MAX_UNREST - 1;
+      return true;
+    }
+    if (state.unrest >= LD.MAX_UNREST) {
+      var u = LD.meterView("unrest", r);
+      return end(state, "lose", "unrest", u.loseTitle || "Locked out", u.lose);
+    }
+    if (state.collapse >= LD.MAX_COLLAPSE) {
+      var c = LD.meterView("collapse", r);
+      if (!LD.ladderGoalMet(state)) {
+        var miss = LD.ladderMissing(state);
+        return end(state, "lose", "collapse", c.loseTitle || "The street went under", c.lose + (miss.length ? " (Not ready: " + miss.join(", ") + ".)" : ""));
+      }
+      if (!d.boss || bossBeaten(state)) return forcedWin(state);
+      L.forced = { q: state.turn + 1, at: state.turn };
+      state.collapse = LD.MAX_COLLAPSE - 1;
+      log(state, c.name + " hit 100. The home is ready, so " + d.bossName + " comes next quarter. Win it or the run is lost.");
+      return true;
+    }
+    return false;
+  };
+  /* Q4 close (after the rooms finish): the year is judged. */
+  LD.ladderYearEnd = function (state) {
+    if (!state.ladder || state.ended) return false;
+    var L = state.ladder, r = rungOf(state), d = rungDef(r);
+    if (L.forced) return false;
+    if (state.turn < LD.LADDER_QUARTERS) return false;
+    var goal = LD.ladderGoalMet(state), beaten = bossBeaten(state);
+    if (goal && (!d.boss || beaten)) return end(state, "win", "ladder-win", WIN[r][0], WIN[r][1]);
+    if (!goal) {
+      var miss = LD.ladderMissing(state);
+      return end(state, "lose", "ladder-goal", "The year ran out first", "Q4 closed with " + miss.join(" and ") + " still not done. Nobody counts the effort, only the rooms. Same " + d.homeShort + ", another year.");
+    }
+    return end(state, "lose", "ladder-boss", r === 3 ? "The line held" : "The call went the other way",
+      "The rooms were ready. " + d.bossName + " was not. Same " + d.homeShort + ", another year.");
+  };
+
+  /* ---------- Engine wraps ---------- */
+  function wrap(name, fn) { var orig = LD[name]; if (typeof orig !== "function") return; LD[name] = function () { return fn.apply(null, [orig].concat([].slice.call(arguments))); }; }
+  wrap("eraAct", function (o, state) { return state && state.ladder ? 1 : o(state); });
+  wrap("eraOf", function (o, state) { return state && state.ladder ? rungDef(rungOf(state)).era : o(state); });
+  wrap("eraSlotName", function (o, state, era, slot) { return state && state.ladder && LD.LADDER_ROOMS[slot] ? LD.LADDER_ROOMS[slot].name : o(state, era, slot); });
+  wrap("eraGoalMet", function (o, state, era) { return state && state.ladder ? LD.ladderGoalMet(state) : o(state, era); });
+  wrap("eraUpgradeCost", function (o, state, slot, era) {
+    if (!(state && state.ladder)) return o(state, slot, era);
+    var R = LD.LADDER_ROOMS[slot], co = company(state), d = rungDef(rungOf(state));
+    if (!R || !co || R.from > rungOf(state)) return null;
+    var s = co[slot], lv = Math.max(s.lv, s.build);
+    if (lv >= d.maxLv) return null;
+    return R.cost[lv];
+  });
+  wrap("eraCanUpgrade", function (o, state, slot) {
+    if (!(state && state.ladder)) return o(state, slot);
+    var R = LD.LADDER_ROOMS[slot], co = company(state), r = rungOf(state);
+    if (state.ended) return "Run already ended.";
+    if (!R || !co) return "Not in this home.";
+    if (R.from > r) return R.name + " opens at rung " + R.from + ".";
+    if (state.phase !== "bunker") return "Sign a deal first.";
+    if (state.house.era.actQ === state.turn) return "One job on the home a quarter.";
+    if (co[slot].build) return "Already being done. Ready next quarter.";
+    var c = LD.eraUpgradeCost(state, slot);
+    if (c == null) return R.name + " is done for this home.";
+    if ((state.cash | 0) < c) return "Not enough cash (" + LD.fmtMoney(c, r) + " needed).";
+    return null;
+  });
+  wrap("houseBeforeClose", function (o, state) {
+    if (!(state && state.ladder)) return o(state);
+    var co = company(state), r = rungOf(state); if (!co) return;
+    LD.LADDER_ROOM_ORDER.forEach(function (k) { var s = co[k]; if (s.build) { s.lv = s.build; s.build = 0; log(state, LD.LADDER_ROOMS[k].name + " is ready (Lv " + s.lv + ")."); } });
+    if (co.water.lv) { state.cash += 3 * co.water.lv; log(state, "Kitchen table: +$" + 3 * co.water.lv + "M."); }
+    if (co.air.lv) { state.unrest = clamp(state.unrest - co.air.lv, 0, LD.MAX_UNREST); log(state, "A night's sleep: Unrest \u2212" + co.air.lv + "."); }
+    if (co.food.lv && r >= 3) { state.collapse = clamp(state.collapse - co.food.lv, 0, LD.MAX_COLLAPSE); log(state, "The pantry feeds the street: Collapse \u2212" + co.food.lv + "."); }
+    LD.ladderYearEnd(state);
+  });
+  wrap("houseAfterClose", function (o, state) { if (state && state.ladder) return; return o(state); });
+  wrap("fyYearEnd", function (o, state) { if (state && state.ladder) return false; return o(state); });
+  wrap("attemptEvacuation", function (o, state) {
+    if (state && state.ladder) return { ok: false, error: "Nothing to seal in 1978. Build the home and get through Q4.", state: state };
+    return o(state);
+  });
+  wrap("runXp", function (o, state) {
+    if (!(state && state.ladder)) return o(state);
+    var win = !!(state.ending && state.ending.kind === "win");
+    var q = Math.min(state.turn, LD.LADDER_QUARTERS), b = state.fy ? state.fy.bosses | 0 : 0;
+    var xp = (25 * q + 25 * b + (win ? 60 : 0)) * (1 + 0.15 * (state.rating | 0));
+    return Math.round(xp * (state.ladder.replay ? 0.5 : 1));
+  });
+
+  /* ---------- Meta: promotions, ladder payout, migration ---------- */
+  LD.LADDER_META_V = 1;
+  function ladderMeta(meta) {
+    if (!meta.promotions || typeof meta.promotions !== "object" || Array.isArray(meta.promotions)) meta.promotions = {};
+    if (!meta.ladderSeen || typeof meta.ladderSeen !== "object" || Array.isArray(meta.ladderSeen)) meta.ladderSeen = {};
+    if (!meta.ladderV) meta.ladderV = LD.LADDER_META_V;
+    return meta;
+  }
+  wrap("migrateMeta", function (o, meta) { return ladderMeta(o(meta)); });
+  LD.ladderPromo = function (meta, ex) { return Math.max(1, ((meta && meta.promotions) || {})[ex] | 0 || 1); };
+  /* The rung you live at: your level, capped by your promotions and by what is built. */
+  LD.ladderRung = function (meta, ex) {
+    var lv = LD.execLevel ? LD.execLevel(meta, ex) : 1;
+    return clamp(Math.min(lv, LD.ladderPromo(meta, ex)), 1, LD.LADDER_BUILT);
+  };
+  /* What stands between you and the next rung. */
+  LD.ladderNext = function (meta, ex) {
+    var cur = LD.ladderRung(meta, ex), lv = LD.execLevel ? LD.execLevel(meta, ex) : 1, promo = LD.ladderPromo(meta, ex), d = rungDef(cur), nx = rungDef(cur + 1);
+    var out = { rung: cur, to: cur + 1, home: nx ? nx.home : "", title: d.next, coming: !!(nx && nx.coming), needLv: lv < cur + 1, needWin: promo < cur + 1, level: lv };
+    var parts = [];
+    if (out.needLv) parts.push("Reach Lv " + (cur + 1));
+    if (out.needWin) parts.push(cur === 1 ? "meet the bedsit goal" : "beat " + d.bossName + " at Q4");
+    out.need = parts.length ? parts.join(" + ") : (out.coming ? "Earned. " + nx.year + " is coming in the next update." : "Ready to move.");
+    if (!out.needLv && out.needWin) out.need = "You have the level. " + (cur === 1 ? "Meet the bedsit goal to move." : "Beat " + d.bossName + " to move.");
+    return out;
+  };
+  wrap("applyRunEnd", function (o, meta, state) {
+    var res = o(meta, state);
+    if (!(state && state.ladder)) return res;
+    var m = ladderMeta(res.meta), ex = state.executiveId, L = state.ladder, r = rungOf(state);
+    var win = !!(state.ending && state.ending.kind === "win"), before = LD.ladderPromo(m, ex);
+    if (win && !L.replay) m.promotions[ex] = Math.max(before, r + 1);
+    var after = LD.ladderPromo(m, ex);
+    /* Payout in the run's own terms; the old evacuation lines do not apply to a year in a bedsit. */
+    var co = company(state) || {}, rooms = 0;
+    LD.LADDER_ROOM_ORDER.forEach(function (k) { rooms += co[k] ? co[k].lv | 0 : 0; });
+    var lines = [{ label: "Quarters worked", amount: 4 * Math.min(state.turn, LD.LADDER_QUARTERS), note: "Q" + state.turn + " of " + LD.LADDER_QUARTERS, kind: "base" },
+      { label: "Rooms set up", amount: 6 * rooms, note: rooms + " level" + (rooms === 1 ? "" : "s"), kind: "base" }];
+    var bosses = state.fy ? state.fy.bosses | 0 : 0;
+    if (bosses) lines.push({ label: "Boss beaten", amount: 15 * bosses, note: rungDef(r).bossName || "", kind: "win" });
+    if (win) lines.push({ label: "The year closed", amount: 20, note: "Rung " + r + " cleared", kind: "win" });
+    var sub = 0; lines.forEach(function (l) { sub += l.amount; });
+    if (L.replay) sub = Math.round(sub / 2);
+    var total = sub + (res.payout.firstClear ? res.payout.firstClear.div : 0), delta = total - res.payout.total;
+    m.dividends += delta; m.lifetime.dividends += delta;
+    res.payout = Object.assign({}, res.payout, { lines: lines, subtotal: sub, baseSubtotal: sub, winSubtotal: 0, baseMult: 1, winMult: 1, total: total, ladder: true });
+    res.ladder = { rung: r, win: win, replay: !!L.replay, promoBefore: before, promoAfter: after, promoted: after > before, newRung: LD.ladderRung(m, ex) };
+    res.meta = m;
+    return res;
+  });
+
+  /* ---------- Port Calder, 1978 (map model) ---------- */
+  LD.PORT_CALDER = {
+    w: 720, h: 1280,
+    districts: [
+      { id: "millside", name: "Millside", rung: 1, label: [30, 960], pins: [[120, 880], [330, 1010], [560, 1070], [230, 1120]] },
+      { id: "harbour", name: "Harbour Row", rung: 1, label: [400, 700], pins: [[600, 520], [520, 640], [470, 800]] },
+      { id: "market", name: "Market & flats", rung: 2, req: "Rung 2 \u00b7 shared flat", label: [40, 470], lock: [40, 470],
+        pins: [[150, 580], [300, 520], [110, 680]], veil: [[0, 330], [400, 330], [400, 450], [470, 540], [470, 735], [0, 755]] },
+      { id: "heights", name: "The Heights", rung: 5, req: "Rung 5 \u00b7 hills house", lock: [60, 230], veil: [[0, 0], [720, 0], [720, 300], [400, 300], [400, 330], [0, 330]] },
+      { id: "lighthouse", name: "Lighthouse Point", rung: 9, req: "Rung 9", lock: [420, 360], veil: [[400, 300], [720, 300], [720, 450], [400, 450]] }
+    ],
+    home: { 1: [76, 1066], 2: [200, 600], 3: [560, 600] }
+  };
+  function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  LD.ladderMap = function (state, rung) {
+    var r = rung || rungOf(state) || 1, P = LD.PORT_CALDER, d = rungDef(r);
+    var districts = P.districts.map(function (x) { return Object.assign({}, x, { open: x.rung <= r }); });
+    var open = districts.filter(function (x) { return x.open && x.pins; });
+    var used = {}, pins = [];
+    var ids = state && !state.ended && state.phase === "deal" ? (state.offered || []) : [];
+    ids.forEach(function (id, i) {
+      var deal = LD.dealById ? LD.dealById(id) : null; if (!deal) return;
+      var dist = deal.isCrisis ? open[0] : open[(hash(id + ":" + (state.turn | 0)) + i) % open.length];
+      var k = used[dist.id] | 0; used[dist.id] = k + 1;
+      var at = dist.pins[k % dist.pins.length];
+      pins.push({ id: id, title: deal.title, crisis: !!deal.isCrisis, district: dist.id, x: at[0], y: at[1] });
+    });
+    var openNames = districts.filter(function (x) { return x.open; }).map(function (x) { return x.name; });
+    return { rung: r, year: d.year || "1978", districts: districts, pins: pins, home: { x: P.home[r][0], y: P.home[r][1], label: "Home \u00b7 " + (d.homeShort || "bedsit") },
+      work: openNames, count: pins.length };
+  };
+
+  /* ---------- Display rewrite: rung money and meter names in the shared screens ----------
+     Every number stays in points; while a ladder run is on screen, text that says "$12M" or "Unrest" is shown in the
+     rung's terms ("$120", "Landlord"). Our own ladder screens print their own terms and are marked .ld-raw. */
+  var MONEY_RE = /([\u2212-]?)\$(\d+(?:\.\d+)?)M\b/g;
+  LD.ladderText = function (text, rung) {
+    if (!rung || !text) return text;
+    var u = LD.meterView("unrest", rung), c = LD.meterView("collapse", rung);
+    var out = text.replace(MONEY_RE, function (m, sign, num) { var s = LD.fmtMoney(+num, rung); return (sign ? "\u2212" : "") + s; });
+    out = out.replace(/\bUNREST\b/g, u.name.toUpperCase()).replace(/\bUnrest\b/g, u.name).replace(/\bunrest\b/g, u.name.toLowerCase())
+      .replace(/\bCOLLAPSE\b/g, c.name.toUpperCase()).replace(/\bCollapse\b/g, c.name).replace(/\bcollapse\b/g, c.name.toLowerCase());
+    return out;
+  };
+  var MO = null;
+  function skip(node) {
+    for (var n = node.parentNode; n && n.nodeType === 1; n = n.parentNode) {
+      var t = n.tagName; if (t === "SCRIPT" || t === "STYLE" || t === "TEXTAREA" || t === "INPUT") return true;
+      if (n.classList && n.classList.contains("ld-raw")) return true;
+    }
+    return false;
+  }
+  function fixText(node) {
+    if (!LD.MONEY_RUNG || node.nodeType !== 3 || !node.nodeValue || skip(node)) return;
+    var v = node.nodeValue; if (!/[$]|nrest|ollapse|NREST|OLLAPSE/.test(v)) return;
+    var nv = LD.ladderText(v, LD.MONEY_RUNG); if (nv !== v) node.nodeValue = nv;
+  }
+  function fixTree(el) {
+    if (!el) return;
+    if (el.nodeType === 3) { fixText(el); return; }
+    if (el.nodeType !== 1 || !document.createTreeWalker) return;
+    if (el.classList && el.classList.contains("ld-raw")) return;
+    var w = document.createTreeWalker(el, 4, null, false), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(fixText);
+  }
+  LD.ladderFixTree = fixTree;
+  LD.setMoneyCtx = function (state) {
+    var r = state && state.ladder ? rungOf(state) : 0;
+    if (r === LD.MONEY_RUNG) return r;
+    LD.MONEY_RUNG = r;
+    if (typeof document === "undefined" || !document.body) return r;
+    document.body.classList.toggle("ld-run", !!r);
+    if (r && typeof MutationObserver !== "undefined") {
+      if (!MO) MO = new MutationObserver(function (recs) {
+        if (!LD.MONEY_RUNG) return;
+        recs.forEach(function (rec) {
+          if (rec.type === "characterData") fixText(rec.target);
+          else for (var i = 0; i < rec.addedNodes.length; i++) fixTree(rec.addedNodes[i]);
+        });
+      });
+      MO.observe(document.body, { childList: true, subtree: true, characterData: true });
+      fixTree(document.body);
+    } else if (MO) { MO.disconnect(); MO = null; }
+    return r;
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = LD;
+})(typeof globalThis !== "undefined" ? globalThis : this);

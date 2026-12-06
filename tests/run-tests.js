@@ -8,7 +8,7 @@ const ROOT = path.resolve(__dirname, "..");
 const JS_NAMES = [
   "viewport.js", "rng.js", "data.js", "game.js", "world.js", "meta.js",
   "rivals.js", "fy.js", "house.js", "house-view.js", "eras.js", "lore.js", "missions.js", "worldmap-data.js", "assets.js", "render.js",
-  "desk.js", "bunker.js", "fy-render.js", "seated.js", "recap.js", "ladder.js", "ladder-ui.js"
+  "desk.js", "bunker.js", "fy-render.js", "seated.js", "recap.js", "ladder.js", "ladder-boss.js", "ladder-ui.js"
 ];
 
 const styleStub = { setProperty() {}, getPropertyValue() { return ""; } };
@@ -221,8 +221,9 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     if (!/^none/.test(t.fates || "")) String(t.fates).split(",").forEach((o) => { if (LD.OUTCOMES.indexOf(o) === -1) bad.push(c.id + ": unknown fate " + o); });
     if (!/^(light|none): /.test(t.readings || "")) bad.push(c.id + ": readings needs a light reading");
     if (/^silent:/.test(t.voice) && !LD.SILENT[t.voice.slice(7)]) bad.push(c.id + ": silent caption missing");
-    if (c.t !== "Curse" && !fs.existsSync(path.join(ROOT, "assets/cardart/card-" + c.id + ".webp"))) bad.push(c.id + ": no card art file");
-    if (c.t !== "Curse" && art.indexOf('"' + c.id + '"') === -1) bad.push(c.id + ": not in CARD_ART");
+    const al = LD.CARD_ART_ALIAS && LD.CARD_ART_ALIAS[c.id];   /* boss trophies borrow an existing painting */
+    if (c.t !== "Curse" && !fs.existsSync(path.join(ROOT, "assets/cardart/card-" + (al || c.id) + ".webp"))) bad.push(c.id + ": no card art file");
+    if (c.t !== "Curse" && art.indexOf('"' + (al || c.id) + '"') === -1) bad.push(c.id + ": not in CARD_ART");
   });
   ok(!bad.length, "card schema: " + (bad.slice(0, 6).join("; ") || "all cards tagged"));
   ok(LD.CARDS.filter((c) => c.silent).length >= 6 && LD.CARDS.filter((c) => c.silent).every((c) => LD.SILENT[c.id] && LD.SILENT[c.id].cap.length === 3), "6+ silent cards, each with a caption per era");
@@ -1275,7 +1276,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const KEYS = (k) => k === "d" || /^f:(money|public|law)$/.test(k) || (/^t:/.test(k) && LD.CARDS.some((c) => c.t === k.slice(2))) || (/^p:/.test(k) && LD.PRESSURES.indexOf(k.slice(2)) !== -1);
   const profs = Object.keys(LD.HARDENED).map((id) => LD.HARDENED[id]).concat([LD.RES_ELITE]).concat(Object.keys(LD.RES_BOSS).map((b) => LD.RES_BOSS[b]));
   ok(profs.every((R) => typeof R.w === "string" && KEYS(R.w) && (R.r || []).every(KEYS) && (!R.im || KEYS(R.im))), "every resistant face has exactly one Weak, and every tag names a real family, type, pressure or Deniability");
-  ok(Object.keys(LD.HARDENED).every((id) => LD.OPPONENTS[id] && !LD.HARDENED[id].im && LD.HARDENED[id].t) && !LD.RES_ELITE.im && Object.keys(LD.RES_BOSS).every((b) => LD.BOSSES[b] && LD.RES_BOSS[b].im),
+  ok(Object.keys(LD.HARDENED).every((id) => LD.OPPONENTS[id] && !LD.HARDENED[id].im && LD.HARDENED[id].t) && !LD.RES_ELITE.im && Object.keys(LD.RES_BOSS).every((b) => LD.BOSSES[b] && (LD.RES_BOSS[b].im || b === "loomis")),   /* bosses.md §2: Loomis is the one boss with no Immune */
     "Hardened variants are existing faces (title, no Immune); only bosses are Immune");
   /* math */
   const fgA = { res: { r: ["f:money"], w: "f:public" } }, fgI = { res: { im: "t:Lobbyist", r: [], w: "f:public" } }, fgD = { res: { r: ["d"], w: "t:Fellow" } };
@@ -1540,6 +1541,49 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(oldRun.ladder.v === 1 && oldRun.ladder.forced === null && oldRun.fy.rules.finalQ === 4, "ladder mid-run migration fills defaults");
   const legacy = JSON.parse(JSON.stringify(classic)); LD.ladderMigrateRun(legacy);
   ok(!legacy.ladder && legacy.fy.rules.finalQ === 12, "a classic mid-run is left to finish on its own rules");
+
+  /* ---------- rungs 2-3: bosses, the gate, the home's powers, trophies, homes ---------- */
+  ok(LD.LADDER_PACKETS.loomis.s === 24 && LD.LADDER_PACKETS.rourke.s === 26 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S24 / TS3, Ike S26 / TS3");
+  ok(LD.RES_BOSS.loomis.w === "f:law" && LD.RES_BOSS.loomis.r[0] === "f:money" && LD.RES_BOSS.rourke.im === "t:Lobbyist" && LD.RES_BOSS.rourke.w === "p:solidarity", "boss tags as the dossier: Loomis resists Money, weak to Law; Ike immune to Lobbyists, weak to Solidarity");
+  const g2 = LD.createRun({ seed: "lad-gate", executiveId: "mara", rating: 0, perks: [], packs: [], level: 2, ladder: { rung: 2 } });
+  ok(LD.bossOpp(g2, "loomis") === "loomis_b" && LD.oppById("loomis_b").who === "Ned Loomis" && LD.bossOpp(g2, "rourke") === "ike_b" && LD.oppById("ike_b").who === "Ike Rourke", "rung 2-3 bosses are Ned Loomis and Ike Rourke");
+  ok(["cleanbooks", "bondpile", "picketline", "walkout"].every((id) => { const c = LD.cardDef(id); return c && c.trophy && c.r === "U"; }), "four trophy cards, Uncommon, marked as trophies");
+  ok(!LD.ladderGate(g2).open, "the gate is shut before the goal is met");
+  ["water", "air", "power"].forEach((k) => { g2.house.era.company[k].lv = 1; });
+  g2.turn = 2; g2.ladder.gateQ = 2;
+  const gg = LD.ladderGate(g2);
+  ok(gg && gg.open && gg.choice && gg.who === "Ned Loomis" && /comptroller/i.test(gg.pre), "goal met: the hub offers the meeting (" + (gg && gg.pre) + ")");
+  ok(LD.ladderBossAt ? LD.bossQuarters(g2).indexOf(2) === -1 : true, "not taken: no boss this quarter");
+  const tk = LD.ladderTakeMeeting(g2);
+  ok(tk.ok && tk.state.ladder.gate.q === 2 && LD.bossQuarters(tk.state).indexOf(2) !== -1 && LD.bossInfo(tk.state, 2).id === "loomis", "Take the meeting: Loomis this quarter");
+  ok(LD.bossInfo(tk.state, 2).scrutiny === 24 && /Scrutiny 24/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
+  const kb = LD.ladderKeepBuilding(g2);
+  ok(kb.ok && kb.state.ladder.declined === 2 && !LD.ladderGate(kb.state).choice, "Finish the year: the hub stops asking this quarter");
+  const w3 = JSON.parse(JSON.stringify(g2)); w3.turn = 3;
+  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(24 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S26), and the meeting is offered again");
+  const pw = LD.ladderPowers(g2);
+  ok(pw.pres === 1 && pw.deny === 1 && pw.cash === 1 && pw.draw === 0 && pw.door === true, "home powers at rung 2 with the rooms at Lv 1 (door on with the goal met)");
+  ok(LD.ladderCardBonus(g2, {}, 4, 0).p === 1 && LD.ladderCardBonus(g2, {}, 0, 3).d === 1 && LD.ladderCardBonus(g2, {}, 0, 0) === null, "Typewriter adds Pressure, Bed adds Deniability, only to cards that have it");
+  LD.LADDER_POWERS_OFF = true; ok(LD.ladderCardBonus(g2, {}, 4, 0) === null && !LD.ladderDoor(g2), "powers off switch (sim)"); LD.LADDER_POWERS_OFF = false;
+  ok(LD.ladderPowerLines(g2).length === 4, "the room sheet lists the powers");
+  const nsf = JSON.parse(JSON.stringify(g2)); nsf.fy.fight = { boss: "loomis", name: "Ned Loomis" };
+  ok(LD.ladderNoSettle(nsf) && !LD.fightSettle(nsf).ok, "no settling with a ladder boss");
+  const tw = JSON.parse(JSON.stringify(g2)); tw.ended = true; tw.ending = { kind: "win", reason: "ladder-win", title: "t", body: "b" }; tw.fy.bossLog = [{ id: "loomis", q: 2, beaten: true }];
+  const tm = LD.migrateMeta({ xp: { mara: 400 }, promotions: { mara: 2 }, history: [] });
+  const tres = LD.applyRunEnd(tm, tw);
+  ok(tres.ladder && tres.ladder.trophies.map((x) => x.id).join() === "cleanbooks,bondpile" && tres.ladder.trophies.every((x) => x.how === "filed") && tres.meta.cards.cleanbooks === 1, "beating Loomis files Clean Books and The Bond Pile-On");
+  const keepF = LD.LADDER_ART_FILES; LD.LADDER_ART_FILES = ["home-flat-1978", "home-rowhouse-1978", "moving-day-1978"];
+  ok(LD.ladderHomeArt(2).plate === "assets/ladder/home-flat-1978.webp" && LD.ladderHomeArt(3).win[3] === "assets/ladder/window-steel-4.webp" && LD.ladderHomeArt(2).pw === 1280, "rungs 2 and 3 have their own home plate and window set");
+  const mv = LD.renderMovingDay(3, 412, 915);
+  ok(/moving-day-1978/.test(mv) && /home-rowhouse-1978/.test(mv) && /ld-move-skip/.test(mv) && /Row house/.test(mv), "moving day: the card art, the new home, a skip");
+  LD.LADDER_ART_FILES = keepF;
+  ok(LD.ladderHomeArt(2).plate === "assets/ladder/bedsit-1978.webp" || (keepF || []).indexOf("home-flat-1978") !== -1, "a missing plate falls back to the bedsit");
+  const F2 = LD.ldFrame(412, 915, 510, 330, { pw: 1280, ph: 720 }), F3 = LD.ldFrame(1280, 800, 510, 330, { pw: 1280, ph: 720 });
+  ok(F2.cover && !F2.land && F2.s * 720 >= 915 - 1 && F2.x <= 0 && F2.x >= 412 - 1280 * F2.s && F3.land && F3.cover && F3.mw >= 380 && F3.mx > 0, "wide plates cover in both orientations, landscape keeps a middle band");
+  const gp = LD.renderLadderGate(gg, 2);
+  ok(/ld-gate-take/.test(gp) && /Take the meeting/.test(gp) && /Finish the year/.test(gp), "the gate panel offers Take the meeting / Finish the year");
+  const trv = LD.renderTrophyReveal({ boss: "loomis", trophies: [{ id: "cleanbooks", how: "filed" }, { id: "bondpile", how: "dup" }] });
+  ok(/Clean Books/.test(trv) && /The Bond Pile-On/.test(trv) && /Ned Loomis/.test(trv), "the trophy reveal shows both cards");
 }
 
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");

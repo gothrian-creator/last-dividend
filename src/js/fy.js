@@ -1001,6 +1001,11 @@
     { id: "emergency", t: "Fellow", r: "U", icon: "⏰", name: "Emergency Session", cost: 1, d: 3, col: -1, ex: true },
     { id: "wedge", t: "PR", r: "R", icon: "🪓", name: "Wedge Issue", cost: 2, p: 9, cmp: 1, g: -1 },
     { id: "veil", t: "Lawyer", r: "R", icon: "🕸️", name: "Corporate Veil", cost: 2, d: 10, ret: true, lev: 2 },
+    /* ---- Boss trophies (life ladder, bosses.md §2-3): filed in the Card File when you beat the boss; never in the reward pool. ---- */
+    { id: "cleanbooks", t: "Lawyer", r: "U", trophy: "loomis", icon: "📒", name: "Clean Books", cost: 1, d: 5, sp: "purge", up: { d: 7 }, flavor: "You learned to make the miss disappear." },
+    { id: "bondpile", t: "Lawyer", r: "U", trophy: "loomis", icon: "🧾", name: "The Bond Pile-On", cost: 2, p: 4, per: 2, up: { per: 3 }, flavor: "His ramp, turned on others." },
+    { id: "picketline", t: "Shared", r: "U", trophy: "rourke", icon: "🚧", name: "Picket Line", cost: 1, d: 5, sp: "defer", up: { d: 7 }, flavor: "Hold the gate for a round." },
+    { id: "walkout", t: "Shared", r: "U", trophy: "rourke", icon: "✊", name: "Walkout", cost: 2, p: 7, sp: "vsprotest", up: { p: 9 }, flavor: "Your own crowd." },
     { id: "c_class", t: "Curse", r: "X", icon: "⚖️", name: "Class Action", unplay: true, sp: "classaction" },
     { id: "c_subpoena", t: "Curse", r: "X", icon: "📜", name: "Subpoena", cost: 1, sp: "discardpay" },
     { id: "c_whistle", t: "Curse", r: "X", icon: "📯", name: "Whistleblower", unplay: true, sp: "drawheat" },
@@ -1045,6 +1050,10 @@
     discovery: "legal | S+ | grey | stonewalling | denial | verbal | any | tempo/self | single | light: Open Records | walked",
     injunction: "legal | S+ | dark | coldcontrol | authority | verbal | any | control/room | group | light: Stay of Eviction | broken,martyred",
     settle: "obligation | S+ | dark | withholding | repression | silent:settle | any | tech/self | single | light: Make It Right | bought,deal",
+    cleanbooks: "legal | S+ | dark | withholding | repression | verbal | 1978 | control/self | single | light: Open the Books | broken,walked",
+    bondpile: "precarity | S- | dark | grudge | anchoring | verbal | 1978 | aggro/hero | group | light: Refinance the Block | broken,pyrrhic",
+    picketline: "solidarity | S+ | light | duty | social-proof | verbal | 1978 | control/room | group | light: Hold the Gate | walked,reconciled",
+    walkout: "solidarity | S- | light | duty | social-proof | verbal | 1978 | aggro/gallery | group | light: Walk Out Together | exposed,ignored",
     countersue: "legal | S- | dark | grudge | projection | verbal | any | control/hero | single | light: Defend the Block | broken",
     astro: "solidarity | S- | dark | vanity | social-proof | verbal | any | aggro/gallery | group | light: Block Party | exposed,martyred",
     oped: "info | S+ | grey | condescension | rationalisation | verbal | any | aggro/gallery | single | light: Letter to the Editor | exposed",
@@ -1488,6 +1497,7 @@
     }
     var through = Math.max(0, n - fg.block);
     if (through && !fg.hits && trait(state, "humour")) { var hm = Math.min(2, through); through -= hm; notes.push("laughed off −" + hm); }
+    if (through >= 2 && !fg.hits && LD.ladderDoor && LD.ladderDoor(state, fg)) { var hdr = Math.floor(through / 2); through -= hdr; notes.push("Hardened Door −" + hdr); }
     return { k: it.k, label: it.label, meter: meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? ((fg.flags.norider || (fg.dis | 0) > 0) ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : I.rtext, oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax || 0 };
   }
   /* The Glance / You've Played This Before: what they'll do next round. */
@@ -1547,6 +1557,7 @@
     if (LD.houseFightStart) LD.houseFightStart(state, fg);
     var carry = fg.round > 1 && trait(state, "patience") && fg.inf > 0 ? 1 : 0;
     fg.inf = LD.DOOR.INF + carry + (fg.flags.nextInf || 0) + (fg.round === 1 && has(state, "chief") ? 1 : 0);
+    var rbx = LD.ladderRoundBonus ? LD.ladderRoundBonus(state, fg) : null; if (rbx && rbx.inf) fg.inf += rbx.inf;
     fg.flags.nextInf = 0; fg.flags.cancel = false; fg.flags.whisper = false; fg.flags.defer = false; fg.flags.payCash = 0;
     fg.rp = 0; fg.flags.down = fg.flags.nextDown || 0; fg.flags.nextDown = 0; fg.flags.cap = 0; fg.flags.norider = false; fg.flags.ghold = false; fg.flags.rumLanded = 0;
     fg.flags.peek = false;
@@ -1564,7 +1575,7 @@
     fg.intent = intentFor(state, fg, fg.round);
     fg.flags.oath = !!LD.INTENTS[fg.intent.k].oath;
     fg.lastT = null;
-    drawN(state, fg, Math.max(0, handSize(state) - (fg.hand ? fg.hand.length : 0)));
+    drawN(state, fg, Math.max(0, handSize(state) + (rbx && rbx.draw ? rbx.draw : 0) - (fg.hand ? fg.hand.length : 0)));
   }
   function makeFight(state, deal, choiceId, ctx) {
     var f = fy(state), enc = encFor(state, deal), E = LD.ENCOUNTERS[enc];
@@ -1740,6 +1751,7 @@
     var c = deckCard(state, u); if (!c) return null;
     var o = cv(c.id, c.up, c.gr), cost = costNow(state, fg, o), why = null;
     var I0 = fg.intent ? LD.INTENTS[fg.intent.k] : null, cashNow = o.cash ? o.cash + (I0 && I0.cashTax ? I0.cashTax : 0) : 0;
+    if (cashNow && LD.ladderCashCut) cashNow = Math.max(1, cashNow - LD.ladderCashCut(state, fg));   /* the home's water room: cash cards cost less (house-powers layer E) */
     if (o.unplay) why = "Unplayable.";
     else if (cashNow && state.cash < cashNow) why = "Needs $" + cashNow + "M.";
     else if (cost > fg.inf) why = "Needs " + cost + "◆.";
@@ -1762,7 +1774,9 @@
       if (linkOk) { if (o.p) pp += o.link.n; else if (o.d) dd += o.link.n; }
     }
     if ((fg.cmp | 0) > 0 && pp) pp += 1;
-    var info = { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o) };
+    var rmB = LD.ladderCardBonus ? LD.ladderCardBonus(state, fg, pp, dd) : null;   /* the home's power / air rooms: +N per card (layer E, before Resist and Thick Skin) */
+    if (rmB) { pp += rmB.p; dd += rmB.d; }
+    var info = { u: u, id: c.id, up: c.up, gr: c.gr || 0, o: o, cost: cost, why: why, cash: cashNow, p: pp, d: dd, pres: pres, g: galOf(c.id, o), room: rmB && (rmB.p || rmB.d) ? rmB : null };
     if (fg.res) {
       /* Resistances: the numbers on the card in hand are the numbers that land. p0/d0 keep the face value for the "15→8" display. */
       var mp = resMult(fg, c.id, "p"), md = resMult(fg, c.id, "d");
@@ -2048,7 +2062,7 @@
   function rewardPool(state) {
     var f = fy(state), types = { Shared: 1, Silent: 1 }, act = actOf(state.turn);
     f.fixers.forEach(function (r) { var x = FIXER_BY[r.id]; if (x) types[x.t] = 1; });
-    return LD.CARDS.filter(function (c) { return types[c.t] && (c.r === "C" || c.r === "U" || c.r === "R") && (!c.era || c.era === act); });
+    return LD.CARDS.filter(function (c) { return types[c.t] && !c.trophy && (c.r === "C" || c.r === "U" || c.r === "R") && (!c.era || c.era === act); });
   }
   function rollCards(state, n, rare, rng) {
     var act = actOf(state.turn), W = [null, { C: 60, U: 32, R: 8 }, { C: 50, U: 38, R: 12 }, { C: 40, U: 42, R: 18 }][act];

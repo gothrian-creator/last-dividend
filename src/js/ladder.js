@@ -81,11 +81,11 @@
       rooms: ["water", "air"], maxLv: 1, power: 0, boss: null, goal: "Set up the Kitchen table and the Bed by Q4",
       next: "Shared flat \u00b7 Clerk in the typing pool", nextNeed: "the bedsit goal" },
     { n: 2, era: 1, year: "1978", who: "Clerk in the typing pool", home: "Shared flat", homeShort: "shared flat", district: "Market & flats", job: "A desk in the typing pool",
-      rooms: ["water", "air", "power"], maxLv: 1, power: 0, boss: "earnings", bossName: "The Earnings Call", goal: "Table, Bed and Typewriter by Q4, then the Q4 boss",
-      next: "Row house \u00b7 your own small firm", nextNeed: "the Q4 boss" },
+      rooms: ["water", "air", "power"], maxLv: 1, power: 0, boss: "loomis", bossName: "Ned Loomis", goal: "Table, Bed and Typewriter, then the comptroller",
+      next: "Row house \u00b7 your own small firm", nextNeed: "Ned Loomis" },
     { n: 3, era: 1, year: "1978", who: "Married, your own small firm", home: "Row house", homeShort: "row house", district: "Harbour Row", job: "Your name on the glass door",
-      rooms: ["water", "air", "power", "food"], maxLv: 2, power: 1, boss: "strike", bossName: "General Strike", goal: "All four rooms by Q4, then the Q4 boss",
-      next: "Condo \u00b7 2008", nextNeed: "the Q4 boss" },
+      rooms: ["water", "air", "power", "food"], maxLv: 2, power: 1, start: { power: 1, water: 1 }, boss: "rourke", bossName: "Ike Rourke", goal: "All four rooms, then the strike at the gate",
+      next: "Condo \u00b7 2008", nextNeed: "Ike Rourke" },
     { n: 4, era: 2, year: "2008", who: "Condo owner", home: "Condo", coming: true },
     { n: 5, era: 2, year: "2008", who: "Hills house", home: "Hills house", coming: true },
     { n: 6, era: 2, year: "2008", who: "Villa", home: "Villa", coming: true },
@@ -218,6 +218,7 @@
     var co = company(state), d = rungDef(rungOf(state));
     if (co) LD.LADDER_ROOM_ORDER.forEach(function (k) { co[k].lv = 0; co[k].build = 0; });
     if (co && d.power) co.power.lv = d.power;
+    if (co && d.start) Object.keys(d.start).forEach(function (k) { co[k].lv = d.start[k]; });   /* the row house comes with a kitchen, and the firm has its typewriter */
     return state;
   };
   LD.ladderMigrateRun = function (state) {
@@ -226,6 +227,7 @@
     if (!L.v) L.v = 1;
     if (L.forced === undefined) L.forced = null;
     if (!L.rung) L.rung = 1;
+    if (L.gateQ === undefined && state.house && state.house.era && rungDef(L.rung).boss && LD.ladderGoalMet(state)) L.gateQ = state.turn;
     if (state.fy && state.fy.rules) state.fy.rules.finalQ = LD.LADDER_QUARTERS;
     return state;
   };
@@ -233,17 +235,26 @@
   /* ---------- Bosses ---------- */
   function bossLogFor(state) { return (state.fy && state.fy.bossLog) || []; }
   function bossBeaten(state) { return bossLogFor(state).some(function (b) { return b.beaten; }); }
+  /* The door opens once the goal is met (L.gateQ, the quarter after the last room finished). Then it is opt-in:
+     take the meeting in any quarter (L.gate), or keep building and it comes at Q4. One retry after a loss. */
+  function triesOf(state) { return bossLogFor(state).filter(function (b) { return !b.beaten; }).length; }
   LD.ladderBossAt = function (state, q) {
     var L = state.ladder, d = rungDef(rungOf(state));
     if (!d.boss) return null;
-    if (L.forced && q === L.forced.q) return d.boss;
-    if (q === LD.LADDER_QUARTERS) return d.boss;
+    if (L.forced) return q === L.forced.q ? d.boss : null;
+    var done = bossLogFor(state).filter(function (b) { return b.q === q; })[0];
+    if (done) return d.boss;   /* a fight already held this quarter keeps its name */
+    if (bossBeaten(state) || triesOf(state) >= 2) return null;
+    if (L.gate && L.gate.q === q) return d.boss;
+    if (q === LD.LADDER_QUARTERS && L.gateQ && L.gateQ <= q) return d.boss;
     return null;
   };
   LD.ladderBossQuarters = function (state) {
     var L = state.ladder, d = rungDef(rungOf(state));
     if (!d.boss) return [];
-    return L.forced ? [L.forced.q] : [LD.LADDER_QUARTERS];
+    if (L.forced) return [L.forced.q];
+    if (L.gate && L.gate.q >= state.turn && !bossBeaten(state)) return [L.gate.q];
+    return [LD.LADDER_QUARTERS];
   };
 
   /* ---------- Endings ---------- */
@@ -303,15 +314,19 @@
     if (!state.ladder || state.ended) return false;
     var L = state.ladder, r = rungOf(state), d = rungDef(r);
     if (L.forced) return false;
-    if (state.turn < LD.LADDER_QUARTERS) return false;
     var goal = LD.ladderGoalMet(state), beaten = bossBeaten(state);
+    if (d.boss && goal && beaten) return end(state, "win", "ladder-win", WIN[r][0], WIN[r][1]);
+    if (d.boss && !beaten && triesOf(state) >= 2)
+      return end(state, "lose", "ladder-boss", r === 3 ? "The line held" : "The books stayed open", "Two meetings, two losses. " + d.bossName + " has heard enough this year. Same " + d.homeShort + ", another year.");
+    if (state.turn < LD.LADDER_QUARTERS) return false;
     if (goal && (!d.boss || beaten)) return end(state, "win", "ladder-win", WIN[r][0], WIN[r][1]);
     if (!goal) {
       var miss = LD.ladderMissing(state);
       return end(state, "lose", "ladder-goal", "The year ran out first", "Q4 closed with " + miss.join(" and ") + " still not done. Nobody counts the effort, only the rooms. Same " + d.homeShort + ", another year.");
     }
-    return end(state, "lose", "ladder-boss", r === 3 ? "The line held" : "The call went the other way",
-      "The rooms were ready. " + d.bossName + " was not. Same " + d.homeShort + ", another year.");
+    if (!L.gateQ || L.gateQ > LD.LADDER_QUARTERS) return end(state, "lose", "ladder-goal", "The year ran out first", "The last room finished in the last week of Q4. " + d.bossName + " doesn't take meetings in January. Same " + d.homeShort + ", another year.");
+    return end(state, "lose", "ladder-boss", r === 3 ? "The line held" : "The books stayed open",
+      "The rooms were ready. You were not, in front of " + d.bossName + ". Same " + d.homeShort + ", another year.");
   };
 
   /* ---------- Engine wraps ---------- */
@@ -346,6 +361,8 @@
     if (!(state && state.ladder)) return o(state);
     var co = company(state), r = rungOf(state); if (!co) return;
     LD.LADDER_ROOM_ORDER.forEach(function (k) { var s = co[k]; if (s.build) { s.lv = s.build; s.build = 0; log(state, LD.LADDER_ROOMS[k].name + " is ready (Lv " + s.lv + ")."); } });
+    var dd = rungDef(r);
+    if (dd.boss && !state.ladder.gateQ && LD.ladderGoalMet(state)) { state.ladder.gateQ = state.turn + 1; if (state.turn + 1 <= LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you: take the meeting, or finish the year first."); }
     if (co.water.lv) { state.cash += 3 * co.water.lv; log(state, "Kitchen table: +$" + 3 * co.water.lv + "M."); }
     if (co.air.lv) { state.unrest = clamp(state.unrest - co.air.lv, 0, LD.MAX_UNREST); log(state, "A night's sleep: Unrest \u2212" + co.air.lv + "."); }
     if (co.food.lv && r >= 3) { state.collapse = clamp(state.collapse - co.food.lv, 0, LD.MAX_COLLAPSE); log(state, "The pantry feeds the street: Collapse \u2212" + co.food.lv + "."); }
@@ -386,7 +403,7 @@
     var out = { rung: cur, to: cur + 1, home: nx ? nx.home : "", title: d.next, coming: !!(nx && nx.coming), needLv: lv < cur + 1, needWin: promo < cur + 1, level: lv };
     var parts = [];
     if (out.needLv) parts.push("Reach Lv " + (cur + 1));
-    if (out.needWin) parts.push(cur === 1 ? "meet the bedsit goal" : "beat " + d.bossName + " at Q4");
+    if (out.needWin) parts.push(cur === 1 ? "meet the bedsit goal" : "beat " + d.bossName);
     out.need = parts.length ? parts.join(" + ") : (out.coming ? "Earned. " + nx.year + " is coming in the next update." : "Ready to move.");
     if (!out.needLv && out.needWin) out.need = "You have the level. " + (cur === 1 ? "Meet the bedsit goal to move." : "Beat " + d.bossName + " to move.");
     return out;
@@ -407,6 +424,8 @@
     if (bosses) lines.push({ label: "Boss beaten", amount: 15 * bosses, note: rungDef(r).bossName || "", kind: "win" });
     if (win) lines.push({ label: "The year closed", amount: 20, note: "Rung " + r + " cleared", kind: "win" });
     var sub = 0; lines.forEach(function (l) { sub += l.amount; });
+    var wb = win && LD.ladderWaitBonus ? LD.ladderWaitBonus(state) : 1;
+    if (wb > 1) { var wx = Math.round(sub * (wb - 1)); lines.push({ label: "Kept building", amount: wx, note: "+" + Math.round(100 * (wb - 1)) + "% for the quarters the meeting waited", kind: "win" }); sub += wx; }
     if (L.replay) sub = Math.round(sub / 2);
     var total = sub + (res.payout.firstClear ? res.payout.firstClear.div : 0), delta = total - res.payout.total;
     m.dividends += delta; m.lifetime.dividends += delta;
@@ -473,6 +492,16 @@
     var v = node.nodeValue; if (!/[$]|nrest|ollapse|NREST|OLLAPSE/.test(v)) return;
     var nv = LD.ladderText(v, LD.MONEY_RUNG); if (nv !== v) node.nodeValue = nv;
   }
+  /* Tooltips and screen-reader labels carry the same words as the text. */
+  var ATTRS = ["aria-label", "title", "data-tip", "data-why", "data-explain-t"];
+  var ATTR_SEL = ATTRS.map(function (a) { return "[" + a + "]"; }).join(",");
+  function fixAttr(el, a) {
+    if (!LD.MONEY_RUNG || !el.getAttribute) return;
+    var v = el.getAttribute(a); if (!v || !/[$]|nrest|ollapse|NREST|OLLAPSE/.test(v)) return;
+    if ((el.classList && el.classList.contains("ld-raw")) || skip(el)) return;
+    var nv = LD.ladderText(v, LD.MONEY_RUNG); if (nv !== v) el.setAttribute(a, nv);
+  }
+  function fixAttrs(el) { for (var i = 0; i < ATTRS.length; i++) if (el.hasAttribute && el.hasAttribute(ATTRS[i])) fixAttr(el, ATTRS[i]); }
   function fixTree(el) {
     if (!el) return;
     if (el.nodeType === 3) { fixText(el); return; }
@@ -481,6 +510,8 @@
     var w = document.createTreeWalker(el, 4, null, false), n, list = [];
     while ((n = w.nextNode())) list.push(n);
     list.forEach(fixText);
+    fixAttrs(el);
+    if (el.querySelectorAll) Array.prototype.forEach.call(el.querySelectorAll(ATTR_SEL), fixAttrs);
   }
   LD.ladderFixTree = fixTree;
   LD.setMoneyCtx = function (state) {
@@ -494,10 +525,11 @@
         if (!LD.MONEY_RUNG) return;
         recs.forEach(function (rec) {
           if (rec.type === "characterData") fixText(rec.target);
+          else if (rec.type === "attributes") fixAttr(rec.target, rec.attributeName);
           else for (var i = 0; i < rec.addedNodes.length; i++) fixTree(rec.addedNodes[i]);
         });
       });
-      MO.observe(document.body, { childList: true, subtree: true, characterData: true });
+      MO.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
       fixTree(document.body);
     } else if (MO) { MO.disconnect(); MO = null; }
     return r;

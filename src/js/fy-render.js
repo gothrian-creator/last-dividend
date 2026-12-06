@@ -11,12 +11,17 @@
     "memo-leak memo-celebrity memo-troll memo-wedding memo-summit memo-union memo-activist memo-space memo-collab memo-taxholiday memo-pension memo-drought memo-headhunter memo-distressed memo-oldfriend".split(" "),
     "enc-regulator enc-rival enc-protest enc-journalist enc-hearing".split(" "));
   var ICON_SET = {}; ICON_ART.forEach(function (k) { ICON_SET[k] = 1; });
+  /* The 1978 ladder bosses have their own portraits (from their fight sprites). ICON_ALIAS lets a new icon borrow a
+     painting until its own lands; empty now. */
+  ICON_SET["boss-loomis"] = ICON_SET["boss-rourke"] = 1;
+  var ICON_ALIAS = {};
+  LD.ICON_ALIAS = ICON_ALIAS;
   LD.ICON_ART = ICON_ART; LD.ICON_SET = ICON_SET;
   function IA(o, kind, id) {
     if (!o) return "";
     var k = (kind ? kind + "-" : "") + (id || o.id), em = o.icon || "";
     if (!ICON_SET[k]) return em;
-    return '<span class="ia"><img src="assets/icons/' + k + '.webp" alt="" draggable="false" onerror="this.parentNode.className+=\' ia-x\'"><i>' + em + "</i></span>";
+    return '<span class="ia"><img src="assets/icons/' + (ICON_ALIAS[k] || k) + '.webp" alt="" draggable="false" onerror="this.parentNode.className+=\' ia-x\'"><i>' + em + "</i></span>";
   }
   LD.iconArt = IA;
   /* Encounters that are also bosses share the boss painting */
@@ -353,6 +358,7 @@
     h += '<div class="dz-k">' + (mode === "confirm" ? "Boss quarter · Q" + q : "Act " + act.roman + " · " + esc(act.name) + " (" + esc(act.year) + ") · boss at Q" + q) + ' · <button class="link-btn fy-whoboss fy-explain" data-explain="bosses">ⓘ All bosses</button></div>';
     h += "<h2>" + esc(info.name) + "</h2>";
     if (bopp) h += '<p class="fy-who">' + esc(bopp.who + " · " + bopp.role) + (state.fy && state.fy.strikeSwap && info.id === "strike" ? " · ★ a familiar face" : "") + "</p>";
+    if (info.pre) h += '<p class="fy-pre">\u201c' + esc(info.pre) + "\u201d</p>";
     h += '<p class="fy-demand">' + esc(info.demand) + "</p>";
     h += '<div class="fy-outs"><div class="fy-out good"><b>Beat it</b><span>' + esc(info.beat) + ' · +10 ◈</span></div><div class="fy-out bad"><b>Miss it</b><span>' + esc(info.miss) + "</span></div></div>";
     if (mode === "confirm" && info.id === "strike") h += '<p class="fy-note">Unrest now ' + state.unrest + (state.unrest >= 40 ? " · the big hit applies" : " · under 40, the small hit applies") + ".</p>";
@@ -385,6 +391,10 @@
    "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent",
    "favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown",
    "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
+  /* Boss trophies borrow a painting until their own are made (the plan's reuse precedent, e.g. card-ht-greenmail). */
+  var CARD_ART_ALIAS = { cleanbooks: "buryit", bondpile: "margincall", picketline: "chair", walkout: "astro" };
+  Object.keys(CARD_ART_ALIAS).forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + CARD_ART_ALIAS[k] + ".webp"; });
+  LD.CARD_ART_ALIAS = CARD_ART_ALIAS;
   LD.CARD_ART = CARD_ART;
   /* MG-15: which grade paintings exist. "23" means card-<id>-s2.webp and -s3.webp are present.
      cardArt() returns the highest existing tier at or below the grade, then the base art, else null. */
@@ -461,7 +471,7 @@
     strike: { who: "Tomas Varga", role: "United Workers", art: "varga", room: "union", place: "The union hall" },
     crash: { who: "The Ticker", role: "The Market", art: "ticker", room: "crash", place: "The trading floor" }
   };
-  var ART_AR = { ashby: 0.575, brennan: 0.69, crowe: 0.571, hale: 0.667, okafor: 0.485, dunn: 0.526, moretti: 0.522, june: 0.575, mickey: 0.534, odell: 0.583, delacroix: 0.521, harrow: 0.52, gray: 0.52, rosa: 0.63, sorel: 0.71, ticker: 0.606, varga: 0.854,
+  var ART_AR = { ashby: 0.575, brennan: 0.69, crowe: 0.571, hale: 0.667, okafor: 0.485, dunn: 0.526, moretti: 0.522, june: 0.575, mickey: 0.534, odell: 0.583, delacroix: 0.521, harrow: 0.52, gray: 0.52, rosa: 0.63, sorel: 0.71, ticker: 0.606, varga: 0.854, loomis: 0.854, ike: 0.854,
     "back-cassius": 0.817, "back-imani": 0.778, "back-julian": 0.817, "back-mara": 0.778, "back-reid": 0.778, "back-soren": 0.817,
     };
   var POSES = ["idle", "attack", "hit", "block", "defeated"];
@@ -485,7 +495,7 @@
     return { t: LD.moveSay ? LD.moveSay(fg, fg.intent.k) : I && I.say ? I.say : "", k: "move" };
   }
   /* Opponent art drawn head to toe (the rest are framed to the old 3/4 crop and stand a little lower, fading at the knee). */
-  var FULL_BODY = { benny: 1, dana: 1, gil: 1, grace: 1, honoria: 1, pip: 1, pops: 1, theo: 1 };
+  var FULL_BODY = { benny: 1, dana: 1, gil: 1, grace: 1, honoria: 1, pip: 1, pops: 1, theo: 1, loomis: 1, ike: 1 };
   var VENUE_PILL = { home: "At your desk", lobby: "At the glass" };
   /* The fight happens in the scene: a visitor stands in your own office (the live 40s room, borrowed by office.js),
      or you have gone out to their room and stand there full-body. Cards fly into it; the hand stays docked below. */
@@ -665,8 +675,8 @@
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += '<b>' + fg.inf + "/" + LD.DOOR.INF + "◆</b></div>";
       h += '<span class="df-piles fb-piles">Draw ' + fg.draw.length + " · Disc " + fg.disc.length + "</span>";
-      var sc = LD.fightSettleCost(state);
-      h += '<div class="df-actions"><button class="btn df-settle" id="df-settle"' + (state.cash < sc ? " disabled" : "") + '><b>Settle $' + sc + "M</b><small>" + (state.cash < sc ? "Not enough cash" : "Pay it off now") + "</small></button>" +
+      var sc = LD.fightSettleCost(state), noSet = LD.ladderNoSettle && LD.ladderNoSettle(state);
+      h += '<div class="df-actions"><button class="btn df-settle" id="df-settle"' + (noSet || state.cash < sc ? " disabled" : "") + '><b>Settle $' + sc + "M</b><small>" + (noSet ? "No settling here" : state.cash < sc ? "Not enough cash" : "Pay it off now") + "</small></button>" +
         '<button class="btn btn-coral df-end" id="df-end"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits for " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last round" : "") + "</small></button></div></div>";
       h += '<div class="df-hand" role="group" aria-label="Your hand">';
       fg.hand.forEach(function (u) {
@@ -683,6 +693,12 @@
   };
   /* ---------- House rules, seated desk: the fight across the table (first person). Same ids and hooks as renderFight;
      the visitor sits in the chair opposite, the played card lies on the table, the hand fans up over your own hands. ---------- */
+  /* Ladder bosses meet you in their own room: the room plate replaces the seated set's back wall (the table, your
+     hands and the played card stay), in both orientations. */
+  function seatAwayRoom(state, fg, F) {
+    if (!(LD.ladderNoSettle && LD.ladderNoSettle(state)) || !F.room) return "";
+    return "assets/fight/room-" + F.room + ".webp";
+  }
   LD.renderSeatedFight = function (state, ui) {
     ui = ui || {};
     var f = state.fy, fg = f.fight; if (!fg) return "";
@@ -690,8 +706,9 @@
     var F = LD.fightFace(fg), venue = LD.fightVenue(fg);
     var how = fg.done ? fg.done.how || (fg.done.win ? "crushed" : fg.done.settled ? "paid" : "walked") : null, out = fg.done ? fg.done.out : null;
     var base = !fg.done ? "idle" : out === "martyred" || how === "walked" ? "attack" : out === "bought" || out === "converted" || out === "deal" || how === "paid" ? (F.paid ? "paid" : "idle") : "defeated";
-    var h = '<div class="door-in sd-fin' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '">';
-    h += '<div class="sd-bg" aria-hidden="true"></div>';
+    var awayR = seatAwayRoom(state, fg, F);
+    var h = '<div class="door-in sd-fin' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + (awayR ? " has-away" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '">';
+    h += '<div class="sd-bg' + (awayR ? " has-away" : "") + '" aria-hidden="true"' + (awayR ? ' style="--away:url(' + awayR + ')"' : "") + "></div>";
     var card = "";
     if (ui.lastCard && !fg.done) card = '<div class="sd-tcard' + (ui.landing ? " is-landing" : "") + '" id="sd-tcard">' + cardFace(ui.lastCard.id, ui.lastCard.up, { gr: ui.lastCard.gr, cls: "sd-tc" }).replace(/^<button/, "<div").replace(/<\/button>$/, "</div>") + "</div>";
     else card = '<div class="sd-tcard is-empty" id="sd-tcard"></div>';
@@ -752,9 +769,9 @@
         '<button type="button" class="btn btn-coral df-close" id="df-close">Show them out ▸</button></span></div>';
     } else {
       var sc = LD.fightSettleCost(state);
-      var broke = state.cash < sc, bandT = "Settle $" + sc + "M";
+      var noSet2 = LD.ladderNoSettle && LD.ladderNoSettle(state), broke = noSet2 || state.cash < sc, bandT = "Settle $" + sc + "M";
       h += '<div class="sd-acts">' +
-        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-img" aria-hidden="true"></span><b class="cs-band">$' + sc + 'M</b><small class="cs-tag">' + (broke ? "Not enough cash" : "Settle") + "</small></button>" +
+        '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc(bandT + ". " + (noSet2 ? "No settling here" : broke ? "Not enough cash" : "Pay it off")) + '"><span class="cs-img" aria-hidden="true"></span><b class="cs-band">$' + sc + 'M</b><small class="cs-tag">' + (noSet2 ? "No settling" : broke ? "Not enough cash" : "Settle") + "</small></button>" +
         '<span class="sd-mid"><span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button></span>" +

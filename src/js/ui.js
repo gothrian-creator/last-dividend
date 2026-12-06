@@ -818,8 +818,28 @@
     ladderScreen();
     show("ladder");
     paintLadderHome();
+    /* Moving day: once per rung reached, marked before it plays so a reload does not replay it. */
+    var m2 = loadMeta(), key = selectedExec + ":home", seen = (m2.ladderSeen || {})[key] | 0, r = LH.rung;
+    if (seen < r) {
+      m2.ladderSeen = m2.ladderSeen || {}; m2.ladderSeen[key] = r; saveMeta(m2);
+      if (r >= 2 && LD.renderMovingDay) playMovingDay(r);
+    }
   }
   LD.goLadderHome = goLadderHome;
+  function playMovingDay(r) {
+    var host = document.createElement("div"); host.innerHTML = LD.renderMovingDay(r, vw(), vh());
+    var el = host.firstChild; document.body.appendChild(el);
+    var gone = false, t1 = 0;
+    function finish() {
+      if (gone) return; gone = true; clearTimeout(t1);
+      el.classList.add("done"); el.classList.add("out");
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 380);
+    }
+    el.addEventListener("click", function () { tick(); finish(); });
+    t1 = setTimeout(finish, reduced() ? 1600 : 4200);
+    SFX.play("win");
+  }
+  LD.qaMovingDay = function (r) { playMovingDay(r || 2); };
   function ladderFlash(host, msg) {
     var f = host.querySelector(".ld-flash");
     if (!f) { f = document.createElement("div"); f.className = "ld-flash"; f.setAttribute("role", "status"); host.appendChild(f); }
@@ -878,6 +898,20 @@
     bindLadderCommon(root, true);
     var dk = $("ld-desk"); if (dk) dk.addEventListener("click", function () { tick(); closeLadderHub(); });
     var eq = $("ld-endq"); if (eq) eq.addEventListener("click", function () { tick(); closeLadderHub(true); endQuarter(); });
+    var gt = $("ld-gate-take");
+    if (gt) gt.addEventListener("click", function () {
+      tick();
+      var r = LD.ladderTakeMeeting(state); if (!r.ok) { ladderFlash(root, r.error); return; }
+      state = r.state; persistRun(); paintLadderHub(); SFX.play("boss");
+      var g = LD.ladderGate(state); ladderFlash($("house-root"), "Meeting set. Sign this quarter's deal and " + (g ? g.who : "they") + " knocks.");
+    });
+    var gw = $("ld-gate-wait");
+    if (gw) gw.addEventListener("click", function () {
+      tick();
+      var r = LD.ladderKeepBuilding(state); if (!r.ok) return;
+      state = r.state; persistRun(); paintLadderHub();
+      ladderFlash($("house-root"), "The meeting waits for Q" + LD.LADDER_QUARTERS + ". Each quarter it waits pays more and hits harder.");
+    });
     var bu = $("ld-build");
     if (bu) bu.addEventListener("click", function () {
       tick();
@@ -5041,7 +5075,22 @@
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
       target: function () { return pq("#house-peek"); } }
   ].filter(Boolean);
-  function curTour() { return (state && LD.isHouse && LD.isHouse(state)) ? TOUR_HOUSE : TOUR; }
+  /* Ladder runs (every new run): one year of four quarters at one rung, the home hub instead of the holdings board,
+     its End Q button, and the rung's goal and boss. */
+  var LADDER_TOUR = {
+    era: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "Welcome to Port Calder, <b>1978</b> \u2726 You're on rung <b>" + LD.rungOf(state) + "</b>: " + LD.escapeHtml(d.who.toLowerCase()) + ". A rung is one year, <b>" + LD.LADDER_QUARTERS + " quarters</b>. Each quarter you sign <b>one deal</b> from the props on your desk and do <b>one job</b> at home."; } },
+    bunker: { text: "Back at the desk. Tap <b>Home</b> to see where you live. One <b>room job</b> a quarter: every room helps you at the door, and this year's rooms are your goal.",
+      target: function () { return pq("#house-root .ld-tabs") || pq("#house-peek"); } },
+    office: { target: function () { return pq("#house-root .ld-meters") || pq(".desk.sd .sd-hud"); } },
+    rail: { text: "Your <b>Deck</b> lives in the <b>Case</b> on the desk, with your Assets and items. When the <b>Phone</b> rings, take the call: old friends offer a <b>Favour</b>.",
+      target: function () { return pq("#house-root #ld-desk") || pennyUnion("#btn-portfolio, #btn-phone"); } },
+    endq: { text: "Ready? Press <b>End Q</b> and watch the street react to your genius.",
+      target: function () { return pq("#house-root #ld-endq") || pq("#btn-endq"); }, act: function () { clickEl(pq("#house-root #ld-endq") || pq("#btn-endq")); } },
+    goal: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "This year: <b>" + LD.escapeHtml(d.goal) + "</b>. " + (d.boss ? "Finish the rooms and <b>" + LD.escapeHtml(d.bossName) + "</b> asks for a meeting: take it, or keep building and face them in Q" + LD.LADDER_QUARTERS + ". Win it to move up a rung." : "Do it and you move up a rung: a new home, new work.") + " Between climbs, spend your Dividends \u25c8 in the <b>Summit Lounge</b>. Go get 'em! \u2726"; },
+      target: function () { return pq("#house-root .ld-next") || pq("#house-peek"); } }
+  };
+  var TOUR_LADDER = TOUR_HOUSE.map(function (st) { var o = LADDER_TOUR[st.id]; if (!o) return st; var c = {}; for (var k in st) c[k] = st[k]; for (var k2 in o) c[k2] = o[k2]; return c; });
+  function curTour() { return (state && LD.isHouse && LD.isHouse(state)) ? (state.ladder ? TOUR_LADDER : TOUR_HOUSE) : TOUR; }
 
   var PENNY_TIPS = {
     crisis: { face: "worried", text: function () { return "Uh-oh, a <b>crisis</b>! You pick a response instead of a plain signature. Paying it off works… until Unrest hits " + LD.mods(state).crisisNoPayAt + ". Then the street stops cashing cheques."; },
@@ -5102,6 +5151,7 @@
 
   function pennyType(html) {
     var el = PN.el.querySelector(".pn-text");
+    if (state && state.ladder && LD.ladderText) html = LD.ladderText(html, LD.rungOf(state));   /* typed one span per letter: the page rewriter can't see words */
     var out = "", inTag = false;
     for (var i = 0; i < html.length; i++) {
       var c = html[i];
@@ -5310,6 +5360,7 @@
     }
   }
 
+  LD.pennyState = function () { return { on: !!PN.on, mode: PN.mode, step: PN.cur ? PN.cur.id : null, hidden: !!(PN.el && PN.el.hidden) }; };   /* tests */
   function pennyTickLoop() {
     if (!PN.on || !PN.cur) return;
     if (!state && PN.mode === "tour") { pennyStop(); return; }

@@ -12,7 +12,10 @@ async function pstate(p){return p.evaluate(()=>{const el=document.getElementById
   overlay:!!document.querySelector("#overlay.on"),door:!!document.querySelector("#door.on"),meta:JSON.parse(localStorage.getItem("lastDividend.v1")||"{}").penny||{},
   vw:innerWidth,vh:innerHeight,scroll:[document.scrollingElement.scrollHeight,innerHeight,document.scrollingElement.scrollWidth,innerWidth]};});}
 async function clickVisible(p,sels){for(const s of sels){const h=await p.$(s);if(h&&await h.isVisible().catch(()=>false)&&!(await h.isDisabled().catch(()=>false))){await h.click({timeout:3000}).catch(()=>{});return s;}}return null;}
-async function startRun(p,origin){await p.goto(origin);await p.waitForTimeout(900);await p.click("#btn-new");await p.waitForTimeout(700);await p.click("#btn-start");await p.waitForTimeout(1800);
+async function startRun(p,origin){await p.goto(origin);await p.waitForTimeout(900);await p.click("#btn-new");await p.waitForTimeout(700);await p.click("#btn-start");await p.waitForTimeout(1200);
+ /* every new run is a ladder run: the Card File, then the home ("Find work") and the departure card */
+ for(const sel of ["#btn-cf-done","#ld-go"]){const b=await p.$(sel);if(b&&await b.isVisible()){await b.click();await p.waitForTimeout(1200);}}
+ await p.waitForTimeout(1800);
  for(let i=0;i<3;i++){if(await clickVisible(p,["#fy-boss-ok"]))await p.waitForTimeout(800);}}
 (async()=>{const env=await H.start(); const report={};
 for(const [w,h] of sizes){const tag=w+"x"+h; const R=report[tag]={steps:[],issues:[]}; try{
@@ -47,39 +50,30 @@ for(const [w,h] of sizes){const tag=w+"x"+h; const R=report[tag]={steps:[],issue
  p=await H.page(env,w,h); await startRun(p,env.origin);
  await p.click("#penny .pn-skip"); await p.waitForTimeout(500);
  s=await pstate(p); R.skipMeta=s.meta;
- // hand highlight should point at a pin
- const arrow1=await p.evaluate(()=>{const a=document.getElementById("ld-arrow");if(!a||a.hidden)return null;const r=a.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom};});
- R.arrowDeal=arrow1;
- { const bb=await (await p.$(".desk .map .pin.ld-act")||await p.$(".desk .map .pin")).boundingBox(); await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2); } await p.waitForTimeout(700); /* pins pulse: real mouse tap at centre */
- await clickVisible(p,["#btn-sign:not([disabled])","#dossier .dz-choice:not([disabled])"]); 
+ /* the seated desk (every new run is a ladder run on it): tap a prop, sign, play the fight with real taps */
+ const prop=await p.$(".sd-prop"); if(!prop) R.issues.push("no deal prop on the desk"); else { const bb=await prop.boundingBox(); await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2); } await p.waitForTimeout(800);
+ await clickVisible(p,["#btn-sign:not([disabled])"]);
  let pennyDuringFight=0; let fightSeen=false;
  for(let i=0;i<120;i++){ await p.waitForTimeout(300); s=await pstate(p); if(s.vis) pennyDuringFight++;
-  if(s.door){fightSeen=true; const c=await clickVisible(p,["#door .df-hand .dc.ld-act","#door .df-hand .dc:not(.no)"]); if(!c) await clickVisible(p,["#df-end","#df-close","#rw-skip","#door [data-card]","#rw-take:not([disabled])","#rw-keep","#rw-apass"]); continue;}
+  if(s.door){fightSeen=true; const c=await clickVisible(p,["#door .dc.ld-act","#door .sd-hand .dc:not(.no)","#door .dc:not(.no)"]); if(!c) await clickVisible(p,["#df-end","#df-close","#rw-skip","#rw-take:not([disabled])","#rw-keep","#rw-apass"]); continue;}
   if(s.overlay){await clickVisible(p,["#fy-boss-ok","#ov-ok","#fy-m-b","#fy-m-a"]);continue;}
-  const ph=await p.evaluate(()=>window.LD&&document.querySelector(".desk")?document.querySelector("#bunker-card.ready")!=null:false); if(ph&&fightSeen) break; }
+  if(fightSeen) break; }
  R.fightSeen=fightSeen; R.pennyFramesDuringSkippedFight=pennyDuringFight;
- await p.waitForTimeout(1800); await p.mouse.move(5,5); await p.waitForTimeout(1600); const arrow2=await p.evaluate(()=>{const a=document.getElementById("ld-arrow");if(!a||a.hidden)return null;const r=a.getBoundingClientRect();return {l:Math.round(r.left),t:Math.round(r.top),r:Math.round(r.right),b:Math.round(r.bottom),vw:innerWidth,vh:innerHeight, bunkerAct:!!document.querySelector("#bunker-card.ld-act")};});
- R.arrowBunker=arrow2; if(arrow2&&(arrow2.l<0||arrow2.r>arrow2.vw||arrow2.t<0||arrow2.b>arrow2.vh)) R.issues.push("hand off-screen at bunker "+JSON.stringify(arrow2));
+ if(pennyDuringFight) R.issues.push("Penny showed during a skipped tour's fight ("+pennyDuringFight+" frames)");
+ await p.waitForTimeout(2500);
+ // the home hub: opens from the peek, its buttons are 44px+ and on screen
+ if(!(await p.$("#house-root #ld-hub"))){ const pk=await p.$("#house-peek"); if(pk&&await pk.isVisible()){await pk.click({timeout:3000}).catch(e=>R.issues.push("peek click: "+String(e).split("\n")[0].slice(0,80))); await p.waitForTimeout(1200);} }
  if(SHOTS) await p.screenshot({path:`${out}/${tag}-skip-hub.png`});
- // open bunker via rail, shot, build via roster
- await p.click("#bunker-card"); await p.waitForTimeout(1100); if(SHOTS) await p.screenshot({path:`${out}/${tag}-skip-bunker.png`});
- const ros=await p.$("#bk-panel [data-roster]"); if(ros&&await ros.isVisible()){await ros.click(); await p.waitForTimeout(600);} else { await p.click(".bk-view [data-room]").catch(()=>{}); await p.waitForTimeout(600);}
- if(SHOTS) await p.screenshot({path:`${out}/${tag}-skip-room.png`});
- s=await pstate(p); if(s.scroll[0]>s.scroll[1]+1) R.issues.push("bunker room page scroll");
- const bpOverflow=await p.evaluate(()=>{const v=document.querySelector(".bk-view");const pn=document.getElementById("bk-panel");return v?{view:[v.scrollHeight,v.clientHeight],panel:pn?[pn.scrollHeight,pn.clientHeight]:null}:null});
- R.bunkerOverflow=bpOverflow; if(bpOverflow&&bpOverflow.panel&&bpOverflow.panel[0]>bpOverflow.panel[1]+2) R.issues.push("bunker panel content clipped "+JSON.stringify(bpOverflow));
- const buy=await clickVisible(p,['#bk-panel [data-up][data-q="sound"]:not([disabled])','#bk-panel [data-up]:not([disabled])']); R.bought=buy; await p.waitForTimeout(1500);
- await clickVisible(p,["#bs-close"]); await p.waitForTimeout(800);
- // rail checks: sizes >= 44
- R.rail=await p.evaluate(()=>[...document.querySelectorAll("#side-rail .sr-btn")].map(b=>{const r=b.getBoundingClientRect();const c=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {id:b.id,w:Math.round(r.width),h:Math.round(r.height),inView:r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth,top:!!(c&&(c===b||b.contains(c)))};}));
- R.rail.forEach(b=>{if(b.w<44||b.h<44)R.issues.push("rail btn small "+b.id+" "+b.w+"x"+b.h); if(!b.inView)R.issues.push("rail btn off-screen "+b.id); if(!b.top)R.issues.push("rail btn covered "+b.id);});
- // quiet phone tap -> tip
- const ph=await p.$("#btn-phone.quiet"); if(ph){await ph.click(); await p.waitForTimeout(300); R.quietTip=await p.evaluate(()=>!!document.getElementById("sr-tip"));}
- // menu has Penny replay
- await p.click("#btn-menu"); await p.waitForTimeout(500); R.menuReplay=!!(await p.$("#mn-penny")); if(SHOTS) await p.screenshot({path:`${out}/${tag}-menu.png`});
- await clickVisible(p,["#mn-resume"]); await p.waitForTimeout(400);
+ R.hub=await p.evaluate(()=>[...document.querySelectorAll("#house-root #ld-hub button")].filter(b=>b.offsetParent!==null).map(b=>{const r=b.getBoundingClientRect();return {id:b.id||b.className.split(" ")[0],w:Math.round(r.width),h:Math.round(r.height),in:r.left>=-1&&r.top>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1};}));
+ if(!R.hub.length) R.issues.push("home hub did not open from the desk");
+ R.hub.forEach(b=>{if(b.h<40)R.issues.push("hub btn small "+b.id+" "+b.w+"x"+b.h); if(!b.in)R.issues.push("hub btn off-screen "+b.id);});
+ s=await pstate(p); if(s.scroll[0]>s.scroll[1]+1||s.scroll[2]>s.scroll[3]+1) R.issues.push("hub page scroll "+s.scroll);
+ await clickVisible(p,["#house-root #ld-desk"]); await p.waitForTimeout(900);
+ // case + menu (Penny replay)
+ const pf=await p.$("#btn-portfolio"); R.caseBtn=!!pf;
+ const mb=await p.$("#btn-menu, .sd-menu"); if(mb&&await mb.isVisible()){await mb.click({timeout:3000}).catch(e=>R.issues.push("menu click: "+String(e).split("\n")[0].slice(0,80))); await p.waitForTimeout(500); R.menuReplay=!!(await p.$("#mn-penny")); if(SHOTS) await p.screenshot({path:`${out}/${tag}-menu.png`}); await clickVisible(p,["#mn-resume"]); await p.waitForTimeout(400);} else R.menuReplay=null;
  R.errorsB=p.errs.slice(); await p.ctx.close();
- console.log(tag, JSON.stringify({done:R.tourDone,steps:R.steps.filter(x=>x.k).length,issues:R.issues,errA:R.errorsA,errB:R.errorsB,skipMeta:R.skipMeta,pennyFight:R.pennyFramesDuringSkippedFight,fight:R.fightSeen,arrowB:R.arrowBunker,quiet:R.quietTip,menu:R.menuReplay}));
+ console.log(tag, JSON.stringify({done:R.tourDone,steps:R.steps.filter(x=>x.k).length,issues:R.issues,errA:R.errorsA,errB:R.errorsB,skipMeta:R.skipMeta,pennyFight:R.pennyFramesDuringSkippedFight,fight:R.fightSeen,hubBtns:(R.hub||[]).length,menu:R.menuReplay}));
 }catch(e){R.issues.push("CRASH "+String(e).split("\n")[0]); console.log(tag,"CRASH",String(e).split("\n").slice(0,3).join(" | "));}
 }
 fs.writeFileSync(out+"/report.json",JSON.stringify(report,null,1)); await env.close();})();

@@ -50,7 +50,7 @@ function eraDrive(LD, o) {
       if (!done) break; continue;
     }
     if (o.homeBuild && state.ladder) { /* ladder: one job on the home a quarter, rooms in order */
-      ["water", "air", "power", "food"].sort(function (a, b) { return (LD.eraLevel(state, 1, a) ? 1 : 0) - (LD.eraLevel(state, 1, b) ? 1 : 0); }).some(function (k) { var hu = LD.eraUpgrade(state, k); if (hu.ok) { state = hu.state; return true; } return false; });
+      (o.homeOrder || ["water", "air", "power", "food"]).slice().sort(function (a, b) { return (LD.eraLevel(state, 1, a) ? 1 : 0) - (LD.eraLevel(state, 1, b) ? 1 : 0); }).some(function (k) { var hu = LD.eraUpgrade(state, k); if (hu.ok) { state = hu.state; return true; } return false; });
     }
     if (o.patchEach) new Function("st", "LD", o.patchEach)(state, LD);
     if (o.build && !state.bunkerActedThisTurn) {

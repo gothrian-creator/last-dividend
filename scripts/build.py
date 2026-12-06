@@ -45,6 +45,7 @@ JS_NAMES = [
     "office.js",
     "recap.js",
     "ladder.js",
+    "ladder-boss.js",
     "ladder-ui.js",
     "ui.js",
 ]
@@ -59,6 +60,19 @@ def deal_art_manifest() -> str:
     return "LD.DEAL_ART_1978 = " + json.dumps(ids) + ";"
 
 
+def ladder_art_manifest() -> str:
+    """Ladder art present on disk: home plates and windows (assets/ladder), the rung 2-3 boss sprites and rooms
+    (assets/fight). The game uses each one only when listed, with stand-ins otherwise, so art can land later."""
+    names = []
+    ld = ROOT / "assets" / "ladder"
+    if ld.exists():
+        names += [p.stem for p in ld.glob("*.webp")]
+    fd = ROOT / "assets" / "fight"
+    for pat in ("opp-loomis-*.webp", "opp-ike-*.webp", "room-books.webp"):
+        names += [p.stem for p in fd.glob(pat)]
+    return "LD.LADDER_ART_FILES = " + json.dumps(sorted(set(names))) + ";"
+
+
 def build(out: Path) -> Path:
     parts = json.loads((ROOT / "scripts" / "shell-parts.json").read_text(encoding="utf-8"))
     css = (SRC / "css" / "style.css").read_text(encoding="utf-8")
@@ -68,7 +82,7 @@ def build(out: Path) -> Path:
     for i, name in enumerate(JS_NAMES):
         js = (SRC / "js" / name).read_text(encoding="utf-8")
         if name == "ladder.js":
-            js += "\n" + deal_art_manifest()
+            js += "\n" + deal_art_manifest() + "\n" + ladder_art_manifest()
         chunks.append("<script>")
         chunks.append(js)
         chunks.append("</script>")

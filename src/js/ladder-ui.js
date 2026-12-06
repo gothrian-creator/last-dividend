@@ -7,23 +7,38 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   var PW = 720, PH = 1280;
-  LD.LADDER_ART = {
-    plate: "assets/ladder/bedsit-1978.webp",
-    win: ["assets/ladder/window-street-1.webp", "assets/ladder/window-street-2.webp", "assets/ladder/window-street-3.webp", "assets/ladder/window-street-4.webp"],
-    glass: [290, 195, 362, 533],
-    map: "assets/ladder/map-1978.webp"
+  /* Each rung's home: the plate, its glass (x, y, w, h in plate px), the window's four collapse stages, the room
+     hotspots and the focus point kept on screen. Rung 1 is the tall bedsit; rungs 2-3 are 16:9 plates. */
+  var HOMES = {
+    1: { plate: "bedsit-1978", w: 720, h: 1280, glass: [290, 195, 362, 533], win: "window-street", focus: [420, 620], endFocus: [420, 560],
+      spots: { air: [150, 772], water: [118, 905], power: [210, 1040], food: [560, 905] } },
+    2: { plate: "home-flat-1978", w: 1280, h: 720, glass: [386, 54, 248, 326], win: "window-docks", focus: [510, 330], endFocus: [510, 300],
+      spots: { air: [176, 560], water: [470, 532], power: [600, 440] } },
+    3: { plate: "home-rowhouse-1978", w: 1280, h: 720, glass: [340, 90, 229, 315], win: "window-steel", focus: [470, 360], endFocus: [455, 330],
+      spots: { air: [160, 520], water: [880, 520], power: [677, 372], food: [1140, 430] } }
   };
-  /* Hotspots on the bedsit plate (720x1280 plate px). */
-  var SPOTS = { air: [150, 772], water: [118, 905], power: [210, 1040], food: [560, 905] };
+  function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
+  /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */
+  LD.ladderHomeArt = function (rung) {
+    var H = HOMES[rung] && have(HOMES[rung].plate) ? HOMES[rung] : HOMES[1], dir = "assets/ladder/";
+    return { rung: H === HOMES[1] ? 1 : rung, plate: dir + H.plate + ".webp", pw: H.w, ph: H.h, glass: H.glass, spots: H.spots, focus: H.focus, endFocus: H.endFocus,
+      win: [1, 2, 3, 4].map(function (i) { return dir + H.win + "-" + i + ".webp"; }), map: dir + "map-1978.webp" };
+  };
+  LD.LADDER_HOMES = HOMES;
+  LD.LADDER_ART = LD.ladderHomeArt(1);   /* old name: the bedsit art and the map */
 
-  /* Fit a 720x1280 plate: cover in portrait (with a focus point), contain with side columns in landscape. */
-  LD.ldFrame = function (w, h, fx, fy) {
+  /* Fit a plate (default the 720x1280 bedsit). Tall plates cover in portrait (with a focus point) and sit contained
+     between the side columns in landscape. Wide plates always cover; in landscape the middle band between the
+     columns (mx, mw) is where hotspots go. */
+  LD.ldFrame = function (w, h, fx, fy, P) {
     w = w || 412; h = h || 915;
+    var pw = P && P.pw || PW, ph = P && P.ph || PH, wide = pw > ph;
     var land = w / Math.max(1, h) >= 1.05;
-    if (land) { var s0 = h / PH; return { land: true, s: s0, x: Math.round((w - PW * s0) / 2), y: 0, w: w, h: h, pw: PW * s0, ph: h }; }
-    var s = Math.max(w / PW, h / PH);
-    var x = clamp(w / 2 - (fx == null ? 360 : fx) * s, w - PW * s, 0), y = clamp(h / 2 - (fy == null ? 640 : fy) * s, h - PH * s, 0);
-    return { land: false, s: s, x: Math.round(x), y: Math.round(y), w: w, h: h, pw: PW * s, ph: PH * s };
+    if (land && !wide) { var s0 = h / ph; return { land: true, s: s0, x: Math.round((w - pw * s0) / 2), y: 0, w: w, h: h, pw: pw * s0, ph: h, mx: Math.round((w - pw * s0) / 2), mw: pw * s0 }; }
+    var s = Math.max(w / pw, h / ph);
+    var x = clamp(w / 2 - (fx == null ? pw / 2 : fx) * s, w - pw * s, 0), y = clamp(h / 2 - (fy == null ? ph / 2 : fy) * s, h - ph * s, 0);
+    var band = land ? clamp(w - 800, 380, 560) : w;
+    return { land: land, cover: wide, s: s, x: Math.round(x), y: Math.round(y), w: w, h: h, pw: land ? band : pw * s, ph: ph * s, mx: Math.round((w - band) / 2), mw: band };
   };
   function at(F, px, py) { return [F.x + px * F.s, F.y + py * F.s]; }
 
@@ -52,6 +67,50 @@
   }
   function lockSvg() { return '<svg class="ld-lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="1.5"/></svg>'; }
 
+  /* ---------- The boss gate (plan §7): offered on the hub once the rung goal is met ---------- */
+  function gatePanel(g, rung) {
+    if (!g || g.beaten || !g.goal && !g.forced) return "";
+    if (g.forced) return "";
+    var face = LD.ladderHasArt && LD.ladderHasArt("opp-" + (g.boss === "loomis" ? "loomis" : "ike") + "-idle") ? "assets/fight/opp-" + (g.boss === "loomis" ? "loomis" : "ike") + "-idle.webp" : "";
+    var up = g.waited ? " \u00b7 waiting " + g.waited + "Q: boss +" + g.bossUp + "%, dividends +" + g.divUp + "%" : "";
+    var h = '<div class="ld-panel ld-gate' + (g.choice ? " is-open" : "") + '" id="ld-gate">' + (face ? '<img class="ld-gate-face" src="' + face + '" alt="" draggable="false">' : "");
+    if (g.choice) {
+      h += "<b>" + esc(g.retry ? "One more try" : "The meeting") + "</b><em>" + esc(g.who) + "</em><p>\u201c" + esc(g.pre) + "\u201d</p><small>" + esc((g.retry ? "Lose again and the year is lost." : "Take it now, or keep building and face it in Q" + LD.LADDER_QUARTERS + ".") + up) + "</small>";
+      h += '<div class="ld-gate-acts"><button type="button" class="ld-btn go" id="ld-gate-take">Take the meeting</button><button type="button" class="ld-btn ghost" id="ld-gate-wait">Finish the year</button></div>';
+    } else if (g.taken || g.open && g.last) {
+      h += "<b>" + esc(g.last && !g.taken ? "Last quarter" : "Meeting this quarter") + "</b><em>" + esc(g.who) + "</em><p>Sign this quarter's deal and " + esc(g.who.split(" ")[0]) + " knocks.</p>";
+    } else if (g.declined || g.waited) {
+      h += "<b>Keep building</b><em>" + esc(g.who) + "</em><p>The meeting waits for Q" + LD.LADDER_QUARTERS + "." + esc(up) + "</p>";
+    } else return "";
+    return h + "</div>";
+  }
+  LD.renderLadderGate = gatePanel;
+
+  /* ---------- Moving day (plan line 79): boxes out, a new door, the new home and its window. ~3.6s, tap skips ---------- */
+  LD.renderMovingDay = function (rung, w, hh) {
+    var d = LD.rungDef(rung) || {}, A = LD.ladderHomeArt(rung), F = LD.ldFrame(w, hh, A.focus[0], A.focus[1], A), g = A.glass;
+    var art = have("moving-day-1978") ? "assets/ladder/moving-day-1978.webp" : "";
+    var M = { pw: 1280, ph: 720 }, FM = LD.ldFrame(w, hh, 640, 400, M);
+    var h = '<div class="ld-move ld-raw" id="ld-move" role="dialog" aria-label="Moving day">';
+    if (art) h += '<div class="ld-move-a"><div class="ld-world" style="width:1280px;height:720px;transform:translate(' + FM.x + "px," + FM.y + "px) scale(" + FM.s.toFixed(4) + ')"><img class="ld-plate" src="' + art + '" alt="" style="width:1280px;height:720px"></div></div>';
+    h += '<div class="ld-move-boxes" aria-hidden="true"><i></i><i></i><i></i></div>';
+    h += '<div class="ld-move-door" aria-hidden="true"><span></span></div>';
+    h += '<div class="ld-move-home"><div class="ld-world" style="width:' + A.pw + "px;height:" + A.ph + "px;transform:translate(" + F.x + "px," + F.y + "px) scale(" + F.s.toFixed(4) + ')"><img class="ld-plate" src="' + A.plate + '" alt="" style="width:' + A.pw + "px;height:" + A.ph + 'px"><img class="ld-win on" src="' + A.win[0] + '" alt="" style="left:' + g[0] + "px;top:" + g[1] + "px;width:" + g[2] + "px;height:" + g[3] + 'px"></div></div>';
+    h += '<div class="ld-move-card ld-panel"><small>Moving day \u00b7 Rung ' + rung + " \u00b7 " + esc(d.year || "") + "</small><h2>" + esc(d.home || "") + "</h2><p>" + esc(d.district || "") + "</p></div>";
+    h += '<button type="button" class="ld-move-skip" id="ld-move-skip">Tap to skip</button>';
+    return h + "</div>";
+  };
+
+  /* Trophy cards filed on a boss win, for the end screen. */
+  function trophyReveal(lad) {
+    var t = lad && lad.trophies; if (!t || !t.length || !LD.cardFace) return "";
+    var who = lad.boss && LD.BOSSES && LD.BOSSES[lad.boss] ? LD.BOSSES[lad.boss].name : "the boss";
+    var h = '<div class="ld-troph" id="ld-troph"><small>Off ' + esc(who) + " \u00b7 into the Card File</small><div class=\"ld-troph-row\">";
+    t.forEach(function (x, i) { h += '<div class="ld-troph-c" style="animation-delay:' + (0.25 + i * 0.22).toFixed(2) + 's">' + LD.cardFace(x.id, false, { tag: "div" }) + "<em>" + (x.how === "filed" ? "New" : "Duplicate") + "</em></div>"; });
+    return h + "</div></div>";
+  }
+  LD.renderTrophyReveal = trophyReveal;
+
   /* ---------- The home hub ---------- */
   /* o: { mode: "pre" | "run", state, meta, exec, rung, sel, w, h, lastStage, canEnd } */
   LD.renderLadderHome = function (o) {
@@ -61,12 +120,12 @@
     var cur = LD.ladderRung ? LD.ladderRung(meta, ex) : 1, promo = LD.ladderPromo ? LD.ladderPromo(meta, ex) : 1;
     var xp = ((meta.xp || {})[ex]) | 0, L = LD.levelFromXp ? LD.levelFromXp(xp) : { level: 1, into: xp, need: 100 };
     var cash = run ? st.cash : 30, unrest = run ? st.unrest : 14, collapse = run ? st.collapse : 20;
-    var stage = LD.ladderStage(collapse), F = LD.ldFrame(o.w, o.h, 420, 620), A = LD.LADDER_ART;
+    var stage = LD.ladderStage(collapse), A = LD.ladderHomeArt(rung), F = LD.ldFrame(o.w, o.h, A.focus[0], A.focus[1], A), SPOTS = A.spots;
     var prev = o.lastStage || stage;
-    var h = '<div class="ld-hub ld-raw' + (F.land ? " land" : "") + (run ? " is-run" : " is-pre") + '" id="ld-hub" data-stage="' + stage + '" data-prev="' + prev + '" style="--ld-pw:' + Math.round(F.pw) + 'px">';
-    if (F.land) h += '<div class="ld-backdrop" style="background-image:url(' + A.plate + ')"></div>';
-    h += '<div class="ld-world" style="transform:translate(' + F.x + "px," + F.y + "px) scale(" + F.s.toFixed(4) + ')">';
-    h += '<img class="ld-plate" src="' + A.plate + '" alt="" draggable="false">';
+    var h = '<div class="ld-hub ld-raw' + (F.land ? " land" : "") + (F.cover ? " wide" : "") + (run ? " is-run" : " is-pre") + '" id="ld-hub" data-home="' + A.rung + '" data-stage="' + stage + '" data-prev="' + prev + '" style="--ld-pw:' + Math.round(F.pw) + 'px">';
+    if (F.land && !F.cover) h += '<div class="ld-backdrop" style="background-image:url(' + A.plate + ')"></div>';
+    h += '<div class="ld-world" style="width:' + A.pw + "px;height:" + A.ph + "px;transform:translate(" + F.x + "px," + F.y + "px) scale(" + F.s.toFixed(4) + ')">';
+    h += '<img class="ld-plate" src="' + A.plate + '" alt="" draggable="false" style="width:' + A.pw + "px;height:" + A.ph + 'px">';
     var g = A.glass;
     A.win.forEach(function (src, i) {
       h += '<img class="ld-win' + (i + 1 === prev ? " on" : "") + '" data-st="' + (i + 1) + '" src="' + src + '" alt="" draggable="false" style="left:' + g[0] + "px;top:" + g[1] + "px;width:" + g[2] + "px;height:" + g[3] + 'px">';
@@ -76,18 +135,31 @@
 
     /* window chip, at the foot of the glass */
     var cm = LD.meterView("collapse", rung), sl = cm.stages[stage - 1] || ["", ""];
-    var wc = at(F, g[0] + g[2] / 2, g[1] + g[3] - 70);
+    var wc = at(F, g[0] + g[2] / 2, g[1] + g[3] * (A.rung === 1 ? 1 : 0.86) - (A.rung === 1 ? 70 : 0));
     var chipW = Math.min(F.w - 24, Math.max(LD.ldTextW("Outside: " + sl[0].toLowerCase(), 15, 700), LD.ldTextW(cm.name + " " + collapse + " \u00b7 stage " + stage + " of 4", 13, 400)) + 52);
-    h += '<button type="button" class="ld-wchip" id="ld-wchip" style="left:' + Math.round(clamp(wc[0] - chipW / 2, 12, F.w - chipW - 12)) + "px;top:" + Math.round(wc[1]) + "px;width:" + Math.round(chipW) + 'px"><i class="s' + stage + '"></i><b>Outside: ' + esc(sl[0].toLowerCase()) + "</b><small>" + esc(cm.name + " " + collapse + " \u00b7 stage " + stage + " of 4") + "</small></button>";
+    if (F.cover && !F.land) wc[1] = Math.max(wc[1], F.h * 0.53);   /* a wide plate's glass sits high, under the panels on a phone */
+    if (!(o.sel && F.cover && !F.land)) h += '<button type="button" class="ld-wchip" id="ld-wchip" style="left:' + Math.round(clamp(wc[0] - chipW / 2, 12, F.w - chipW - 12)) + "px;top:" + Math.round(wc[1]) + "px;width:" + Math.round(chipW) + 'px"><i class="s' + stage + '"></i><b>Outside: ' + esc(sl[0].toLowerCase()) + "</b><small>" + esc(cm.name + " " + collapse + " \u00b7 stage " + stage + " of 4") + "</small></button>";
 
     /* hotspots */
+    var chipX = Math.round(clamp(wc[0] - chipW / 2, 12, F.w - chipW - 12)), chipBox = { l: chipX, r: chipX + chipW, t: wc[1], b: wc[1] + 54 }, placedSpots = [chipBox];
     var rooms = LD.ladderRooms(run ? st : { ladder: { rung: rung }, house: null });
     rooms.forEach(function (r) {
       if (!r.open || !SPOTS[r.id] || o.sel) return;
       var p = at(F, SPOTS[r.id][0], SPOTS[r.id][1]), tw = LD.ldTextW(r.name, 15, 700) + 30;
-      var x = clamp(p[0] - tw / 2, 10, F.w - tw - 10);
-      if (F.land && (x < F.x || x + tw > F.x + F.pw)) x = clamp(x, F.x + 6, F.x + F.pw - tw - 6);
-      h += '<button type="button" class="ld-spot' + (o.sel === r.id ? " sel" : "") + (r.lv ? " built" : "") + '" data-room="' + r.id + '" style="left:' + Math.round(x) + "px;top:" + Math.round(p[1] - 22) + "px;width:" + tw + 'px">' + esc(r.name) + "</button>";
+      var x = clamp(p[0] - tw / 2, 10, F.w - tw - 10), y = p[1] - 22;
+      if (F.land && (x < F.mx || x + tw > F.mx + F.mw)) x = clamp(x, F.mx + 6, F.mx + F.mw - tw - 6);
+      if (F.cover && !F.land) {   /* wide plate on a phone: keep pills under the window chip and off each other */
+        y = Math.max(y, chipBox.b + 8);
+        var free = function (cx, cy) { return cx >= 10 && cx + tw <= F.w - 10 && cy + 44 <= F.h - 210 && !placedSpots.some(function (q) { return cx < q.r + 6 && cx + tw > q.l - 6 && cy < q.b + 6 && cy + 44 > q.t - 6; }); };
+        var best = null;
+        for (var dy = 0; dy <= 156 && !best; dy += 52) for (var dx = 0; dx <= 2 && !best; dx++) {
+          var side = x + tw / 2 > F.w / 2 ? -1 : 1, cx2 = x + side * dx * (tw + 12);
+          if (free(cx2, y + dy)) best = [cx2, y + dy];
+        }
+        if (best) { x = best[0]; y = best[1]; }
+        placedSpots.push({ l: x, r: x + tw, t: y, b: y + 44 });
+      }
+      h += '<button type="button" class="ld-spot' + (o.sel === r.id ? " sel" : "") + (r.lv ? " built" : "") + '" data-room="' + r.id + '" style="left:' + Math.round(x) + "px;top:" + Math.round(y) + "px;width:" + tw + 'px">' + esc(r.name) + "</button>";
     });
 
     /* column A: who you are, what is next, the meters */
@@ -104,6 +176,7 @@
       if (rung < cur) h += '<div class="ld-panel ld-next is-replay"><b>Replay</b><p>Rung ' + rung + " at half XP. No promotion from here.</p></div>";
       else h += '<div class="ld-panel ld-next"><b>Next</b><span>' + esc(nx.title || "") + "</span><p>" + esc(nx.need) + "</p></div>";
     }
+    if (run && LD.ladderGate && !o.sel) h += gatePanel(LD.ladderGate(st), rung);
     h += '<div class="ld-panel ld-meters"><div class="ld-cash"><small>Cash</small><b>' + esc(LD.fmtMoney(cash, rung)) + "</b></div>" + meterChip("unrest", unrest, rung) + meterChip("collapse", collapse, rung) + "</div>";
     if (!run) {
       h += '<div class="ld-rungs" role="group" aria-label="Choose a rung">';
@@ -126,6 +199,7 @@
       if (!sel.open) h += "<p>Opens at rung " + sel.from + ".</p>";
       else {
         h += "<p>" + esc(LD.ladderText(R2.fx(nextLv, rung), rung)) + (sel.lv ? " (now Lv " + sel.lv + ")" : "") + "</p>";
+        if (run && LD.ladderPowerLines) LD.ladderPowerLines(st).forEach(function (pl) { if (pl.room === sel.id) h += '<p class="ld-power"><b>At the door</b> ' + esc(pl.text.replace(/^[^:]*: /, "")) + "</p>"; });
         if (run) h += '<button type="button" class="ld-btn ld-build hv-era-up" id="ld-build" data-room="' + sel.id + '"' + (why ? ' data-why="' + esc(why) + '" aria-disabled="true"' : "") + ">" +
           (cost == null ? "Done for this home" : (sel.build ? "Being done" : "Build Lv " + nextLv + " \u00b7 " + esc(LD.fmtMoney(cost, rung)))) + "</button>" + (why && cost != null && !sel.build ? '<p class="ld-why">' + esc(why) + "</p>" : "");
         else h += '<p class="ld-why">Cost ' + esc(LD.fmtMoney(R2.cost[0], rung)) + ". You set up the home during a run, one job a quarter.</p>";
@@ -234,17 +308,18 @@
 
   /* ---------- End of a ladder run ---------- */
   LD.renderLadderEnd = function (state, info, meta, w, hh) {
-    var e = state.ending || {}, rung = LD.rungOf(state), d = LD.rungDef(rung), win = e.kind === "win", A = LD.LADDER_ART;
+    var e = state.ending || {}, rung = LD.rungOf(state), d = LD.rungDef(rung), win = e.kind === "win", A = LD.ladderHomeArt(rung);
     var lad = info && info.ladder, xp = info && info.xp;
     var stage = LD.ladderStage(state.collapse);
     var nd = LD.rungDef(rung + 1);
     var stamp = win ? (lad && lad.promoted ? (nd && !nd.coming ? "Moving day \u00b7 " + nd.home : "Rung " + (rung + 1) + " earned \u00b7 " + (nd ? nd.year : "") + " is coming") : lad && lad.replay ? "Replay cleared" : "Year closed") : "Same " + d.homeShort + ", another year";
-    var h = '<div class="ld-end ld-raw ' + (win ? "win" : "lose") + (LD.ldFrame(w, hh).land ? " land" : "") + '" id="ld-end">';
-    var F = LD.ldFrame(w, hh, 420, 560), g = A.glass;
-    if (F.land) h += '<div class="ld-backdrop" style="background-image:url(' + A.plate + ')"></div>';
-    h += '<div class="ld-world" style="transform:translate(' + F.x + "px," + F.y + "px) scale(" + F.s.toFixed(4) + ')"><img class="ld-plate" src="' + A.plate + '" alt=""><img class="ld-win on" src="' + A.win[stage - 1] + '" alt="" style="left:' + g[0] + "px;top:" + g[1] + "px;width:" + g[2] + "px;height:" + g[3] + 'px"></div>' + (win ? "" : '<div class="ld-end-veil"></div>');
+    var F = LD.ldFrame(w, hh, A.endFocus[0], A.endFocus[1], A), g = A.glass;
+    var h = '<div class="ld-end ld-raw ' + (win ? "win" : "lose") + (F.land ? " land" : "") + '" id="ld-end">';
+    if (F.land && !F.cover) h += '<div class="ld-backdrop" style="background-image:url(' + A.plate + ')"></div>';
+    h += '<div class="ld-world" style="width:' + A.pw + "px;height:" + A.ph + "px;transform:translate(" + F.x + "px," + F.y + "px) scale(" + F.s.toFixed(4) + ')"><img class="ld-plate" src="' + A.plate + '" alt="" style="width:' + A.pw + "px;height:" + A.ph + 'px"><img class="ld-win on" src="' + A.win[stage - 1] + '" alt="" style="left:' + g[0] + "px;top:" + g[1] + "px;width:" + g[2] + "px;height:" + g[3] + 'px"></div>' + (win ? "" : '<div class="ld-end-veil"></div>');
     h += '<section class="ld-panel ld-end-card"><small>Rung ' + rung + " \u00b7 " + esc(d.year) + " \u00b7 Q" + state.turn + " of " + LD.LADDER_QUARTERS + "</small><h2>" + esc(e.title) + "</h2><p>" + esc(e.body) + "</p>";
     h += '<div class="ld-stamp ' + (win ? "win" : "lose") + '">' + esc(stamp) + "</div>";
+    h += trophyReveal(lad);
     h += '<div class="ld-end-m">' + '<span><small>Cash</small><b>' + esc(LD.fmtMoney(state.cash, rung)) + "</b></span><span><small>" + esc(LD.meterView("unrest", rung).name) + "</small><b>" + state.unrest + "</b></span><span><small>" + esc(LD.meterView("collapse", rung).name) + "</small><b>" + state.collapse + "</b></span></div>";
     if (xp) h += '<div class="ld-end-xp"><b>Lv ' + xp.after.level + "</b> \u00b7 +" + xp.gain + " XP" + (xp.levelUp ? " \u00b7 <b>Level up</b>" : "") + '<span class="ld-bar"><span style="transform:scaleX(' + (xp.after.need ? clamp(xp.after.into / xp.after.need, 0, 1) : 1).toFixed(3) + ')"></span></span></div>';
     if (info && info.payout) h += '<p class="ld-end-div">Dividends \u25c8 ' + info.payout.total + (meta ? " \u00b7 balance \u25c8 " + meta.dividends : "") + "</p>";

@@ -1610,6 +1610,33 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     ok(up4.ok && up4.state.house.era.actQ === 4 && up4.state.house.era.company[jobSlot].build, "the fourth job starts in Q4");
   }
 
+  /* 1978 rung desks (2026-12-06): rungs 1-3 sit at their own room, props and (Mara) clothes; nothing else changes */
+  {
+    const path = require("path"), root = path.join(__dirname, ".."), rungHands = { 1: "-mara-t1.webp", 2: "-mara-t2.webp" };
+    [1, 2, 3].forEach((r) => {
+      const st = eraDrive(LD, { seed: "rung-desk-" + r, exec: "mara", ladder: { rung: r }, level: r, smart: true, stop: "deal:1" });
+      LD.seatedOn(st);
+      const S = LD.seatEraSet(st), P = LD.seatPropsFor(st), html = LD.renderSeatedDesk(st, { land: false });
+      ok(LD.seatRung(st) === r && S && S.rung === r && S.room === "assets/house/desk/1978-rungs/r" + r + "-room.webp" && S.roomWide.src === "assets/house/desk/1978-rungs/r" + r + "-wide.webp" && S.roomWide.x0 === 640 && S.roomWide.w === 2000, "rung " + r + " resolves to its own room and wide plate");
+      ok(P.length === 3 && new Set(P.map((q) => q.art)).size === 3 && P.every((q) => q.art.indexOf("desk/1978-rungs/r" + r + "-") === 0 && q.open === q.art + "-open" && LD.SEAT_PROPS.size[q.art] && LD.SEAT_PROPS.size[q.open] && LD.SEAT_PROPS.closedIn[q.geo] && LD.SEAT_PROPS.slip[q.geo]), "rung " + r + " puts its three props on the table (closed, open, slip and closed-in geometry)");
+      const files = [S.room, S.roomWide.src, S.hands.rest.src, S.hands.dip.src].concat(P.map((q) => LD.propSrc(q.art)), P.map((q) => LD.propSrc(q.open)));
+      ok(files.every((f) => fs.existsSync(path.join(root, f))) && P.every((q) => LD.propSrc(q.art).indexOf("assets/house/desk/1978-rungs/") === 0), "rung " + r + " files all exist");
+      ok(r === 3 ? /sd-hands-rest-mara\.webp$/.test(S.hands.rest.src) : S.hands.rest.src.indexOf("sd-hands-rest" + rungHands[r]) > 0 && S.hands.dip.src.indexOf("sd-hands-dip" + rungHands[r]) > 0, "rung " + r + " Mara wears " + (r === 1 ? "the worn cardigan" : r === 2 ? "the work shirt" : "her suit"));
+      ok(/is-rung r-/.test(html) && !/class="sd-region/.test(html) && !/sd-map-live/.test(html) && !/sd-propref/.test(html) && (html.match(/class="sd-pin /g) || []).length === st.offered.length && (html.match(/class="sd-prop /g) || []).length === 3, "rung " + r + " desk has no world map hit-spots, threads or reflections; pins and props stay");
+    });
+    const rr = eraDrive(LD, { seed: "rung-desk-reid", exec: "reid", ladder: { rung: 2 }, level: 2, smart: true, stop: "deal:1" });
+    LD.seatedOn(rr);
+    const RS = LD.seatEraSet(rr);
+    ok(RS && RS.rung === 2 && RS.hands.rest.src.indexOf("exec/reid/") >= 0 && RS.hands.dip.src.indexOf("exec/reid/") >= 0, "other execs get the rung's room but keep their own hands");
+    const plain = houseRun({ seed: "rung-desk-plain" });
+    LD.seatedOn(plain);
+    ok(LD.seatRung(plain) === 0 && LD.seatEraSet(plain) === null && LD.seatPropsFor(plain).every((q) => q.art.indexOf("desk/") !== 0), "a plain house run keeps the late-run office desk");
+    ok(LD.seatRung({ ladder: { rung: 4 } }) === 0 && LD.seatRung({}) === 0 && LD.seatRung(null) === 0, "no rung desk outside rungs 1-3");
+    ok(LD.SEAT_ERA[2].room === "assets/house/desk/2008-room-map.webp" && LD.SEAT_ERA[3].room === "assets/house/desk/now-room-map.webp", "the 2008 and Now era desks are untouched");
+    const dir = path.join(root, "assets/house/desk/1978-rungs"), total = fs.readdirSync(dir).reduce((n, f) => n + fs.statSync(path.join(dir, f)).size, 0);
+    ok(total < 2.2 * 1024 * 1024, "the rung desk art stays light (" + Math.round(total / 1024) + " KB)");
+  }
+
   /* A last goal room finished in Q4 still opens the door this year (no January miss). */
   const late = LD.createRun({ seed: "q4-late", executiveId: "mara", rating: 0, perks: [], packs: [], level: 2, ladder: { rung: 2 } });
   late.house.era.company.water.lv = 1; late.house.era.company.air.lv = 1;

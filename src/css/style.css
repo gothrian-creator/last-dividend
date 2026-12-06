@@ -5999,6 +5999,9 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .desk.sd { --glow: #ffa63a; --light: #ffd9a0; --thread: #a3261b; }
 .desk.sd.era-2 { --glow: #4fd8d0; --light: #e6f2ff; --thread: #8af2ea; }
 .desk.sd.era-3 { --glow: #fff4dc; --light: #fff1d8; --thread: rgba(255, 255, 255, 0.72); }
+/* 1978 rung desks (bedsit, flat, firm): no world map on the table, so the pins are unseen hit-spots over their props and nothing hangs a thread to a region */
+.desk.sd.is-rung .sd-pin { opacity: 0; pointer-events: none; }
+.desk.sd.is-rung .pk-thread, .desk.sd.is-rung .sd-mcap, .desk.sd.is-rung .pk-marks { display: none; }
 /* two shadows falling away from the window (left and toward you): a tight contact line and a broad soft one */
 .desk.sd .sd-propimg { filter: drop-shadow(-1px 2px 1.2px rgba(30, 14, 4, 0.62)) drop-shadow(-9px 14px 12px rgba(30, 14, 4, 0.32)); transition: filter 0.22s ease; }
 .desk.sd .sd-propimg.is-dim { filter: drop-shadow(-1px 2px 1.2px rgba(30, 14, 4, 0.62)) drop-shadow(-9px 14px 12px rgba(30, 14, 4, 0.32)) brightness(0.62) saturate(0.8); }

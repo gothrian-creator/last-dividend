@@ -186,15 +186,20 @@
     for (var t in PROP_TYPES) if (PROP_TYPES[t].indexOf(d.kicker) >= 0) return t;
     return "dossier";
   };
-  LD.propSrc = function (art) { return PROP_DIR + art + ".webp"; };
+  LD.propSrc = function (art) { return art.indexOf("desk/") === 0 ? "assets/house/" + art + ".webp" : PROP_DIR + art + ".webp"; };
   /* the props on the table this quarter, left to right in pin order (repeats of a kind get the next colourway) */
   LD.seatPropsFor = function (state) {
     if (!state || state.phase !== "deal" || state.ended || !state.offered) return [];
     var ids = state.offered.filter(function (id) { return LD.dealById(id); });
     ids.sort(function (a, b) { var pa = SEAT.pins[state.world.pins[a]] || SEAT.pins.eu, pb = SEAT.pins[state.world.pins[b]] || SEAT.pins.eu; return pa[0] - pb[0]; });
-    var seen = {}, skin = ERA_SKIN[LD.eraAct ? LD.eraAct(state) : 1] || {};
+    var seen = {}, skin = ERA_SKIN[LD.eraAct ? LD.eraAct(state) : 1] || {}, RS = LD.seatRungDef(state);
     return ids.slice(0, 3).map(function (id, i) {
       var d = LD.dealById(id), t = LD.propTypeOf(d), n = seen[t] = (seen[t] || 0) + 1, v = PROP_VAR[t] || [t], art = skin[t] || v[(n - 1) % v.length];
+      if (RS) {
+        /* a rung's own desk: its three props by slot (the deal's kind only sets the slip's wording), on that table's own slots */
+        var si = ids.length === 2 ? (i === 0 ? 0 : 2) : ids.length === 1 ? 1 : i, rp = RS.props[si], rn = PSIZE[rp.art], rw = rp.w, sl = RS.slots[si];
+        return { id: id, type: t, art: rp.art, open: rp.art + "-open", geo: rp.art + "-open", x: sl[0], y: sl[1], rot: sl[2], w: rw, h: rw * rn[1] / rn[0], rung: RS.n };
+      }
       var nat = PSIZE[art], w = PROP_W[t], h = w * nat[1] / nat[0], slot = ids.length === 2 ? RIM[i === 0 ? 0 : 2] : ids.length === 1 ? RIM[1] : RIM[i];
       return { id: id, type: t, art: art, open: skin[t] ? (SKIN_OPEN[art] ? art + "-open" : art) : art + "-open", geo: skin[t] ? (SKIN_OPEN[art] ? art + "-open" : "skin") : t, x: slot[0], y: slot[1], rot: slot[2], w: w, h: h };
     });
@@ -221,9 +226,9 @@
     return (rows || []).map(function (x) { return '<span class="' + (/good|own/.test(x.c) ? "ps-g" : /bad|cost/.test(x.c) ? "ps-x" : "ps-m") + (cls || "") + '">' + x.t + "</span>"; }).join(" · ");
   }
   /* the typed slip for one deal (live text). Crisis telegrams list every response with its cost. */
-  LD.seatSlipHtml = function (state, id, type) {
+  LD.seatSlipHtml = function (state, id, type, key) {
     var o = LD.dealSlip(state, id); if (!o) return "";
-    var g = SLIP[type] || SLIP.dossier;
+    var g = SLIP[key || type] || SLIP.dossier;
     var h = '<div class="pk-slip t-' + type + " h-" + g.hold + (g.wide ? " is-wide" : "") + (o.choices ? " is-crisis" : "") + '" data-deal="' + esc(id) + '">';
     h += '<div class="ps-k">' + esc(o.kicker) + (o.region ? " · " + esc(o.region) : "") + "</div>";
     h += '<div class="ps-t">' + esc(o.title) + "</div>";
@@ -466,7 +471,50 @@
   };
   /* the turn rig frame b re-expressed for a desk plate at desk = s * turn + t */
   LD.seatFitFrame = function (b, f) { return { s: b.s / f[0], tx: b.tx - b.s * f[1] / f[0], ty: b.ty - b.s * f[2] / f[0], land: b.land }; };
+
+  /* ---------- 1978 rung desks (2026-12-06, approved "Like it"): ladder rungs 1-3 sit at their own room, not the late-run office ----------
+     Rung 1 the bedsit table, 2 the shared flat's kitchen table, 3 the small firm's desk: each its own plate (720x1280, the table edge
+     lifted to the 1978 desk's ~y880 so the hands sit as they always did), its own wide for landscape (2000x1280, registered to the plate by
+     feature match, x0 640), three painted props (closed + open, cut out) and, for Mara, hands in the rung's clothes (1 worn cardigan,
+     2 work shirt, 3 her suit: the existing 1978 layers). Other execs keep their own hands. There is no world map on these tables:
+     the deal pins stay as invisible hit-spots over their props, no region taps, no threads or reflections (CSS .is-rung). */
+  var RUNG_DIR = DESK + "1978-rungs/", RK = "desk/1978-rungs/";
+  var RUNG_SIZES = {"r1-wage-packet": [380, 363], "r1-wage-packet-open": [760, 751], "r1-numbers-notebook": [380, 412], "r1-numbers-notebook-open": [760, 553], "r1-rent-book": [380, 388], "r1-rent-book-open": [760, 557], "r2-cash-tin": [380, 299], "r2-cash-tin-open": [760, 836], "r2-dockets-clipboard": [380, 515], "r2-dockets-clipboard-open": [760, 823], "r2-envelope-stamp": [380, 300], "r2-envelope-stamp-open": [760, 674], "r3-attache-brown": [380, 208], "r3-attache-brown-open": [760, 782], "r3-cash-envelope": [380, 289], "r3-cash-envelope-open": [760, 492], "r3-manila-folder": [380, 507], "r3-manila-folder-open": [760, 452]};
+  Object.keys(RUNG_SIZES).forEach(function (k) { PSIZE[RK + k] = RUNG_SIZES[k]; });
+  /* [art, closed width in plate px, closedIn of the open box [x, y, w], slip on the open art [x, y, w, rot]] */
+  var RUNG_DEF = {
+    1: { key: "r1", win: [528, 0, 192, 322], hands: "t1", slots: [[262, 800, -5], [430, 806, 3], [592, 812, 6]],
+      props: [["r1-wage-packet", 152, [0.05, 0.07, 0.9], [0.1, 0.34, 0.78, -2]], ["r1-numbers-notebook", 140, [0.41, 0.03, 0.55], [0.38, 0.1, 0.58, -2]], ["r1-rent-book", 134, [0.46, 0.11, 0.5], [0.3, 0.16, 0.66, 1]]] },
+    2: { key: "r2", win: [530, 0, 190, 352], hands: "t2", slots: [[262, 800, -5], [430, 796, 3], [592, 812, 6]],
+      props: [["r2-cash-tin", 168, [0.08, 0.36, 0.9], [0.1, 0.4, 0.8, -2]], ["r2-dockets-clipboard", 128, [0.11, 0, 0.75], [0.1, 0.2, 0.76, -1]], ["r2-envelope-stamp", 172, [0.02, 0.15, 0.9], [0.1, 0.3, 0.76, -3]]] },
+    3: { key: "r3", win: [522, 0, 198, 386], hands: null, slots: [[256, 800, -6], [430, 806, 3], [592, 816, 6]],
+      props: [["r3-attache-brown", 192, [0.02, 0.5, 0.95], [0.1, 0.44, 0.8, -1]], ["r3-cash-envelope", 152, [0.1, 0.05, 0.75], [0.14, 0.1, 0.7, -2]], ["r3-manila-folder", 112, [0, 0.03, 0.42], [0.46, 0.06, 0.5, -1]]] }
+  };
+  Object.keys(RUNG_DEF).forEach(function (n) {
+    RUNG_DEF[n].props = RUNG_DEF[n].props.map(function (p) {
+      var open = RK + p[0] + "-open";
+      CLOSED_IN[open] = p[2]; SLIP[open] = { x: p[3][0], y: p[3][1], w: p[3][2], r: p[3][3], sk: 0, hold: "rider", min: 190 };
+      return { art: RK + p[0], w: p[1] };
+    });
+  });
+  /* which rung desk this run sits at: 1-3 in the 1978 act, else 0 (the late-run office and the era desks stay as they were) */
+  LD.seatRung = function (state) {
+    var r = state && state.ladder ? state.ladder.rung | 0 : 0;
+    return r >= 1 && r <= 3 && (!LD.eraAct || LD.eraAct(state) === 1) ? r : 0;
+  };
+  LD.seatRungDef = function (state) {
+    var n = LD.seatRung(state), d = RUNG_DEF[n];
+    return d ? { n: n, key: d.key, props: d.props, slots: d.slots } : null;
+  };
+  LD.seatRungSet = function (state) {
+    var n = LD.seatRung(state), d = RUNG_DEF[n]; if (!d) return null;
+    var id = state.executiveId, H = SEAT.hands, own = id === "mara" && d.hands;
+    return { rung: n, room: RUNG_DIR + d.key + "-room.webp", roomWide: { src: RUNG_DIR + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, ots: null, fit: null, door: null, island: null,
+      hands: own ? { rest: { src: RUNG_DIR + "sd-hands-rest-mara-" + d.hands + ".webp", box: [100, 770, 614, 372] }, dip: { src: RUNG_DIR + "sd-hands-dip-mara-" + d.hands + ".webp", box: [100, 879, 620, 263] } }
+        : { rest: { src: H.rest.src, box: H.rest.box.slice() }, dip: { src: H.dip.src, box: H.dip.box.slice() } } };
+  };
   LD.seatEraSet = function (state) {
+    var RS = LD.seatRungSet(state); if (RS) return RS;
     var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId, x = LD.SEAT_EXEC_ERA[id];
     if (x) {
       var r = x[e] || null, st = r && r.tplateStages && LD.seatIslandStage ? LD.seatIslandStage(state) : 1;
@@ -507,8 +555,8 @@
   };
 
   /* ---------- the desk ---------- */
-  function pinHtml(state, info, i, sel) {
-    var p = SEAT.pins[info.region] || SEAT.pins.eu;
+  function pinHtml(state, info, i, sel, at) {
+    var p = at || SEAT.pins[info.region] || SEAT.pins.eu;
     return '<button type="button" class="sd-pin k-' + info.kind + " add" + (sel === info.id ? " sel" : "") + '" data-deal="' + info.id + '" data-plate="' + p[0] + "," + p[1] + '" style="--i:' + i + '" aria-label="' + esc(info.aria) + '"><i></i></button>';
   }
   function deckCards(state) {
@@ -584,7 +632,7 @@
     var riots = {}, h = "";
     LD.feltRiots(state).forEach(function (x) { riots[x.id] = x.lvl; });
     h += '<svg class="sd-fburn" viewBox="0 0 720 1280" aria-hidden="true"><defs><radialGradient id="sdEmber"><stop offset="0" style="stop-color:#ffcf6a;stop-opacity:.95"/><stop offset=".45" style="stop-color:#e2501f;stop-opacity:.7"/><stop offset="1" style="stop-color:#5a0e06;stop-opacity:0"/></radialGradient></defs>';
-    Object.keys(SEAT.regions).forEach(function (id) {
+    if (!LD.seatRung(state)) Object.keys(SEAT.regions).forEach(function (id) {
       var r = SEAT.regions[id], lv = riots[id] || "";
       h += '<g class="sd-burn' + (lv ? " on is-" + lv : "") + '" data-region="' + id + '">' +
         '<ellipse class="sd-burn-glow" cx="' + r[0] + '" cy="' + r[1] + '" rx="' + (r[2] * 0.9).toFixed(1) + '" ry="' + (r[3] * 0.9).toFixed(1) + '" fill="url(#sdEmber)"/>' +
@@ -627,24 +675,28 @@
     var sel = ui.sel || {}, deal = state.phase === "deal" && !state.ended;
     var infos = deal ? state.offered.map(function (id) { return LD.dealTagInfo(state, id); }).filter(Boolean) : [];
     var hasSel = !!(sel.deal || sel.region || sel.net), props = LD.seatPropsFor(state);
-    var era = LD.eraAct ? LD.eraAct(state) : 1;
-    var h = '<div class="desk sd era-' + era + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
+    var era = LD.eraAct ? LD.eraAct(state) : 1, RS = LD.seatRungDef(state);
+    var h = '<div class="desk sd era-' + era + (RS ? " is-rung r-" + RS.n : "") + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
     h += '<div class="sd-bg" aria-hidden="true"></div>';
-    var under = props.length ? LD.seatThreadsSvg(state, props, sel.deal) : "";
+    var under = props.length && !RS ? LD.seatThreadsSvg(state, props, sel.deal) : "";
     props.forEach(function (pr) {
-      /* a faint mirror of the prop in the polished walnut, squashed toward you and fading (static, never animated) */
-      under += '<img class="sd-propref" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + "deg) translateY(" + (pr.h * 0.64).toFixed(1) + 'px) scaleY(-0.34)">';
+      /* a faint mirror of the prop in the polished walnut, squashed toward you and fading (static, never animated); a rung's own table has none */
+      if (!RS) under += '<img class="sd-propref" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + "deg) translateY(" + (pr.h * 0.64).toFixed(1) + 'px) scaleY(-0.34)">';
       under += '<img class="sd-propimg" data-deal="' + pr.id + '" src="' + LD.propSrc(pr.art) + '" alt="" draggable="false" style="left:' + (pr.x - pr.w / 2).toFixed(1) + "px;top:" + (pr.y - pr.h / 2).toFixed(1) + "px;width:" + pr.w.toFixed(1) + "px;height:" + pr.h.toFixed(1) + "px;transform:rotate(" + pr.rot + 'deg)">';
     });
     h += LD.seatStage({ under: LD.feltUnder(state) + under, room: LD.feltRoom(state), door: LD.seatDoorHtml(state) + LD.seatIslandHtml(state), set: LD.seatEraSet(state) });
     /* screen-space layer: pins, props, region taps */
     h += '<div class="sd-ui">';
-    Object.keys(SEAT.regions).forEach(function (rid) {
+    if (!RS) Object.keys(SEAT.regions).forEach(function (rid) {
       var r = SEAT.regions[rid], st = state.world && state.world.regions ? state.world.regions[rid] : null;
       var lvl = st && LD.stressLabel ? LD.stressLabel(st.stress) : "calm";
       h += '<button type="button" class="sd-region s-' + lvl + (st && st.owned ? " owned" : "") + (sel.region === rid ? " sel" : "") + '" data-region="' + rid + '" data-plate="' + r[0] + "," + r[1] + '" data-r="' + r[2] + "," + r[3] + '" aria-label="' + esc(LD.REGION_NAMES[rid] + (st && st.owned ? ", yours" : "") + ", " + lvl) + '">' + (st && st.owned ? '<i class="sd-flag"></i>' : "") + "</button>";
     });
-    infos.forEach(function (x, i) { h += pinHtml(state, x, i, sel.deal); });
+    infos.forEach(function (x, i) {
+      var at = null;
+      if (RS) props.forEach(function (pr) { if (pr.id === x.id) at = [pr.x, Math.round(pr.y - pr.h * 0.62)]; });   /* no map here: the pin is an unseen spot above its prop (the open prop rises above it) */
+      h += pinHtml(state, x, i, sel.deal, at);
+    });
     props.forEach(function (pr, i) {
       var x = infos.filter(function (n) { return n.id === pr.id; })[0], sd = LD.dealSlip(state, pr.id), neg = /^[−-]/.test(x.tag);
       h += '<button type="button" class="sd-prop k-' + x.kind + " t-" + pr.type + (sel.deal === pr.id ? " sel" : "") + '" data-deal="' + pr.id + '" data-plate="' + pr.x + "," + pr.y + '" data-pw="' + pr.w.toFixed(1) + "," + pr.h.toFixed(1) + '" style="--rot:' + pr.rot + "deg;--i:" + i + '" aria-label="' + esc(x.aria) + '">' +

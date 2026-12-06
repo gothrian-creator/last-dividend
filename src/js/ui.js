@@ -1522,7 +1522,7 @@
       '<img class="pk-open" src="' + LD.propSrc(pr.open) + '" alt="" draggable="false">';
     el.style.transform = pkPose(lay.from);
     root.appendChild(el); PK.el = el;
-    var tmp = document.createElement("div"); tmp.innerHTML = LD.seatSlipHtml(state, id, pr.type); var slip = tmp.firstChild;
+    var tmp = document.createElement("div"); tmp.innerHTML = LD.seatSlipHtml(state, id, pr.type, pr.rung ? pr.geo : null); var slip = tmp.firstChild;
     slip.style.width = lay.slip.w.toFixed(1) + "px"; slip.style.setProperty("--kk", lay.kk); slip.style.transform = pkPose(lay.slip); slip.style.clipPath = "inset(0 0 100% 0)"; slip.style.visibility = "hidden";
     root.appendChild(slip); PK.slip = slip;
     /* a tall slip (a crisis with three responses) never runs down over the deal's own pin or the rim props: it rides up instead */

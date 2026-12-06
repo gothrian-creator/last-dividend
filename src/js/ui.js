@@ -5247,28 +5247,47 @@
     blks[1].style.cssText = "left:0;top:" + T + "px;width:" + L + "px;height:" + (B - T) + "px;";
     blks[2].style.cssText = "left:" + R + "px;top:" + T + "px;width:" + Math.max(0, vw - R) + "px;height:" + (B - T) + "px;";
     blks[3].style.cssText = "left:0;top:" + B + "px;width:100vw;height:" + Math.max(0, vh - B) + "px;";
-    var bh = box.getBoundingClientRect().height || 200;
-    var wantTop = B > vh - bh - 16 && T > bh + 16;
-    el.classList.toggle("box-top", wantTop);
+    /* Measure the card at its default top layout, then pick a slot that stays off the hole
+       (flip to the bottom, slide just past the hole, or a side column). Reserved controls are
+       a soft preference only: they must not pull the card back over the thing it points at. */
+    box.style.left = ""; box.style.right = ""; box.style.top = ""; box.style.bottom = ""; box.style.width = ""; box.style.transform = "";
+    box.classList.remove("pn-narrow");
+    el.classList.add("box-top");
+    var brTop = box.getBoundingClientRect();
+    el.classList.remove("box-top");
+    var brBot = box.getBoundingClientRect();
+    var reserved = [];
+    Array.prototype.forEach.call(document.querySelectorAll("#btn-endq, #door .df-hand, #door .sd-hand, #door .df-actions, #df-end, #df-settle, #df-close, #door .rw-foot, #overlay .btn-row, #rail-wrap, .desk .ticker"), function (n) {
+      if (!pvis(n)) return;
+      var q = n.getBoundingClientRect();
+      reserved.push({ l: q.left, t: q.top, r: q.right, b: q.bottom });
+    });
+    var slot = (LD.pennyBoxSlot || function () { return null; })(vw, vh, { l: L, t: T, r: R, b: B }, {
+      w: brTop.width || 400, h: brTop.height || 200,
+      wBottom: brBot.width || brTop.width || 400, hBottom: brBot.height || brTop.height || 200
+    }, reserved);
+    if (slot) {
+      el.classList.toggle("box-top", slot.atTop);
+      box.style.transform = "none";
+      box.style.left = Math.round(slot.l) + "px";
+      box.style.right = "auto";
+      box.style.width = Math.round(slot.w) + "px";
+      box.style.top = Math.round(slot.t) + "px";
+      box.style.bottom = "auto";
+      box.classList.toggle("pn-narrow", slot.w < 240);
+    } else {
+      pennyAvoidControls(box);
+      pennyFitAway(box, { left: L, top: T, right: R, bottom: B });
+    }
     var bb = box.getBoundingClientRect();
-    /* Arrow: above the hole pointing down, or below pointing up; keep it off the dialogue box. */
-    var cx = (L + R) / 2;
-    var up = T < 84 || (wantTop && T - 76 < bb.bottom);
+    var cx = (L + R) / 2, midBox = (bb.top + bb.bottom) / 2, midHole = (T + B) / 2;
+    var up = midBox > midHole;
     var ay = up ? B + 6 : T - 74;
-    if (!up && !wantTop && ay + 70 > bb.top && bb.top > 0 && T > bb.top - 10) up = true, ay = B + 6;
+    if (ay < bb.bottom && ay + 70 > bb.top) ay = up ? Math.min(vh - 74, bb.bottom + 4) : Math.max(4, bb.top - 74);
     arrow.style.display = "block";
     arrow.style.left = Math.max(4, Math.min(vw - 60, cx - 30)) + "px";
     arrow.style.top = Math.max(4, Math.min(vh - 74, ay)) + "px";
     arrow.classList.toggle("up", up);
-    pennyAvoidControls(box);
-    if (pennyFitAway(box, { left: L, top: T, right: R, bottom: B })) {
-      /* Box moved: re-aim the arrow from the side the box is not on. */
-      var nb = box.getBoundingClientRect(), up2 = nb.top < T;
-      var ay2 = up2 ? B + 6 : T - 74;
-      if (!up2 && ay2 < nb.bottom) { up2 = true; ay2 = B + 6; }
-      arrow.style.top = Math.max(4, Math.min(vh - 74, ay2)) + "px";
-      arrow.classList.toggle("up", up2);
-    }
   }
   /* Last resort: if the dialogue still sits on the thing it points at, slide it into the free band
      just below (or above) the target, between the target and the nearest control. */

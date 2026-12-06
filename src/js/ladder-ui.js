@@ -328,5 +328,57 @@
     return h;
   };
 
+  /* Place Penny's dialogue off a target hole (and, if possible, off reserved controls).
+     Pure geometry: used by the tour in ui.js. Prefers flipping the card to the top or the bottom
+     of the screen; if both overlap the hole, slides it just above or below, then into a side column.
+     Never a one-off pixel nudge. */
+  LD.pennyBoxSlot = function (vw, vh, hole, box, reserved) {
+    vw = vw | 0; vh = vh | 0;
+    var phone = vw <= 720, mx = phone ? 8 : 12, mt = phone ? 24 : 14, mb = 10, gap = 8;
+    var W = Math.max(160, (box && box.w) || Math.min(860, vw - mx * 2)), H = Math.max(80, (box && box.h) || 200);
+    var Wb = Math.max(160, (box && (box.wBottom || box.w)) || W), Hb = Math.max(80, (box && (box.hBottom || box.h)) || H);
+    var fullW = Math.min(W, vw - mx * 2), fullWb = Math.min(Wb, vw - mx * 2);
+    function area(a, b) {
+      if (!a || !b) return 0;
+      var ix = Math.min(a.r, b.r) - Math.max(a.l, b.l), iy = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+      return ix > 0 && iy > 0 ? ix * iy : 0;
+    }
+    function make(l, t, w, h, atTop, side, prefer) {
+      if (w < 140 || h < 60) return null;
+      if (l < mx - 1 || t < mt - 1 || l + w > vw - mx + 1 || t + h > vh - mb + 1) return null;
+      return { l: l, t: t, r: l + w, b: t + h, w: w, h: h, atTop: !!atTop, side: side, prefer: prefer || 0 };
+    }
+    var cands = [
+      make(mx, mt, fullW, H, true, "top", 3),
+      make(mx, vh - mb - Hb, fullWb, Hb, false, "bottom", 3),
+      hole ? make(mx, hole.t - gap - H, fullW, H, true, "above", 2) : null,
+      hole ? make(mx, hole.b + gap, fullWb, Hb, false, "below", 2) : null
+    ];
+    if (hole) {
+      var sideMin = 160, leftRoom = hole.l - mx - gap, rightRoom = vw - mx - hole.r - gap;
+      if (leftRoom >= sideMin) {
+        var lw = Math.min(fullW, leftRoom);
+        cands.push(make(mx, mt, lw, H, true, "left", 1));
+        cands.push(make(mx, Math.max(mt, Math.min(hole.t, vh - mb - H)), lw, H, hole.t > vh / 2, "left", 1));
+      }
+      if (rightRoom >= sideMin) {
+        var rw = Math.min(fullW, rightRoom);
+        cands.push(make(hole.r + gap, mt, rw, H, true, "right", 1));
+        cands.push(make(hole.r + gap, Math.max(mt, Math.min(hole.t, vh - mb - H)), rw, H, hole.t > vh / 2, "right", 1));
+      }
+    }
+    var mid = hole ? (hole.t + hole.b) / 2 : vh;
+    var wantTop = mid > vh * 0.45;
+    var best = null, bestScore = -1e15;
+    cands.forEach(function (c) {
+      if (!c) return;
+      var ov = area(c, hole), resOv = 0;
+      (reserved || []).forEach(function (r) { resOv += area(c, r); });
+      var score = -ov * 100000 - resOv + c.prefer * 50 + (c.atTop === wantTop ? 20 : 0);
+      if (score > bestScore) { bestScore = score; best = c; }
+    });
+    return best || make(mx, mt, fullW, Math.min(H, vh - mt - mb), true, "top", 0);
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = LD;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -7253,3 +7253,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 #door .sd-fin.has-away .sd-rig > img.sd-room { visibility: hidden; }
 .ld-gate-acts .ld-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: 15px; } .ld-gate-acts .ld-btn.go { font-size: 16px; }
 @media (max-height: 860px) { .ld-gate small { display: none; } .ld-gate p { font-size: 13px; } .ld-gate-acts { margin-top: 6px; } .ld-gate-acts .ld-btn { min-height: 44px; } }
+
+/* Narrow side-column tour card: keep Skip off the name pill. */
+.penny .pn-box.pn-narrow .pn-skip { top: auto; bottom: 14px; left: 12px; right: auto; }
+.penny .pn-box.pn-narrow .pn-head { left: 10px; right: 10px; }

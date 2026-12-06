@@ -1586,5 +1586,34 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(/Clean Books/.test(trv) && /The Bond Pile-On/.test(trv) && /Ned Loomis/.test(trv), "the trophy reveal shows both cards");
 }
 
+
+/* ---------- Penny's tour box: a general slot off the target hole ---------- */
+{
+  const slot = (vw, vh, hole, box, reserved) => LD.pennyBoxSlot(vw, vh, hole, box, reserved);
+  const ov = (a, b) => { const ix = Math.min(a.r, b.r) - Math.max(a.l, b.l), iy = Math.min(a.b, b.b) - Math.max(a.t, b.t); return ix > 0 && iy > 0 ? ix * iy : 0; };
+  const box = { w: 344, h: 240 };
+  /* The seated fight's intent folder at 360x800: tall, on the right, mid-screen. The default top slot covers it. */
+  const hole360 = { l: 168, t: 196, r: 352, b: 452 };
+  const s360 = slot(360, 800, hole360, box, [{ l: 0, t: 560, r: 360, b: 800 }]);
+  ok(s360 && ov(s360, hole360) === 0, "360x800: the tour box misses the intent folder (side " + (s360 && s360.side) + ", ov " + (s360 ? ov(s360, hole360) : "none") + ")");
+  ok(s360 && ov(s360, hole360) === 0 && s360.t >= hole360.b - 1, "360x800: the box moves below the folder (side " + (s360 && s360.side) + ")");
+  const hole412 = { l: 200, t: 240, r: 404, b: 530 };
+  const s412 = slot(412, 915, hole412, { w: 396, h: 250 }, [{ l: 0, t: 660, r: 412, b: 915 }]);
+  ok(s412 && ov(s412, hole412) === 0, "412x915: the tour box misses the intent folder (side " + (s412 && s412.side) + ")");
+  /* A tall right-hand target that leaves no vertical band: go into the left column. */
+  const tall = { l: 200, t: 40, r: 352, b: 760 };
+  const sSide = slot(360, 800, tall, box, []);
+  ok(sSide && ov(sSide, tall) === 0 && sSide.side === "left", "when top and bottom both hit the hole, the box moves into the side column");
+  /* Target low on a wide screen: the top slot is clear and preferred. */
+  const sWide = slot(1280, 800, { l: 900, t: 420, r: 1240, b: 720 }, { w: 860, h: 200 }, []);
+  ok(sWide && ov(sWide, { l: 900, t: 420, r: 1240, b: 720 }) === 0 && sWide.atTop, "1280x800: a low target leaves the box at the top, off the hole");
+  /* Target high: flip to the bottom. */
+  const sHi = slot(412, 915, { l: 20, t: 30, r: 392, b: 280 }, { w: 396, h: 220 }, []);
+  ok(sHi && ov(sHi, { l: 20, t: 30, r: 392, b: 280 }) === 0 && !sHi.atTop, "a high full-width target flips the box to the bottom");
+  const sLand = slot(1280, 800, { l: 40, t: 8, r: 1240, b: 110 }, { w: 860, h: 200, wBottom: 860, hBottom: 320 }, []);
+  ok(sLand && ov(sLand, { l: 40, t: 8, r: 1240, b: 110 }) === 0 && sLand.b <= 800 - 9 && sLand.h === 320, "landscape: the taller bottom layout still fits on screen, off a top hole");
+
+}
+
 console.log(failed ? "FAILED " + failed + " / " + (passed + failed) : "OK " + passed + " checks");
 process.exit(failed ? 1 : 0);

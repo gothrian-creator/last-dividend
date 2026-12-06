@@ -3176,6 +3176,12 @@
     var prev = state;
     var res = LD.closeQuarter(state, { bossChoice: opts.bossChoice });
     if (!res.ok) { flash(res.error); return; }
+    var creditNotice = state && state.ladder && state.ladder.credit && state.ladder.credit.notice;
+    /* closeQuarter returns a new state; read the notice from the result. */
+    creditNotice = (res.state && res.state.ladder && res.state.ladder.credit && res.state.ladder.credit.notice) || creditNotice;
+    if (creditNotice && creditNotice.length) {
+      res.fired = (res.fired || []).concat(creditNotice.map(function (n) { return { text: n.text, credit: n.kind }; }));
+    }
     closing = true;
     state = res.state;
     if (LD.eraAct && LD.eraAct(prev) === 2 && (res.fired || []).some(function (f) { return !f.world && !f.fy && !f.item; })) {
@@ -3275,6 +3281,16 @@
     attachHousePeek();
     if (seatedNow() && SD.t > 0) seatPull("in");
   }
+  function popToast(msg, cls) {
+    if (!msg) return;
+    var host = document.querySelector("#overlay.on") || document.body;
+    var t = document.createElement("div");
+    t.className = "toast" + (cls ? " " + cls : "");
+    t.setAttribute("role", "status");
+    t.textContent = msg;
+    host.appendChild(t);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2400);
+  }
   function showReport(prev, res) {
     dismissHouseNow();
     var skip = document.getElementById("btn-skip-react");
@@ -3283,6 +3299,8 @@
     showOverlay("", body, "", function () {
       $("overlay").classList.add("paper-mode");
       if (document.querySelector("#screen-desk .desk.sd")) $("overlay").classList.add("sd-ov");
+      var notes = (res && res.fired || []).filter(function (f) { return f.credit; });
+      if (notes.length) popToast(notes[0].text, "toast-loan" + (notes[0].credit === "repossessed" ? " toast-bad" : ""));
       function finish() {
         hideOverlay();
         hidePins = false;

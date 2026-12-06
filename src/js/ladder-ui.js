@@ -177,6 +177,10 @@
       else h += '<div class="ld-panel ld-next"><b>Next</b><span>' + esc(nx.title || "") + "</span><p>" + esc(nx.need) + "</p></div>";
     }
     if (run && LD.ladderGate && !o.sel) h += gatePanel(LD.ladderGate(st), rung);
+    if (run && LD.ladderCreditDoorDue) {
+      var due = LD.ladderCreditDoorDue(st);
+      if (due) h += '<div class="ld-panel ld-loan" id="ld-loan" role="status"><b>Loan</b><p>' + esc(due.warn) + "</p></div>";
+    }
     h += '<div class="ld-panel ld-meters"><div class="ld-cash"><small>Cash</small><b>' + esc(LD.fmtMoney(cash, rung)) + "</b></div>" + meterChip("unrest", unrest, rung) + meterChip("collapse", collapse, rung) + "</div>";
     if (!run) {
       h += '<div class="ld-rungs" role="group" aria-label="Choose a rung">';

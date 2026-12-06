@@ -512,9 +512,15 @@
     f.deck.forEach(function (c, i) { h += LD.cardFace(c.id, c.up, { gr: c.gr, attrs: ' data-deck="' + i + '"', cls: "sd-fc" }); });
     return h;
   }
+  function loanDueLine(state) {
+    var due = LD.ladderCreditDoorDue && LD.ladderCreditDoorDue(state);
+    return due ? due.warn : "";
+  }
   function quarterList(state, infos, sel) {
     var deal = state.phase === "deal";
+    var loan = loanDueLine(state);
     var h = '<section class="sd-panel sd-quarter" aria-label="This quarter"><h4>' + (deal ? "This quarter · pick 1 of " + infos.length : "This quarter · deal signed") + "</h4>";
+    if (loan) h += '<p class="sd-loan-line" role="status">' + esc(loan) + "</p>";
     if (deal) {
       h += '<ul class="sd-qlist">';
       infos.forEach(function (x) {
@@ -663,7 +669,11 @@
       }
     }
     h += "</div>";
-    if (!ui.land) h += '<div class="sd-ribbon" role="status">' + (deal ? "Q" + state.turn + " · pick 1 of " + infos.length + " deals on your desk" : state.ended ? "The run is over" : "Q" + state.turn + " · deal signed") + "</div>";
+    if (!ui.land) {
+      var loan = loanDueLine(state);
+      h += '<div class="sd-ribbon" role="status">' + (deal ? "Q" + state.turn + " · pick 1 of " + infos.length + " deals on your desk" : state.ended ? "The run is over" : "Q" + state.turn + " · deal signed") + "</div>";
+      if (loan) h += '<div class="sd-loan" role="status">' + esc(loan) + "</div>";
+    }
     h += LD.seatHud(state);
     /* landscape side panels: the dossier (left), this quarter (right) */
     if (ui.land) h += quarterList(state, infos, sel.deal);

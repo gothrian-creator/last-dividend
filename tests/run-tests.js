@@ -1618,8 +1618,9 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     "last room finished in Q4: the door opens this year, still Q4");
   ok(!(lateC.state.log || []).some((l) => /January/.test(l.text || "")), "the January miss line is gone");
 
-  /* 2008 credit: Q4 can finance a Power Lv 3; due-at-the-door is off, so the same-quarter loan is not collected at the door. */
+  /* 2008 credit: Q4 can finance a Power Lv 3; the installment is due when the boss door opens. */
   const builtWas = LD.LADDER_BUILT; LD.LADDER_BUILT = 6;
+  ok(LD.LADDER_CREDIT.doorDue === true, "doorDue is on");
   const cr0 = LD.createRun({ seed: "q4-loan", executiveId: "mara", rating: 0, perks: [], packs: [], level: 4, ladder: { rung: 4 } });
   cr0.ladder.rung = 4;
   cr0.house.era.company.power.lv = 2; cr0.house.era.company.water.lv = 1; cr0.house.era.company.air.lv = 1; cr0.house.era.company.food.lv = 1;
@@ -1628,16 +1629,40 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const loaned = LD.ladderBorrowToBuild(cr0, "power");
   ok(loaned.ok && loaned.borrowed >= 15 && loaned.state.house.era.company.power.build === 3 && loaned.state.ladder.credit.loans[0].turn === 4 && loaned.state.fy.deck.some((c) => c.rate),
     "Q4 borrow finances Power Lv 3 (borrowed " + (loaned.ok ? loaned.borrowed : loaned.error) + ")");
-  const atDoor = JSON.parse(JSON.stringify(loaned.state));
-  LD.ladderCreditCollect(atDoor, { atDoor: true });
-  const liveLoan = (atDoor.ladder.credit.loans || []).filter((l) => l.left > 0)[0];
-  ok(liveLoan && liveLoan.left === 3 && atDoor.house.era.company.power.build === 3, "due at the door is off: a Q4 loan is not collected when the door opens");
-  const dueOn = JSON.parse(JSON.stringify(loaned.state));
-  dueOn.cash = 0;
-  LD.ladderCreditCollect(dueOn, { atDoor: true, dueNow: true });
-  ok(dueOn.ladder.credit.loans[0].missed && dueOn.house.era.company.power.build === 0 && dueOn.house.era.company.power.lv === 2 && dueOn.unrest >= 8,
-    "plug-in: dueNow at the door repossesses the new Lv 3");
-  ok(LD.LADDER_CREDIT.doorDue === false, "doorDue stays off until it is approved");
+  const warn = LD.ladderCreditDoorDue(loaned.state);
+  ok(warn && warn.warn === "Loan payment due when you open the boss door", "Q4 home/deal warning: " + (warn && warn.warn));
+  const hubHtml = LD.renderLadderHome({ mode: "run", state: loaned.state, exec: "mara", w: 360, h: 800, canEnd: true });
+  ok(/id="ld-loan"/.test(hubHtml) && /Loan payment due when you open the boss door/.test(hubHtml), "Q4 home hub shows the due-at-door warning");
+
+  /* paid at the door */
+  const paid = JSON.parse(JSON.stringify(loaned.state));
+  paid.cash = 80; paid.unrest = 10;
+  const paidEv = LD.ladderCreditCollect(paid, { atDoor: true });
+  const paidLoan = (paid.ladder.credit.loans || []).filter((l) => l.left > 0)[0];
+  const part = loaned.state.ladder.credit.loans[0].part;
+  ok(paidEv.some((e) => e.kind === "paid") && paidLoan && paidLoan.left === 2 && paid.house.era.company.power.build === 3 && paid.cash === 80 - part && !paid.ladder.credit.closed,
+    "paid at the door: installment taken, the build stays");
+  ok((paid.log || []).some((l) => l.text === "Loan payment collected (\u2212" + part + ").") && paid.ladder.credit.notice[0].text === "Loan payment collected (\u2212" + part + ").",
+    "paid at the door: toast/log line");
+
+  /* missed at the door */
+  const missed = JSON.parse(JSON.stringify(loaned.state));
+  missed.cash = 0; missed.unrest = 4;
+  const missedEv = LD.ladderCreditCollect(missed, { atDoor: true });
+  ok(missedEv.some((e) => e.kind === "repossessed") && missed.ladder.credit.loans[0].missed && missed.house.era.company.power.build === 0 && missed.house.era.company.power.lv === 2 && missed.unrest === 12 && missed.ladder.credit.closed && missed.ladder.credit.line === 0,
+    "missed at the door: repossessed, Unrest +8, line closed");
+  ok((missed.log || []).some((l) => /Repossessed:/.test(l.text || "")) && /The line closes\. Unrest \+8/.test(missed.ladder.credit.notice[0].text),
+    "missed at the door: toast/log line (" + (missed.ladder.credit.notice[0] && missed.ladder.credit.notice[0].text) + ")");
+  ok(LD.ladderCanBorrow(missed, "air", 5) === "The line is closed.", "a closed line cannot be borrowed on again");
+  ok(!LD.ladderCreditDoorDue(missed), "after a miss the warning is gone");
+
+  /* no loan: no-op */
+  const none = JSON.parse(JSON.stringify(cr0));
+  const noneCash = none.cash, noneUnrest = none.unrest, noneBuild = none.house.era.company.power.build;
+  const noneEv = LD.ladderCreditCollect(none, { atDoor: true });
+  ok((!noneEv || noneEv.length === 0) && none.cash === noneCash && none.unrest === noneUnrest && none.house.era.company.power.build === noneBuild && !(none.ladder.credit && none.ladder.credit.notice && none.ladder.credit.notice.length),
+    "no loan at the door: no-op");
+  ok(!LD.ladderCreditDoorDue(none), "no loan: no warning");
   LD.LADDER_BUILT = builtWas;
 }
 

@@ -357,9 +357,8 @@
     return false;
   };
 
-  /* Open the post-job meeting. Hook for "due at the door": LD.ladderCreditCollect(state, { atDoor: true }).
-     When that term is approved, set LD.LADDER_CREDIT.doorDue = true; collect will then take the current
-     installment even for a loan borrowed this quarter, then start the fight. */
+  /* Open the post-job meeting. Collects a due installment first (doorDue is on): same-quarter Q4 loans
+     included. A miss repossesses, closes the line, and adds Unrest. */
   LD.ladderOpenDoor = function (state) {
     var d = rungDef(rungOf(state)), enc;
     if (!state || !state.ladder || state.ended || !d.boss) return false;
@@ -376,11 +375,10 @@
   };
 
 
-  /* ---------- 2008 credit (rungs 4–6). Approved terms; "due at the door" is off until he says yes. ----------
-     Plug-in for due at the door: set LADDER_CREDIT.doorDue = true. ladderOpenDoor already calls
-     ladderCreditCollect(state, { atDoor: true }) before the fight starts; when doorDue is true that
-     collect takes the current installment even for a loan borrowed this quarter (then repossess / Unrest +8 on a miss). */
-  LD.LADDER_CREDIT = { line: { 4: 20, 5: 40, 6: 60 }, rate: 0.1, parts: 3, missUnrest: 8, collapse: 2, minShare: 0.5, doorDue: false };
+  /* ---------- 2008 credit (rungs 4–6). Due at the door is on: ladderOpenDoor calls
+     ladderCreditCollect(state, { atDoor: true }) and a same-quarter loan is collected. */
+  LD.LADDER_CREDIT = { line: { 4: 20, 5: 40, 6: 60 }, rate: 0.1, parts: 3, missUnrest: 8, collapse: 2, minShare: 0.5, doorDue: true };
+  LD.LADDER_CREDIT_DOOR_WARN = "Loan payment due when you open the boss door";
   function creditRung(state) { return state && state.ladder ? (state.ladder.rung | 0) : 0; }
   LD.ladderCreditOn = function (state) { var r = creditRung(state); return r >= 4 && r <= 6; };
   function creditState(state) {
@@ -395,6 +393,7 @@
     if (state.ended) return "Run already ended.";
     if (state.turn > LD.LADDER_QUARTERS) return "The year is over.";
     var cr = creditState(state), need = Math.max(0, amount | 0), out = 0;
+    if (cr.closed) return "The line is closed.";
     if (openLoan(cr)) return "One open loan per rung.";
     if (need <= 0) return null;
     (cr.loans || []).forEach(function (l) { out += l.principal | 0; });
@@ -459,17 +458,25 @@
     }
     loan.left = 0; loan.missed = true;
     state.ladder.credit.missed = (state.ladder.credit.missed | 0) + 1;
+    state.ladder.credit.closed = true;
+    state.ladder.credit.line = 0;
     state.unrest = clamp(state.unrest + LD.LADDER_CREDIT.missUnrest, 0, LD.MAX_UNREST);
     log(state, "Missed a payment. The line closes. Unrest +" + LD.LADDER_CREDIT.missUnrest + ".");
+    return k || null;
   }
-  function payOne(state, loan) {
-    var part = loan.part | 0;
+  function payOne(state, loan, evs) {
+    var part = loan.part | 0, text, room;
     if ((state.cash | 0) >= part) {
       state.cash -= part; loan.paid = (loan.paid | 0) + part; loan.left = Math.max(0, (loan.left | 0) - 1);
-      log(state, "Loan payment \u2212" + part + " (" + loan.left + " left).");
+      text = "Loan payment collected (\u2212" + part + ").";
+      log(state, text);
+      if (evs) evs.push({ kind: "paid", text: text, part: part });
       return true;
     }
-    repossess(state, loan);
+    room = repossess(state, loan);
+    text = (room ? "Repossessed: " + (LD.LADDER_ROOMS[room] ? LD.LADDER_ROOMS[room].name : room) + " loses a level. " : "") +
+      "The line closes. Unrest +" + LD.LADDER_CREDIT.missUnrest + ".";
+    if (evs) evs.push({ kind: "repossessed", text: text, room: room || null });
     return false;
   }
   /* Start-of-quarter dues: installments for loans taken in an earlier quarter. Not the Q4 door-same-quarter loan. */
@@ -487,18 +494,34 @@
     state.collapse = clamp(state.collapse + LD.LADDER_CREDIT.collapse * n, 0, LD.MAX_COLLAPSE);
     log(state, "The loan weighs on the street: Collapse +" + (LD.LADDER_CREDIT.collapse * n) + ".");
   };
-  /* Called when the door opens. Today this no-ops for a loan taken the same quarter (doorDue is false).
-     This is the exact spot the 'due at the door' rule plugs in. */
+  /* Called when the door opens. With doorDue on, a same-quarter loan is collected too. */
   LD.ladderCreditCollect = function (state, opts) {
     opts = opts || {};
-    if (!LD.ladderCreditOn(state) || !state.ladder.credit) return;
-    var dueNow = !!(LD.LADDER_CREDIT.doorDue || opts.dueNow);
-    if (!(opts.atDoor || dueNow)) return;
+    if (!LD.ladderCreditOn(state) || !state.ladder.credit) return [];
+    var dueNow = !!(LD.LADDER_CREDIT.doorDue || opts.dueNow), evs = [];
+    if (!(opts.atDoor || dueNow)) return evs;
     (state.ladder.credit.loans || []).forEach(function (l) {
       if ((l.left | 0) <= 0) return;
-      if ((l.turn | 0) < state.turn) { payOne(state, l); return; }
-      if (dueNow && (l.turn | 0) === state.turn) payOne(state, l);
+      if ((l.turn | 0) < state.turn) { payOne(state, l, evs); return; }
+      if (dueNow && (l.turn | 0) === state.turn) payOne(state, l, evs);
     });
+    if (opts.atDoor) state.ladder.credit.notice = evs;
+    return evs;
+  };
+  /* A payment that will be taken when the boss door opens this quarter, or null. */
+  LD.ladderCreditDoorDue = function (state) {
+    if (!state || !state.ladder || state.ended || !LD.LADDER_CREDIT.doorDue || !LD.ladderCreditOn(state) || !state.ladder.credit) return null;
+    if (state.ladder.credit.closed) return null;
+    var doorNow = state.turn >= LD.LADDER_QUARTERS ||
+      !!(state.ladder.forced && state.ladder.forced.q === state.turn) ||
+      !!(state.ladder.door && state.ladder.door.q === state.turn) ||
+      !!(state.ladder.gate && state.ladder.gate.q === state.turn);
+    if (!doorNow) return null;
+    var due = (state.ladder.credit.loans || []).filter(function (l) { return (l.left | 0) > 0 && (l.turn | 0) <= state.turn; });
+    if (!due.length) return null;
+    var part = 0;
+    due.forEach(function (l) { part += l.part | 0; });
+    return { part: part, cash: state.cash | 0, short: (state.cash | 0) < part, n: due.length, warn: LD.LADDER_CREDIT_DOOR_WARN };
   };
 
   function wrapRewardEnd(name) {

@@ -53,11 +53,13 @@ for(const [w,h] of sizes){const tag=w+"x"+h; const R=report[tag]={steps:[],issue
  /* the seated desk (every new run is a ladder run on it): tap a prop, sign, play the fight with real taps */
  const prop=await p.$(".sd-prop"); if(!prop) R.issues.push("no deal prop on the desk"); else { const bb=await prop.boundingBox(); await p.mouse.click(bb.x+bb.width/2,bb.y+bb.height/2); } await p.waitForTimeout(800);
  await clickVisible(p,["#btn-sign:not([disabled])"]);
- let pennyDuringFight=0; let fightSeen=false;
+ let pennyDuringFight=0; let fightSeen=false, quiet=0;
  for(let i=0;i<120;i++){ await p.waitForTimeout(300); s=await pstate(p); if(s.vis) pennyDuringFight++;
+  if(s.door||s.overlay) quiet=0;
+  if(s.door&&await p.$("#door .rw-in")){fightSeen=true; await clickVisible(p,["#rw-skip","#rw-keep","#rw-apass","#rw-take:not([disabled])"]); continue;}
   if(s.door){fightSeen=true; const c=await clickVisible(p,["#door .dc.ld-act","#door .sd-hand .dc:not(.no)","#door .dc:not(.no)"]); if(!c) await clickVisible(p,["#df-end","#df-close","#rw-skip","#rw-take:not([disabled])","#rw-keep","#rw-apass"]); continue;}
   if(s.overlay){await clickVisible(p,["#fy-boss-ok","#ov-ok","#fy-m-b","#fy-m-a"]);continue;}
-  if(fightSeen) break; }
+  if(fightSeen&&++quiet>=6) break; }   /* the reward follows the fight: wait for ~2 s of plain desk */
  R.fightSeen=fightSeen; R.pennyFramesDuringSkippedFight=pennyDuringFight;
  if(pennyDuringFight) R.issues.push("Penny showed during a skipped tour's fight ("+pennyDuringFight+" frames)");
  await p.waitForTimeout(2500);

@@ -1032,6 +1032,10 @@
     if (!state.ended && LD.houseBeforeClose) LD.houseBeforeClose(state);
     trackQuarter(state);
     if (state.ended) return { ok: true, state: state, fired: fired, ended: true, tick: tick, world: worldEvents };
+    /* A post-job meeting (the ladder Q4 door) starts at close: hold the quarter until that fight is resolved. */
+    if (state.fy && state.fy.fight && !state.fy.fight.done) {
+      return { ok: true, state: state, fired: fired, ended: false, tick: tick, world: worldEvents, door: true };
+    }
 
     state.turn += 1;
     var eraNow = LD.actOf ? LD.actOf(Math.min(12, state.turn)) : (state.turn <= 4 ? 1 : state.turn <= 8 ? 2 : 3);

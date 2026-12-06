@@ -3339,7 +3339,7 @@
     var b = document.createElement("div");
     b.className = "boss-banner b-" + info.id;
     b.setAttribute("role", "status");
-    b.innerHTML = '<div class="bb-in"><span class="bb-ico" aria-hidden="true">' + LD.iconArt(info, "boss") + '</span><div><small>Boss quarter · Q' + info.q + (info.fight ? " · knocks when you sign" : "") + "</small><b>" + LD.escapeHtml(info.name) + "</b><em>" + LD.escapeHtml(info.demand) + "</em></div></div>";
+    b.innerHTML = '<div class="bb-in"><span class="bb-ico" aria-hidden="true">' + LD.iconArt(info, "boss") + '</span><div><small>Boss quarter · Q' + info.q + (info.fight ? (info.afterJob ? " · after this quarter's job" : " · knocks when you sign") : "") + "</small><b>" + LD.escapeHtml(info.name) + "</b><em>" + LD.escapeHtml(info.demand) + "</em></div></div>";
     document.body.appendChild(b);
     SFX.play("boss");
     var sl = document.querySelector(".desk .board-slab"); if (sl) { sl.classList.remove("boss-shake"); void sl.offsetWidth; sl.classList.add("boss-shake"); }
@@ -5078,7 +5078,7 @@
   /* Ladder runs (every new run): one year of four quarters at one rung, the home hub instead of the holdings board,
      its End Q button, and the rung's goal and boss. */
   var LADDER_TOUR = {
-    era: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "Welcome to Port Calder, <b>1978</b> \u2726 You're on rung <b>" + LD.rungOf(state) + "</b>: " + LD.escapeHtml(d.who.toLowerCase()) + ". A rung is one year, <b>" + LD.LADDER_QUARTERS + " quarters</b>. Each quarter you sign <b>one deal</b> from the props on your desk and do <b>one job</b> at home."; } },
+    era: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "Welcome to Port Calder, <b>1978</b> \u2726 You're on rung <b>" + LD.rungOf(state) + "</b>: " + LD.escapeHtml(d.who.toLowerCase()) + ". A rung is one year, <b>" + LD.LADDER_QUARTERS + " quarters</b>. Each quarter you sign <b>one deal</b> from the props on your desk and do <b>one job</b> at home. In Q" + LD.LADDER_QUARTERS + " the job finishes before the meeting."; } },
     bunker: { text: "Back at the desk. Tap <b>Home</b> to see where you live. One <b>room job</b> a quarter: every room helps you at the door, and this year's rooms are your goal.",
       target: function () { return pq("#house-root .ld-tabs") || pq("#house-peek"); } },
     office: { target: function () { return pq("#house-root .ld-meters") || pq(".desk.sd .sd-hud"); } },
@@ -5086,7 +5086,7 @@
       target: function () { return pq("#house-root #ld-desk") || pennyUnion("#btn-portfolio, #btn-phone"); } },
     endq: { text: "Ready? Press <b>End Q</b> and watch the street react to your genius.",
       target: function () { return pq("#house-root #ld-endq") || pq("#btn-endq"); }, act: function () { clickEl(pq("#house-root #ld-endq") || pq("#btn-endq")); } },
-    goal: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "This year: <b>" + LD.escapeHtml(d.goal) + "</b>. " + (d.boss ? "Finish the rooms and <b>" + LD.escapeHtml(d.bossName) + "</b> asks for a meeting: take it, or keep building and face them in Q" + LD.LADDER_QUARTERS + ". Win it to move up a rung." : "Do it and you move up a rung: a new home, new work.") + " Between climbs, spend your Dividends \u25c8 in the <b>Summit Lounge</b>. Go get 'em! \u2726"; },
+    goal: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "This year: <b>" + LD.escapeHtml(d.goal) + "</b>. " + (d.boss ? "Finish the rooms and <b>" + LD.escapeHtml(d.bossName) + "</b> asks for a meeting: take it, or keep building — you still get the Q" + LD.LADDER_QUARTERS + " job, then the meeting. Win it to move up a rung." : "Do it and you move up a rung: a new home, new work.") + " Between climbs, spend your Dividends \u25c8 in the <b>Summit Lounge</b>. Go get 'em! \u2726"; },
       target: function () { return pq("#house-root .ld-next") || pq("#house-peek"); } }
   };
   var TOUR_LADDER = TOUR_HOUSE.map(function (st) { var o = LADDER_TOUR[st.id]; if (!o) return st; var c = {}; for (var k in st) c[k] = st[k]; for (var k2 in o) c[k2] = o[k2]; return c; });

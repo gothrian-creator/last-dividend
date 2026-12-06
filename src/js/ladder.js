@@ -86,9 +86,12 @@
     { n: 3, era: 1, year: "1978", who: "Married, your own small firm", home: "Row house", homeShort: "row house", district: "Harbour Row", job: "Your name on the glass door",
       rooms: ["water", "air", "power", "food"], maxLv: 2, power: 1, start: { power: 1, water: 1 }, boss: "rourke", bossName: "Ike Rourke", goal: "All four rooms, then the strike at the gate",
       next: "Condo \u00b7 2008", nextNeed: "Ike Rourke" },
-    { n: 4, era: 2, year: "2008", who: "Condo owner", home: "Condo", coming: true },
-    { n: 5, era: 2, year: "2008", who: "Hills house", home: "Hills house", coming: true },
-    { n: 6, era: 2, year: "2008", who: "Villa", home: "Villa", coming: true },
+    { n: 4, era: 2, year: "2008", who: "Condo owner", home: "Condo", homeShort: "condo", district: "The flats",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "The Ticker" },
+    { n: 5, era: 2, year: "2008", who: "Hills house", home: "Hills house", homeShort: "hills house", district: "The hills",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "Cora Keene" },
+    { n: 6, era: 2, year: "2008", who: "Villa", home: "Villa", homeShort: "villa", district: "The island",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "Rex Lang" },
     { n: 7, era: 3, year: "Now", who: "Penthouse", home: "Penthouse", coming: true },
     { n: 8, era: 3, year: "Now", who: "Estate", home: "Estate", coming: true },
     { n: 9, era: 3, year: "Now", who: "Bunker estate", home: "Bunker estate", coming: true },
@@ -302,9 +305,10 @@
         return end(state, "lose", "collapse", c.loseTitle || "The street went under", c.lose + (miss.length ? " (Not ready: " + miss.join(", ") + ".)" : ""));
       }
       if (!d.boss || bossBeaten(state)) return forcedWin(state);
-      L.forced = { q: state.turn + 1, at: state.turn };
+      /* Q4 already has its job this close: the meeting comes after the room finishes, not in January. */
+      L.forced = { q: state.turn >= LD.LADDER_QUARTERS ? state.turn : state.turn + 1, at: state.turn };
       state.collapse = LD.MAX_COLLAPSE - 1;
-      log(state, c.name + " hit 100. The home is ready, so " + d.bossName + " comes next quarter. Win it or the run is lost.");
+      log(state, c.name + " hit 100. The home is ready, so " + d.bossName + (L.forced.q === state.turn ? " comes after this quarter's job." : " comes next quarter.") + " Win it or the run is lost.");
       return true;
     }
     return false;
@@ -324,10 +328,193 @@
       var miss = LD.ladderMissing(state);
       return end(state, "lose", "ladder-goal", "The year ran out first", "Q4 closed with " + miss.join(" and ") + " still not done. Nobody counts the effort, only the rooms. Same " + d.homeShort + ", another year.");
     }
-    if (!L.gateQ || L.gateQ > LD.LADDER_QUARTERS) return end(state, "lose", "ladder-goal", "The year ran out first", "The last room finished in the last week of Q4. " + d.bossName + " doesn't take meetings in January. Same " + d.homeShort + ", another year.");
+    /* A last goal room that finishes in Q4 still opens the door this year. If we reach year-end
+       with the rooms ready and the meeting not yet fought, leave the year open for that fight. */
+    if (d.boss && !beaten && triesOf(state) < 2) return false;
     return end(state, "lose", "ladder-boss", r === 3 ? "The line held" : "The books stayed open",
       "The rooms were ready. You were not, in front of " + d.bossName + ". Same " + d.homeShort + ", another year.");
   };
+
+  /* After the Q4 (or forced) door fight and its reward: judge the year. */
+  LD.ladderAfterDoor = function (state) {
+    if (!state || !state.ladder || state.ended) return false;
+    if (state.ladder.forced) return LD.ladderMaybeEnd(state);
+    return LD.ladderYearEnd(state);
+  };
+
+  /* The Q4 deal is a normal fight. The meeting starts after the job, except an early "Take the meeting"
+     (or a forced fight before Q4) which still uses that quarter's deal. */
+  LD.ladderDealIsBoss = function (state) {
+    var L = state && state.ladder, d, q;
+    if (!L) return false;
+    d = rungDef(rungOf(state));
+    if (!d.boss) return false;
+    q = state.turn;
+    if (L.door && L.door.q === q) return false;
+    if (bossBeaten(state) || triesOf(state) >= 2) return false;
+    if (L.gate && L.gate.q === q && q < LD.LADDER_QUARTERS) return true;
+    if (L.forced && L.forced.q === q && q < LD.LADDER_QUARTERS) return true;
+    return false;
+  };
+
+  /* Open the post-job meeting. Hook for "due at the door": LD.ladderCreditCollect(state, { atDoor: true }).
+     When that term is approved, set LD.LADDER_CREDIT.doorDue = true; collect will then take the current
+     installment even for a loan borrowed this quarter, then start the fight. */
+  LD.ladderOpenDoor = function (state) {
+    var d = rungDef(rungOf(state)), enc;
+    if (!state || !state.ladder || state.ended || !d.boss) return false;
+    if (state.fy && (state.fy.fight || state.fy.reward)) return false;
+    if (bossBeaten(state) || triesOf(state) >= 2) return false;
+    if (!LD.ladderGoalMet(state) && !state.ladder.forced) return false;
+    state.ladder.door = { q: state.turn };
+    if (LD.ladderCreditCollect) LD.ladderCreditCollect(state, { atDoor: true });
+    if (state.ended) return true;
+    enc = d.boss;
+    if (LD.fyStartEncounter) LD.fyStartEncounter(state, enc, { meeting: true });
+    log(state, "The meeting: " + d.bossName + ".");
+    return !!(state.fy && state.fy.fight);
+  };
+
+
+  /* ---------- 2008 credit (rungs 4–6). Approved terms; "due at the door" is off until he says yes. ----------
+     Plug-in for due at the door: set LADDER_CREDIT.doorDue = true. ladderOpenDoor already calls
+     ladderCreditCollect(state, { atDoor: true }) before the fight starts; when doorDue is true that
+     collect takes the current installment even for a loan borrowed this quarter (then repossess / Unrest +8 on a miss). */
+  LD.LADDER_CREDIT = { line: { 4: 20, 5: 40, 6: 60 }, rate: 0.1, parts: 3, missUnrest: 8, collapse: 2, minShare: 0.5, doorDue: false };
+  function creditRung(state) { return state && state.ladder ? (state.ladder.rung | 0) : 0; }
+  LD.ladderCreditOn = function (state) { var r = creditRung(state); return r >= 4 && r <= 6; };
+  function creditState(state) {
+    if (!state || !state.ladder) return null;
+    if (!state.ladder.credit) state.ladder.credit = { line: LD.LADDER_CREDIT.line[creditRung(state)] || 0, loans: [], missed: 0 };
+    return state.ladder.credit;
+  }
+  function openLoan(cr) { return (cr.loans || []).filter(function (l) { return (l.left | 0) > 0; })[0] || null; }
+  LD.ladderCredit = function (state) { return state && state.ladder ? state.ladder.credit || null : null; };
+  LD.ladderCanBorrow = function (state, slot, amount) {
+    if (!LD.ladderCreditOn(state)) return "Credit is a 2008 line.";
+    if (state.ended) return "Run already ended.";
+    if (state.turn > LD.LADDER_QUARTERS) return "The year is over.";
+    var cr = creditState(state), need = Math.max(0, amount | 0), out = 0;
+    if (openLoan(cr)) return "One open loan per rung.";
+    if (need <= 0) return null;
+    (cr.loans || []).forEach(function (l) { out += l.principal | 0; });
+    if (need > (cr.line | 0) - out) return "The line is only " + (cr.line | 0) + ".";
+    return null;
+  };
+  /* Borrow `amount` (cash now). Q4 is allowed: the fourth job can finance a Lv 3. */
+  LD.ladderBorrow = function (state, amount, room) {
+    state = JSON.parse(JSON.stringify(state));
+    var need = Math.max(0, Math.ceil(amount)), why = LD.ladderCanBorrow(state, room, need), cr, C, I, tot, loan;
+    if (why) return { ok: false, error: why, state: state };
+    if (!need) return { ok: true, state: state, borrowed: 0 };
+    cr = creditState(state); C = LD.LADDER_CREDIT;
+    I = Math.max(1, Math.ceil(C.rate * need)); tot = need + I;
+    loan = { principal: need, interest: I, owed: tot, part: Math.ceil(tot / C.parts), left: C.parts, paid: 0, turn: state.turn, room: room || null };
+    cr.loans.push(loan);
+    state.cash += need;
+    /* Approved curse is c_rate (Adjustable Rate). Until that card is painted, stamp a Subpoena as the rate curse; it stays on a miss. */
+    if (LD.fyAddCurse && !(state.fy && state.fy.deck && state.fy.deck.some(function (c) { return c.rate; }))) {
+      var cz = LD.fyAddCurse(state, "c_subpoena", "the loan"); if (cz) cz.rate = 1;
+    }
+    log(state, "A loan of " + need + " (interest " + I + ", " + C.parts + " parts of " + loan.part + ").");
+    return { ok: true, state: state, borrowed: need, loan: loan };
+  };
+  /* Borrow enough to build `slot` this quarter (Power Lv 3 must have at least half its cost borrowed), then start the job. */
+  LD.ladderBorrowToBuild = function (state, slot) {
+    state = JSON.parse(JSON.stringify(state));
+    var cost = LD.eraUpgradeCost(state, slot), lv = 0, need, share, br, up, co = company(state);
+    if (cost == null) return { ok: false, error: "Nothing to build.", state: state };
+    if (co && co[slot]) lv = Math.max(co[slot].lv | 0, co[slot].build | 0);
+    need = Math.max(0, cost - (state.cash | 0));
+    if (slot === "power" && lv + 1 >= 3) {
+      share = Math.ceil(cost * LD.LADDER_CREDIT.minShare);
+      if (need < share) need = share;
+    }
+    if (need) {
+      br = LD.ladderBorrow(state, need, slot);
+      if (!br.ok) return br;
+      state = br.state;
+    }
+    up = LD.eraUpgrade(state, slot);
+    if (!up.ok) return up;
+    return { ok: true, state: up.state, borrowed: need, cost: cost };
+  };
+  function repossess(state, loan) {
+    var co = company(state), k = loan.room, s, pick, n;
+    if (co) {
+      if (!(k && co[k] && ((co[k].lv | 0) + (co[k].build | 0)) > 0)) {
+        pick = null; n = 99;
+        LD.LADDER_ROOM_ORDER.forEach(function (id) {
+          var lv = (co[id].lv | 0) + (co[id].build | 0);
+          if (lv > 0 && lv < n) { n = lv; pick = id; }
+        });
+        k = pick;
+      }
+      if (k && co[k]) {
+        s = co[k];
+        if (s.build) s.build = 0;
+        else if (s.lv) s.lv = Math.max(0, s.lv - 1);
+        log(state, "Repossessed: " + (LD.LADDER_ROOMS[k] ? LD.LADDER_ROOMS[k].name : k) + " loses a level.");
+      }
+    }
+    loan.left = 0; loan.missed = true;
+    state.ladder.credit.missed = (state.ladder.credit.missed | 0) + 1;
+    state.unrest = clamp(state.unrest + LD.LADDER_CREDIT.missUnrest, 0, LD.MAX_UNREST);
+    log(state, "Missed a payment. The line closes. Unrest +" + LD.LADDER_CREDIT.missUnrest + ".");
+  }
+  function payOne(state, loan) {
+    var part = loan.part | 0;
+    if ((state.cash | 0) >= part) {
+      state.cash -= part; loan.paid = (loan.paid | 0) + part; loan.left = Math.max(0, (loan.left | 0) - 1);
+      log(state, "Loan payment \u2212" + part + " (" + loan.left + " left).");
+      return true;
+    }
+    repossess(state, loan);
+    return false;
+  }
+  /* Start-of-quarter dues: installments for loans taken in an earlier quarter. Not the Q4 door-same-quarter loan. */
+  LD.ladderCreditTick = function (state) {
+    if (!LD.ladderCreditOn(state) || !state.ladder.credit) return;
+    (state.ladder.credit.loans || []).forEach(function (l) {
+      if ((l.left | 0) > 0 && (l.turn | 0) < state.turn) payOne(state, l);
+    });
+  };
+  /* +2 Collapse per open loan, once a quarter at close. */
+  LD.ladderCreditCon = function (state) {
+    if (!LD.ladderCreditOn(state) || !state.ladder.credit) return;
+    var n = (state.ladder.credit.loans || []).filter(function (l) { return (l.left | 0) > 0; }).length;
+    if (!n) return;
+    state.collapse = clamp(state.collapse + LD.LADDER_CREDIT.collapse * n, 0, LD.MAX_COLLAPSE);
+    log(state, "The loan weighs on the street: Collapse +" + (LD.LADDER_CREDIT.collapse * n) + ".");
+  };
+  /* Called when the door opens. Today this no-ops for a loan taken the same quarter (doorDue is false).
+     This is the exact spot the 'due at the door' rule plugs in. */
+  LD.ladderCreditCollect = function (state, opts) {
+    opts = opts || {};
+    if (!LD.ladderCreditOn(state) || !state.ladder.credit) return;
+    var dueNow = !!(LD.LADDER_CREDIT.doorDue || opts.dueNow);
+    if (!(opts.atDoor || dueNow)) return;
+    (state.ladder.credit.loans || []).forEach(function (l) {
+      if ((l.left | 0) <= 0) return;
+      if ((l.turn | 0) < state.turn) { payOne(state, l); return; }
+      if (dueNow && (l.turn | 0) === state.turn) payOne(state, l);
+    });
+  };
+
+  function wrapRewardEnd(name) {
+    var orig = LD[name];
+    if (typeof orig !== "function") return;
+    LD[name] = function () {
+      var res = orig.apply(this, arguments), st = res && res.state ? res.state : null;
+      if (st && st.ladder && st.ladder.door && st.ladder.door.q === st.turn && !(st.fy && (st.fy.fight || st.fy.reward)) && !st.ended) {
+        LD.ladderAfterDoor(st);
+        if (res.state) res.state = st;
+      }
+      return res;
+    };
+  }
+  wrapRewardEnd("fightClose");
+  wrapRewardEnd("fyReward");
 
   /* ---------- Engine wraps ---------- */
   function wrap(name, fn) { var orig = LD[name]; if (typeof orig !== "function") return; LD[name] = function () { return fn.apply(null, [orig].concat([].slice.call(arguments))); }; }
@@ -341,6 +528,7 @@
     if (!R || !co || R.from > rungOf(state)) return null;
     var s = co[slot], lv = Math.max(s.lv, s.build);
     if (lv >= d.maxLv) return null;
+    if (creditRung(state) >= 4 && creditRung(state) <= 6) return [15, 24, 30][lv];
     return R.cost[lv];
   });
   wrap("eraCanUpgrade", function (o, state, slot) {
@@ -362,13 +550,31 @@
     var co = company(state), r = rungOf(state); if (!co) return;
     LD.LADDER_ROOM_ORDER.forEach(function (k) { var s = co[k]; if (s.build) { s.lv = s.build; s.build = 0; log(state, LD.LADDER_ROOMS[k].name + " is ready (Lv " + s.lv + ")."); } });
     var dd = rungDef(r);
-    if (dd.boss && !state.ladder.gateQ && LD.ladderGoalMet(state)) { state.ladder.gateQ = state.turn + 1; if (state.turn + 1 <= LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you: take the meeting, or finish the year first."); }
+    if (dd.boss && !state.ladder.gateQ && LD.ladderGoalMet(state)) {
+      /* A last room that finishes in Q4 still opens the door this year (not "in January"). */
+      state.ladder.gateQ = state.turn < LD.LADDER_QUARTERS ? state.turn + 1 : state.turn;
+      if (state.ladder.gateQ < LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you: take the meeting, or finish the year first.");
+      else if (state.ladder.gateQ === LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you after this quarter's job.");
+    }
     if (co.water.lv) { state.cash += 3 * co.water.lv; log(state, "Kitchen table: +$" + 3 * co.water.lv + "M."); }
     if (co.air.lv) { state.unrest = clamp(state.unrest - co.air.lv, 0, LD.MAX_UNREST); log(state, "A night's sleep: Unrest \u2212" + co.air.lv + "."); }
     if (co.food.lv && r >= 3) { state.collapse = clamp(state.collapse - co.food.lv, 0, LD.MAX_COLLAPSE); log(state, "The pantry feeds the street: Collapse \u2212" + co.food.lv + "."); }
+    if (LD.ladderCreditCon) LD.ladderCreditCon(state);
+    var due = dd.boss && !state.ended && LD.ladderGoalMet(state) && !bossBeaten(state) && triesOf(state) < 2;
+    var forcedNow = !!(state.ladder.forced && state.ladder.forced.q === state.turn && !bossLogFor(state).filter(function (b) { return b.q === state.turn; })[0]);
+    if ((due && state.turn >= LD.LADDER_QUARTERS) || forcedNow) {
+      if (LD.ladderOpenDoor(state)) return;
+    }
+    if (state.ladder.door && state.ladder.door.q === state.turn && !(state.fy && (state.fy.fight || state.fy.reward))) {
+      LD.ladderAfterDoor(state);
+      return;
+    }
     LD.ladderYearEnd(state);
   });
-  wrap("houseAfterClose", function (o, state) { if (state && state.ladder) return; return o(state); });
+  wrap("houseAfterClose", function (o, state) {
+    if (state && state.ladder) { if (LD.ladderCreditTick) LD.ladderCreditTick(state); return; }
+    return o(state);
+  });
   wrap("fyYearEnd", function (o, state) { if (state && state.ladder) return false; return o(state); });
   wrap("attemptEvacuation", function (o, state) {
     if (state && state.ladder) return { ok: false, error: "Nothing to seal in 1978. Build the home and get through Q4.", state: state };

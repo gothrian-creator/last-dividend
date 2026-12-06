@@ -1403,7 +1403,10 @@
   function tierMult(state) { return 1 + LD.DOOR.TIER * (state.rating | 0); }
   function encFor(state, deal) {
     var f = fy(state);
-    if (bossAt(state, state.turn) && !LD.BOSSES[bossAt(state, state.turn)].final) return bossAt(state, state.turn);
+    /* Ladder Q4: the deal is a normal fight. The meeting starts after the Q4 job, at close (ladderDealIsBoss). */
+    var bossId = bossAt(state, state.turn);
+    var dealBoss = bossId && !LD.BOSSES[bossId].final && (!state.ladder || !LD.ladderDealIsBoss || LD.ladderDealIsBoss(state));
+    if (dealBoss) return bossId;
     if (f.hearing) return "hearing";
     if (LD.dunnHearingDue && LD.dunnHearingDue(state)) return "hearing";
     /* Today, a fixer who has run warm all game gets you called to the Senate once, even short of Heat 3. */
@@ -1578,12 +1581,14 @@
     drawN(state, fg, Math.max(0, handSize(state) + (rbx && rbx.draw ? rbx.draw : 0) - (fg.hand ? fg.hand.length : 0)));
   }
   function makeFight(state, deal, choiceId, ctx) {
-    var f = fy(state), enc = encFor(state, deal), E = LD.ENCOUNTERS[enc];
+    ctx = ctx || {};
+    deal = deal || { id: "meeting", title: "The meeting" };
+    var f = fy(state), enc = ctx.enc || encFor(state, deal), E = LD.ENCOUNTERS[enc];
     var r = fyRng(state, "fight:" + state.turn + ":" + enc);
     var fg = {
       enc: enc, name: E.name, sub: E.sub, icon: E.icon, boss: E.boss ? enc : null, elite: !!E.elite, hearing: E.elite ? f.hearing : null,
       dealId: deal.id, kind: LD.dealKind ? LD.dealKind(deal) : "neutral", region: state.world && state.world.pins ? state.world.pins[deal.id] || null : null,
-      claimed: !!(ctx && ctx.claimed), dealCash: (ctx && ctx.cash) || 0, dealTitle: deal.title,
+      claimed: !!ctx.claimed, dealCash: ctx.cash || 0, dealTitle: deal.title || E.name,
       q: state.turn, round: 1, rounds: fightRounds(state, enc), pattern: E.pattern.slice(), swell: 0,
       scrut: 0, max: 0, inf: 0, block: 0, hand: [], draw: [], disc: [], exh: [], flags: {}, wins: [], played: 0,
       leaks: { cash: 0, unrest: 0, collapse: 0, heat: 0 }, log: [], rs: 1, done: null, intent: null,
@@ -1629,6 +1634,11 @@
     state.log.unshift({ turn: state.turn, text: "A knock at the door: " + fg.name + " (Scrutiny " + fg.max + ", " + fg.rounds + " round" + (fg.rounds === 1 ? "" : "s") + ")." });
     return fg;
   }
+  /* Start a fight from an encounter id (the ladder Q4 meeting has no deal). */
+  LD.fyStartEncounter = function (state, enc, ctx) {
+    ctx = Object.assign({}, ctx || {}, { enc: enc });
+    return makeFight(state, ctx.deal || { id: "meeting", title: "The meeting" }, null, ctx);
+  };
   /* ---------- MG-14 P4/P5: Board Scrutiny (BS 0–5) and resistances ----------
      The deck you bring in has a power (DP); its band is the Board Scrutiny tier. BS 0 changes nothing.
      Rule tags on a fight (fg.res): r = Resist keys (×0.5 Pressure), w = the one Weak (×1.5), im = Immune (×0, bosses only),

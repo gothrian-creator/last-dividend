@@ -75,10 +75,10 @@
     var up = g.waited ? " \u00b7 waiting " + g.waited + "Q: boss +" + g.bossUp + "%, dividends +" + g.divUp + "%" : "";
     var h = '<div class="ld-panel ld-gate' + (g.choice ? " is-open" : "") + '" id="ld-gate">' + (face ? '<img class="ld-gate-face" src="' + face + '" alt="" draggable="false">' : "");
     if (g.choice) {
-      h += "<b>" + esc(g.retry ? "One more try" : "The meeting") + "</b><em>" + esc(g.who) + "</em><p>\u201c" + esc(g.pre) + "\u201d</p><small>" + esc((g.retry ? "Lose again and the year is lost." : "Take it now, or keep building and face it in Q" + LD.LADDER_QUARTERS + ".") + up) + "</small>";
+      h += "<b>" + esc(g.retry ? "One more try" : "The meeting") + "</b><em>" + esc(g.who) + "</em><p>\u201c" + esc(g.pre) + "\u201d</p><small>" + esc((g.retry ? "Lose again and the year is lost." : "Take it now, or keep building: you still get the Q" + LD.LADDER_QUARTERS + " job, then the meeting.") + up) + "</small>";
       h += '<div class="ld-gate-acts"><button type="button" class="ld-btn go" id="ld-gate-take">Take the meeting</button><button type="button" class="ld-btn ghost" id="ld-gate-wait">Finish the year</button></div>';
     } else if (g.taken || g.open && g.last) {
-      h += "<b>" + esc(g.last && !g.taken ? "Last quarter" : "Meeting this quarter") + "</b><em>" + esc(g.who) + "</em><p>Sign this quarter's deal and " + esc(g.who.split(" ")[0]) + " knocks.</p>";
+      h += "<b>" + esc(g.last && !g.taken ? "Last quarter" : "Meeting this quarter") + "</b><em>" + esc(g.who) + "</em><p>This quarter's job finishes, then the meeting.</p>";
     } else if (g.declined || g.waited) {
       h += "<b>Keep building</b><em>" + esc(g.who) + "</em><p>The meeting waits for Q" + LD.LADDER_QUARTERS + "." + esc(up) + "</p>";
     } else return "";
@@ -170,7 +170,7 @@
       var goal = LD.ladderGoalMet(st), q = st.turn, need = d.rooms.map(function (k) { var R = LD.LADDER_ROOMS[k], lv = st.house.era.company[k].lv, b = st.house.era.company[k].build; return '<span class="' + (lv ? "ok" : b ? "soon" : "") + '">' + (lv ? "\u2713 " : b ? "\u2026 " : "") + esc(R.name) + "</span>"; }).join("");
       var forced = st.ladder.forced;
       h += '<div class="ld-panel ld-next' + (forced ? " is-forced" : "") + '"><b>' + (forced ? "Forced fight" : "This year") + '</b><em>Q' + q + " of " + LD.LADDER_QUARTERS + "</em>" +
-        "<p>" + esc(forced ? cm.name + " hit 100. " + d.bossName + " is next quarter. Win it or the run is lost." : d.goal + (goal ? " \u00b7 rooms done" : "")) + "</p><div class=\"ld-need\">" + need + "</div></div>";
+        "<p>" + esc(forced ? cm.name + " hit 100. " + d.bossName + (forced.q === q ? " comes after this quarter's job." : " is next quarter.") + " Win it or the run is lost." : d.goal + (goal ? " \u00b7 rooms done" : "")) + "</p><div class=\"ld-need\">" + need + "</div></div>";
     } else {
       var nx = LD.ladderNext(meta, ex);
       if (rung < cur) h += '<div class="ld-panel ld-next is-replay"><b>Replay</b><p>Rung ' + rung + " at half XP. No promotion from here.</p></div>";

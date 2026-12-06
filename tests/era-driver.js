@@ -6,6 +6,7 @@ function eraDrive(LD, o) {
   function hit(st) {
     var f = st.fy || {}, fg = f.fight;
     if (/^deal:/.test(stop)) return st.phase === "deal" && !fg && !f.reward && !f.memo && !f.draft && st.turn === +stop.split(":")[1];
+    if (/^bunker:/.test(stop)) return st.phase === "bunker" && !fg && !f.reward && !f.memo && !f.draft && st.turn === +stop.split(":")[1];
     if (/^fight:/.test(stop)) return fg && !fg.done && fg.round === 1 && !fg.played && stop.split(":")[1].split(",").indexOf(fg.opp) !== -1;
     if (/^end:/.test(stop)) { var sp = stop.split(":"); return fg && fg.done && fg.done.how === sp[1] && (!sp[2] || sp[2].split(",").indexOf(fg.opp) !== -1); }
     if (/^cb:/.test(stop)) return fg && !fg.done && fg.cb && (stop === "cb:" || fg.cb.id === stop.slice(3));

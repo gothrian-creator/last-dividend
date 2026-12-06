@@ -18,11 +18,11 @@
 
   /* ---------- Packets (S / Thick Skin / required R = S + 3×TS) ----------
      The dossier's 47 / 51 were written for a twelve-quarter deck (a perfect all-in run reaching 54). A ladder year is
-     four quarters, three rewards. Retuned in tests/ladder-boss-sim.js (greedy fight bot, best-of-three reward picker,
-     typ grades, N=200): Loomis 29 → 52% with the rooms, 21% without; Ike 35 → 49% with, 11% without. Thick Skin, tags
-     and (non-round-3) moves stay as written. Externalize and Layoff cost 1◆. The cheese File (4 Talking Point +
-     2 Externalize + 2 Layoff, rooms off) is 45% into Ike, but still clears Loomis (he's weak to Law / Precarity). */
-  LD.LADDER_PACKETS = { loomis: { s: 29, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
+     four quarters, four home jobs: the Q4 job finishes before the door. Retuned in tests/ladder-boss-sim.js (greedy
+     fight bot, best-of-three reward picker, typ grades, N=200, four jobs): Loomis 30 → 54% with the rooms, 24% without;
+     Ike 35 → 49% with, 7% without. Thick Skin, tags and (non-round-3) moves stay as written. Externalize and Layoff
+     cost 1◆. The cheese File still clears Loomis (he's weak to Law / Precarity). */
+  LD.LADDER_PACKETS = { loomis: { s: 30, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
@@ -162,7 +162,8 @@
     info.scrutiny = s; info.tsk = P.tsk; info.rounds = LD.DOOR.BOSS_ROUNDS;
     info.pre = O ? O.why : "";
     info.who = O ? O.who : info.name;
-    info.demand = "A card fight in " + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " +
+    info.afterJob = !!(q == null ? state.turn : q) >= LD.LADDER_QUARTERS && !(state.ladder.gate && state.ladder.gate.q === (q == null ? state.turn : q) && (q == null ? state.turn : q) < LD.LADDER_QUARTERS);
+    info.demand = (info.afterJob ? "After this quarter's job, a card fight in " : "A card fight in ") + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " +
       O.pattern.slice(0, 3).map(function (k) { return LD.INTENTS[k].label; }).join(", then ") + ".";
     info.beat = "Win: the promotion, and " + LD.LADDER_TROPHIES[info.id].map(function (id) { var c = LD.cardDef(id); return c ? c.name : id; }).join(" and ") + " for the Card File";
     info.miss = "Lose: what got through lands on your meters" + (LD.ladderTries(state) < 1 ? "; one more try this year" : "");

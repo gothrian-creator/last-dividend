@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 "use strict";
-/* 1978 ladder bosses: play each fight from a real 4-quarter run, once with the home's rooms on and once
-   with them off (LD.LADDER_POWERS_OFF). The fight bot is greedy. Rewards use a best-of-three picker
-   (the realistic player); REWARD=first keeps the old take-the-first-card rule. Typical-player grades
-   (diversions earned on earlier rungs, spent on Talking Points / No Comment) ride on the File.
+/* 1978 ladder bosses: play each fight from a real 4-quarter run with four home jobs (the Q4 job finishes
+   before the door), once with the home's rooms on and once with them off (LD.LADDER_POWERS_OFF). The fight
+   bot is greedy. Rewards use a best-of-three picker (the realistic player); REWARD=first keeps the old
+   take-the-first-card rule. Typical-player grades (diversions earned on earlier rungs, spent on Talking
+   Points / No Comment) ride on the File. At the door: Loomis is unchanged (already max after three jobs);
+   Ike's Air often reaches Lv 2.
    N=200 node tests/ladder-boss-sim.js
    S2= / S3= override Loomis's / Ike's Scrutiny
    GRID=24,28,32,... sweeps S
@@ -99,6 +101,9 @@ function runCell(rung, sVal, opts) {
     });
     if (!s0) continue;
     reached++;
+    if (!res.rooms) res.rooms = { n: 0, water: 0, air: 0, power: 0, food: 0 };
+    const co0 = s0.house && s0.house.era && s0.house.era.company;
+    if (co0) { res.rooms.n++; ["water", "air", "power", "food"].forEach((k) => { res.rooms[k] += (co0[k].lv | 0); }); }
     for (const mode of modes) {
       LD.LADDER_POWERS_OFF = mode === "off";
       let st = JSON.parse(JSON.stringify(s0));
@@ -125,6 +130,10 @@ function line(tag, out, note) {
     const R = out.res[m]; if (!R.n) return;
     console.log("  rooms " + m.padEnd(3) + " win " + R.win + "/" + R.n + " (" + Math.round(100 * R.win / R.n) + "%)  avg Scrutiny left " + (R.left / R.n).toFixed(1) + "  avg dealt " + (R.dealt / R.n).toFixed(1) + "  meters +" + (R.un / R.n).toFixed(1) + " unrest, +" + (R.co / R.n).toFixed(1) + " collapse");
   });
+  if (out.res.rooms && out.res.rooms.n) {
+    const R = out.res.rooms;
+    console.log("  rooms at the door  water " + (R.water / R.n).toFixed(2) + "  air " + (R.air / R.n).toFixed(2) + "  power " + (R.power / R.n).toFixed(2) + "  food " + (R.food / R.n).toFixed(2));
+  }
 }
 
 const CHEESE = ["talking", "talking", "talking", "talking", "externalize", "externalize", "layoff", "layoff"];

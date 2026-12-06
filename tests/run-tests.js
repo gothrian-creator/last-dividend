@@ -1543,7 +1543,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(!legacy.ladder && legacy.fy.rules.finalQ === 12, "a classic mid-run is left to finish on its own rules");
 
   /* ---------- rungs 2-3: bosses, the gate, the home's powers, trophies, homes ---------- */
-  ok(LD.LADDER_PACKETS.loomis.s === 29 && LD.LADDER_PACKETS.rourke.s === 35 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S29 / TS3, Ike S35 / TS3");
+  ok(LD.LADDER_PACKETS.loomis.s === 30 && LD.LADDER_PACKETS.rourke.s === 35 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S30 / TS3, Ike S35 / TS3");
   ok(LD.cardDef("externalize").cost === 1 && LD.cardDef("layoff").cost === 1, "Externalize and Layoff (Restructuring Memo) cost 1");
   ok(!LD.INTENTS.lm_bond.ramp && LD.INTENTS.lm_bond.bribeUp === 2 && !LD.INTENTS.ik_general.heal && LD.INTENTS.ik_general.mult === 1.5 && LD.INTENTS.ik_june.ramp === 2, "round-3 Bond Pile-On ramp and General Strike heal are dropped; June's round-1 ramp stays");
   ok(LD.RES_BOSS.loomis.w === "f:law" && LD.RES_BOSS.loomis.r[0] === "f:money" && LD.RES_BOSS.rourke.im === "t:Lobbyist" && LD.RES_BOSS.rourke.w === "p:solidarity", "boss tags as the dossier: Loomis resists Money, weak to Law; Ike immune to Lobbyists, weak to Solidarity");
@@ -1558,11 +1558,11 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.ladderBossAt ? LD.bossQuarters(g2).indexOf(2) === -1 : true, "not taken: no boss this quarter");
   const tk = LD.ladderTakeMeeting(g2);
   ok(tk.ok && tk.state.ladder.gate.q === 2 && LD.bossQuarters(tk.state).indexOf(2) !== -1 && LD.bossInfo(tk.state, 2).id === "loomis", "Take the meeting: Loomis this quarter");
-  ok(LD.bossInfo(tk.state, 2).scrutiny === 29 && /Scrutiny 29/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
+  ok(LD.bossInfo(tk.state, 2).scrutiny === 30 && /Scrutiny 30/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
   const kb = LD.ladderKeepBuilding(g2);
   ok(kb.ok && kb.state.ladder.declined === 2 && !LD.ladderGate(kb.state).choice, "Finish the year: the hub stops asking this quarter");
   const w3 = JSON.parse(JSON.stringify(g2)); w3.turn = 3;
-  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(29 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S31), and the meeting is offered again");
+  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(30 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S32), and the meeting is offered again");
   const pw = LD.ladderPowers(g2);
   ok(pw.pres === 1 && pw.deny === 1 && pw.cash === 1 && pw.draw === 0 && pw.door === true, "home powers at rung 2 with the rooms at Lv 1 (door on with the goal met)");
   ok(LD.ladderCardBonus(g2, {}, 4, 0).p === 1 && LD.ladderCardBonus(g2, {}, 0, 3).d === 1 && LD.ladderCardBonus(g2, {}, 0, 0) === null, "Typewriter adds Pressure, Bed adds Deniability, only to cards that have it");
@@ -1586,6 +1586,59 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(/ld-gate-take/.test(gp) && /Take the meeting/.test(gp) && /Finish the year/.test(gp), "the gate panel offers Take the meeting / Finish the year");
   const trv = LD.renderTrophyReveal({ boss: "loomis", trophies: [{ id: "cleanbooks", how: "filed" }, { id: "bondpile", how: "dup" }] });
   ok(/Clean Books/.test(trv) && /The Bond Pile-On/.test(trv) && /Ned Loomis/.test(trv), "the trophy reveal shows both cards");
+  ok(/you still get the Q4 job/.test(LD.renderLadderGate(gg, 2)), "gate copy: waiting still gives you the Q4 job first");
+
+  /* ---------- Four home jobs: Q4 is a full quarter, then the door ---------- */
+  const lvSum = (st) => ["water", "air", "power", "food"].reduce((n, k) => n + ((st.house.era.company[k] || {}).lv | 0), 0);
+  const ikeDoor = eraDrive(LD, { seed: "q4j-ike", exec: "mara", style: "crush", ladder: { rung: 3 }, level: 3, homeBuild: true, smart: true, takeCards: true, stop: "fight:ike_b,june_r3" });
+  ok(ikeDoor && ikeDoor.turn === 4 && ikeDoor.fy.fight && ikeDoor.fy.fight.boss === "rourke" && !ikeDoor.ended, "Ike's door opens after the Q4 job, still in Q4");
+  ok(lvSum(ikeDoor) === 6, "four jobs at Ike's door: start kit 2 + four levels (sum " + (ikeDoor ? lvSum(ikeDoor) : "?") + ")");
+  const looDoor = eraDrive(LD, { seed: "q4j-loo", exec: "mara", style: "crush", ladder: { rung: 2 }, level: 2, homeBuild: true, smart: true, takeCards: true, stop: "fight:loomis_b" });
+  ok(looDoor && looDoor.turn === 4 && looDoor.fy.fight && looDoor.fy.fight.boss === "loomis" && lvSum(looDoor) === 3, "Loomis is already maxed after three jobs; the fourth is idle (sum 3)");
+  const q4deal = eraDrive(LD, { seed: "q4j-deal", exec: "mara", style: "crush", ladder: { rung: 2 }, level: 2, homeBuild: true, smart: true, takeCards: true, stop: "deal:4" });
+  ok(q4deal && q4deal.turn === 4 && q4deal.phase === "deal" && !LD.ladderDealIsBoss(q4deal), "Q4 deal is not the meeting");
+  const q4sign = LD.selectDeal(q4deal, q4deal.offered[0], (LD.dealById(q4deal.offered[0]).choices || [{ id: null }])[0].id);
+  ok(q4sign.ok && (!q4sign.state.fy.fight || q4sign.state.fy.fight.enc !== "loomis"), "signing the Q4 deal does not start Loomis");
+
+  const q4job = eraDrive(LD, { seed: "q4j-job", exec: "mara", style: "crush", ladder: { rung: 3 }, level: 3, homeBuild: true, smart: true, takeCards: true, stop: "bunker:4" });
+  const jobSlot = q4job && ["water", "air", "power", "food"].find((k) => LD.eraCanUpgrade(q4job, k) === null);
+  ok(q4job && q4job.turn === 4 && q4job.phase === "bunker" && jobSlot, "Q4 bunker still has a fourth job (" + jobSlot + ")");
+  if (jobSlot) {
+    const up4 = LD.eraUpgrade(q4job, jobSlot);
+    ok(up4.ok && up4.state.house.era.actQ === 4 && up4.state.house.era.company[jobSlot].build, "the fourth job starts in Q4");
+  }
+
+  /* A last goal room finished in Q4 still opens the door this year (no January miss). */
+  const late = LD.createRun({ seed: "q4-late", executiveId: "mara", rating: 0, perks: [], packs: [], level: 2, ladder: { rung: 2 } });
+  late.house.era.company.water.lv = 1; late.house.era.company.air.lv = 1;
+  late.house.era.company.power.build = 1; late.house.era.actQ = 4;
+  late.turn = 4; late.phase = "bunker"; late.dealPickedThisTurn = true;
+  const lateC = LD.closeQuarter(late);
+  ok(lateC.ok && lateC.door && lateC.state.turn === 4 && !lateC.state.ended && lateC.state.fy.fight && lateC.state.fy.fight.boss === "loomis" && lateC.state.house.era.company.power.lv === 1 && lateC.state.ladder.gateQ === 4,
+    "last room finished in Q4: the door opens this year, still Q4");
+  ok(!(lateC.state.log || []).some((l) => /January/.test(l.text || "")), "the January miss line is gone");
+
+  /* 2008 credit: Q4 can finance a Power Lv 3; due-at-the-door is off, so the same-quarter loan is not collected at the door. */
+  const builtWas = LD.LADDER_BUILT; LD.LADDER_BUILT = 6;
+  const cr0 = LD.createRun({ seed: "q4-loan", executiveId: "mara", rating: 0, perks: [], packs: [], level: 4, ladder: { rung: 4 } });
+  cr0.ladder.rung = 4;
+  cr0.house.era.company.power.lv = 2; cr0.house.era.company.water.lv = 1; cr0.house.era.company.air.lv = 1; cr0.house.era.company.food.lv = 1;
+  cr0.turn = 4; cr0.phase = "bunker"; cr0.dealPickedThisTurn = true; cr0.cash = 10;
+  ok(LD.ladderCreditOn(cr0) && LD.eraUpgradeCost(cr0, "power") === 30, "rung 4 Power Lv 3 costs 30");
+  const loaned = LD.ladderBorrowToBuild(cr0, "power");
+  ok(loaned.ok && loaned.borrowed >= 15 && loaned.state.house.era.company.power.build === 3 && loaned.state.ladder.credit.loans[0].turn === 4 && loaned.state.fy.deck.some((c) => c.rate),
+    "Q4 borrow finances Power Lv 3 (borrowed " + (loaned.ok ? loaned.borrowed : loaned.error) + ")");
+  const atDoor = JSON.parse(JSON.stringify(loaned.state));
+  LD.ladderCreditCollect(atDoor, { atDoor: true });
+  const liveLoan = (atDoor.ladder.credit.loans || []).filter((l) => l.left > 0)[0];
+  ok(liveLoan && liveLoan.left === 3 && atDoor.house.era.company.power.build === 3, "due at the door is off: a Q4 loan is not collected when the door opens");
+  const dueOn = JSON.parse(JSON.stringify(loaned.state));
+  dueOn.cash = 0;
+  LD.ladderCreditCollect(dueOn, { atDoor: true, dueNow: true });
+  ok(dueOn.ladder.credit.loans[0].missed && dueOn.house.era.company.power.build === 0 && dueOn.house.era.company.power.lv === 2 && dueOn.unrest >= 8,
+    "plug-in: dueNow at the door repossesses the new Lv 3");
+  ok(LD.LADDER_CREDIT.doorDue === false, "doorDue stays off until it is approved");
+  LD.LADDER_BUILT = builtWas;
 }
 
 

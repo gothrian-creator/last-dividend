@@ -1622,7 +1622,11 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
       const files = [S.room, S.roomWide.src, S.hands.rest.src, S.hands.dip.src].concat(P.map((q) => LD.propSrc(q.art)), P.map((q) => LD.propSrc(q.open)));
       ok(files.every((f) => fs.existsSync(path.join(root, f))) && P.every((q) => LD.propSrc(q.art).indexOf("assets/house/desk/1978-rungs/") === 0), "rung " + r + " files all exist");
       ok(r === 3 ? /sd-hands-rest-mara\.webp$/.test(S.hands.rest.src) : S.hands.rest.src.indexOf("sd-hands-rest" + rungHands[r]) > 0 && S.hands.dip.src.indexOf("sd-hands-dip" + rungHands[r]) > 0, "rung " + r + " Mara wears " + (r === 1 ? "the worn cardigan" : r === 2 ? "the work shirt" : "her suit"));
-      ok(/is-rung r-/.test(html) && !/class="sd-region/.test(html) && !/sd-map-live/.test(html) && !/sd-propref/.test(html) && (html.match(/class="sd-pin /g) || []).length === st.offered.length && (html.match(/class="sd-prop /g) || []).length === 3, "rung " + r + " desk has no world map hit-spots, threads or reflections; pins and props stay");
+      ok(/is-rung r-/.test(html) && !/class="sd-region/.test(html) && !/sd-propref/.test(html) && (html.match(/class="sd-pin /g) || []).length === st.offered.length && (html.match(/class="sd-prop /g) || []).length === 3, "rung " + r + " desk has no region taps or reflections; pins and props stay");
+      /* the table's own painted map: each pin sits on its painted mark (inside a phone's 162..658 view, clear of every prop), with a thread and glow from it */
+      const spots = P.map((q) => q.spot), plate = (html.match(/class="sd-pin [^"]*" data-deal="[^"]*" data-plate="[^"]*"/g) || []).map((m) => m.match(/data-plate="([^"]*)"/)[1]);
+      ok(spots.every((p) => p && p[0] >= 170 && p[0] <= 650 && p[1] > 500 && p[1] < 860) && new Set(spots.map(String)).size === 3 && P.every((q) => spots.every((p) => Math.abs(p[0] - q.x) > q.w / 2 - 8 || Math.abs(p[1] - q.y) > q.h / 2 - 8)), "rung " + r + " has three distinct painted spots, in a phone's view and not under a prop");
+      ok(P.every((q) => plate.indexOf(q.spot.join(",")) >= 0) && /sd-map-live/.test(html) && (html.match(/class="sd-th[ "]/g) || []).length === 3 && (html.match(/class="sd-rglow"/g) || []).length === 3 && !/class="sd-pin[^"]*"[^>]*style="[^"]*opacity/.test(html), "rung " + r + " pins stand on their painted marks, each with a thread and glow");
     });
     const rr = eraDrive(LD, { seed: "rung-desk-reid", exec: "reid", ladder: { rung: 2 }, level: 2, smart: true, stop: "deal:1" });
     LD.seatedOn(rr);

@@ -1564,10 +1564,12 @@
       el.style.transform = pkPose({ x: o[0] + (b.x - o[0]) * sc + dx, y: o[1] + (b.y - o[1]) * sc + dy, s: sc });
       slip.style.transform = pkPose({ x: o[0] + (s.x - o[0]) * sc + dx, y: o[1] + (s.y - o[1]) * sc + dy, r: s.r, sk: s.sk, s: sc }); }
     function desk() { return document.querySelector("#screen-desk .desk.sd"); }
-    /* "over the hands": >= 40% of the slip's bottom edge lies inside the painted hands' box, and the edge has crossed its top */
-    function overHands() {
+    /* "over the hands": >= 40% of the slip's bottom edge lies inside the painted hands' box, and the edge has crossed its top;
+       or the finger / pointer itself is down on the hands (the slip shrinks as it travels, so on a short landscape screen its edge can stop a few px short of them) */
+    function overHands(px, py) {
       var hn = document.querySelector("#screen-desk .sd-hands-dip"), sr = slip.getBoundingClientRect(), lay = PK.lay, hr = hn ? hn.getBoundingClientRect() : null;
       if (!hr || hr.height < 8) return sr.bottom > lay.H * (lay.land ? 0.72 : 0.7);
+      if (px != null && px >= hr.left && px <= hr.right && py >= hr.top + 6 && py <= hr.bottom) return true;
       var l = Math.max(sr.left, hr.left), r = Math.min(sr.right, hr.right);
       return sr.bottom >= hr.top + 6 && sr.width > 0 && (r - l) / sr.width >= 0.4;
     }
@@ -1659,7 +1661,7 @@
       var ex = st.axis === "v" ? dx * 0.25 : dx, ey = st.axis === "v" ? dy : dy * 0.25;
       var lay = PK.lay, prog = Math.max(0, Math.min(1, ey / Math.max(1, lay.hands[1] - lay.box.y - lay.box.h * 0.5))), sc = 1 - 0.3 * prog;
       pose(ex, ey, sc, [st.x, st.y]); st.dx = ex; st.dy = ey; st.sc = sc;
-      setOver(st.axis === "v" && overHands());
+      setOver(st.axis === "v" && overHands(e.clientX, e.clientY));
     }
     function end(e, cancel) {
       if (!st || (e && e.pointerId !== st.pid)) return;
@@ -1673,7 +1675,7 @@
         pkFlush(); return;
       }
       PK.noClick = Date.now() + 500;
-      if (!cancel && s.axis === "v" && (overHands() || flicked(s, now))) {
+      if (!cancel && s.axis === "v" && (overHands(e && e.clientX, e && e.clientY) || flicked(s, now))) {
         if (LD.dealById(id).choices) { flash("Pick a response on the telegram first."); pkBack(s); pkFlush(); return; }
         seatSign(id, null, s); pkFlush(); return;
       }

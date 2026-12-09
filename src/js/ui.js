@@ -1587,7 +1587,7 @@
     /* hold-to-sign: ink the signature line; optional pen-hand sprite follows the ink tip (hidden when the sprite is absent) */
     function inkPath() { return slip.querySelector(".ps-line path"); }
     function penSrc(ex) {
-      var era = LD.eraAct ? LD.eraAct(state) : 1, folder = era === 2 ? "2008" : era === 3 ? "now" : "1978";
+      var era = LD.seatDeskEra ? LD.seatDeskEra(state) : LD.eraAct ? LD.eraAct(state) : 1, folder = era === 2 ? "2008" : era === 3 ? "now" : "1978";
       return { era: folder, src: "assets/house/" + folder + "/exec/" + ex + "/sd-pen-hand.webp", fb: "assets/house/1978/exec/" + ex + "/sd-pen-hand.webp" };
     }
     function penEl() {

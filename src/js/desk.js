@@ -101,8 +101,9 @@
     var kind = LD.dealKind(d);
     var rid = state.world.pins[dealId];
     var eff = LD.dealRegionEffect(state, dealId);
-    var bits = [KIND_LABEL[kind], d.title, LD.REGION_NAMES[rid], cardTag(state, d)];
-    if (eff && eff.claim) bits.push("claims " + eff.regionName);
+    var place = LD.seatRungPlace ? LD.seatRungPlace(state, dealId) : "";
+    var bits = [KIND_LABEL[kind], d.title, place || LD.REGION_NAMES[rid], cardTag(state, d)];
+    if (eff && eff.claim) bits.push("claims " + (place || eff.regionName));
     if (eff && eff.stress) bits.push("stress " + signed(eff.stress));
     return bits.join(", ");
   }
@@ -652,11 +653,11 @@
   function regionChips(state, dealId, choiceId) {
     var eff = LD.dealRegionEffect(state, dealId, choiceId);
     if (!eff) return [];
-    var out = [];
-    if (eff.claim) out.push(chip("own", "Claims " + eff.regionName));
+    var out = [], nm = LD.seatRungPlace && LD.seatRungPlace(state, dealId) || eff.regionName;   /* a rung table names the local place, not the region */
+    if (eff.claim) out.push(chip("own", "Claims " + nm));
     var r = state.world.regions[eff.regionId];
-    if (eff.stress > 0) out.push(chip(r.owned || eff.claim ? "bad" : "meh", eff.regionName + " stress +" + eff.stress));
-    if (eff.stress < 0) out.push(chip("good", eff.regionName + " stress " + eff.stress));
+    if (eff.stress > 0) out.push(chip(r.owned || eff.claim ? "bad" : "meh", nm + " stress +" + eff.stress));
+    if (eff.stress < 0) out.push(chip("good", nm + " stress " + eff.stress));
     return out;
   }
 
@@ -861,7 +862,7 @@
     var d = LD.dealById(dealId); if (!d) return null;
     var kind = LD.dealKind(d), rid = state.world && state.world.pins ? state.world.pins[dealId] : null;
     return { id: dealId, kind: kind, label: KIND_LABEL[kind], tag: d.choices ? d.choices.length + " responses" : cardTag(state, d), title: d.title,
-      region: rid, regionName: rid ? LD.REGION_NAMES[rid] : "", aria: pinAria(state, dealId) };
+      region: rid, regionName: LD.seatRungPlace && LD.seatRungPlace(state, dealId) || (rid ? LD.REGION_NAMES[rid] : ""), aria: pinAria(state, dealId) };
   };
   /* Seated desk props (house rules): the deal as plain rows for the typed slip inside its prop. Chips come from the same
      payloadChips/regionChips the dossier uses, so the slip and the dossier can never disagree. */
@@ -876,7 +877,7 @@
   LD.dealSlip = function (state, dealId) {
     var d = LD.dealById(dealId); if (!d) return null;
     var rid = state.world && state.world.pins ? state.world.pins[dealId] : null;
-    var o = { id: dealId, kind: LD.dealKind(d), kicker: d.kicker, region: rid ? LD.REGION_NAMES[rid] : "", title: d.title, body: d.body, fine: d.hint || "",
+    var o = { id: dealId, kind: LD.dealKind(d), kicker: d.kicker, region: LD.seatRungPlace && LD.seatRungPlace(state, dealId) || (rid ? LD.REGION_NAMES[rid] : ""), title: d.title, body: d.body, fine: d.hint || "",
       tag: d.choices ? d.choices.length + " responses" : cardTag(state, d) };
     if (state.fy && state.fy.deck && LD.encounterFor) {
       var en = LD.encounterFor(state, dealId), EN = LD.ENCOUNTERS && LD.ENCOUNTERS[en];

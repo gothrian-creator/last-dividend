@@ -6005,6 +6005,18 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .desk.sd.r-2 { --glow: #ff8466; --light: #ffd9a0; --thread: #c0322a; }
 .desk.sd.r-3 { --glow: #ffd88a; --light: #ffd9a0; --thread: #f2e6c4; }
 .desk.sd.is-rung .sd-mcap, .desk.sd.is-rung .pk-marks { display: none; }
+/* 2008 and Now rung tables: the pin's glow and the thread take the mark's own light (highlighter yellow, atlas red, pins and string, screen glow) */
+.desk.sd.era-2.r-1 { --glow: #ffe14a; --thread: #d4a900; }
+.desk.sd.era-2.r-2 { --glow: #ff7a5a; --thread: #c0322a; }
+.desk.sd.era-2.r-3 { --glow: #ffcf8a; --thread: #f4efe0; }
+.desk.sd.era-3.r-1 { --glow: #8fd0ff; --thread: #bfe4ff; }
+.desk.sd.era-3.r-2 { --glow: #ffe27a; --thread: #ffeab0; }
+.desk.sd.era-3.r-3 { --glow: #ffe27a; --thread: #fff1c0; }
+.desk.sd.is-rung .sd-th-halo { stroke: color-mix(in srgb, var(--glow) 55%, transparent); }
+/* a screen is lit, not pinned: on the Now tables the pin is a soft lit node with no needle */
+.desk.sd.era-3.is-rung .sd-pin i { background: radial-gradient(circle, #fff 0 22%, var(--glow) 58%, transparent 100%); box-shadow: 0 0 calc(12px * var(--k)) calc(3px * var(--k)) color-mix(in srgb, var(--glow) 70%, transparent); }
+.desk.sd.era-3.is-rung .sd-pin i::after { display: none; }
+.desk.sd.era-3.is-rung .sd-pin.sel i { box-shadow: 0 0 0 calc(2px * var(--k)) #fff, 0 0 calc(14px * var(--k)) calc(4px * var(--k)) color-mix(in srgb, var(--glow) 80%, transparent); }
 /* two shadows falling away from the window (left and toward you): a tight contact line and a broad soft one */
 .desk.sd .sd-propimg { filter: drop-shadow(-1px 2px 1.2px rgba(30, 14, 4, 0.62)) drop-shadow(-9px 14px 12px rgba(30, 14, 4, 0.32)); transition: filter 0.22s ease; }
 .desk.sd .sd-propimg.is-dim { filter: drop-shadow(-1px 2px 1.2px rgba(30, 14, 4, 0.62)) drop-shadow(-9px 14px 12px rgba(30, 14, 4, 0.32)) brightness(0.62) saturate(0.8); }

@@ -51,8 +51,10 @@
   var PH_ERA = "assets/house/";
   var NOW_HANDS = { mara: [485, 397, 0.3128, 0.5747, -130.2, 338.6], reid: [487, 398, 0.3127, 0.5756, -130.2, 339.3], imani: [485, 397, 0.3121, 0.5746, -130.2, 337.8],
     julian: [493, 391, 0.3048, 0.5866, -133.5, 308.5], soren: [463, 313, 0.2888, 0.4819, -118.9, 341.2], cassius: [449, 347, 0.2804, 0.4868, -114.9, 384.5] };
+  /* the era a desk is dressed in: a rung table's ladder era, else the act */
+  LD.seatDeskEra = function (state) { return LD.seatRung && LD.seatRung(state) ? rungEra(state.ladder.rung | 0) : LD.eraAct ? LD.eraAct(state) : 1; };
   LD.seatPhoneEra = function (state) {
-    var e = LD.eraAct ? LD.eraAct(state) : 1, id = state && state.executiveId;
+    var e = LD.seatDeskEra(state), id = state && state.executiveId;
     if (e !== 2 && e !== 3) return null;
     if (id !== "mara" && !EXEC_OTS[id]) id = "mara";
     var k = e === 2 ? "2008" : "now", d = PH_ERA + k + "/", norm = function (a) { while (a > 180) a -= 360; while (a <= -180) a += 360; return a; };
@@ -192,9 +194,14 @@
     if (!state || state.phase !== "deal" || state.ended || !state.offered) return [];
     var ids = state.offered.filter(function (id) { return LD.dealById(id); });
     ids.sort(function (a, b) { var pa = SEAT.pins[state.world.pins[a]] || SEAT.pins.eu, pb = SEAT.pins[state.world.pins[b]] || SEAT.pins.eu; return pa[0] - pb[0]; });
-    var seen = {}, skin = ERA_SKIN[LD.eraAct ? LD.eraAct(state) : 1] || {}, RS = LD.seatRungDef(state);
+    var seen = {}, skin = ERA_SKIN[LD.seatDeskEra(state)] || {}, RS = LD.seatRungDef(state);
     return ids.slice(0, 3).map(function (id, i) {
       var d = LD.dealById(id), t = LD.propTypeOf(d), n = seen[t] = (seen[t] || 0) + 1, v = PROP_VAR[t] || [t], art = skin[t] || v[(n - 1) % v.length];
+      if (RS && RS.era > 1) {
+        /* a later act's rung table: the ordinary props of the era (its skins), narrower, on that table's own slots */
+        var sj = ids.length === 2 ? (i === 0 ? 0 : 2) : ids.length === 1 ? 1 : i, sk = RS.slots[sj], rw2 = PROP_W[t] * RS.ps, nt = PSIZE[art];
+        return { id: id, type: t, art: art, open: skin[t] ? (SKIN_OPEN[art] ? art + "-open" : art) : art + "-open", geo: skin[t] ? (SKIN_OPEN[art] ? art + "-open" : "skin") : t, x: sk[0], y: sk[1], rot: sk[2], w: rw2, h: rw2 * nt[1] / nt[0], rung: RS.n, spot: RS.spots[sj] };
+      }
       if (RS) {
         /* a rung's own desk: its three props by slot (the deal's kind only sets the slip's wording), on that table's own slots */
         var si = ids.length === 2 ? (i === 0 ? 0 : 2) : ids.length === 1 ? 1 : i, rp = RS.props[si], rn = PSIZE[rp.art], rw = rp.w, sl = RS.slots[si];
@@ -501,21 +508,80 @@
       return { art: RK + p[0], w: p[1] };
     });
   });
-  /* which rung desk this run sits at: 1-3 in the 1978 act, else 0 (the late-run office and the era desks stay as they were) */
+  /* 2008 and Now rung desks (2026-12-09, "Make for entire game"): the same local-map table for rungs 1-3 of the later acts. Each is a
+     painted plate + wide in assets/house/desk/2008-rungs/ and now-rungs/ (the plate's table front edge set to the era hands' ~y996 / ~y1004),
+     the deal pins on its painted marks (spots, plate px, one per prop slot), three props of the ordinary kinds (the era's own skins:
+     laptop, report, tablet...) at slots on the table, the exec's own era hands set off the same edge, and the era's phone moved clear of
+     the marks. ps scales the usual prop widths so three fit the 496px a phone shows; win is the window rect for the felt effects.
+     (In the ladder, rungs 4-6 are 2008 and 7-9 are Now: they take these three tables as their 1st, 2nd and 3rd.) */
+  var RUNG_ERA = {
+    2: {
+      1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 902, -5], [366, 910, 3], [486, 914, 6]], spots: [[197, 682], [506, 683], [569, 924]], phone: [612, 770], ps: 0.74 },
+      2: { key: "r2", win: [566, 0, 154, 330], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[267, 802], [242, 700], [532, 802]], phone: [630, 640], ps: 0.74 },
+      3: { key: "r3", win: [506, 0, 214, 360], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[223, 817], [246, 733], [481, 856]], phone: [610, 700], ps: 0.74 }
+    },
+    3: {
+      1: { key: "r1", win: [520, 0, 200, 370], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[266, 778], [420, 784], [303, 840]], phone: [632, 880], ps: 0.74 },
+      2: { key: "r2", win: [540, 0, 180, 330], slots: [[262, 920, -5], [430, 926, 3], [592, 922, 6]], spots: [[295, 815], [279, 742], [484, 815]], phone: [630, 700], ps: 0.74 },
+      3: { key: "r3", win: [500, 0, 220, 340], slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[273, 798], [361, 846], [439, 899]], phone: [620, 760], ps: 0.74 }
+    }
+  };
+  var RUNG_ERA_DIR = { 2: DESK + "2008-rungs/", 3: DESK + "now-rungs/" };
+  /* which rung desk this run sits at: the rung 1-3 table (0 = none). Rungs 1-3 of the ladder in any act; the ladder's rungs 4-6 (2008) and
+     7-9 (Now) take the later acts' tables 1-3. The late-run office and the world-map era desks stay as they were for everything else. */
+  /* the era a ladder rung belongs to (rungs 1-3 are 1978, 4-6 are 2008, 7-10 are Now): read off the rung itself, since eraAct stays 1 on any ladder run */
+  function rungEra(r) { var d = LD.rungDef && r >= 1 && r <= 10 ? LD.rungDef(r) : null; return d ? d.era : 1; }
   LD.seatRung = function (state) {
-    var r = state && state.ladder ? state.ladder.rung | 0 : 0;
-    return r >= 1 && r <= 3 && (!LD.eraAct || LD.eraAct(state) === 1) ? r : 0;
+    var r = state && state.ladder ? state.ladder.rung | 0 : 0, e = rungEra(r);
+    return r >= 1 && r <= 3 ? r : e === 2 && r >= 4 && r <= 6 ? r - 3 : e === 3 && r >= 7 && r <= 9 ? r - 6 : 0;
   };
+  function rungOf(state) {
+    var n = LD.seatRung(state), e = n ? rungEra(state.ladder.rung | 0) : 1;
+    return n ? { n: n, era: e, d: e === 1 ? RUNG_DEF[n] : RUNG_ERA[e][n] } : null;
+  }
   LD.seatRungDef = function (state) {
-    var n = LD.seatRung(state), d = RUNG_DEF[n];
-    return d ? { n: n, key: d.key, props: d.props, slots: d.slots, spots: d.spots, phone: d.phone } : null;
+    var o = rungOf(state); if (!o || !o.d) return null;
+    var d = o.d; return { n: o.n, era: o.era, key: d.key, props: d.props, slots: d.slots, spots: d.spots, phone: d.phone, ps: d.ps };
   };
+  /* the exec's hands for an era rung desk, set off the table edge the way the era hands are (rest top = the era's own ~edge-117) */
+  function rungEraHands(state, e) {
+    var id = state.executiveId, base = LD.SEAT_ERA[e], ex = LD.SEAT_EXEC_ERA[id], M = base.hands.rest.box[1], src = ex && ex[e] ? ex[e].hands : id === "mara" ? base.hands : null;
+    if (!src) { var dy0 = (e === 2 ? 996 : 1004) - 880; return { rest: { src: SEAT.hands.rest.src, box: [SEAT.hands.rest.box[0], SEAT.hands.rest.box[1] + dy0, SEAT.hands.rest.box[2], SEAT.hands.rest.box[3]] }, dip: { src: SEAT.hands.dip.src, box: [SEAT.hands.dip.box[0], SEAT.hands.dip.box[1] + dy0, SEAT.hands.dip.box[2], SEAT.hands.dip.box[3]] } }; }
+    var dy = M - src.rest.box[1];
+    return { rest: { src: src.rest.src, box: [src.rest.box[0], src.rest.box[1] + dy, src.rest.box[2], src.rest.box[3]] }, dip: { src: src.dip.src, box: [src.dip.box[0], src.dip.box[1] + dy, src.dip.box[2], src.dip.box[3]] } };
+  }
   LD.seatRungSet = function (state) {
-    var n = LD.seatRung(state), d = RUNG_DEF[n]; if (!d) return null;
-    var id = state.executiveId, H = SEAT.hands, own = id === "mara" && d.hands;
-    return { rung: n, room: RUNG_DIR + d.key + "-room.webp", roomWide: { src: RUNG_DIR + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, ots: null, fit: null, door: null, island: null,
+    var o = rungOf(state); if (!o || !o.d) return null;
+    var n = o.n, d = o.d, id = state.executiveId, H = SEAT.hands;
+    if (o.era > 1) return { rung: n, era: o.era, room: RUNG_ERA_DIR[o.era] + d.key + "-room.webp", roomWide: { src: RUNG_ERA_DIR[o.era] + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, ots: null, fit: null, door: null, island: null, hands: rungEraHands(state, o.era) };
+    var own = id === "mara" && d.hands;
+    return { rung: n, era: 1, room: RUNG_DIR + d.key + "-room.webp", roomWide: { src: RUNG_DIR + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, ots: null, fit: null, door: null, island: null,
       hands: own ? { rest: { src: RUNG_DIR + "sd-hands-rest-mara-" + d.hands + ".webp", box: [100, 770, 614, 372] }, dip: { src: RUNG_DIR + "sd-hands-dip-mara-" + d.hands + ".webp", box: [100, 879, 620, 263] } }
         : { rest: { src: H.rest.src, box: H.rest.box.slice() }, dip: { src: H.dip.src, box: H.dip.box.slice() } } };
+  };
+  /* Where a deal happens on a rung table's own map: a street or neighbourhood at the 1st table, a city district at the 2nd, a town or
+     region at the 3rd (never "Europe": the map is the local patch). Deterministic per deal; deals offered together never share a name. */
+  var RUNG_PLACES = {
+    1: { 1: ["Tanner's Lane", "Laundry Row", "Canal Street", "Dock Road corner", "Millside Steps", "Bakery Alley"],
+         2: ["Market & flats", "Harbour Row", "Millside", "The Exchange", "Old Town", "Customs Quarter"],
+         3: ["Calder Valley", "Eastmarch", "Saltfield", "North Shore", "Ferry Coast", "Marlow County"] },
+    2: { 1: ["Quay Street", "Wharf Lane", "Flats Road", "Signal Row", "Foundry Mews", "Gasworks Close"],
+         2: ["Glass Quarter", "Harbourside", "The Flats", "Midtown", "Rail Yards", "Dockland"],
+         3: ["Calder County", "The Hills", "Northern Coast", "The Estuary", "Tri-Counties", "Ridge Country"] },
+    3: { 1: ["Pier Street", "Dock Market", "Canal Lane", "Tram Yard Road", "Chapel Walk", "Wharf Steps"],
+         2: ["Fintech Row", "The Wharves", "Old Docks", "Tower District", "Eastside", "Harbour Heights"],
+         3: ["Calder Metro", "The Corridor", "North Coast", "Ridge Counties", "Salt Flats", "The Peninsula"] }
+  };
+  function placeHash(t) { var h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  LD.seatRungPlace = function (state, dealId) {
+    var n = LD.seatRung(state); if (!n || !dealId) return "";
+    var e = rungEra(state.ladder.rung | 0), list = RUNG_PLACES[e] && RUNG_PLACES[e][n]; if (!list) return "";
+    var ids = state.offered && state.offered.indexOf(dealId) >= 0 ? state.offered : [dealId], used = {}, pick = "";
+    for (var i = 0; i < ids.length; i++) {
+      var k = placeHash(ids[i]) % list.length; while (used[k]) k = (k + 1) % list.length;
+      used[k] = 1; if (ids[i] === dealId) pick = list[k];
+    }
+    return pick;
   };
   LD.seatEraSet = function (state) {
     var RS = LD.seatRungSet(state); if (RS) return RS;
@@ -649,7 +715,7 @@
     return h;
   };
   LD.seatThreadsSvg = function (state, props, selId) {
-    var era = LD.eraAct ? LD.eraAct(state) : 1, h = '<svg class="sd-map-live e' + era + '" viewBox="0 0 720 1280" aria-hidden="true">';
+    var era = LD.seatDeskEra(state), h = '<svg class="sd-map-live e' + era + '" viewBox="0 0 720 1280" aria-hidden="true">';
     h += '<defs><radialGradient id="sdGlow' + era + '"><stop offset="0" style="stop-color:var(--glow);stop-opacity:0.95"/><stop offset="0.55" style="stop-color:var(--glow);stop-opacity:0.42"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>' +
       '<filter id="sdSoft' + era + '" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter>' +
       '<linearGradient id="sdLight' + era + '" x1="1" y1="0" x2="0" y2="0.4"><stop offset="0" style="stop-color:var(--light);stop-opacity:0.34"/><stop offset="0.55" style="stop-color:var(--light);stop-opacity:0.08"/><stop offset="1" style="stop-color:var(--light);stop-opacity:0"/></linearGradient></defs>';
@@ -679,7 +745,7 @@
     var sel = ui.sel || {}, deal = state.phase === "deal" && !state.ended;
     var infos = deal ? state.offered.map(function (id) { return LD.dealTagInfo(state, id); }).filter(Boolean) : [];
     var hasSel = !!(sel.deal || sel.region || sel.net), props = LD.seatPropsFor(state);
-    var era = LD.eraAct ? LD.eraAct(state) : 1, RS = LD.seatRungDef(state);
+    var era = LD.seatDeskEra(state), RS = LD.seatRungDef(state);
     var h = '<div class="desk sd era-' + era + (RS ? " is-rung r-" + RS.n : "") + (hasSel ? " has-sel" : "") + (ui.land ? " is-land" : "") + (deal ? " is-deal" : " is-bunker") + (deal && props.length ? " has-props" : "") + (ui.closing ? " is-closing" : "") + '" data-phase="'  + state.phase + '">';
     h += '<div class="sd-bg" aria-hidden="true"></div>';
     var under = props.length ? LD.seatThreadsSvg(state, props, sel.deal) : "";
@@ -713,7 +779,7 @@
       var aria = ring ? (LD.ERAS && LD.eraOf && LD.ERAS[LD.eraOf(state)] ? LD.ERAS[LD.eraOf(state)].phone : "The phone is ringing") : "Phone: no calls right now";
       var PE = LD.seatPhoneEra(state);
       if (PE) {
-        h += '<button type="button" class="sd-rotary ' + PE.cls + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="' + PE.plate.join(",") + '" data-pw="' + PE.pw.join(",") + '" aria-label="' + esc(aria) + '">' +
+        h += '<button type="button" class="sd-rotary ' + PE.cls + (ring ? " ringing" : " quiet") + (off ? " offhook" : "") + '" id="btn-phone" data-plate="' + (RS && RS.phone ? RS.phone : PE.plate).join(",") + '" data-pw="' + PE.pw.join(",") + '" aria-label="' + esc(aria) + '">' +
           (PE.era === 3 ? '<span class="sd-glow" aria-hidden="true"></span>' : "") +
           '<img class="sd-rot-on" src="' + PE.on + '" alt="" draggable="false">' +
           (PE.off ? '<img class="sd-rot-off" src="' + PE.off + '" alt="" draggable="false">' : "") +

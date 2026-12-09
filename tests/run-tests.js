@@ -1635,10 +1635,46 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const plain = houseRun({ seed: "rung-desk-plain" });
     LD.seatedOn(plain);
     ok(LD.seatRung(plain) === 0 && LD.seatEraSet(plain) === null && LD.seatPropsFor(plain).every((q) => q.art.indexOf("desk/") !== 0), "a plain house run keeps the late-run office desk");
-    ok(LD.seatRung({ ladder: { rung: 4 } }) === 0 && LD.seatRung({}) === 0 && LD.seatRung(null) === 0, "no rung desk outside rungs 1-3");
+    ok(LD.seatRung({ ladder: { rung: 10 } }) === 0 && LD.seatRung({ ladder: { rung: 0 } }) === 0 && LD.seatRung({}) === 0 && LD.seatRung(null) === 0, "no rung desk outside the nine rung tables");
+    ok(LD.seatRung({ ladder: { rung: 4 } }) === 1 && LD.seatRung({ ladder: { rung: 6 } }) === 3 && LD.seatRung({ ladder: { rung: 7 } }) === 1 && LD.seatRung({ ladder: { rung: 9 } }) === 3, "the ladder's 2008 and Now rungs take their era's tables 1-3");
     ok(LD.SEAT_ERA[2].room === "assets/house/desk/2008-room-map.webp" && LD.SEAT_ERA[3].room === "assets/house/desk/now-room-map.webp", "the 2008 and Now era desks are untouched");
     const dir = path.join(root, "assets/house/desk/1978-rungs"), total = fs.readdirSync(dir).reduce((n, f) => n + fs.statSync(path.join(dir, f)).size, 0);
     ok(total < 2.2 * 1024 * 1024, "the rung desk art stays light (" + Math.round(total / 1024) + " KB)");
+  }
+
+  /* 2008 and Now rung desks (2026-12-09): the ladder's rungs 4-6 and 7-9 sit at their era's own map tables, the same machinery as 1978's */
+  {
+    const path = require("path"), root = path.join(__dirname, ".."), regionNames = Object.keys(LD.REGION_NAMES).map((k) => LD.REGION_NAMES[k]);
+    [[2, "2008", 3], [3, "now", 6]].forEach(([e, dirName, off]) => {
+      const names = new Set();
+      [1, 2, 3].forEach((r) => {
+        const st = eraDrive(LD, { seed: "rung-desk-" + dirName + r, exec: "mara", ladder: { rung: r }, level: r, smart: true, stop: "deal:1" });
+        st.ladder.rung = off + r; st.ladder.era = e;
+        LD.seatedOn(st);
+        const S = LD.seatEraSet(st), P = LD.seatPropsFor(st), html = LD.renderSeatedDesk(st, { land: false }), dir = "assets/house/desk/" + dirName + "-rungs/";
+        ok(LD.seatRung(st) === r && LD.seatDeskEra(st) === e && S && S.rung === r && S.room === dir + "r" + r + "-room.webp" && S.roomWide.src === dir + "r" + r + "-wide.webp" && S.roomWide.x0 === 640 && S.roomWide.w === 2000, dirName + " rung table " + r + " resolves to its own room and wide plate");
+        ok(P.length === 3 && P.every((q) => LD.SEAT_PROPS.size[q.art] && LD.SEAT_PROPS.size[q.open] && LD.SEAT_PROPS.closedIn[q.geo] && LD.SEAT_PROPS.slip[q.geo]), dirName + " table " + r + " puts three props on it (closed, open, slip and closed-in geometry)");
+        const files = [S.room, S.roomWide.src, S.hands.rest.src, S.hands.dip.src].concat(P.map((q) => LD.propSrc(q.art)), P.map((q) => LD.propSrc(q.open)));
+        ok(files.every((f) => fs.existsSync(path.join(root, f))), dirName + " table " + r + " files all exist");
+        ok(/is-rung r-/.test(html) && html.indexOf("era-" + e + " is-rung r-" + r) > 0 && !/class="sd-region/.test(html) && !/sd-propref/.test(html) && (html.match(/class="sd-pin /g) || []).length === st.offered.length && (html.match(/class="sd-prop /g) || []).length === 3, dirName + " table " + r + " has no region taps or reflections; pins and props stay");
+        const spots = P.map((q) => q.spot), plate = (html.match(/class="sd-pin [^"]*" data-deal="[^"]*" data-plate="[^"]*"/g) || []).map((m) => m.match(/data-plate="([^"]*)"/)[1]);
+        ok(spots.every((p) => p && p[0] >= 170 && p[0] <= 650 && p[1] > 500 && p[1] < 1000) && new Set(spots.map(String)).size === 3 && P.every((q) => spots.every((p) => Math.abs(p[0] - q.x) > q.w / 2 - 8 || Math.abs(p[1] - q.y) > q.h / 2 - 8)), dirName + " table " + r + " has three distinct painted spots, in a phone's view and not under a prop");
+        ok(P.every((q) => plate.indexOf(q.spot.join(",")) >= 0) && (html.match(/class="sd-th[ "]/g) || []).length === 3 && (html.match(/class="sd-rglow"/g) || []).length === 3, dirName + " table " + r + " pins stand on their painted marks, each with a thread and glow");
+        /* the deal slip names a local place, never a region of the world map */
+        const ids = st.offered, places = ids.map((id) => LD.dealTagInfo(st, id).regionName), slips = ids.map((id) => LD.dealSlip(st, id).region);
+        ok(places.every((p) => p && regionNames.indexOf(p) < 0) && new Set(places).size === places.length && slips.every((p, i) => p === places[i]), dirName + " table " + r + " slips name local places (" + places.join(", ") + ")");
+        places.forEach((p) => names.add(p));
+      });
+      ok(names.size >= 6, dirName + " tables use a spread of place names (" + names.size + ")");
+    });
+    const old = eraDrive(LD, { seed: "rung-desk-1978-place", exec: "mara", ladder: { rung: 2 }, level: 2, smart: true, stop: "deal:1" });
+    ok(old.offered.every((id) => regionNames.indexOf(LD.dealTagInfo(old, id).regionName) < 0), "1978 rung slips name local places too");
+    const plainRun = houseRun({ seed: "rung-desk-plain-place" });
+    ok(plainRun.offered.every((id) => !LD.seatRungPlace(plainRun, id)), "a plain house run keeps its region names on the slip");
+    const rg = LD.seatRung({ ladder: { rung: 3 } }) ? 1 : 0;
+    ok(rg === 1, "the 1978 rung table still resolves after the era tables joined");
+    const sz = (d) => fs.readdirSync(path.join(root, "assets/house/desk/" + d)).reduce((n, f) => n + fs.statSync(path.join(root, "assets/house/desk/" + d, f)).size, 0);
+    ok(sz("2008-rungs") < 1.2 * 1024 * 1024 && sz("now-rungs") < 1.2 * 1024 * 1024, "the 2008 and Now rung art stays light (" + Math.round(sz("2008-rungs") / 1024) + " + " + Math.round(sz("now-rungs") / 1024) + " KB)");
   }
 
   /* A last goal room finished in Q4 still opens the door this year (no January miss). */

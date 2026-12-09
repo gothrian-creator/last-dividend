@@ -908,13 +908,13 @@
     { id: "externalize", t: "Shared", r: "C", icon: "🏭", name: "Externalize", cost: 1, p: 7, col: 2, up: { p: 10 }, flavor: "The window shows where it went." },
     { id: "codb", t: "Shared", r: "C", icon: "💸", name: "Cost of Doing Business", cost: 0, sp: "codb", up: { mult: 1.2 } },
     { id: "synergy", t: "Shared", r: "C", icon: "📎", name: "Synergy Memo", cost: 1, p: 2, draw: 2, up: { p: 4 } },
-    { id: "golden", t: "Shared", r: "C", icon: "🪙", name: "Golden Handshake", cost: 0, cash: 4, d: 7, up: { d: 10 } },
+    { id: "golden", t: "Shared", r: "C", icon: "🪙", name: "Golden Handshake", cost: 1, cash: 4, d: 7, up: { d: 10 } },
     { id: "presence", t: "Shared", r: "U", icon: "👔", name: "Executive Presence", cost: 1, p: 5, d: 2, up: { p: 7, d: 3 } },
     { id: "backup", t: "Room", r: "M", icon: "🔋", name: "Backup Generator", cost: 1, d: 7, up: { d: 10 }, flavor: "Added by a Sound bunker room at Lv 2." },
     { id: "cutcorners", t: "Room", r: "M", icon: "🪚", name: "Cut Corners", cost: 0, d: 5, ex: true, sp: "crack", up: { d: 7 }, flavor: "Added by a Discount bunker room at Lv 2." },
     { id: "privsec", t: "Private", r: "M", icon: "🚓", name: "Private Security", cost: 1, d: 10, un: 2, up: { d: 14 } },
     { id: "carveout", t: "Lobbyist", r: "C", icon: "✂️", name: "Carve-out", cost: 1, p: 5, win: "carve", up: { p: 7 } },
-    { id: "campaign", t: "Lobbyist", r: "C", icon: "🎟️", name: "Campaign Contribution", cost: 0, cash: 2, p: 8, up: { p: 11 } },
+    { id: "campaign", t: "Lobbyist", r: "C", icon: "🎟️", name: "Campaign Contribution", cost: 1, cash: 2, p: 8, up: { p: 11 } },
     { id: "zoning", t: "Lobbyist", r: "U", icon: "🗺️", name: "Zoning Variance", cost: 1, p: 6, win: "zoning", up: { p: 8 } },
     { id: "stall", t: "Lobbyist", r: "U", icon: "⏸️", name: "Stall for Time", cost: 2, sp: "cancel", up: { cost: 1 } },
     { id: "whisper", t: "Lobbyist", r: "U", icon: "🤫", name: "Guidance Whisper", cost: 1, sp: "whisper", up: { cost: 0 } },
@@ -943,7 +943,7 @@
     { id: "glance", t: "Silent", r: "C", icon: "👁️", name: "The Glance", cost: 0, down: 2, peek: true, silent: true, up: { down: 4 } },
     { id: "pause", t: "Silent", r: "C", icon: "🕰️", name: "The Long Pause", cost: 1, d: 6, ghold: true, silent: true, up: { d: 9 } },
     { id: "smirk", t: "Silent", r: "U", icon: "😏", name: "The Smirk", cost: 1, p: 3, gb: 3, silent: true, up: { p: 4, gb: 4 } },
-    { id: "watch", t: "Silent", r: "C", icon: "⌚", name: "Checking Your Watch", cost: 1, p: 4, next: 2, silent: true, up: { p: 6 } },
+    { id: "watch", t: "Silent", r: "C", icon: "⌚", name: "Checking Your Watch", cost: 2, gpk: "draw", p: 4, next: 2, silent: true, up: { p: 6 } },
     { id: "chair", t: "Silent", r: "U", icon: "🪑", name: "Leaving the Chair Empty", cost: 1, d: 3, norider: true, silent: true, up: { d: 6 } },
     { id: "handshake", t: "Silent", r: "U", icon: "🤝", name: "The Handshake Held Too Long", cost: 1, p: 5, next: 3, g: 0, silent: true, up: { p: 7 } },
     { id: "envelope", t: "Silent", r: "U", icon: "✉️", name: "Sliding the Envelope", cost: 0, cash: 3, p: 9, silent: true, up: { p: 12 } },
@@ -992,7 +992,7 @@
     { id: "rehearsed", t: "Lawyer", r: "C", icon: "🎬", name: "Rehearsed Answer", cost: 1, d: 4, ret: true },
     { id: "pressroom", t: "PR", r: "C", icon: "🎫", name: "Press Room Pass", cost: 1, p: 3, link: { t: "PR", n: 4 } },
     { id: "precedent", t: "Lawyer", r: "U", icon: "📚", name: "Precedent", cost: 1, d: 5, link: { t: "Lawyer", n: 5 } },
-    { id: "handoff", t: "Shared", r: "C", icon: "🤲", name: "Warm Handoff", cost: 0, p: 2, link: { t: "other", n: 3 } },
+    { id: "handoff", t: "Shared", r: "C", icon: "🤲", name: "Warm Handoff", cost: 1, gpk: "gal", p: 2, link: { t: "other", n: 3 } },
     { id: "reroute", t: "Lawyer", r: "U", icon: "🏢", name: "Reroute to a Subsidiary", cost: 1, redir: { to: "cash", k: 0.8 } },
     { id: "scapegoat", t: "PR", r: "C", icon: "🐐", name: "Find a Scapegoat", cost: 1, redir: { to: "unrest", k: 0.6 } },
     { id: "reroll", t: "Silent", r: "U", icon: "🎲", name: "A Second Opinion", cost: 1, reroll: true, silent: true },
@@ -1164,6 +1164,7 @@
   function gradeMain(c) { if (!c) return null; if (c.p && c.p >= (c.d || 0)) return "p"; if (c.d) return "d"; return null; }
   function gradePerk(c) {
     if (!c || c.nopk) return null;
+    if (c.gpk) return c.gpk;   /* a card that keeps its Grade perk when its cost changes (Warm Handoff, Checking Your Watch: 2026-12-09) */
     if (c.bribe) return "cashoff";
     if (c.ex) return "ex";
     if (!c.cash && (c.cost | 0) >= 2) return "cost";

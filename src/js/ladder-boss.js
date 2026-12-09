@@ -24,8 +24,10 @@
      cost 1◆. 2026-12-09, the Loomis cheese: he was weak to Law, so a File stacked with Law and Precarity (Externalize, Layoff,
      Handoff) beat him 100% on and off. He is now immune to Law (Legal and Precarity do nothing), still resists Money, and is
      weak to Shame; S 30 → 23 so a typical File still sits near 50% (48% with the rooms, 11% without, N=500). The old Law
-     stack drops to 24%, and the 4 Talking Point + 2 Externalize + 2 Layoff File to 59% (bosses.md rev 6, balance-sim.md). */
-  LD.LADDER_PACKETS = { loomis: { s: 23, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
+     stack drops to 24%, and the 4 Talking Point + 2 Externalize + 2 Layoff File to 59% (bosses.md rev 6, balance-sim.md).
+     Same day, Warm Handoff, Golden Handshake and Campaign Contribution cost +1 and Checking Your Watch costs 2 (the cheap-pressure
+     fix), which pulled the typical File down by about 5 points, so Loomis went 23 → 22 (balance-sim.md §8). */
+  LD.LADDER_PACKETS = { loomis: { s: 22, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 

@@ -26,8 +26,13 @@
      weak to Shame; S 30 → 23 so a typical File still sits near 50% (48% with the rooms, 11% without, N=500). The old Law
      stack drops to 24%, and the 4 Talking Point + 2 Externalize + 2 Layoff File to 59% (bosses.md rev 6, balance-sim.md).
      Same day, Warm Handoff, Golden Handshake and Campaign Contribution cost +1 and Checking Your Watch costs 2 (the cheap-pressure
-     fix), which pulled the typical File down by about 5 points, so Loomis went 23 → 22 (balance-sim.md §8). */
-  LD.LADDER_PACKETS = { loomis: { s: 22, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
+     fix), which pulled the typical File down by about 5 points, so Loomis went 23 → 22 (balance-sim.md §8).
+     2026-12-09, the Ike cheese: he was weak to Solidarity, and Astroturf Rally (doubled against a Protest) made a Crowd stack
+     beat him 100%; Law and Precarity stacks beat him 95-97%. He is now immune to Law (Legal and Precarity do nothing), resists
+     Lobbyists and Solidarity, and is weak to Shame (a key with only two pressure cards, so no new stack); S 35 → 34. The engine
+     reads one Immune per boss, so Lobbyists went from immune to half; a common-Lobbyist File is the one stack that now beats him
+     (balance-sim.md §9). */
+  LD.LADDER_PACKETS = { loomis: { s: 22, tsk: 3, dossier: 47 }, rourke: { s: 34, tsk: 3, dossier: 51 } };
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
@@ -94,7 +99,7 @@
   LD.ladderSettleFaces = settleFaces;
   if (LD.RES_BOSS) {
     LD.RES_BOSS.loomis = { r: ["f:money"], im: "f:law", w: "p:shame", tsk: 3 };
-    LD.RES_BOSS.rourke = { im: "t:Lobbyist", w: "p:solidarity", tsk: 3 };
+    LD.RES_BOSS.rourke = { r: ["t:Lobbyist", "p:solidarity"], im: "f:law", w: "p:shame", tsk: 3 };
   }
   function wrap(name, fn) { var orig = LD[name]; if (typeof orig !== "function") return; LD[name] = function () { return fn.apply(null, [orig].concat([].slice.call(arguments))); }; }
   wrap("bossOpp", function (o, state, id) {

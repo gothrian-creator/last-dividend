@@ -1545,10 +1545,10 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(!legacy.ladder && legacy.fy.rules.finalQ === 12, "a classic mid-run is left to finish on its own rules");
 
   /* ---------- rungs 2-3: bosses, the gate, the home's powers, trophies, homes ---------- */
-  ok(LD.LADDER_PACKETS.loomis.s === 22 && LD.LADDER_PACKETS.rourke.s === 35 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S22 / TS3, Ike S35 / TS3");
+  ok(LD.LADDER_PACKETS.loomis.s === 22 && LD.LADDER_PACKETS.rourke.s === 34 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S22 / TS3, Ike S34 / TS3");
   ok(LD.cardDef("externalize").cost === 1 && LD.cardDef("layoff").cost === 1, "Externalize and Layoff (Restructuring Memo) cost 1");
   ok(!LD.INTENTS.lm_bond.ramp && LD.INTENTS.lm_bond.bribeUp === 2 && !LD.INTENTS.ik_general.heal && LD.INTENTS.ik_general.mult === 1.5 && LD.INTENTS.ik_june.ramp === 2, "round-3 Bond Pile-On ramp and General Strike heal are dropped; June's round-1 ramp stays");
-  ok(LD.RES_BOSS.loomis.im === "f:law" && LD.RES_BOSS.loomis.w === "p:shame" && LD.RES_BOSS.loomis.r.join() === "f:money" && LD.RES_BOSS.rourke.im === "t:Lobbyist" && LD.RES_BOSS.rourke.w === "p:solidarity", "boss tags: Loomis immune to Law, resists Money, weak to Shame (the Law cheese is closed); Ike immune to Lobbyists, weak to Solidarity");
+  ok(LD.RES_BOSS.loomis.im === "f:law" && LD.RES_BOSS.loomis.w === "p:shame" && LD.RES_BOSS.loomis.r.join() === "f:money" && LD.RES_BOSS.rourke.im === "f:law" && LD.RES_BOSS.rourke.w === "p:shame" && LD.RES_BOSS.rourke.r.join() === "t:Lobbyist,p:solidarity", "boss tags: Loomis immune to Law, resists Money, weak to Shame (the Law cheese is closed); Ike immune to Law, resists Lobbyists and Solidarity, weak to Shame (the Crowd and Law cheese are closed)");
   { /* the cheap-pressure fix (2026-12-09): four cards cost 1 more, and nothing else about them changes */
     const cst = (id) => LD.cardDef(id).cost, perk = (id) => LD.cardValues(id, 0, 3).gperk;
     ok(cst("handoff") === 1 && cst("golden") === 1 && cst("campaign") === 1 && cst("watch") === 2, "Warm Handoff 1, Golden Handshake 1, Campaign Contribution 1, Checking Your Watch 2");
@@ -1565,6 +1565,14 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     ok(pm("talking") === 1 && pm("watch") === 1 && pm("spin") === 1 && pm("carveout") === LD.BS.RES && pm("smirk") === LD.BS.WEAK, "Loomis: Talking Point plain, Money halved, Shame ×1.5");
     const rb = LD.resBadges({ res: LD.RES_BOSS.loomis, tskLeft: 3 }).map((x) => x.k + ":" + x.key).join();
     ok(rb === "im:f:law,res:f:money,weak:p:shame,tsk:null", "Loomis's fight badges list Immune Law, Resists Money, Weak Shame, Thick Skin (" + rb + ")");
+  }
+  { /* the Ike cheese (2026-12-09): Law and Precarity cards do nothing to him, Lobbyists and Solidarity halve, Shame hits half again */
+    const kf = { res: LD.RES_BOSS.rourke, cmp: 0 }, pk = (id) => LD.resMult(kf, id, "p");
+    ok(pk("externalize") === 0 && pk("layoff") === 0 && pk("handoff") === 0 && pk("zoning") === 0, "Ike: Precarity and Legal cards (Externalize, Layoff, Handoff, Zoning) deal him nothing");
+    ok(pk("astro") === LD.BS.RES && pk("picketline") === LD.BS.RES && pk("walkout") === LD.BS.RES && pk("carveout") === LD.BS.RES && pk("campaign") === LD.BS.RES, "Ike: Astroturf Rally, Picket Line, Walkout and the Lobbyists are halved");
+    ok(pk("talking") === 1 && pk("nocomment") === 1 && pk("watch") === 1 && pk("golden") === 1 && pk("smirk") === LD.BS.WEAK, "Ike: Talking Point, No Comment, Checking Your Watch, Golden Handshake plain, Shame ×1.5");
+    const ib = LD.resBadges({ res: LD.RES_BOSS.rourke, tskLeft: 3 }).map((x) => x.k + ":" + x.key).join();
+    ok(ib === "im:f:law,res:t:Lobbyist,res:p:solidarity,weak:p:shame,tsk:null", "Ike's fight badges list Immune Law, Resists Lobbyist and Solidarity, Weak Shame, Thick Skin (" + ib + ")");
   }
   const g2 = LD.createRun({ seed: "lad-gate", executiveId: "mara", rating: 0, perks: [], packs: [], level: 2, ladder: { rung: 2 } });
   ok(LD.bossOpp(g2, "loomis") === "loomis_b" && LD.oppById("loomis_b").who === "Ned Loomis" && LD.bossOpp(g2, "rourke") === "ike_b" && LD.oppById("ike_b").who === "Ike Rourke", "rung 2-3 bosses are Ned Loomis and Ike Rourke");

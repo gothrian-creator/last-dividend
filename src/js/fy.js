@@ -1470,7 +1470,10 @@
       if (state.converting) n += 1;
       if (!fg.flags.noswell) n += fg.swell;
     }
-    return { k: key, n: Math.max(1, Math.round(n)), label: I.label, meter: I.meter };
+    n = Math.max(1, Math.round(n));
+    /* MG-23 Step 1: the ladder rung's intent curve (ladder.js LD.rungIntent; regular fights only) */
+    if (LD.rungIntent) n = LD.rungIntent(state, fg, round, n);
+    return { k: key, n: n, label: I.label, meter: I.meter };
   }
   /* The intent as it will land right now (whisper, Class Action in hand, halved collapse). */
   function intentNow(state, fg) {
@@ -1619,6 +1622,8 @@
     if (fg.cb && fg.cb.mod.scrutMult) fg.scrut = fg.max = Math.max(4, Math.round(fg.max * fg.cb.mod.scrutMult));
     if (fg.cb && fg.cb.mod.cash) { var cc = Math.min(state.cash, fg.cb.mod.cash); state.cash -= cc; fg.leaks.cash += cc; }
     if (f.bs) bsFight(state, fg, E);
+    /* MG-23 Step 1: the rung's fight context, Scrutiny table and Composure bar (ladder.js) */
+    if (LD.fightTune) LD.fightTune(state, fg);
     fg.rs = Math.floor(r() * 4294967295) >>> 0 || 7;
     var rr = frng(fg); fg.draw = rr.shuffle(f.deck.map(function (c) { return c.u; })); fg.rs = rr.state();
     if (state.turn === 1) {
@@ -1957,6 +1962,15 @@
     if (I1.ramp && it.through) { fg.ramp = (fg.ramp || 0) + I1.ramp; hit.ramp = I1.ramp; }
     if (I1.heal && it.n > 0 && fg.scrut > 0) { var hb = fg.scrut; fg.scrut = Math.min(fg.max, fg.scrut + I1.heal); hit.heal = fg.scrut - hb; if (hit.heal) hit.text += " They win back " + hit.heal + " Scrutiny."; }
     fg.log.push({ round: fg.round, intent: it.label, n: it.n, block: it.block, through: it.through, text: hit.text, riders: hit.riders });
+    /* MG-23 Composure: the hit is exactly the slip's "through" (k=1). The meters have taken the hit already; at 0 you are knocked out. */
+    var ko = false;
+    if (fg.comp) {
+      var ch = Math.max(0, it.through | 0);
+      fg.comp.cur -= ch; fg.comp.last = ch;
+      if (fg.comp.tut && fg.comp.cur < 1) fg.comp.cur = 1;   /* the rung-1 tutorial knock can't knock you out */
+      if (fg.comp.cur <= 0) { fg.comp.cur = 0; ko = true; }
+      fg.log[fg.log.length - 1].comp = fg.comp.cur;
+    }
     state.log.unshift({ turn: state.turn, text: fg.name + " · round " + fg.round + ": " + hit.text + (hit.riders.length ? " " + hit.riders.join(" ") : "") });
     if (fg.cmp) fg.cmp = Math.max(0, (fg.cmp | 0) - 1);
     if (fg.dis) fg.dis = Math.max(0, (fg.dis | 0) - 1);
@@ -1966,7 +1980,8 @@
       fg.disc.push(u); return false;
     });
     var res = { ok: true, state: state, hit: hit, intent: it };
-    if (state.unrest >= LD.MAX_UNREST || state.collapse >= LD.MAX_COLLAPSE) { resolve(state, false, false); res.ended = fg.done; return res; }
+    if (state.unrest >= LD.MAX_UNREST || state.collapse >= LD.MAX_COLLAPSE) { resolve(state, false, false); if (ko) markKo(state, fg); res.ended = fg.done; return res; }
+    if (ko) { resolve(state, false, false); markKo(state, fg); res.ended = fg.done; res.ko = true; return res; }
     if (fg.round >= fg.rounds) { resolve(state, false, false); res.ended = fg.done; return res; }
     fg.round += 1;
     startRound(state, fg);
@@ -1974,7 +1989,13 @@
     if (fg.scrut <= 0) { resolve(state, true, false); res.ended = fg.done; }
     return res;
   };
-  LD.fightSettleCost = function (state) { var fg = fy(state) && fy(state).fight; return fg && !fg.done ? Math.max(1, Math.ceil(fg.scrut * LD.DOOR.SETTLE)) : 0; };
+  /* A KO is a loss like running out of rounds, only earlier: the mechanical result stays "walked" (callbacks, recaps); the card says KNOCKED OUT. */
+  function markKo(state, fg) {
+    var f = fy(state); fg.done.ko = true; if (f.lastFight) f.lastFight.ko = true;
+    state.log.unshift({ turn: state.turn, text: fg.name + ": knocked out (Composure 0/" + fg.comp.max + ")." });
+  }
+  LD.settleRateFor = function (state) { return LD.settleRate ? LD.settleRate(state) : LD.DOOR.SETTLE; };
+  LD.fightSettleCost = function (state) { var fg = fy(state) && fy(state).fight; return fg && !fg.done ? Math.max(1, Math.ceil(fg.scrut * LD.settleRateFor(state))) : 0; };
   LD.fightSettle = function (state) {
     state = clone(state);
     var why = fightCheck(state); if (why) return { ok: false, error: why, state: state };

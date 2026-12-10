@@ -386,7 +386,7 @@
   });
 
   /* ---------- Outcomes: labels and how a face reads each one ---------- */
-  LD.OUT_LABEL = { bought: "BOUGHT", converted: "CONVERTED", broken: "BROKEN", exposed: "EXPOSED", ignored: "IGNORED", martyred: "MARTYRED", pyrrhic: "PYRRHIC", deal: "SETTLED", walked: "THEY WALKED", reconciled: "RECONCILED" };
+  LD.OUT_LABEL = { bought: "BOUGHT", converted: "CONVERTED", broken: "BROKEN", exposed: "EXPOSED", ignored: "IGNORED", martyred: "MARTYRED", pyrrhic: "PYRRHIC", deal: "SETTLED", walked: "THEY WALKED", reconciled: "RECONCILED", ko: "KNOCKED OUT" };
   LD.OUT_NOTE = {
     bought: "You won it with money and favours. They'll do as they're told, and never forgive it.",
     converted: "You took their people. They'll work for you now, quietly.",

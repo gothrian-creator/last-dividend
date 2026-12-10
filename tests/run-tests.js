@@ -1314,7 +1314,10 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   /* screens */
   const sh = JSON.parse(J(sf)); sh.fy.fight.res = { kind: "hard", t: "Internal Affairs", r: ["f:money"], w: "f:public", tsk: 2 }; sh.fy.fight.tskLeft = 0; sh.fy.fight.hard = "Internal Affairs";
   const hs = LD.renderSeatedFight(sh, {}), hs2 = LD.renderSeatedFight(sh, { rz: 1 }), hf = LD.renderFight(sh, {});
-  ok(/class="rz-row k-hard"/.test(hs) && (hs.match(/data-rz="/g) || []).length === 3 && /Hardened · Internal Affairs/.test(hs) && !/rz-sheet/.test(hs) && /data-rz="/.test(hf), "fight: Hardened tag + 3 tappable badges (Resists, Weak, Thick Skin) on both fight screens");
+  /* MG-23 v3 (COMP_ON): the seated plaque folds the badges behind one Rules button; the sheet it opens holds the 3 tappable badges */
+  const hsA = LD.renderSeatedFight(sh, { rzAll: true });
+  ok((LD.COMP_ON ? /id="sd-rules"[^>]*aria-label="Hardened, 3\./.test(hs) && !/data-rz="/.test(hs) && /class="rz-row k-hard"/.test(hsA) && (hsA.match(/data-rz="/g) || []).length === 3 && /Hardened · Internal Affairs/.test(hsA)
+    : /class="rz-row k-hard"/.test(hs) && (hs.match(/data-rz="/g) || []).length === 3 && /Hardened · Internal Affairs/.test(hs)) && !/rz-sheet/.test(hs) && /data-rz="/.test(hf), "fight: Hardened tag + 3 tappable badges (Resists, Weak, Thick Skin) on both fight screens");
   ok(/class="rz-sheet k-weak"/.test(hs2) && /Weak to Public/.test(hs2) && /data-rz-x/.test(hs2) && /rz-scrim/.test(hs2), "tapping a badge opens a one-line sheet with Got it");
   ok(/<s>4<\/s>6/.test(hs) && /dc-why dc-rz/.test(hs) && !/onmouseover|:hover/.test(hs), "hand cards show the number that lands (4→6) with a note, no hover");
   const fresh = LD.migrateMeta({});
@@ -1545,7 +1548,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(!legacy.ladder && legacy.fy.rules.finalQ === 12, "a classic mid-run is left to finish on its own rules");
 
   /* ---------- rungs 2-3: bosses, the gate, the home's powers, trophies, homes ---------- */
-  ok(LD.LADDER_PACKETS.loomis.s === 22 && LD.LADDER_PACKETS.rourke.s === 34 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S22 / TS3, Ike S34 / TS3");
+  ok(LD.LADDER_PACKETS.loomis.s === 23 && LD.LADDER_PACKETS.rourke.s === 35 && LD.LADDER_PACKETS.loomis.tsk === 3 && LD.LADDER_PACKETS.rourke.tsk === 3, "boss packets: Loomis S23 / TS3, Ike S35 / TS3 (MG-23 v4)");
   ok(LD.cardDef("externalize").cost === 1 && LD.cardDef("layoff").cost === 1, "Externalize and Layoff (Restructuring Memo) cost 1");
   ok(!LD.INTENTS.lm_bond.ramp && LD.INTENTS.lm_bond.bribeUp === 2 && !LD.INTENTS.ik_general.heal && LD.INTENTS.ik_general.mult === 1.5 && LD.INTENTS.ik_june.ramp === 2, "round-3 Bond Pile-On ramp and General Strike heal are dropped; June's round-1 ramp stays");
   ok(LD.RES_BOSS.loomis.im === "f:law" && LD.RES_BOSS.loomis.w === "p:shame" && LD.RES_BOSS.loomis.r.join() === "f:money" && LD.RES_BOSS.rourke.im === "f:law" && LD.RES_BOSS.rourke.w === "p:shame" && LD.RES_BOSS.rourke.r.join() === "t:Lobbyist,p:solidarity", "boss tags: Loomis immune to Law, resists Money, weak to Shame (the Law cheese is closed); Ike immune to Law, resists Lobbyists and Solidarity, weak to Shame (the Crowd and Law cheese are closed)");
@@ -1585,11 +1588,11 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.ladderBossAt ? LD.bossQuarters(g2).indexOf(2) === -1 : true, "not taken: no boss this quarter");
   const tk = LD.ladderTakeMeeting(g2);
   ok(tk.ok && tk.state.ladder.gate.q === 2 && LD.bossQuarters(tk.state).indexOf(2) !== -1 && LD.bossInfo(tk.state, 2).id === "loomis", "Take the meeting: Loomis this quarter");
-  ok(LD.bossInfo(tk.state, 2).scrutiny === 22 && /Scrutiny 22/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
+  ok(LD.bossInfo(tk.state, 2).scrutiny === 23 && /Scrutiny 23/.test(LD.bossInfo(tk.state, 2).demand), "the boss card reads the packet");
   const kb = LD.ladderKeepBuilding(g2);
   ok(kb.ok && kb.state.ladder.declined === 2 && !LD.ladderGate(kb.state).choice, "Finish the year: the hub stops asking this quarter");
   const w3 = JSON.parse(JSON.stringify(g2)); w3.turn = 3;
-  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(22 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S24), and the meeting is offered again");
+  ok(LD.ladderWaited(w3) === 1 && LD.bossInfo(w3, 4).scrutiny === Math.round(23 * 1.08) && LD.ladderGate(w3).choice && LD.ladderGate(w3).bossUp === 4, "each quarter it waits: boss +4% (Q4 meeting after two quarters: S25), and the meeting is offered again");
   const pw = LD.ladderPowers(g2);
   ok(pw.pres === 1 && pw.deny === 1 && pw.cash === 1 && pw.draw === 0 && pw.door === true, "home powers at rung 2 with the rooms at Lv 1 (door on with the goal met)");
   ok(LD.ladderCardBonus(g2, {}, 4, 0).p === 1 && LD.ladderCardBonus(g2, {}, 0, 3).d === 1 && LD.ladderCardBonus(g2, {}, 0, 0) === null, "Typewriter adds Pressure, Bed adds Deniability, only to cards that have it");

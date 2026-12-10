@@ -342,7 +342,7 @@
     var mk = fate(state, "mickey");
     if (act === 2 && mk && mk.how === "paid" && !met(state, "okafor")) return "okafor";
     var taken = {}; if (f.bossI === "earnings") taken.ashby = 1; if (f.bossI === "shortseller") taken.sorel = 1; if (f.bossII === "bid") taken.crowe = 1;
-    var pool = Object.keys(LD.OPPONENTS).filter(function (id) { var o = LD.OPPONENTS[id]; return o.act === act && !o.boss && o.base !== "hearing" && !taken[id]; });
+    var pool = Object.keys(LD.OPPONENTS).filter(function (id) { var o = LD.OPPONENTS[id]; return o.act === act && !o.boss && o.base !== "hearing" && !taken[id] && (!LD.oppEligible || LD.oppEligible(state, id)); });
     /* Faces who haven't been met this run come first; a face whose usual beat matches the deal is likelier (×4). */
     var fresh = pool.filter(function (id) { return !met(state, id); });
     var want = fresh.length ? fresh : pool.slice();

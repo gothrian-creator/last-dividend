@@ -88,7 +88,7 @@
     var dealId = deal && deal.id;
     if (!basePick || !dealId || !M[dealId]) return basePick ? basePick(state, enc, kind, rng) : null;
     var saved = {}, all = LD.OPPONENTS, any = false;
-    Object.keys(all).forEach(function (id) { var o = all[id]; if (o.boss || o.base === "hearing" || o.act !== LD.eraOf(state)) return; if (LD.oppFits(id, dealId)) any = true; });
+    Object.keys(all).forEach(function (id) { var o = all[id]; if (o.boss || o.base === "hearing" || o.act !== LD.eraOf(state)) return; if (LD.oppEligible && !LD.oppEligible(state, id)) return; if (LD.oppFits(id, dealId)) any = true; });
     if (!any) return basePick(state, enc, kind, rng);
     /* hide the faces that don't fit for this one pick (act is the filter basePick already uses) */
     Object.keys(all).forEach(function (id) { var o = all[id]; if (!o.boss && o.base !== "hearing" && !LD.oppFits(id, dealId)) { saved[id] = o.act; o.act = -1; } });

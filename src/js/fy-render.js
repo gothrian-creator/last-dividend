@@ -701,6 +701,7 @@
   }
   LD.renderSeatedFight = function (state, ui) {
     ui = ui || {};
+    if (LD.COMP_ON && LD.renderSeatedFightV3) return LD.renderSeatedFightV3(state, ui);
     var f = state.fy, fg = f.fight; if (!fg) return "";
     var it = fg.done ? null : LD.fightIntent(state);
     var F = LD.fightFace(fg), venue = LD.fightVenue(fg);
@@ -766,7 +767,7 @@
         '<span class="sd-chips">' + notes.filter(Boolean).map(function (n) { return '<span class="sd-chip good">' + esc(n) + "</span>"; }).join("") +
         (bits.length ? '<span class="sd-chip bad df-leaks">This fight cost you: ' + esc(bits.join(", ")) + "</span>" : "") + "</span>" +
         '<span class="sd-rfoot"><button type="button" class="sd-pile" id="df-deck" aria-label="Your deck, ' + pileN + ' cards. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
-        '<button type="button" class="btn btn-coral df-close" id="df-close">Show them out ▸</button></span></div>';
+        '<button type="button" class="btn btn-coral df-close" id="df-close">' + LD.fightLeaveLabel(fg) + "</button></span></div>";
     } else {
       var sc = LD.fightSettleCost(state);
       var noSet2 = LD.ladderNoSettle && LD.ladderNoSettle(state), broke = noSet2 || state.cash < sc, bandT = "Settle $" + sc + "M";
@@ -784,6 +785,196 @@
       });
       if (!fg.hand.length) h += '<p class="sd-empty">No cards left. End the round.</p>';
       h += "</div>";
+    }
+    h += "</div>";
+    h += '<div class="sd-log df-log" id="df-log" aria-live="polite">' + esc(ui.log || "") + "</div>";
+    h += '<div class="fx" id="df-fx" aria-hidden="true"></div>';
+    return h + "</div>";
+  };
+  /* ---------- MG-23 Step 1 (2026-12-10): the seated fight, declutter v3 + Composure (behind LD.COMP_ON) ----------
+     Six groups: a 56px HUD strip, the visitor's line (two lines, tap for all), the threat slip (+ opens the full folder),
+     one brass plaque (name, role, Rules, round, gallery), a 44px rail of brass glyph plates, the hand with the Composure bar.
+     Anchors #df-end, #df-intent, #df-deck, #df-settle keep their ids. Hit and ghost state come from LD.fightComposure each paint. */
+  var V3_BELL = '<svg class="mk-gl" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6.2" r="2.3" fill="#2b1d08"/><path d="M5 22.5a11 11 0 0 1 22 0z" fill="#2b1d08"/><path d="M9 18.6a7.4 7.4 0 0 1 4.6-5.2" fill="none" stroke="#e8cf8a" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="23.8" width="26" height="3.6" rx="1.6" fill="#2b1d08"/></svg>';
+  var V3_CASH = '<svg class="mk-gl" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="16" rx="2" fill="#2b1d08"/><rect x="4.4" y="10.4" width="23.2" height="11.2" rx="1" fill="none" stroke="#e8cf8a" stroke-width="1.2"/><circle cx="16" cy="16" r="3.7" fill="#e8cf8a"/><circle cx="7.4" cy="16" r="1.1" fill="#e8cf8a"/><circle cx="24.6" cy="16" r="1.1" fill="#e8cf8a"/></svg>';
+  var V3_TIE = '<svg class="cm-tie" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l-1 3.8h-4zM10.2 6.8h3.6l3.4 9.2L12 22.4 6.8 16z"/></svg>';
+  var V3_ICO = {
+    cash: '<circle cx="12" cy="12" r="7"/><path d="M12 8v8M9.5 10.2c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/>',
+    unrest: '<path d="M5 15v-4a2 2 0 0 1 4 0v4M11 15v-5a2 2 0 0 1 4 0v5M17 15v-4a2 2 0 0 1 4 0v4"/><path d="M3 19h18"/>',
+    collapse: '<path d="M4 18h18M7 18V9l4-3v12M13 18V4l5 4v10"/>',
+    heat: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/>'
+  };
+  var V3_MC = { cash: "#1f6a60", unrest: "#a85630", collapse: "#7a2c28", heat: "#b0461e" };
+  /* Placeholder rider strings (MG-23 WP11, accepted for now): one line on the slip, at most 26 characters. The full rider text stays behind +. */
+  LD.RIDER = {
+    dunn_paper: "4+ through: Subpoena", gra_fine: "4+ through: Leak", dunn_price: "+2 per paid card", lm_walk: "+2 per paid card", lm_bond: "+2 per paid card",
+    mor_rent: "Grows +2 each time", ben_word: "Grows +2 each time", odell_pet: "Grows +2 each time", pop_week: "Grows +2 each time", june_walk: "Grows +2 each time",
+    gra_record: "Leaks to the press", june_griev: "Leaks to the press", mor_evict: "Sours the street", odell_meet: "Wins back 3 Scrutiny",
+    mick_vig: "Cash cards cost +$2M", mick_fire: "Rattles the room", lm_miss: "Rattles the room", ik_down: "The mills walk out",
+    ik_picket: "Hits the street ×1.5", ik_general: "Hits the street ×1.5"
+  };
+  LD.riderFor = function (it) {
+    if (!it || !it.rtext) return "";
+    var r = LD.RIDER[it.k]; if (r) return r;
+    var t = String(it.rtext).split(" · ")[0]; t = t.charAt(0).toUpperCase() + t.slice(1);
+    return t.length <= 26 ? t : t.slice(0, 25).replace(/\s+\S*$/, "") + "…";
+  };
+  /* WP9: the way out names the venue. Home / lobby: the visitor leaves your room. Away: you leave theirs. */
+  LD.fightLeaveLabel = function (fg) { return LD.fightVenue(fg) === "away" ? "Head home ▸" : "Show them out ▸"; };
+  /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
+     the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514 };
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)" };
+  LD.BOSS_PLATE = {
+    loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
+    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" }
+  };
+  /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
+  LD.AWAY = {
+    dunn: { place: "precinct", surface: "desk" }, mickey: { place: "alley", surface: "crate" }, moretti: { place: "tenement", surface: "crate" },
+    june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
+    odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
+  };
+  LD.AWAY_ART = { loomis: 1, ike: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
+  /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
+  LD.awayArtHas = function (name) {
+    var F = LD.LADDER_ART_FILES;
+    return F ? F.indexOf("away-" + name + "-bg") >= 0 && F.indexOf("away-" + name + "-fg") >= 0 : !!LD.AWAY_ART[name];
+  };
+  LD.awayPlateFor = function (id) {
+    var A = LD.AWAY[id]; if (!A) return null;
+    var name = A.plate || A.place; if (!LD.awayArtHas(name)) return null;
+    return { bg: "assets/fight/away/" + name + "-bg.webp", fg: "assets/fight/away/" + name + "-fg.webp", rim: 560, tone: "", place: A.place, surface: A.surface };
+  };
+  LD.awayMissingPlates = function () {
+    var out = []; Object.keys(LD.AWAY).forEach(function (id) { if (!LD.awayPlateFor(id)) out.push(id + " (" + LD.AWAY[id].place + ", " + LD.AWAY[id].surface + ")"); }); return out;
+  };
+  LD.fightPlate = function (state, fg) {
+    var venue = LD.fightVenue(fg), RS = LD.seatRungSet ? LD.seatRungSet(state) : null, hands = RS && RS.hands ? RS.hands.dip : null;
+    if (!RS || RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;
+    if (fg.boss && LD.AWAY_BOSS_PLATES && LD.BOSS_PLATE[fg.boss] && LD.awayArtHas(fg.boss === "rourke" ? "ike" : fg.boss)) { var B = LD.BOSS_PLATE[fg.boss]; return { room: B.bg, fg: B.fg, rim: B.rim, tone: B.tone, hands: hands, away: true, cover: B.cover, key: fg.boss }; }
+    if (venue === "away") {
+      if (!LD.PLACES_V5) return null;
+      var P = LD.awayPlateFor(fg.opp);
+      if (!P) return null;   /* no plate yet: today's look for this fight (LD.awayMissingPlates lists them) */
+      return { room: P.bg, fg: P.fg, rim: P.rim, tone: P.tone, hands: hands, away: true, key: fg.opp };
+    }
+    return { room: RS.room, fg: null, rim: RUNG_RIM[RS.rung], tone: RUNG_TONE[RS.rung], hands: hands, away: false, key: "r" + RS.rung };
+  };
+  function v3Rig(state, fg, F, base, card, P) {
+    var b = P.hands && P.hands.box, hd = P.hands ? '<img class="sd-hands sd-hands-dip" id="sc-you" src="' + P.hands.src + '" alt="" draggable="false" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px">' : "";
+    return '<div class="sd-clip"><div class="sd-rig has-plate" aria-hidden="true" data-rim="' + P.rim + '"><img class="sd-room" src="' + P.room + '" alt="" draggable="false">' +
+      '<div class="sd-oclip" style="height:' + P.rim + "px" + (P.tone ? ";filter:" + P.tone : "") + '">' + LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])) + '<i class="sd-rimshade"></i></div>' +
+      (P.fg ? '<img class="sd-pfg" src="' + P.fg + '" alt="" draggable="false">' : "") + card + hd + "</div></div>";
+  }
+  function v3Bar(C) {
+    var mx = Math.max(1, C.max), cur = Math.max(0, C.cur), pct = function (v) { return (100 * v / mx).toFixed(3) + "%"; };
+    var f = cur / mx, col = f > 0.55 ? "#2f7d6e" : f > 0.3 ? "#c48c30" : "#a0342a", hit = C.ko ? 0 : Math.min(C.hit, cur);
+    var gh = hit ? '<i class="cm-gh ' + (C.warn ? "is-red" : C.live ? "is-live" : "is-quiet") + '" style="left:calc(' + pct(cur - hit) + ' + 2px);width:calc(' + pct(hit) + ' - 2px)"></i>' : "";
+    var word = C.ko ? "Knocked out" : C.warn ? "KO risk" : "";
+    return '<div class="cm-a mk-bar' + (C.warn || C.ko ? " dng" : "") + (C.tut ? " is-tut" : "") + '" role="meter" aria-label="Your Composure ' + cur + " of " + mx + '. Lose at 0." aria-valuemin="0" aria-valuemax="' + mx + '" aria-valuenow="' + cur + '" style="--mx:' + mx + '">' +
+      '<span class="lab">' + V3_TIE + "Composure</span>" +
+      '<span class="trk"><span class="tk"></span><i class="cm-fill" style="left:2px;width:calc(' + pct(cur) + " - 4px * " + f.toFixed(3) + ");background:" + col + '"></i>' + gh + "</span>" +
+      '<span class="num">' + cur + "<i>/" + mx + "</i></span>" +
+      '<span class="kow-w" aria-live="polite">' + (word ? '<span class="kow">' + word + "</span>" : "") + "</span></div>";
+  }
+  LD.renderSeatedFightV3 = function (state, ui) {
+    ui = ui || {};
+    var f = state.fy, fg = f.fight; if (!fg) return "";
+    var it = fg.done ? null : LD.fightIntent(state), C = LD.fightComposure ? LD.fightComposure(state) : null;
+    var F = LD.fightFace(fg), venue = LD.fightVenue(fg), P = LD.fightPlate(state, fg);
+    var how = fg.done ? fg.done.how || (fg.done.win ? "crushed" : fg.done.settled ? "paid" : "walked") : null, out = fg.done ? fg.done.out : null, ko = !!(fg.done && fg.done.ko);
+    var base = !fg.done ? "idle" : out === "martyred" || how === "walked" ? "attack" : out === "bought" || out === "converted" || out === "deal" || how === "paid" ? (F.paid ? "paid" : "idle") : "defeated";
+    var cover = P && P.cover ? "assets/fight/room-" + P.cover + ".webp" : !P ? seatAwayRoom(state, fg, F) : "";
+    var h = '<div class="door-in sd-fin sd-v3' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + (ko ? " is-ko" : "") + (P ? " has-plate" : cover ? " has-away" : "") + (C ? " has-comp" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '"' + (P ? ' data-plate="' + P.key + '"' : "") + ">";
+    h += '<div class="sd-bg' + (cover ? " has-away" : "") + '" aria-hidden="true"' + (cover ? ' style="--away:url(' + cover + ')"' : "") + "></div>";
+    var card = "";
+    if (ui.lastCard && !fg.done) card = '<div class="sd-tcard' + (ui.landing ? " is-landing" : "") + '" id="sd-tcard">' + cardFace(ui.lastCard.id, ui.lastCard.up, { gr: ui.lastCard.gr, cls: "sd-tc" }).replace(/^<button/, "<div").replace(/<\/button>$/, "</div>") + "</div>";
+    else card = '<div class="sd-tcard is-empty" id="sd-tcard"></div>';
+    h += '<div class="df-stage sd-fstage' + (ui.enter ? " enter" : "") + '" data-venue="' + venue + '">' +
+      (P ? v3Rig(state, fg, F, base, card, P) : LD.seatStage({ opp: LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])), card: card, youId: "sc-you", hands: "dip" })) + "</div>";
+    h += LD.seatHud(state, { fight: fg, menu: false, nets: false }).replace('class="sd-menu"', 'class="sd-menu" id="df-help" aria-label="How fights work"').replace(' aria-label="Menu"', "");
+    /* the plaque: who, role, Rules ▾ (boss / hardened rules folded in), round, gallery */
+    var g = Math.max(-3, Math.min(3, fg.gal | 0)), gal = '<span class="df-gal sd-gal" role="meter" aria-label="Gallery ' + (g > 0 ? "+" : "") + g + '" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="' + g + '"><small>Them</small>';
+    for (var gi = -3; gi <= 3; gi++) gal += '<i class="' + (gi === 0 ? "mid " : "") + (gi === g ? "on" : (gi < 0 && g <= gi) || (gi > 0 && g >= gi) ? "lit" : "") + '"></i>';
+    gal += "<small>You</small></span>";
+    var rzOn = fg.res && !fg.done, B = rzOn && LD.resBadges ? LD.resBadges(fg) : [];
+    var rules = B.length ? '<button type="button" class="mk-rh" id="sd-rules" aria-expanded="' + (ui.rzAll ? "true" : "false") + '" aria-label="' + esc(rzTagText(fg)) + ", " + B.length + '. Tap to open"><span class="ic" aria-hidden="true">' +
+      B.map(function (b) { return '<i class="k-' + b.k + '">' + b.ico + "</i>"; }).join("") + "</span><b>Rules<u>▾</u></b></button>" : "";
+    var plaqueH = '<div class="sd-fhead"><span class="sd-plaque' + (rules ? " has-rules" : "") + '"><span class="sd-who"><b>' + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b><em>" + esc(F.role) + "</em></span>" + rules +
+      '<span class="sd-round" aria-label="Round ' + Math.min(fg.round, fg.rounds) + " of " + fg.rounds + '"><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b>" + gal + "</span></span>" +
+      ((levHtml(fg) || stHtml(fg)) ? '<span class="df-w1meta">' + levHtml(fg) + stHtml(fg) + "</span>" : "") + "</div>";
+    var rzSheetH = rzOn ? rzSheet(fg, ui) : "";
+    if (rzSheetH) h += rzSheetH;
+    if (ui.rzAll && B.length && !rzSheetH) h += '<div class="rz-scrim" id="sd-rules-x" aria-hidden="true"></div><div class="sd-rsheet" role="dialog" aria-label="' + esc(rzTagText(fg)) + '"><h6><span>' + esc(rzTagText(fg)) + (fg.res.t ? " · " + esc(fg.res.t) : "") + "</span><span>tap a rule for details</span></h6>" + rzRow(fg, ui, false) + "</div>";
+    var bt = F.opp && !(ui.cap && ui.cap.t && !fg.done) ? bubbleText(state, fg, ui) : null;
+    if (ko && F.opp) bt = { t: LD.oppLine(fg, "end"), k: "end" };
+    if (fg.cb && !fg.done && fg.round === 1 && !fg.played && !ui.cbHide) {
+      var cb = fg.cb, im = cb.art ? "assets/fight/" + cb.art + ".webp" : "";
+      h += '<div class="sd-cb' + (cb.inset ? " is-witness" : "") + '" id="sc-cb" role="note"><small>★ A familiar face ★</small>' + (im ? '<img src="' + im + '" alt="" draggable="false">' : "") +
+        "<b>" + esc(cb.who) + "</b><q>" + esc(cb.line) + "</q><em>" + esc(cb.effect) + '</em><button type="button" class="sd-cb-ok" id="sc-cb-ok">Face them ▸</button></div>';
+    }
+    h += '<div class="sd-talk">';
+    if (bt && bt.t) h += '<button type="button" class="sd-bubble k-' + bt.k + (ui.talkOpen ? " open" : "") + '" id="sc-bubble" role="status" aria-live="polite"><b class="sd-sr">' + esc(F.who) + ": </b>" + esc(bt.t) + "</button>";
+    else if (ui.cap && ui.cap.t && !fg.done) h += '<div class="sd-bubble k-cap" id="sc-cap" role="note"><span>' + esc(ui.cap.t) + "</span></div>";
+    h += "</div>";
+    if (it) {
+      var thr = it.through, pk = LD.fightPeek ? LD.fightPeek(state) : null, mn = METER_NAME[it.meter] || it.meter, rider = LD.riderFor(it);
+      var warn = C && C.warn, hitN = C ? C.hit : thr;
+      var more = '<p><b>' + esc(it.label) + "</b>: " + it.n + " → " + esc(mn) + (it.meter === "collapse" ? " ×½" : "") + "</p>" +
+        "<p>" + esc(LD.TERM.block) + " " + it.block + " · <b>" + thr + "</b> through</p>" +
+        (it.rtext ? "<p><b>" + esc(it.rtext) + "</b></p>" : "") + (it.notes.length ? "<p>" + esc(it.notes.join(" · ")) + "</p>" : "") +
+        (C ? "<p>Hits land at the end of the round: −" + hitN + " Composure" + (C.tut ? " (this first knock can't knock you out)" : C.lethal ? ". That would knock you out." : ".") + "</p>" : "") +
+        (pk ? "<p>Then: " + esc(pk.label) + " " + pk.n + "</p>" : "");
+      h += '<div class="df-intent sd-intent sd-slip m-' + it.meter + (thr ? "" : " blocked") + (ui.slipOpen ? " is-open" : "") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
+        '<span class="mk-sl"><span class="mk-sl-n">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
+        '<span class="mk-sl-m">' + it.n + ' → <span class="mi" style="background:' + (V3_MC[it.meter] || "#7a2c28") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (V3_ICO[it.meter] || V3_ICO.collapse) + "</svg></span>" + esc(mn) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
+        '<span class="mk-sl-t">through <b>' + thr + "</b></span>" +
+        (C ? '<span class="mk-sl-c' + (warn ? " ko" : "") + (hitN ? "" : " zero") + '">' + (warn ? "KO · " : "") + (hitN ? "−" + hitN : "0") + " Composure</span>" : "") +
+        (C && ui.learn ? '<span class="mk-sl-l">' + (C.tut ? "Lands at round end · this one can't KO you" : "Lands at round end · 0 = knocked out") + "</span>" : "") +
+        (rider ? '<span class="mk-sl-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(rider) + "</span>" : "") +
+        '<span class="mk-sl-more">' + more + "</span>" +
+        '<button type="button" class="mk-sl-plus" id="sd-slip-x" aria-expanded="' + (ui.slipOpen ? "true" : "false") + '" aria-label="' + (ui.slipOpen ? "Close the full intent" : "Open the full intent") + '"><i aria-hidden="true">+</i></button></span>' +
+        (ui.slipOpen ? '<button type="button" class="sd-slip-ok" id="sd-slip-ok">Got it</button>' : "") + "</div>";
+      if (ui.slipOpen) h += '<div class="sd-slip-scrim" id="sd-slip-scrim" aria-hidden="true"></div>';
+    }
+    var pileN = fg.done ? f.deck.length : fg.draw.length;
+    h += '<div class="sd-fdock' + (fg.done ? " is-out" : "") + '">';
+    if (fg.done) {
+      h += plaqueH;
+      var d = fg.done, L = d.leaks, bits = [];
+      if (L.cash) bits.push("−$" + L.cash + "M"); if (L.unrest) bits.push("unrest +" + L.unrest); if (L.collapse) bits.push("collapse +" + L.collapse); if (L.heat) bits.push("Heat +" + L.heat);
+      var O2 = F.opp, remember = O2 && !O2.boss && O2.act < 3 && how !== "walked", aside = LD.execAside ? LD.execAside(state) : null;
+      var stampT = ko ? LD.OUT_LABEL.ko : (out && LD.OUT_LABEL && LD.OUT_LABEL[out]) || LD.HOW_LABEL[how] || (d.win ? "Deal closed" : d.settled ? "Settled" : "They got through");
+      var title = ko ? (venue === "away" ? "You were shown out" : "They rattled you") : (d.win ? "You won the room" : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? " · They'll remember this" : "");
+      var sub = ko ? (venue === "away" ? (F.place ? "At " + F.place.replace(/^The /, "the ") + ", " + F.who + " has the room." : F.who + " has the room.") + " You blinked first." : "Composure gone. " + F.short + " walks out with what they came for.")
+        : O2 && out && LD.OUT_NOTE && LD.OUT_NOTE[out] ? LD.OUT_NOTE[out] : how === "walked" && O2 ? F.short + " walks out with what they came for." : "";
+      var notes = d.win ? (d.notes.length ? d.notes : ["The deal closes."]) : d.settled ? ["No bonus, no more damage."].concat(d.notes) : ["The deal still signs."].concat(d.notes);
+      h += '<div class="df-result sd-result ' + (d.win ? "win" : d.settled ? "settled" : "lost") + (ko ? " ko" : "") + '" role="status"><i class="sd-stamp h-' + (how || "lost") + (out ? " o-" + out : "") + (ko ? " o-ko" : "") + '">' + esc(stampT) + "</i>" +
+        "<b>" + esc(title) + "</b>" + (sub ? "<em>" + esc(sub) + "</em>" : "") + (aside && !ko ? '<q class="sc-aside">' + esc(aside.t) + "</q>" : "") +
+        '<span class="sd-chips">' + notes.filter(Boolean).map(function (n) { return '<span class="sd-chip good">' + esc(n) + "</span>"; }).join("") +
+        (bits.length ? '<span class="sd-chip bad df-leaks">This fight cost you: ' + esc(bits.join(", ")) + "</span>" : "") + (ko && fg.comp ? '<span class="sd-chip bad">Composure 0/' + fg.comp.max + "</span>" : "") + "</span>" +
+        '<span class="sd-rfoot"><button type="button" class="sd-pile" id="df-deck" aria-label="Your deck, ' + pileN + ' cards. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
+        '<button type="button" class="btn btn-coral df-close" id="df-close">' + LD.fightLeaveLabel(fg) + "</button></span></div>";
+    } else {
+      var sc = LD.fightSettleCost(state), noSet = LD.ladderNoSettle && LD.ladderNoSettle(state), broke = state.cash < sc, money = "$" + sc + "M";
+      h += '<div class="sd-acts">' +
+        (noSet ? '<span class="sd-noset" aria-hidden="true"></span>' :
+          '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc("Settle " + money + ". " + (broke ? "Not enough cash" : "Pay it off")) + '">' + V3_CASH + '<span class="mk-tx"><b class="cs-band">Settle</b><small>' + money + "</small></span></button>") +
+        '<span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
+      for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
+      h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
+        '<button type="button" class="sd-bellbtn df-end' + (ui.endArmed ? " armed" : "") + '" id="df-end" aria-label="' + esc(ui.endArmed ? "This ends the round and knocks you out. Tap again to end it" : "End round" + (it ? (it.through ? ". " + it.label + " hits " + it.through : ". Fully blocked") : "") + (fg.round >= fg.rounds ? ", last round" : "")) + '">' + V3_BELL +
+        '<span class="mk-tx"><b>' + (ui.endArmed ? "KO · tap again" : "End round") + "</b><small>" + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+      h += plaqueH;
+      h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
+      fg.hand.forEach(function (u, k) {
+        var ci = LD.fightCardInfo(state, u); if (!ci) return;
+        h += cardFace(ci.id, ci.up, handOpts(ci, { attrs: ' data-u="' + u + '" style="--c:' + k + '"', cls: ui.flashU === u ? "pop" : "" }));
+      });
+      if (!fg.hand.length) h += '<p class="sd-empty">No cards left. End the round.</p>';
+      h += "</div>";
+      if (C) h += v3Bar(C);
     }
     h += "</div>";
     h += '<div class="sd-log df-log" id="df-log" aria-live="polite">' + esc(ui.log || "") + "</div>";
@@ -869,6 +1060,18 @@
     h += "</div></div>";
     return h;
   };
+  /* MG-23: the help sheet names the real price (SETTLE(r) by rung), drops Settle on bosses, and explains Composure */
+  function settleHelp(state) {
+    var fg = state && state.fy && state.fy.fight, noSet = fg && LD.ladderNoSettle && LD.ladderNoSettle(state);
+    if (noSet) return '<li><span class="fy-ico">🤝</span><div><b>No settling here</b><span>A boss won\'t take cash to go away: win the room or take the hit. Losing still signs the deal, but the region takes stress.</span></div></li>';
+    var now = fg && !fg.done && LD.fightSettleCost ? " Right now it costs $" + LD.fightSettleCost(state) + "M." : "";
+    var per = LD.settleRateFor ? LD.settleRateFor(state) : LD.DOOR.SETTLE;
+    return '<li><span class="fy-ico">🤝</span><div><b>Settle or lose</b><span>' + (per === LD.DOOR.SETTLE ? "Settle pays $" + per + "M per Scrutiny left" : "Settle buys out the Scrutiny left (the price is on the plate)") + " and ends it with no more damage." + now + " Losing still signs the deal, but the region takes stress.</span></div></li>";
+  }
+  function compHelp(state) {
+    var fg = state && state.fy && state.fy.fight; if (!fg || !fg.comp) return "";
+    return '<li><span class="fy-ico">😤</span><div><b>Composure ' + fg.comp.cur + "/" + fg.comp.max + "</b><span>What you can take. Whatever gets through your " + esc(LD.TERM.block) + " at the end of a round hits it too. At 0 you're knocked out and the fight is lost" + (fg.comp.tut ? " (not on this first knock)" : "") + ". The bar's ghost shows the next hit; red means it would knock you out, and End round then asks twice.</span></div></li>";
+  }
   LD.fightHelpHtml = function (state) {
     var T = state && LD.execTraits ? LD.execTraits(state.executiveId) : null;
     return '<div class="fy-explain"><h2>Door fights</h2><ul class="fy-list">' +
@@ -878,7 +1081,7 @@
       '<li><span class="fy-ico">🎯</span><div><b>Win: Scrutiny to 0</b><span>Pressure cards lower Scrutiny. Hit 0 and they leave. Each encounter pays a bonus.</span></div></li>' +
       '<li><span class="fy-ico">🛡️</span><div><b>Block the intent</b><span>The badge shows what lands when you end the round, and on which meter. Deniability blocks it point for point.</span></div></li>' +
       '<li><span class="fy-ico">◆</span><div><b>3 Influence a round</b><span>Cards cost ◆ (some cost cash). 5 cards a round. Unplayed cards go to the discard.</span></div></li>' +
-      '<li><span class="fy-ico">🤝</span><div><b>Settle or lose</b><span>Settle pays $' + LD.DOOR.SETTLE + 'M per Scrutiny left and ends it with no more damage. Losing still signs the deal, but the region takes stress.</span></div></li>' +
+      settleHelp(state) + compHelp(state) +
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';
   };
 

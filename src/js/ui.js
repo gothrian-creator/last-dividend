@@ -1819,7 +1819,9 @@
     var f0 = LD.seatFrame(W, H), grow = box ? box[3] * 0.82 * (OS - 1) * f0.s : 0;
     /* On a narrow phone the side column is only ~150px, so a long line wraps to 6–7 lines beside the head.
        Reserve a band under the HUD and put a full-width bubble there, then sit the visitor just below it. */
-    var wideTalk = !isL && W < 600, speechClear = wideTalk ? 88 : 0;
+    var v3 = !!d.querySelector(".sd-v3");
+    /* v3 (MG-23): the line always sits in a band under the HUD in portrait, two lines at most */
+    var wideTalk = !isL && (W < 600 || v3), speechClear = wideTalk ? (v3 ? 52 : 88) : 0;
     function applyFightFrame(extra) {
       var fr = LD.seatFightFrame(W, H, box, hudB + 4 + grow + extra);
       d.classList.toggle("is-land", fr.land);
@@ -1842,13 +1844,28 @@
         talk.style.setProperty("--tail", Math.max(18, Math.min(tr.width - 18, tail)) + "px");
       }
     } else if (talk) talk.style.removeProperty("--tail");
-    var rim = LD.seatToScreen(f, 0, 548)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
+    var rigE = d.querySelector(".sd-rig"), rimPx = rigE && +rigE.getAttribute("data-rim") || 548;
+    var rim = LD.seatToScreen(f, 0, rimPx)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
     var it = $("df-intent"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
     /* pop-ups (floats, the played-card toast) get their own lane on the table just above the dock */
     var lane = Math.round(dockTop - 20), laneC = f.land ? (col[0] + col[1]) / 2 : W / 2;
     d.style.setProperty("--lane", lane + "px"); d.style.setProperty("--lane-c", Math.round(laneC) + "px");
     var floor = lane - 98;
-    if (it) {
+    if (it && v3) {
+      /* the threat slip: right under the line, beside the head; 150 px on a phone up to 256 px (WP10 #5), type scales with it */
+      var bubB = talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB, top3 = Math.round(bubB + 8), fw3, fr3 = 8;
+      if (f.land) { fw3 = Math.max(150, Math.min(256, (W - col[1]) - 40)); fr3 = Math.max(8, Math.round((W - col[1] - fw3) / 2)); top3 = Math.round(hudB + 26); }
+      else {
+        fw3 = Math.max(150, Math.min(256, Math.round(W * 0.24)));
+        if (box) {
+          var hx3 = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], hd3 = (LD.SEAT.head || {})[op.getAttribute("data-art")];
+          var headR3 = hd3 ? hx3 + (LD.seatToScreen(f, box[0] + box[2] * hd3[1], 0)[0] - hx3) * OS : hx3 + 34;
+          d.style.setProperty("--headx", Math.round(hx3) + "px");
+          if (W - fr3 - fw3 < headR3 + 4 && W - fr3 - 4 - headR3 >= 140) fw3 = Math.round(W - fr3 - 4 - headR3);
+        }
+      }
+      it.style.setProperty("--fw", fw3 + "px"); it.style.setProperty("--ft", top3 + "px"); it.style.setProperty("--fr", fr3 + "px"); it.style.setProperty("--sz", Math.min(1.3, fw3 / 150).toFixed(3));
+    } else if (it) {
       var pk = +getComputedStyle(d).getPropertyValue("--pk") || 1, ASP = 677 / 560, maxW = 235 * pk, minW = 100;
       var left = 8, right = 8, top = hudB + 10, fw;
       if (!f.land && box) {
@@ -1884,6 +1901,7 @@
       var fin = it.querySelector(".sd-fl-in"), z = 1; it.style.removeProperty("--flz");
       while (fin && fin.scrollHeight > fin.clientHeight + 1 && z > 0.72) { z -= 0.06; it.style.setProperty("--flz", z.toFixed(2)); }
     }
+    var pqE = d.querySelector(".sd-plaque"); if (pqE) d.style.setProperty("--rs-b", Math.round(H - pqE.getBoundingClientRect().top + 10) + "px");
     var tbb = it ? it.getBoundingClientRect().bottom : rim;
     d.style.setProperty("--tbot", Math.round(Math.min(tbb + 8, dockTop - 40)) + "px");
     d.style.setProperty("--tcap", Math.round(dockTop - 8) + "px");
@@ -4256,16 +4274,21 @@
     hideOverlay();
     if (!DF.start) DF.start = state;
     DF.busy = false; DF.arm = 0; DF.say = null; DF.cbHide = false; DF.cap = null; DF.reacted = {}; DF.rz = null;
+    DF.endArm = 0; DF.slipOpen = false; DF.rzAll = false; DF.talkOpen = false;
+    /* MG-23 learn mode: the first two fights this profile sees with Composure (a profile count, not state.turn, so every rung's Q1 doesn't re-teach) */
+    var fgS = state.fy.fight;
+    if (fgS && fgS.comp && !fgS.done && fgS.round === 1 && !fgS.played) pennySave(function (p) { p.v3fights = (p.v3fights | 0) + 1; });
+    DF.learn = !!(fgS && fgS.comp && (pennyMeta().penny.v3fights | 0) <= 2);
     DF.deal = true;
     paintFight(null, true);
     SFX.play("knock", Math.max(1, LD.doorLevel(state)));
-    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") pennyTip("fight"); }, 700);
+    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") { var pm = pennyMeta().penny; pennyTip(!pm.tips.fight || !$("door").querySelector(".cm-a") ? "fight" : "comp"); } }, 700);
   }
   function paintFight(flashU, enter) {
     if (state && state.fy && state.fy.fight && state.fy.fight.done && PN.mode === "tip") pennyCloseTip();
     var seat = LD.seatedOn && LD.seatedOn(state), fgp = state.fy && state.fy.fight;
     if (seat && fgp && !(fgp.rp > 0)) DF.lastCard = null;
-    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing, rz: DF.rz };
+    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing, rz: DF.rz, slipOpen: !!DF.slipOpen, learn: !!DF.learn, rzAll: !!DF.rzAll, talkOpen: !!DF.talkOpen, endArmed: !!(DF.endArm && Date.now() - DF.endArm <= 3000) };
     showDoor(seat ? LD.renderSeatedFight(state, fui) : LD.renderFight(state, fui), "df-mode");
     var root = doorEl();
     if (!seat) { adoptScene(DF.settle); placeBubble(); }
@@ -4290,7 +4313,16 @@
     Array.prototype.forEach.call(root.querySelectorAll("[data-rz]"), function (b) { b.addEventListener("click", function () { tick(); var i = +b.getAttribute("data-rz"); DF.rz = DF.rz === i ? null : i; paintFight(); }); });
     Array.prototype.forEach.call(root.querySelectorAll("[data-rz-x]"), function (b) { b.addEventListener("click", function () { tick(); DF.rz = null; paintFight(); }); });
     var caps = root.querySelector(".sd-caps"); if (caps) caps.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest(".sd-cap"); if (c) { tick(); c.classList.toggle("open"); } });
+    /* MG-23 Step 1 (v3 seated fight): the slip's + opens the full folder (Got it / the scrim / Esc close it, focus returns to +),
+       Rules ▾ opens the rule chips, a tap on the line shows all of it. */
+    var sx = $("sd-slip-x"); if (sx) sx.addEventListener("click", function (ev) { ev.stopPropagation(); tick(); DF.slipOpen = !DF.slipOpen; paintFight(); var b = $(DF.slipOpen ? "sd-slip-ok" : "sd-slip-x"); if (b) try { b.focus({ preventScroll: true }); } catch (x) {} });
+    ["sd-slip-ok", "sd-slip-scrim"].forEach(function (id) { var b = $(id); if (b) b.addEventListener("click", function () { tick(); closeSlip(); }); });
+    var rh = $("sd-rules"); if (rh) rh.addEventListener("click", function () { tick(); DF.rzAll = !DF.rzAll; DF.rz = null; paintFight(); });
+    var rx = $("sd-rules-x"); if (rx) rx.addEventListener("click", function () { tick(); DF.rzAll = false; paintFight(); });
+    var bb = root.querySelector(".sd-v3 #sc-bubble"); if (bb) bb.addEventListener("click", function () { DF.talkOpen = !DF.talkOpen; bb.classList.toggle("open", DF.talkOpen); placeSeatFight(); });
+    if (!DF.escOn) { DF.escOn = true; document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && doorOpen() && (DF.slipOpen || DF.rzAll)) { DF.rzAll = false; closeSlip(); } }); }
   }
+  function closeSlip() { var was = DF.slipOpen; DF.slipOpen = false; paintFight(); var b = $("sd-slip-x"); if (was && b) try { b.focus({ preventScroll: true }); } catch (x) {} }
   function playCard(u) {
     if (DF.busy || !state.fy.fight || state.fy.fight.done) return;
     var ci = LD.fightCardInfo(state, u); if (!ci) return;
@@ -4299,7 +4331,7 @@
       var bn = document.querySelector('.df-hand [data-u="' + u + '"]'); if (bn) { bn.classList.remove("shake"); void bn.offsetWidth; bn.classList.add("shake"); }
       return;
     }
-    DF.rz = null;
+    DF.rz = null; DF.slipOpen = false; DF.rzAll = false; DF.talkOpen = false; DF.endArm = 0;
     var prev = state, fg0 = state.fy.fight, s0 = fg0.scrut, b0 = fg0.block;
     var cardEl = document.querySelector('.df-hand [data-u="' + u + '"]');
     var cardRect = cardEl ? cardEl.getBoundingClientRect() : null, cardHtml = cardEl ? cardEl.outerHTML : "";
@@ -4330,6 +4362,14 @@
   }
   function endRound() {
     if (DF.busy || !state.fy.fight || state.fy.fight.done) return;
+    /* MG-23: an End round that would knock you out takes a second tap (3 s, the same pattern as Settle) */
+    var KC = LD.fightComposure ? LD.fightComposure(state) : null;
+    if (KC && KC.lethal && Date.now() - (DF.endArm || 0) > 3000) {
+      DF.endArm = Date.now(); SFX.play("bad"); paintFight();
+      var arm0 = DF.endArm; setTimeout(function () { if (DF.endArm === arm0 && doorOpen() && state.fy.fight && !state.fy.fight.done) { DF.endArm = 0; paintFight(); } }, 3050);
+      return;
+    }
+    DF.endArm = 0; DF.slipOpen = false; DF.rzAll = false; DF.talkOpen = false;
     var prev = state;
     var res = LD.fightEndRound(state);
     if (!res.ok) { dfLog(res.error); return; }
@@ -4978,11 +5018,11 @@
       target: function () { return pennyCard("p") || pq("#door .df-hand"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); } },
     { id: "intent", n: 3, face: "smug", next: true, back: "door",
-      text: "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) blocks it point for point. The <b>Gallery</b> shows who the room is with.",
+      text: function () { return pq("#door .cm-a") ? "The red slip is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends, and what gets through hits your <b>Composure</b> (the bar under your hand). <b>Deniability</b> (No Comment) blocks it point for point. Tap <b>+</b> for the details." : "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) blocks it point for point. The <b>Gallery</b> shows who the room is with."; },
       skip: function () { return !fightLive(); },
       target: function () { return pq("#df-intent"); } },
     { id: "win", n: 3, face: "excited", on: "fight-done", label: "Play for me ▸",
-      text: "Finish them! Play more <b>Pressure</b>, <b>Settle</b> (pay cash to make it go away), or <b>End round</b>. Win or lose, the deal still signs. Losing just lets their intent land.",
+      text: function () { return pq("#df-settle") ? "Finish them! Play more <b>Pressure</b>, <b>Settle</b> (pay cash to make it go away), or <b>End round</b>. Win or lose, the deal still signs. Losing just lets their intent land." : "Finish them! Play more <b>Pressure</b> or <b>End round</b>. There's no settling here. Win or lose, the deal still signs. Losing just lets their intent land."; },
       skip: function () { return !fightLive(); },
       target: function () { return pennyCard("p") || pq("#df-end"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); else clickEl(pq("#df-end")); } },
@@ -5123,6 +5163,9 @@
       target: function () { return pq("#screen-end .letter") || pq("#screen-boardroom .lg-bal"); } },
     fight: { face: "worried", text: function () { return "Someone's at the <b>door</b>! Every deal brings one. <b>Pressure</b> cards lower their Scrutiny (0 = you win), <b>Deniability</b> blocks the red intent. 3 ◆ a round. Losing still signs the deal, just with damage."; },
       target: function () { return pq("#door .df-stage"); } },
+    /* MG-23: shown once, on the first fight after the door tip; the bar is explained before it can matter */
+    comp: { face: "smug", text: function () { return "<b>Composure</b>: how much of their anger you can take. Hits land at the end of a round. At 0 you're knocked out and the fight is lost, so watch the red ghost on the bar."; },
+      target: function () { return pq("#door .cm-a"); } },
     reward: { face: "excited", text: function () { return "Your <b>reward</b>! Add a card, <b>shred</b> one (it gets pricier each time), or skip for cash. Bosses and the Hearing also frame an <b>Asset</b> on your wall."; },
       target: function () { return pq("#door .rw-in"); } },
     boss: { face: "worried", text: function () { return "Every act ends in a <b>boss quarter</b>. " + (state && LD.isHouse(state) ? "" : "Tap the red marker on the timeline any time to see what it wants. ") + "Q4 and Q8 are card fights at the door: beat them for a rare card, an Asset and loot. Miss and… well, the board remembers."; },

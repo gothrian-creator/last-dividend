@@ -70,6 +70,10 @@ def ladder_art_manifest() -> str:
     fd = ROOT / "assets" / "fight"
     for pat in ("opp-loomis-*.webp", "opp-ike-*.webp", "room-books.webp"):
         names += [p.stem for p in fd.glob(pat)]
+    # MG-23 Step 1: two-layer place plates (assets/fight/away/<place>-bg.webp + -fg.webp), listed as away-<stem>
+    ad = fd / "away"
+    if ad.exists():
+        names += ["away-" + p.stem for p in ad.glob("*.webp")]
     return "LD.LADDER_ART_FILES = " + json.dumps(sorted(set(names))) + ";"
 
 

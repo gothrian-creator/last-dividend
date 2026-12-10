@@ -764,5 +764,104 @@
     return r;
   };
 
+  /* ---------- MG-23 Step 1 (2026-12-10): rung-keyed fights for rungs 1-3 ----------
+     Approved plan: /workspace/lw/mg23/step1-build-plan.md (v4 tuning from /workspace/lw/mg23/sim, report.md).
+     fightCtx: {rung, era, band} is stored on fg.ctx when the door opens; the fight numbers read it, never state.turn alone.
+     RUNG_TUNE (regular fights): Scrutiny by quarter (BASE 7/9/11/13 x g(r)), the round-1 intent target (r+3), the Composure
+     bar round(2.3 x intent). Bosses: their packet (ladder-boss.js) and a bar of their own. Regular intent is the engine's
+     number scaled by target / 4 (what the sim did); Q1 on rungs 2-3 is a normal two-round fight at target + (round - 1);
+     the rung-1 Q1 tutorial knock stays plain (1 round, Scrutiny 7, intent 3, the bar can't drop below 1).
+     The rigged opening hand and the plain no-Board-Scrutiny knock (fy.js) stay on every Q1, as the sim had them. */
+  LD.COMP_ON = true;            /* Composure: engine + bar + KO warning ship together (never the engine alone) */
+  LD.PLACES_V5 = false;         /* regular away fights in their own painted place: off until every away plate exists (LD.awayPlatesMissing) */
+  LD.AWAY_BOSS_PLATES = true;   /* the two 1978 bosses' rooms (bg + fg cut-out): painted, so live */
+  LD.TERM = { block: "Block" }; /* the combat stat's name (the Block -> Guard rename is deferred: change it here) */
+  LD.RUNG_INTENT_BASE = 4;      /* today's regular intent base for the 1978 rungs */
+  LD.RUNG_TUNE = {
+    1: { g: 1.00, scrut: [7, 9, 11, 13], intent: 4, bar: 9 },
+    2: { g: 1.30, scrut: [9, 12, 14, 17], intent: 5, bar: 12 },
+    3: { g: 1.45, scrut: [10, 13, 16, 19], intent: 6, bar: 14 }
+  };
+  LD.BOSS_BAR = { loomis: 12, rourke: 18 };
+  /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
+  LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3] };
+  function tagFaces() {
+    var O = LD.OPPONENTS || {};
+    Object.keys(LD.FACE_RUNGS).forEach(function (id) {
+      var o = O[id]; if (!o) return;
+      o.era = o.act; o.rungs = LD.FACE_RUNGS[id].slice(); o.travel = o.venue === "away" ? "stays" : "visits";
+    });
+  }
+  tagFaces();
+  LD.ladderTagFaces = tagFaces;
+  function band(state) { return clamp((state && state.turn) | 0 || 1, 1, 4); }
+  LD.fightCtx = function (state) {
+    if (!state || !state.ladder) return null;
+    var r = rungOf(state); return { rung: r, era: rungDef(r).era, band: band(state) };
+  };
+  function ctxOf(state, fg) { return (fg && fg.ctx) || LD.fightCtx(state); }
+  function isTut(c, fg) { return !!c && c.rung === 1 && c.band === 1 && !(fg && (fg.boss || fg.elite)); }
+  /* The face holding this rung's boss chair (June when she leads Ike's strike) is not in the regular pool. */
+  LD.rungChair = function (state) {
+    var d = rungDef(rungOf(state)); if (!d || !d.boss || !LD.bossOpp) return null;
+    var id = LD.bossOpp(state, d.boss), O = id && LD.OPPONENTS && LD.OPPONENTS[id];
+    return O ? { id: id, face: O.art } : null;
+  };
+  LD.oppEligible = function (state, id) {
+    if (!state || !state.ladder) return true;
+    var o = LD.OPPONENTS && LD.OPPONENTS[id]; if (!o) return false;
+    if (o.boss || o.base === "hearing") return true;
+    var c = LD.fightCtx(state);
+    if (o.act !== c.era) return false;
+    if (o.rungs && (c.rung < o.rungs[0] || c.rung > o.rungs[1])) return false;
+    var ch = LD.rungChair(state); if (ch && (ch.id === id || ch.face === id)) return false;
+    return true;
+  };
+  /* Door assertion, fail closed: a regular face out of era, out of its rung range or in the boss chair is re-picked from the eligible pool. */
+  function assertFace(state, fg) {
+    if (!fg.opp || fg.boss || fg.elite || LD.oppEligible(state, fg.opp)) return;
+    var bad = fg.opp, rng = LD.createRng ? LD.createRng(LD.hashString ? LD.hashString("repick:" + state.turn + ":" + bad) : 7) : null;
+    var id = LD.pickOpponent(state, fg.enc, fg.kind, rng ? rng.next || rng : null), O = id && LD.oppById(id);
+    fg.ctx.assertFail = bad;
+    if (!O || !LD.oppEligible(state, id)) { fg.ctx.noFace = true; return; }
+    var E = LD.ENCOUNTERS[fg.enc];
+    fg.opp = id; fg.name = O.who; fg.sub = O.role + " \u00b7 " + E.name; fg.pattern = O.pattern.slice(); fg.cb = null;
+    fg.venue = O.venue || null; fg.venue = LD.fightVenue(fg); fg.gal = Math.max(-3, Math.min(3, O.gal || 0));
+  }
+  LD.fightTune = function (state, fg) {
+    if (!state || !state.ladder || !fg) return;
+    var c = LD.fightCtx(state), T = LD.RUNG_TUNE[c.rung]; fg.ctx = c;
+    if (!T) return;
+    assertFace(state, fg);
+    var tut = isTut(c, fg);
+    if (!fg.boss && !fg.elite && !tut) {
+      fg.scrut = fg.max = T.scrut[c.band - 1];
+      if (c.band === 1) fg.rounds = LD.DOOR.ROUNDS;   /* Q1 on rungs 2-3 is not a tutorial any more */
+    }
+    if (LD.COMP_ON) {
+      var mx = fg.boss ? LD.BOSS_BAR[fg.boss] : T.bar;
+      if (mx) fg.comp = { max: mx, cur: mx, tut: tut, last: 0 };
+    }
+  };
+  LD.rungIntent = function (state, fg, round, n) {
+    if (!state || !state.ladder || !fg || fg.boss || fg.elite) return n;
+    var c = ctxOf(state, fg), T = c && LD.RUNG_TUNE[c.rung]; if (!T || isTut(c, fg)) return n;
+    if (c.band === 1) return Math.max(1, T.intent + ((round | 0) - 1));
+    return Math.max(1, Math.round(n * T.intent / LD.RUNG_INTENT_BASE));
+  };
+  /* Settle: $ per point of Scrutiny left, 0.5 / g(r) on a ladder rung (so a harder rung's bigger Scrutiny costs about the same). */
+  LD.settleRate = function (state) {
+    var T = state && state.ladder ? LD.RUNG_TUNE[rungOf(state)] : null;
+    return T ? 0.5 / T.g : LD.DOOR.SETTLE;
+  };
+  /* Composure, as the UI reads it: the live hit (the slip's "through") and whether it would knock you out.
+     live: at least one card was played this round (the red warning only shows then; at round start it is a quiet hint). */
+  LD.fightComposure = function (state) {
+    var fg = state && state.fy && state.fy.fight; if (!fg || !fg.comp) return null;
+    var it = !fg.done && LD.fightIntent ? LD.fightIntent(state) : null, hit = it ? Math.max(0, it.through | 0) : 0, C = fg.comp;
+    var lethal = !fg.done && !C.tut && hit > 0 && hit >= C.cur;
+    return { max: C.max, cur: C.cur, hit: hit, lethal: lethal, live: (fg.rp | 0) > 0, warn: lethal && (fg.rp | 0) > 0, tut: !!C.tut, ko: !!(fg.done && fg.done.ko) };
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = LD;
 })(typeof globalThis !== "undefined" ? globalThis : this);

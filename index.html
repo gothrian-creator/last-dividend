@@ -7296,6 +7296,140 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 /* Narrow side-column tour card: keep Skip off the name pill. */
 .penny .pn-box.pn-narrow .pn-skip { top: auto; bottom: 14px; left: 12px; right: auto; }
 .penny .pn-box.pn-narrow .pn-head { left: 10px; right: 10px; }
+
+/* ===== MG-23 Step 1 (2026-12-10): seated fight, declutter v3 + Composure (fy-render renderSeatedFightV3, behind LD.COMP_ON).
+   Touch-first (no hover-only states); motion is transform / opacity only. ===== */
+/* painted plates: the rung desk, or a boss room as bg + fg; the visitor is clipped at the desk's front edge (data-rim) */
+#door.sd-fight .sd-v3 .sd-oclip { position: absolute; left: 0; top: 0; width: 720px; overflow: hidden; pointer-events: none; }
+#door.sd-fight .sd-v3 .sd-rimshade { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: linear-gradient(to bottom, rgba(24, 12, 4, 0), rgba(24, 12, 4, 0.42)); }
+#door.sd-fight .sd-v3 .sd-pfg { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; pointer-events: none; }
+#door.sd-fight .sd-v3.has-plate .sd-rig > img.sd-room { visibility: visible; }
+/* 1 HUD strip, one row, 56px (64px from 501px) */
+#door.sd-fight .sd-v3 .sd-hud { height: 56px; grid-template-columns: 44px auto minmax(0, 1fr) auto; grid-template-rows: 56px; grid-template-areas: "menu cash meters q"; column-gap: 6px; padding: 0 8px 0 4px; clip-path: none; border-bottom: 2px solid var(--gold); box-shadow: 0 3px 0 rgba(20, 12, 8, 0.3); }
+#door.sd-fight .sd-v3 .sd-hud::before, #door.sd-fight .sd-v3 .sd-hud::after { display: none; }
+#door.sd-fight .sd-v3 .sd-menu { position: relative; justify-self: center; width: 44px; height: 44px; }
+#door.sd-fight .sd-v3 .sd-cash, #door.sd-fight .sd-v3 .sd-q { min-width: 44px; min-height: 56px; justify-content: center; box-sizing: border-box; }
+#door.sd-fight .sd-v3 .sd-cash small { display: none; } #door.sd-fight .sd-v3 .sd-cash b { font-size: 21px; margin: 0; }
+#door.sd-fight .sd-v3 .sd-meters { justify-content: flex-end; gap: 0; }
+#door.sd-fight .sd-v3 .sd-meter { min-width: 44px; height: 56px; justify-content: center; gap: 4px; padding: 0 3px; box-sizing: border-box; }
+#door.sd-fight .sd-v3 .sd-vial { width: 20px; height: 30px; }
+#door.sd-fight .sd-v3 .sd-mv { min-width: 0; } #door.sd-fight .sd-v3 .sd-mv small { display: none; } #door.sd-fight .sd-v3 .sd-mv b { font-size: 16px; }
+#door.sd-fight .sd-v3 .sd-nets { display: none; }
+#door.sd-fight .sd-v3 .sd-q { padding: 0 2px 0 4px; } #door.sd-fight .sd-v3 .sd-q small { display: none; } #door.sd-fight .sd-v3 .sd-q b { font-size: 14px; white-space: nowrap; }
+@media (min-width: 501px) {
+  #door.sd-fight .sd-v3 .sd-hud { height: 64px; grid-template-rows: 64px; padding: 0 14px 0 8px; column-gap: 14px; }
+  #door.sd-fight .sd-v3 .sd-meter { height: 64px; min-width: 52px; } #door.sd-fight .sd-v3 .sd-cash b { font-size: 26px; } #door.sd-fight .sd-v3 .sd-mv b { font-size: 19px; }
+  #door.sd-fight .sd-v3 .sd-q b { font-size: 17px; } #door.sd-fight .sd-v3 .sd-vial { width: 23px; height: 34px; }
+}
+/* 2 the visitor's line: no name, two lines, tap for all of it; the tail points at the visitor (--tail from placeSeatFight) */
+#door.sd-fight:not(.is-land) .sd-v3 .sd-talk { left: 8px; right: 8px; top: calc(var(--hud) + 6px); }
+#door.sd-fight .sd-v3 .sd-talk { pointer-events: none; }
+#door.sd-fight .sd-v3 .sd-bubble { display: block; width: 100%; text-align: left; padding: 6px 12px 7px; font: 600 13px/1.28 var(--font-sans); color: var(--ink); background: #faf3e2; border-radius: 12px; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 44px; box-sizing: border-box; }
+#door.sd-fight .sd-v3 .sd-bubble:not(.open):not(.k-cap) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+#door.sd-fight .sd-v3 .sd-bubble.k-hit { background: #f6e2d4; } #door.sd-fight .sd-v3 .sd-bubble.k-block { background: #e6efe4; } #door.sd-fight .sd-v3 .sd-bubble.k-attack { background: #f6e2d4; }
+#door.sd-fight .sd-v3 .sd-bubble > b:not(.sd-sr) { display: inline; font-size: inherit; letter-spacing: 0.04em; margin-right: 4px; }
+#door.sd-fight .sd-v3 .sd-bubble::before { border-radius: 10px; }
+#door.sd-fight:not(.is-land) .sd-v3 .sd-bubble::after { left: var(--tail, 30%); top: auto; bottom: -7px; border-left: 0; border-top: 0; border-right: 2px solid var(--brass); border-bottom: 2px solid var(--brass); }
+#door.sd-fight .sd-v3 .sd-bubble.k-hit::after, #door.sd-fight .sd-v3 .sd-bubble.k-attack::after { background: #f6e2d4; }
+@media (min-width: 501px) { #door.sd-fight:not(.is-land) .sd-v3 .sd-talk { top: calc(var(--hud) + 10px); } #door.sd-fight .sd-v3 .sd-bubble { font-size: 16px; padding: 8px 16px 9px; } }
+#door.sd-fight .sd-v3 .sd-log { display: none; }
+/* 3 the threat slip: red-ruled paper, + for the whole folder */
+#door.sd-fight .sd-v3 .sd-slip { --s: var(--sz, 1); position: absolute; z-index: 12; right: var(--fr, 8px); left: auto; top: var(--ft, 40%); width: var(--fw, 150px); box-sizing: border-box; padding: calc(8px * var(--s)) calc(8px * var(--s)) calc(9px * var(--s)); background: #f8f0dc; border: 2px solid #a82a22; border-radius: 3px;
+  box-shadow: 3px 4px 0 rgba(20, 12, 8, 0.36), inset 0 0 0 3px #f8f0dc, inset 0 0 0 4px rgba(168, 42, 34, 0.4); rotate: -1.2deg; color: #3a2a14; pointer-events: auto; }
+#door.sd-fight .sd-v3 .sd-slip.firing { animation: sdSlipFire 0.42s ease-in; }
+@keyframes sdSlipFire { 40% { transform: scale(1.06); opacity: 0.85; } }
+#door.sd-fight .sd-v3 .mk-sl { display: flex; flex-direction: column; gap: calc(3px * var(--s)); text-align: left; position: relative; }
+#door.sd-fight .sd-v3 .mk-sl > span { display: block; }
+#door.sd-fight .sd-v3 .mk-sl-n { font: 800 calc(11px * var(--s)) / 1.15 var(--font-sans); letter-spacing: 0.05em; text-transform: uppercase; color: #a82a22; padding-right: calc(22px * var(--s)); }
+#door.sd-fight .sd-v3 .mk-sl-n i { font-style: normal; }
+#door.sd-fight .sd-v3 .mk-sl > .mk-sl-m { display: flex; align-items: center; gap: 5px; font: 800 calc(11px * var(--s)) / 1.1 var(--font-sans); text-transform: uppercase; color: #2b1d08; white-space: nowrap; }
+#door.sd-fight .sd-v3 .mk-sl-m .mi { width: calc(17px * var(--s)); height: calc(17px * var(--s)); border-radius: 4px; display: grid; place-items: center; flex: none; }
+#door.sd-fight .sd-v3 .mk-sl-m .mi svg { width: calc(13px * var(--s)); height: calc(13px * var(--s)); stroke: #f4ecdc; fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+#door.sd-fight .sd-v3 .mk-sl-t { font: 600 calc(11px * var(--s)) / 1.2 var(--font-sans); } #door.sd-fight .sd-v3 .mk-sl-t b { font-weight: 800; }
+#door.sd-fight .sd-v3 .mk-sl > .mk-sl-c { align-self: flex-start; font: 800 calc(11.5px * var(--s)) / 1 var(--font-sans); letter-spacing: 0.03em; text-transform: uppercase; color: #a82a22; border: 2px solid #a82a22; border-radius: 3px; padding: 3px 5px; }
+#door.sd-fight .sd-v3 .mk-sl-c.ko { background: #a82a22; color: #fbeedc; } #door.sd-fight .sd-v3 .mk-sl-c.zero { color: #1f6a60; border-color: #1f6a60; }
+#door.sd-fight .sd-v3 .mk-sl-r { font: 700 calc(10.5px * var(--s)) / 1.2 var(--font-sans); color: #7a1f1a; background: rgba(168, 42, 34, 0.1); padding: 2px 4px; margin: 1px -2px 0; border-radius: 2px; }
+#door.sd-fight .sd-v3 .mk-sl-r.live { background: #a82a22; color: #fbeedc; }
+#door.sd-fight .sd-v3 .sd-slip.blocked .mk-sl-t b { color: #1f6a60; }
+#door.sd-fight .sd-v3 .mk-sl-plus { position: absolute; right: -14px; top: -14px; width: 44px; height: 44px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+#door.sd-fight .sd-v3 .mk-sl-plus i { width: 24px; height: 24px; border-radius: 50%; background: #b8923f; color: #2b1d08; font: 800 18px/1 var(--font-sans); font-style: normal; display: grid; place-items: center; box-shadow: 0 0 0 2px #f8f0dc, 1px 2px 0 2px rgba(20, 12, 8, 0.35); padding-bottom: 2px; box-sizing: border-box; transition: transform 0.15s; }
+#door.sd-fight .sd-v3 .mk-sl > .mk-sl-more { display: none; }
+#door.sd-fight .sd-v3 .sd-slip.is-open { z-index: 41; width: min(calc(100% - 16px), 320px); left: 50%; right: auto; translate: -50% 0; rotate: none; box-shadow: 0 12px 22px rgba(20, 12, 8, 0.5), inset 0 0 0 3px #f8f0dc, inset 0 0 0 4px rgba(168, 42, 34, 0.4); --s: 1.15; }
+#door.sd-fight .sd-v3 .sd-slip.is-open .mk-sl > .mk-sl-more { display: block; border-top: 1px dashed rgba(168, 42, 34, 0.5); margin-top: 5px; padding-top: 5px; font: 600 14px/1.35 var(--font-sans); color: #3a2a14; }
+#door.sd-fight .sd-v3 .sd-slip.is-open .mk-sl-more p { margin: 0 0 4px; } #door.sd-fight .sd-v3 .sd-slip.is-open .mk-sl-more b { color: #a82a22; }
+#door.sd-fight .sd-v3 .sd-slip.is-open .mk-sl-plus i { transform: rotate(45deg); }
+#door.sd-fight .sd-v3 .sd-slip-ok { display: block; width: 100%; min-height: 44px; margin-top: 8px; border: 0; background: #1f6a60; color: #faf3e2; font: 800 14px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+#door.sd-fight .sd-v3 .sd-slip-scrim { position: absolute; inset: 0; z-index: 40; background: rgba(20, 12, 8, 0.45); }
+/* 4 one brass plaque: name, role, Rules ▾, round, gallery */
+#door.sd-fight .sd-v3 .sd-fhead { padding: 0 8px 6px; display: block; }
+#door.sd-fight .sd-v3 .sd-plaque { width: 100%; min-height: 68px; display: flex; align-items: center; gap: 8px; border-width: 13px 20px; border-image-width: 13px 20px; padding: 0; }
+#door.sd-fight .sd-v3 .sd-who { flex: 1 1 0; min-width: 0; display: block; }
+#door.sd-fight .sd-v3 .sd-who b { display: block; font-size: calc(15px * var(--pk)); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#door.sd-fight .sd-v3 .sd-who em { display: block; font-size: calc(10.5px * var(--pk)); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; margin-top: 1px; }
+#door.sd-fight .sd-v3 .mk-rh { flex: none; align-self: center; display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px 0 8px; border: 0; border-left: 1.5px solid rgba(90, 31, 20, 0.45); background: none; color: #5a1f14; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
+#door.sd-fight .sd-v3 .mk-rh .ic { display: none; grid-template-columns: repeat(3, 18px); gap: 2px; }
+#door.sd-fight .sd-v3 .mk-rh .ic i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: #6d7775; border: 1.5px solid #f1dba0; box-shadow: 0 0 0 1px #1f2e2f; color: #fbeedc; }
+#door.sd-fight .sd-v3 .mk-rh .ic i.k-weak { background: #b4442a; } #door.sd-fight .sd-v3 .mk-rh .ic i.k-im { background: #111; } #door.sd-fight .sd-v3 .mk-rh .ic i.k-tsk { background: #7a5a33; }
+#door.sd-fight .sd-v3 .mk-rh b { font: 800 10.5px/1 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+#door.sd-fight .sd-v3 .mk-rh b u { text-decoration: none; font-size: 11px; letter-spacing: 0; }
+@media (min-width: 380px) { #door.sd-fight .sd-v3 .mk-rh .ic { display: grid; } }
+#door.sd-fight .sd-v3 .sd-plaque .sd-round { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 0; border: 0; border-image: none; filter: none; padding: 0 0 0 8px; border-left: 1.5px solid rgba(90, 31, 20, 0.45); background: none; }
+#door.sd-fight .sd-v3 .sd-round > b { font: 700 calc(13px * var(--pk)) / 1 var(--font-serif); justify-self: center; text-transform: uppercase; letter-spacing: 0.06em; }
+#door.sd-fight .sd-v3 .sd-round > b::before { content: "Round "; font: 800 10.5px/1 var(--font-sans); letter-spacing: 0.08em; margin-right: 3px; color: #5a1f14; }
+#door.sd-fight .sd-v3 .sd-round > b i { font-size: calc(12px * var(--pk)); }
+#door.sd-fight .sd-v3 .sd-gal { gap: 2px; } #door.sd-fight .sd-v3 .sd-gal i { width: calc(7px * var(--pk)); height: calc(11px * var(--pk)); } #door.sd-fight .sd-v3 .sd-gal small { font-size: 10.5px; letter-spacing: 0.04em; }
+@media (max-width: 430px) { #door.sd-fight .sd-v3 .sd-gal small { display: none; } }
+@media (max-width: 390px) { #door.sd-fight .sd-v3 .sd-plaque { gap: 6px; } #door.sd-fight .sd-v3 .mk-rh { padding: 0 2px 0 6px; } }
+@media (min-width: 501px) { #door.sd-fight .sd-v3 .sd-plaque { min-height: 84px; } }
+#door.sd-fight .sd-v3 .sd-rsheet { position: absolute; left: 10px; right: 10px; bottom: var(--rs-b, 40%); z-index: 31; max-width: 520px; margin: 0 auto; background: #faf3e2; border: 2px solid #b8923f; border-radius: 10px; box-shadow: 2px 4px 0 rgba(20, 12, 8, 0.45); padding: 8px 8px 10px; }
+#door.sd-fight .sd-v3 .sd-rsheet h6 { margin: 0 0 6px; font: 800 10.5px/1.2 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; color: #5a1f14; display: flex; justify-content: space-between; gap: 8px; }
+#door.sd-fight .sd-v3 .sd-rsheet .rz-row { display: flex; flex-wrap: wrap; justify-content: center; overflow: visible; }
+/* 5 the rail, 44px brass plates with glyphs; Settle's cell stays (empty) on a boss so End round never moves */
+#door.sd-fight .sd-v3 .sd-acts { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); align-items: center; gap: 8px; padding: 0 10px 6px; }
+#door.sd-fight .sd-v3 .sd-inf { grid-column: 2; height: calc(34px * var(--pk)); box-sizing: border-box; padding: 0 8px; align-items: center; align-self: center; }
+#door.sd-fight .sd-v3 .sd-inf b { display: none; } #door.sd-fight .sd-v3 .sd-inf i { width: calc(12px * var(--pk)); height: calc(12px * var(--pk)); margin: 0 3px; }
+#door.sd-fight .sd-v3 .sd-pile { grid-column: 3; width: calc(44px * var(--pk)); height: calc(44px * var(--pk)); min-width: 44px; min-height: 44px; align-self: center; }
+#door.sd-fight .sd-v3 .sd-acts .sd-pile img { width: calc(30px * var(--pk)); height: calc(40px * var(--pk)); margin: calc(2px * var(--pk)) auto; }
+#door.sd-fight .sd-v3 .sd-acts .sd-pile em { right: 0; bottom: 0; min-width: calc(20px * var(--pk)); height: calc(20px * var(--pk)); font-size: calc(11px * var(--pk)); border-radius: calc(10px * var(--pk)); }
+#door.sd-fight .sd-v3 #df-settle, #door.sd-fight .sd-v3 .sd-noset { grid-column: 1; justify-self: start; } #door.sd-fight .sd-v3 #df-end { grid-column: 4; justify-self: end; }
+#door.sd-fight .sd-v3 .sd-bellbtn, #door.sd-fight .sd-v3 .sd-cashbtn { display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: calc(44px * var(--pk)); min-height: 44px; width: auto; min-width: 44px; max-width: none; margin: 0; padding: 0;
+  border-style: solid; border-color: transparent; border-width: 9px 14px; border-image: url("assets/ui/fight/plate-short.webp") 44 70 fill / 9px 14px stretch;
+  background: none; filter: drop-shadow(2px 3px 0 rgba(20, 12, 8, 0.4)); color: #2b1d08; text-shadow: 0 1px 0 rgba(255, 233, 160, 0.55); text-align: left; }
+#door.sd-fight .sd-v3 .mk-gl { width: calc(20px * var(--pk)); height: calc(20px * var(--pk)); flex: none; filter: drop-shadow(0 1px 0 rgba(255, 233, 160, 0.5)); }
+#door.sd-fight .sd-v3 .mk-tx { display: flex; flex-direction: row; align-items: baseline; gap: 3px; min-width: 0; }
+#door.sd-fight .sd-v3 .mk-tx b, #door.sd-fight .sd-v3 .mk-tx .cs-band { position: static; translate: none; rotate: none; padding: 0; text-shadow: inherit; color: #2b1d08; font: 800 calc(11px * var(--pk)) / 1.1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+#door.sd-fight .sd-v3 .mk-tx small { display: inline; font: 700 calc(10.5px * var(--pk)) / 1.2 var(--font-sans); margin-left: 2px; color: #7a2a1f; white-space: nowrap; }
+#door.sd-fight .sd-v3 #df-end .mk-tx small { display: none; }
+#door.sd-fight .sd-v3 .sd-cashbtn[disabled] { opacity: 0.55; }
+#door.sd-fight .sd-v3 .sd-cashbtn.armed, #door.sd-fight .sd-v3 .sd-bellbtn.armed { filter: drop-shadow(0 0 0 #a82a22) drop-shadow(2px 3px 0 rgba(20, 12, 8, 0.4)); }
+#door.sd-fight .sd-v3 .sd-bellbtn.armed .mk-tx b { color: #a82a22; }
+#door.sd-fight .sd-v3 .sd-bellbtn.armed::after { content: ""; position: absolute; inset: -9px -14px; border: 2px solid #a82a22; border-radius: 4px; animation: cmPulse 0.9s ease-in-out infinite alternate; pointer-events: none; }
+@media (max-width: 390px) { #door.sd-fight .sd-v3 .mk-tx b { font-size: 10.5px; letter-spacing: 0.04em; } #door.sd-fight .sd-v3 .mk-gl { width: 18px; height: 18px; }
+  #door.sd-fight .sd-v3 .sd-bellbtn, #door.sd-fight .sd-v3 .sd-cashbtn { border-width: 9px 12px; border-image-width: 9px 12px; } #door.sd-fight .sd-v3 .sd-acts { gap: 5px; padding: 0 8px 6px; } }
+/* 6 the hand, then the Composure bar (34px) */
+#door.sd-fight .sd-v3 .cm-a { --q: var(--k, 1); position: relative; z-index: 15; pointer-events: auto; height: calc(34px * var(--q)); box-sizing: border-box; padding: 0 calc(12px * var(--q)); background: #faf3e2; border-top: 2px solid var(--gold);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; column-gap: calc(8px * var(--q)); color: var(--ink); }
+#door.sd-fight .sd-v3 .cm-a.dng { background: #f6e2d4; border-top-color: #a0342a; }
+#door.sd-fight .sd-v3 .cm-a .lab { display: flex; align-items: center; gap: 4px; font: 800 10.5px/1 var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-dk, #785a2a); }
+#door.sd-fight .sd-v3 .cm-a.dng .lab { color: #a0342a; }
+#door.sd-fight .sd-v3 .cm-tie { width: 15px; height: 15px; flex: none; fill: currentColor; }
+#door.sd-fight .sd-v3 .cm-a .trk { position: relative; height: calc(16px * var(--q)); border-radius: 3px; background: #e4d8c4; box-shadow: inset 0 0 0 1px var(--gold-dk, #785a2a), inset 0 0 0 2px rgba(186, 148, 72, 0.6); overflow: hidden; }
+#door.sd-fight .sd-v3 .cm-a .trk > i { position: absolute; top: 2px; bottom: 2px; border-radius: 2px; }
+#door.sd-fight .sd-v3 .cm-a .trk .tk { position: absolute; inset: 2px; z-index: 2; background-image: linear-gradient(90deg, transparent calc(100% - 1px), rgba(40, 25, 10, 0.38) 0); background-size: calc(100% / var(--mx)) 100%; }
+#door.sd-fight .sd-v3 .cm-gh.is-quiet { background: rgba(160, 52, 42, 0.08); outline: 1.5px dashed rgba(160, 52, 42, 0.7); outline-offset: -1.5px; }
+#door.sd-fight .sd-v3 .cm-gh.is-live { background: repeating-linear-gradient(135deg, #a0342a 0 3px, #f4e4d4 3px 5px); }
+#door.sd-fight .sd-v3 .cm-gh.is-red { background: #a0342a; animation: cmPulse 0.9s ease-in-out infinite alternate; }
+#door.sd-fight .sd-v3 .cm-a .num { font: 700 calc(15px * var(--q)) / 1 var(--font-sans); white-space: nowrap; }
+#door.sd-fight .sd-v3 .cm-a .num i { font-style: normal; font-size: calc(11px * var(--q)); font-weight: 600; opacity: 0.75; }
+#door.sd-fight .sd-v3 .cm-a .kow { font: 800 10.5px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: #fbeedc; background: #a0342a; padding: 3px 5px; border-radius: 2px; white-space: nowrap; }
+@keyframes cmPulse { from { opacity: 0.5; } to { opacity: 1; } }
+@media (max-width: 390px) { #door.sd-fight .sd-v3 .cm-a .lab svg { display: none; } }
+#door.sd-fight.is-land .sd-v3 .cm-a { margin-left: var(--col-l); margin-right: var(--col-r); }
+@media (prefers-reduced-motion: reduce) { #door.sd-fight .sd-v3 .cm-gh.is-red, #door.sd-fight .sd-v3 .sd-bellbtn.armed::after { animation: none; } }
+/* the result card docks between the plaque and the foot; the plaque stays in view (WP10 #6) */
+#door.sd-fight .sd-v3 .sd-fdock.is-out .sd-fhead { order: 0; }
+#door.sd-fight .sd-v3 .sd-result.ko .sd-stamp { color: #a0342a; }
+#door.sd-fight .sd-v3 .mk-sl-l { font: 600 calc(10.5px * var(--s)) / 1.25 var(--font-sans); color: #5a3a1a; font-style: italic; }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -11695,7 +11829,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       if (state.converting) n += 1;
       if (!fg.flags.noswell) n += fg.swell;
     }
-    return { k: key, n: Math.max(1, Math.round(n)), label: I.label, meter: I.meter };
+    n = Math.max(1, Math.round(n));
+    /* MG-23 Step 1: the ladder rung's intent curve (ladder.js LD.rungIntent; regular fights only) */
+    if (LD.rungIntent) n = LD.rungIntent(state, fg, round, n);
+    return { k: key, n: n, label: I.label, meter: I.meter };
   }
   /* The intent as it will land right now (whisper, Class Action in hand, halved collapse). */
   function intentNow(state, fg) {
@@ -11844,6 +11981,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (fg.cb && fg.cb.mod.scrutMult) fg.scrut = fg.max = Math.max(4, Math.round(fg.max * fg.cb.mod.scrutMult));
     if (fg.cb && fg.cb.mod.cash) { var cc = Math.min(state.cash, fg.cb.mod.cash); state.cash -= cc; fg.leaks.cash += cc; }
     if (f.bs) bsFight(state, fg, E);
+    /* MG-23 Step 1: the rung's fight context, Scrutiny table and Composure bar (ladder.js) */
+    if (LD.fightTune) LD.fightTune(state, fg);
     fg.rs = Math.floor(r() * 4294967295) >>> 0 || 7;
     var rr = frng(fg); fg.draw = rr.shuffle(f.deck.map(function (c) { return c.u; })); fg.rs = rr.state();
     if (state.turn === 1) {
@@ -12182,6 +12321,15 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (I1.ramp && it.through) { fg.ramp = (fg.ramp || 0) + I1.ramp; hit.ramp = I1.ramp; }
     if (I1.heal && it.n > 0 && fg.scrut > 0) { var hb = fg.scrut; fg.scrut = Math.min(fg.max, fg.scrut + I1.heal); hit.heal = fg.scrut - hb; if (hit.heal) hit.text += " They win back " + hit.heal + " Scrutiny."; }
     fg.log.push({ round: fg.round, intent: it.label, n: it.n, block: it.block, through: it.through, text: hit.text, riders: hit.riders });
+    /* MG-23 Composure: the hit is exactly the slip's "through" (k=1). The meters have taken the hit already; at 0 you are knocked out. */
+    var ko = false;
+    if (fg.comp) {
+      var ch = Math.max(0, it.through | 0);
+      fg.comp.cur -= ch; fg.comp.last = ch;
+      if (fg.comp.tut && fg.comp.cur < 1) fg.comp.cur = 1;   /* the rung-1 tutorial knock can't knock you out */
+      if (fg.comp.cur <= 0) { fg.comp.cur = 0; ko = true; }
+      fg.log[fg.log.length - 1].comp = fg.comp.cur;
+    }
     state.log.unshift({ turn: state.turn, text: fg.name + " · round " + fg.round + ": " + hit.text + (hit.riders.length ? " " + hit.riders.join(" ") : "") });
     if (fg.cmp) fg.cmp = Math.max(0, (fg.cmp | 0) - 1);
     if (fg.dis) fg.dis = Math.max(0, (fg.dis | 0) - 1);
@@ -12191,7 +12339,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       fg.disc.push(u); return false;
     });
     var res = { ok: true, state: state, hit: hit, intent: it };
-    if (state.unrest >= LD.MAX_UNREST || state.collapse >= LD.MAX_COLLAPSE) { resolve(state, false, false); res.ended = fg.done; return res; }
+    if (state.unrest >= LD.MAX_UNREST || state.collapse >= LD.MAX_COLLAPSE) { resolve(state, false, false); if (ko) markKo(state, fg); res.ended = fg.done; return res; }
+    if (ko) { resolve(state, false, false); markKo(state, fg); res.ended = fg.done; res.ko = true; return res; }
     if (fg.round >= fg.rounds) { resolve(state, false, false); res.ended = fg.done; return res; }
     fg.round += 1;
     startRound(state, fg);
@@ -12199,7 +12348,13 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (fg.scrut <= 0) { resolve(state, true, false); res.ended = fg.done; }
     return res;
   };
-  LD.fightSettleCost = function (state) { var fg = fy(state) && fy(state).fight; return fg && !fg.done ? Math.max(1, Math.ceil(fg.scrut * LD.DOOR.SETTLE)) : 0; };
+  /* A KO is a loss like running out of rounds, only earlier: the mechanical result stays "walked" (callbacks, recaps); the card says KNOCKED OUT. */
+  function markKo(state, fg) {
+    var f = fy(state); fg.done.ko = true; if (f.lastFight) f.lastFight.ko = true;
+    state.log.unshift({ turn: state.turn, text: fg.name + ": knocked out (Composure 0/" + fg.comp.max + ")." });
+  }
+  LD.settleRateFor = function (state) { return LD.settleRate ? LD.settleRate(state) : LD.DOOR.SETTLE; };
+  LD.fightSettleCost = function (state) { var fg = fy(state) && fy(state).fight; return fg && !fg.done ? Math.max(1, Math.ceil(fg.scrut * LD.settleRateFor(state))) : 0; };
   LD.fightSettle = function (state) {
     state = clone(state);
     var why = fightCheck(state); if (why) return { ok: false, error: why, state: state };
@@ -14729,7 +14884,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var mk = fate(state, "mickey");
     if (act === 2 && mk && mk.how === "paid" && !met(state, "okafor")) return "okafor";
     var taken = {}; if (f.bossI === "earnings") taken.ashby = 1; if (f.bossI === "shortseller") taken.sorel = 1; if (f.bossII === "bid") taken.crowe = 1;
-    var pool = Object.keys(LD.OPPONENTS).filter(function (id) { var o = LD.OPPONENTS[id]; return o.act === act && !o.boss && o.base !== "hearing" && !taken[id]; });
+    var pool = Object.keys(LD.OPPONENTS).filter(function (id) { var o = LD.OPPONENTS[id]; return o.act === act && !o.boss && o.base !== "hearing" && !taken[id] && (!LD.oppEligible || LD.oppEligible(state, id)); });
     /* Faces who haven't been met this run come first; a face whose usual beat matches the deal is likelier (×4). */
     var fresh = pool.filter(function (id) { return !met(state, id); });
     var want = fresh.length ? fresh : pool.slice();
@@ -15188,7 +15343,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   });
 
   /* ---------- Outcomes: labels and how a face reads each one ---------- */
-  LD.OUT_LABEL = { bought: "BOUGHT", converted: "CONVERTED", broken: "BROKEN", exposed: "EXPOSED", ignored: "IGNORED", martyred: "MARTYRED", pyrrhic: "PYRRHIC", deal: "SETTLED", walked: "THEY WALKED", reconciled: "RECONCILED" };
+  LD.OUT_LABEL = { bought: "BOUGHT", converted: "CONVERTED", broken: "BROKEN", exposed: "EXPOSED", ignored: "IGNORED", martyred: "MARTYRED", pyrrhic: "PYRRHIC", deal: "SETTLED", walked: "THEY WALKED", reconciled: "RECONCILED", ko: "KNOCKED OUT" };
   LD.OUT_NOTE = {
     bought: "You won it with money and favours. They'll do as they're told, and never forgive it.",
     converted: "You took their people. They'll work for you now, quietly.",
@@ -15321,7 +15476,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var dealId = deal && deal.id;
     if (!basePick || !dealId || !M[dealId]) return basePick ? basePick(state, enc, kind, rng) : null;
     var saved = {}, all = LD.OPPONENTS, any = false;
-    Object.keys(all).forEach(function (id) { var o = all[id]; if (o.boss || o.base === "hearing" || o.act !== LD.eraOf(state)) return; if (LD.oppFits(id, dealId)) any = true; });
+    Object.keys(all).forEach(function (id) { var o = all[id]; if (o.boss || o.base === "hearing" || o.act !== LD.eraOf(state)) return; if (LD.oppEligible && !LD.oppEligible(state, id)) return; if (LD.oppFits(id, dealId)) any = true; });
     if (!any) return basePick(state, enc, kind, rng);
     /* hide the faces that don't fit for this one pick (act is the filter basePick already uses) */
     Object.keys(all).forEach(function (id) { var o = all[id]; if (!o.boss && o.base !== "hearing" && !LD.oppFits(id, dealId)) { saved[id] = o.act; o.act = -1; } });
@@ -18255,6 +18410,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   }
   LD.renderSeatedFight = function (state, ui) {
     ui = ui || {};
+    if (LD.COMP_ON && LD.renderSeatedFightV3) return LD.renderSeatedFightV3(state, ui);
     var f = state.fy, fg = f.fight; if (!fg) return "";
     var it = fg.done ? null : LD.fightIntent(state);
     var F = LD.fightFace(fg), venue = LD.fightVenue(fg);
@@ -18320,7 +18476,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
         '<span class="sd-chips">' + notes.filter(Boolean).map(function (n) { return '<span class="sd-chip good">' + esc(n) + "</span>"; }).join("") +
         (bits.length ? '<span class="sd-chip bad df-leaks">This fight cost you: ' + esc(bits.join(", ")) + "</span>" : "") + "</span>" +
         '<span class="sd-rfoot"><button type="button" class="sd-pile" id="df-deck" aria-label="Your deck, ' + pileN + ' cards. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
-        '<button type="button" class="btn btn-coral df-close" id="df-close">Show them out ▸</button></span></div>';
+        '<button type="button" class="btn btn-coral df-close" id="df-close">' + LD.fightLeaveLabel(fg) + "</button></span></div>";
     } else {
       var sc = LD.fightSettleCost(state);
       var noSet2 = LD.ladderNoSettle && LD.ladderNoSettle(state), broke = noSet2 || state.cash < sc, bandT = "Settle $" + sc + "M";
@@ -18338,6 +18494,196 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       });
       if (!fg.hand.length) h += '<p class="sd-empty">No cards left. End the round.</p>';
       h += "</div>";
+    }
+    h += "</div>";
+    h += '<div class="sd-log df-log" id="df-log" aria-live="polite">' + esc(ui.log || "") + "</div>";
+    h += '<div class="fx" id="df-fx" aria-hidden="true"></div>';
+    return h + "</div>";
+  };
+  /* ---------- MG-23 Step 1 (2026-12-10): the seated fight, declutter v3 + Composure (behind LD.COMP_ON) ----------
+     Six groups: a 56px HUD strip, the visitor's line (two lines, tap for all), the threat slip (+ opens the full folder),
+     one brass plaque (name, role, Rules, round, gallery), a 44px rail of brass glyph plates, the hand with the Composure bar.
+     Anchors #df-end, #df-intent, #df-deck, #df-settle keep their ids. Hit and ghost state come from LD.fightComposure each paint. */
+  var V3_BELL = '<svg class="mk-gl" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6.2" r="2.3" fill="#2b1d08"/><path d="M5 22.5a11 11 0 0 1 22 0z" fill="#2b1d08"/><path d="M9 18.6a7.4 7.4 0 0 1 4.6-5.2" fill="none" stroke="#e8cf8a" stroke-width="1.5" stroke-linecap="round"/><rect x="3" y="23.8" width="26" height="3.6" rx="1.6" fill="#2b1d08"/></svg>';
+  var V3_CASH = '<svg class="mk-gl" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="8" width="28" height="16" rx="2" fill="#2b1d08"/><rect x="4.4" y="10.4" width="23.2" height="11.2" rx="1" fill="none" stroke="#e8cf8a" stroke-width="1.2"/><circle cx="16" cy="16" r="3.7" fill="#e8cf8a"/><circle cx="7.4" cy="16" r="1.1" fill="#e8cf8a"/><circle cx="24.6" cy="16" r="1.1" fill="#e8cf8a"/></svg>';
+  var V3_TIE = '<svg class="cm-tie" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6l-1 3.8h-4zM10.2 6.8h3.6l3.4 9.2L12 22.4 6.8 16z"/></svg>';
+  var V3_ICO = {
+    cash: '<circle cx="12" cy="12" r="7"/><path d="M12 8v8M9.5 10.2c0-1 1-1.6 2.5-1.6s2.5.6 2.5 1.6-1 1.4-2.5 1.8-2.5.8-2.5 1.8 1 1.6 2.5 1.6 2.5-.6 2.5-1.6"/>',
+    unrest: '<path d="M5 15v-4a2 2 0 0 1 4 0v4M11 15v-5a2 2 0 0 1 4 0v5M17 15v-4a2 2 0 0 1 4 0v4"/><path d="M3 19h18"/>',
+    collapse: '<path d="M4 18h18M7 18V9l4-3v12M13 18V4l5 4v10"/>',
+    heat: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5"/>'
+  };
+  var V3_MC = { cash: "#1f6a60", unrest: "#a85630", collapse: "#7a2c28", heat: "#b0461e" };
+  /* Placeholder rider strings (MG-23 WP11, accepted for now): one line on the slip, at most 26 characters. The full rider text stays behind +. */
+  LD.RIDER = {
+    dunn_paper: "4+ through: Subpoena", gra_fine: "4+ through: Leak", dunn_price: "+2 per paid card", lm_walk: "+2 per paid card", lm_bond: "+2 per paid card",
+    mor_rent: "Grows +2 each time", ben_word: "Grows +2 each time", odell_pet: "Grows +2 each time", pop_week: "Grows +2 each time", june_walk: "Grows +2 each time",
+    gra_record: "Leaks to the press", june_griev: "Leaks to the press", mor_evict: "Sours the street", odell_meet: "Wins back 3 Scrutiny",
+    mick_vig: "Cash cards cost +$2M", mick_fire: "Rattles the room", lm_miss: "Rattles the room", ik_down: "The mills walk out",
+    ik_picket: "Hits the street ×1.5", ik_general: "Hits the street ×1.5"
+  };
+  LD.riderFor = function (it) {
+    if (!it || !it.rtext) return "";
+    var r = LD.RIDER[it.k]; if (r) return r;
+    var t = String(it.rtext).split(" · ")[0]; t = t.charAt(0).toUpperCase() + t.slice(1);
+    return t.length <= 26 ? t : t.slice(0, 25).replace(/\s+\S*$/, "") + "…";
+  };
+  /* WP9: the way out names the venue. Home / lobby: the visitor leaves your room. Away: you leave theirs. */
+  LD.fightLeaveLabel = function (fg) { return LD.fightVenue(fg) === "away" ? "Head home ▸" : "Show them out ▸"; };
+  /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
+     the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514 };
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)" };
+  LD.BOSS_PLATE = {
+    loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
+    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" }
+  };
+  /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
+  LD.AWAY = {
+    dunn: { place: "precinct", surface: "desk" }, mickey: { place: "alley", surface: "crate" }, moretti: { place: "tenement", surface: "crate" },
+    june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
+    odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
+  };
+  LD.AWAY_ART = { loomis: 1, ike: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
+  /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
+  LD.awayArtHas = function (name) {
+    var F = LD.LADDER_ART_FILES;
+    return F ? F.indexOf("away-" + name + "-bg") >= 0 && F.indexOf("away-" + name + "-fg") >= 0 : !!LD.AWAY_ART[name];
+  };
+  LD.awayPlateFor = function (id) {
+    var A = LD.AWAY[id]; if (!A) return null;
+    var name = A.plate || A.place; if (!LD.awayArtHas(name)) return null;
+    return { bg: "assets/fight/away/" + name + "-bg.webp", fg: "assets/fight/away/" + name + "-fg.webp", rim: 560, tone: "", place: A.place, surface: A.surface };
+  };
+  LD.awayMissingPlates = function () {
+    var out = []; Object.keys(LD.AWAY).forEach(function (id) { if (!LD.awayPlateFor(id)) out.push(id + " (" + LD.AWAY[id].place + ", " + LD.AWAY[id].surface + ")"); }); return out;
+  };
+  LD.fightPlate = function (state, fg) {
+    var venue = LD.fightVenue(fg), RS = LD.seatRungSet ? LD.seatRungSet(state) : null, hands = RS && RS.hands ? RS.hands.dip : null;
+    if (!RS || RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;
+    if (fg.boss && LD.AWAY_BOSS_PLATES && LD.BOSS_PLATE[fg.boss] && LD.awayArtHas(fg.boss === "rourke" ? "ike" : fg.boss)) { var B = LD.BOSS_PLATE[fg.boss]; return { room: B.bg, fg: B.fg, rim: B.rim, tone: B.tone, hands: hands, away: true, cover: B.cover, key: fg.boss }; }
+    if (venue === "away") {
+      if (!LD.PLACES_V5) return null;
+      var P = LD.awayPlateFor(fg.opp);
+      if (!P) return null;   /* no plate yet: today's look for this fight (LD.awayMissingPlates lists them) */
+      return { room: P.bg, fg: P.fg, rim: P.rim, tone: P.tone, hands: hands, away: true, key: fg.opp };
+    }
+    return { room: RS.room, fg: null, rim: RUNG_RIM[RS.rung], tone: RUNG_TONE[RS.rung], hands: hands, away: false, key: "r" + RS.rung };
+  };
+  function v3Rig(state, fg, F, base, card, P) {
+    var b = P.hands && P.hands.box, hd = P.hands ? '<img class="sd-hands sd-hands-dip" id="sc-you" src="' + P.hands.src + '" alt="" draggable="false" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px">' : "";
+    return '<div class="sd-clip"><div class="sd-rig has-plate" aria-hidden="true" data-rim="' + P.rim + '"><img class="sd-room" src="' + P.room + '" alt="" draggable="false">' +
+      '<div class="sd-oclip" style="height:' + P.rim + "px" + (P.tone ? ";filter:" + P.tone : "") + '">' + LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])) + '<i class="sd-rimshade"></i></div>' +
+      (P.fg ? '<img class="sd-pfg" src="' + P.fg + '" alt="" draggable="false">' : "") + card + hd + "</div></div>";
+  }
+  function v3Bar(C) {
+    var mx = Math.max(1, C.max), cur = Math.max(0, C.cur), pct = function (v) { return (100 * v / mx).toFixed(3) + "%"; };
+    var f = cur / mx, col = f > 0.55 ? "#2f7d6e" : f > 0.3 ? "#c48c30" : "#a0342a", hit = C.ko ? 0 : Math.min(C.hit, cur);
+    var gh = hit ? '<i class="cm-gh ' + (C.warn ? "is-red" : C.live ? "is-live" : "is-quiet") + '" style="left:calc(' + pct(cur - hit) + ' + 2px);width:calc(' + pct(hit) + ' - 2px)"></i>' : "";
+    var word = C.ko ? "Knocked out" : C.warn ? "KO risk" : "";
+    return '<div class="cm-a mk-bar' + (C.warn || C.ko ? " dng" : "") + (C.tut ? " is-tut" : "") + '" role="meter" aria-label="Your Composure ' + cur + " of " + mx + '. Lose at 0." aria-valuemin="0" aria-valuemax="' + mx + '" aria-valuenow="' + cur + '" style="--mx:' + mx + '">' +
+      '<span class="lab">' + V3_TIE + "Composure</span>" +
+      '<span class="trk"><span class="tk"></span><i class="cm-fill" style="left:2px;width:calc(' + pct(cur) + " - 4px * " + f.toFixed(3) + ");background:" + col + '"></i>' + gh + "</span>" +
+      '<span class="num">' + cur + "<i>/" + mx + "</i></span>" +
+      '<span class="kow-w" aria-live="polite">' + (word ? '<span class="kow">' + word + "</span>" : "") + "</span></div>";
+  }
+  LD.renderSeatedFightV3 = function (state, ui) {
+    ui = ui || {};
+    var f = state.fy, fg = f.fight; if (!fg) return "";
+    var it = fg.done ? null : LD.fightIntent(state), C = LD.fightComposure ? LD.fightComposure(state) : null;
+    var F = LD.fightFace(fg), venue = LD.fightVenue(fg), P = LD.fightPlate(state, fg);
+    var how = fg.done ? fg.done.how || (fg.done.win ? "crushed" : fg.done.settled ? "paid" : "walked") : null, out = fg.done ? fg.done.out : null, ko = !!(fg.done && fg.done.ko);
+    var base = !fg.done ? "idle" : out === "martyred" || how === "walked" ? "attack" : out === "bought" || out === "converted" || out === "deal" || how === "paid" ? (F.paid ? "paid" : "idle") : "defeated";
+    var cover = P && P.cover ? "assets/fight/room-" + P.cover + ".webp" : !P ? seatAwayRoom(state, fg, F) : "";
+    var h = '<div class="door-in sd-fin sd-v3' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + (ko ? " is-ko" : "") + (P ? " has-plate" : cover ? " has-away" : "") + (C ? " has-comp" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '"' + (P ? ' data-plate="' + P.key + '"' : "") + ">";
+    h += '<div class="sd-bg' + (cover ? " has-away" : "") + '" aria-hidden="true"' + (cover ? ' style="--away:url(' + cover + ')"' : "") + "></div>";
+    var card = "";
+    if (ui.lastCard && !fg.done) card = '<div class="sd-tcard' + (ui.landing ? " is-landing" : "") + '" id="sd-tcard">' + cardFace(ui.lastCard.id, ui.lastCard.up, { gr: ui.lastCard.gr, cls: "sd-tc" }).replace(/^<button/, "<div").replace(/<\/button>$/, "</div>") + "</div>";
+    else card = '<div class="sd-tcard is-empty" id="sd-tcard"></div>';
+    h += '<div class="df-stage sd-fstage' + (ui.enter ? " enter" : "") + '" data-venue="' + venue + '">' +
+      (P ? v3Rig(state, fg, F, base, card, P) : LD.seatStage({ opp: LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])), card: card, youId: "sc-you", hands: "dip" })) + "</div>";
+    h += LD.seatHud(state, { fight: fg, menu: false, nets: false }).replace('class="sd-menu"', 'class="sd-menu" id="df-help" aria-label="How fights work"').replace(' aria-label="Menu"', "");
+    /* the plaque: who, role, Rules ▾ (boss / hardened rules folded in), round, gallery */
+    var g = Math.max(-3, Math.min(3, fg.gal | 0)), gal = '<span class="df-gal sd-gal" role="meter" aria-label="Gallery ' + (g > 0 ? "+" : "") + g + '" aria-valuemin="-3" aria-valuemax="3" aria-valuenow="' + g + '"><small>Them</small>';
+    for (var gi = -3; gi <= 3; gi++) gal += '<i class="' + (gi === 0 ? "mid " : "") + (gi === g ? "on" : (gi < 0 && g <= gi) || (gi > 0 && g >= gi) ? "lit" : "") + '"></i>';
+    gal += "<small>You</small></span>";
+    var rzOn = fg.res && !fg.done, B = rzOn && LD.resBadges ? LD.resBadges(fg) : [];
+    var rules = B.length ? '<button type="button" class="mk-rh" id="sd-rules" aria-expanded="' + (ui.rzAll ? "true" : "false") + '" aria-label="' + esc(rzTagText(fg)) + ", " + B.length + '. Tap to open"><span class="ic" aria-hidden="true">' +
+      B.map(function (b) { return '<i class="k-' + b.k + '">' + b.ico + "</i>"; }).join("") + "</span><b>Rules<u>▾</u></b></button>" : "";
+    var plaqueH = '<div class="sd-fhead"><span class="sd-plaque' + (rules ? " has-rules" : "") + '"><span class="sd-who"><b>' + esc(F.who) + (fg.cb ? ' <i title="A familiar face">★</i>' : "") + "</b><em>" + esc(F.role) + "</em></span>" + rules +
+      '<span class="sd-round" aria-label="Round ' + Math.min(fg.round, fg.rounds) + " of " + fg.rounds + '"><b>' + Math.min(fg.round, fg.rounds) + "<i>/" + fg.rounds + "</i></b>" + gal + "</span></span>" +
+      ((levHtml(fg) || stHtml(fg)) ? '<span class="df-w1meta">' + levHtml(fg) + stHtml(fg) + "</span>" : "") + "</div>";
+    var rzSheetH = rzOn ? rzSheet(fg, ui) : "";
+    if (rzSheetH) h += rzSheetH;
+    if (ui.rzAll && B.length && !rzSheetH) h += '<div class="rz-scrim" id="sd-rules-x" aria-hidden="true"></div><div class="sd-rsheet" role="dialog" aria-label="' + esc(rzTagText(fg)) + '"><h6><span>' + esc(rzTagText(fg)) + (fg.res.t ? " · " + esc(fg.res.t) : "") + "</span><span>tap a rule for details</span></h6>" + rzRow(fg, ui, false) + "</div>";
+    var bt = F.opp && !(ui.cap && ui.cap.t && !fg.done) ? bubbleText(state, fg, ui) : null;
+    if (ko && F.opp) bt = { t: LD.oppLine(fg, "end"), k: "end" };
+    if (fg.cb && !fg.done && fg.round === 1 && !fg.played && !ui.cbHide) {
+      var cb = fg.cb, im = cb.art ? "assets/fight/" + cb.art + ".webp" : "";
+      h += '<div class="sd-cb' + (cb.inset ? " is-witness" : "") + '" id="sc-cb" role="note"><small>★ A familiar face ★</small>' + (im ? '<img src="' + im + '" alt="" draggable="false">' : "") +
+        "<b>" + esc(cb.who) + "</b><q>" + esc(cb.line) + "</q><em>" + esc(cb.effect) + '</em><button type="button" class="sd-cb-ok" id="sc-cb-ok">Face them ▸</button></div>';
+    }
+    h += '<div class="sd-talk">';
+    if (bt && bt.t) h += '<button type="button" class="sd-bubble k-' + bt.k + (ui.talkOpen ? " open" : "") + '" id="sc-bubble" role="status" aria-live="polite"><b class="sd-sr">' + esc(F.who) + ": </b>" + esc(bt.t) + "</button>";
+    else if (ui.cap && ui.cap.t && !fg.done) h += '<div class="sd-bubble k-cap" id="sc-cap" role="note"><span>' + esc(ui.cap.t) + "</span></div>";
+    h += "</div>";
+    if (it) {
+      var thr = it.through, pk = LD.fightPeek ? LD.fightPeek(state) : null, mn = METER_NAME[it.meter] || it.meter, rider = LD.riderFor(it);
+      var warn = C && C.warn, hitN = C ? C.hit : thr;
+      var more = '<p><b>' + esc(it.label) + "</b>: " + it.n + " → " + esc(mn) + (it.meter === "collapse" ? " ×½" : "") + "</p>" +
+        "<p>" + esc(LD.TERM.block) + " " + it.block + " · <b>" + thr + "</b> through</p>" +
+        (it.rtext ? "<p><b>" + esc(it.rtext) + "</b></p>" : "") + (it.notes.length ? "<p>" + esc(it.notes.join(" · ")) + "</p>" : "") +
+        (C ? "<p>Hits land at the end of the round: −" + hitN + " Composure" + (C.tut ? " (this first knock can't knock you out)" : C.lethal ? ". That would knock you out." : ".") + "</p>" : "") +
+        (pk ? "<p>Then: " + esc(pk.label) + " " + pk.n + "</p>" : "");
+      h += '<div class="df-intent sd-intent sd-slip m-' + it.meter + (thr ? "" : " blocked") + (ui.slipOpen ? " is-open" : "") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
+        '<span class="mk-sl"><span class="mk-sl-n">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
+        '<span class="mk-sl-m">' + it.n + ' → <span class="mi" style="background:' + (V3_MC[it.meter] || "#7a2c28") + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + (V3_ICO[it.meter] || V3_ICO.collapse) + "</svg></span>" + esc(mn) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
+        '<span class="mk-sl-t">through <b>' + thr + "</b></span>" +
+        (C ? '<span class="mk-sl-c' + (warn ? " ko" : "") + (hitN ? "" : " zero") + '">' + (warn ? "KO · " : "") + (hitN ? "−" + hitN : "0") + " Composure</span>" : "") +
+        (C && ui.learn ? '<span class="mk-sl-l">' + (C.tut ? "Lands at round end · this one can't KO you" : "Lands at round end · 0 = knocked out") + "</span>" : "") +
+        (rider ? '<span class="mk-sl-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(rider) + "</span>" : "") +
+        '<span class="mk-sl-more">' + more + "</span>" +
+        '<button type="button" class="mk-sl-plus" id="sd-slip-x" aria-expanded="' + (ui.slipOpen ? "true" : "false") + '" aria-label="' + (ui.slipOpen ? "Close the full intent" : "Open the full intent") + '"><i aria-hidden="true">+</i></button></span>' +
+        (ui.slipOpen ? '<button type="button" class="sd-slip-ok" id="sd-slip-ok">Got it</button>' : "") + "</div>";
+      if (ui.slipOpen) h += '<div class="sd-slip-scrim" id="sd-slip-scrim" aria-hidden="true"></div>';
+    }
+    var pileN = fg.done ? f.deck.length : fg.draw.length;
+    h += '<div class="sd-fdock' + (fg.done ? " is-out" : "") + '">';
+    if (fg.done) {
+      h += plaqueH;
+      var d = fg.done, L = d.leaks, bits = [];
+      if (L.cash) bits.push("−$" + L.cash + "M"); if (L.unrest) bits.push("unrest +" + L.unrest); if (L.collapse) bits.push("collapse +" + L.collapse); if (L.heat) bits.push("Heat +" + L.heat);
+      var O2 = F.opp, remember = O2 && !O2.boss && O2.act < 3 && how !== "walked", aside = LD.execAside ? LD.execAside(state) : null;
+      var stampT = ko ? LD.OUT_LABEL.ko : (out && LD.OUT_LABEL && LD.OUT_LABEL[out]) || LD.HOW_LABEL[how] || (d.win ? "Deal closed" : d.settled ? "Settled" : "They got through");
+      var title = ko ? (venue === "away" ? "You were shown out" : "They rattled you") : (d.win ? "You won the room" : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? " · They'll remember this" : "");
+      var sub = ko ? (venue === "away" ? (F.place ? "At " + F.place.replace(/^The /, "the ") + ", " + F.who + " has the room." : F.who + " has the room.") + " You blinked first." : "Composure gone. " + F.short + " walks out with what they came for.")
+        : O2 && out && LD.OUT_NOTE && LD.OUT_NOTE[out] ? LD.OUT_NOTE[out] : how === "walked" && O2 ? F.short + " walks out with what they came for." : "";
+      var notes = d.win ? (d.notes.length ? d.notes : ["The deal closes."]) : d.settled ? ["No bonus, no more damage."].concat(d.notes) : ["The deal still signs."].concat(d.notes);
+      h += '<div class="df-result sd-result ' + (d.win ? "win" : d.settled ? "settled" : "lost") + (ko ? " ko" : "") + '" role="status"><i class="sd-stamp h-' + (how || "lost") + (out ? " o-" + out : "") + (ko ? " o-ko" : "") + '">' + esc(stampT) + "</i>" +
+        "<b>" + esc(title) + "</b>" + (sub ? "<em>" + esc(sub) + "</em>" : "") + (aside && !ko ? '<q class="sc-aside">' + esc(aside.t) + "</q>" : "") +
+        '<span class="sd-chips">' + notes.filter(Boolean).map(function (n) { return '<span class="sd-chip good">' + esc(n) + "</span>"; }).join("") +
+        (bits.length ? '<span class="sd-chip bad df-leaks">This fight cost you: ' + esc(bits.join(", ")) + "</span>" : "") + (ko && fg.comp ? '<span class="sd-chip bad">Composure 0/' + fg.comp.max + "</span>" : "") + "</span>" +
+        '<span class="sd-rfoot"><button type="button" class="sd-pile" id="df-deck" aria-label="Your deck, ' + pileN + ' cards. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
+        '<button type="button" class="btn btn-coral df-close" id="df-close">' + LD.fightLeaveLabel(fg) + "</button></span></div>";
+    } else {
+      var sc = LD.fightSettleCost(state), noSet = LD.ladderNoSettle && LD.ladderNoSettle(state), broke = state.cash < sc, money = "$" + sc + "M";
+      h += '<div class="sd-acts">' +
+        (noSet ? '<span class="sd-noset" aria-hidden="true"></span>' :
+          '<button type="button" class="sd-cashbtn df-settle" id="df-settle"' + (broke ? " disabled" : "") + ' aria-label="' + esc("Settle " + money + ". " + (broke ? "Not enough cash" : "Pay it off")) + '">' + V3_CASH + '<span class="mk-tx"><b class="cs-band">Settle</b><small>' + money + "</small></span></button>") +
+        '<span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
+      for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
+      h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
+        '<button type="button" class="sd-bellbtn df-end' + (ui.endArmed ? " armed" : "") + '" id="df-end" aria-label="' + esc(ui.endArmed ? "This ends the round and knocks you out. Tap again to end it" : "End round" + (it ? (it.through ? ". " + it.label + " hits " + it.through : ". Fully blocked") : "") + (fg.round >= fg.rounds ? ", last round" : "")) + '">' + V3_BELL +
+        '<span class="mk-tx"><b>' + (ui.endArmed ? "KO · tap again" : "End round") + "</b><small>" + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+      h += plaqueH;
+      h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
+      fg.hand.forEach(function (u, k) {
+        var ci = LD.fightCardInfo(state, u); if (!ci) return;
+        h += cardFace(ci.id, ci.up, handOpts(ci, { attrs: ' data-u="' + u + '" style="--c:' + k + '"', cls: ui.flashU === u ? "pop" : "" }));
+      });
+      if (!fg.hand.length) h += '<p class="sd-empty">No cards left. End the round.</p>';
+      h += "</div>";
+      if (C) h += v3Bar(C);
     }
     h += "</div>";
     h += '<div class="sd-log df-log" id="df-log" aria-live="polite">' + esc(ui.log || "") + "</div>";
@@ -18423,6 +18769,18 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     h += "</div></div>";
     return h;
   };
+  /* MG-23: the help sheet names the real price (SETTLE(r) by rung), drops Settle on bosses, and explains Composure */
+  function settleHelp(state) {
+    var fg = state && state.fy && state.fy.fight, noSet = fg && LD.ladderNoSettle && LD.ladderNoSettle(state);
+    if (noSet) return '<li><span class="fy-ico">🤝</span><div><b>No settling here</b><span>A boss won\'t take cash to go away: win the room or take the hit. Losing still signs the deal, but the region takes stress.</span></div></li>';
+    var now = fg && !fg.done && LD.fightSettleCost ? " Right now it costs $" + LD.fightSettleCost(state) + "M." : "";
+    var per = LD.settleRateFor ? LD.settleRateFor(state) : LD.DOOR.SETTLE;
+    return '<li><span class="fy-ico">🤝</span><div><b>Settle or lose</b><span>' + (per === LD.DOOR.SETTLE ? "Settle pays $" + per + "M per Scrutiny left" : "Settle buys out the Scrutiny left (the price is on the plate)") + " and ends it with no more damage." + now + " Losing still signs the deal, but the region takes stress.</span></div></li>";
+  }
+  function compHelp(state) {
+    var fg = state && state.fy && state.fy.fight; if (!fg || !fg.comp) return "";
+    return '<li><span class="fy-ico">😤</span><div><b>Composure ' + fg.comp.cur + "/" + fg.comp.max + "</b><span>What you can take. Whatever gets through your " + esc(LD.TERM.block) + " at the end of a round hits it too. At 0 you're knocked out and the fight is lost" + (fg.comp.tut ? " (not on this first knock)" : "") + ". The bar's ghost shows the next hit; red means it would knock you out, and End round then asks twice.</span></div></li>";
+  }
   LD.fightHelpHtml = function (state) {
     var T = state && LD.execTraits ? LD.execTraits(state.executiveId) : null;
     return '<div class="fy-explain"><h2>Door fights</h2><ul class="fy-list">' +
@@ -18432,7 +18790,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       '<li><span class="fy-ico">🎯</span><div><b>Win: Scrutiny to 0</b><span>Pressure cards lower Scrutiny. Hit 0 and they leave. Each encounter pays a bonus.</span></div></li>' +
       '<li><span class="fy-ico">🛡️</span><div><b>Block the intent</b><span>The badge shows what lands when you end the round, and on which meter. Deniability blocks it point for point.</span></div></li>' +
       '<li><span class="fy-ico">◆</span><div><b>3 Influence a round</b><span>Cards cost ◆ (some cost cash). 5 cards a round. Unplayed cards go to the discard.</span></div></li>' +
-      '<li><span class="fy-ico">🤝</span><div><b>Settle or lose</b><span>Settle pays $' + LD.DOOR.SETTLE + 'M per Scrutiny left and ends it with no more damage. Losing still signs the deal, but the region takes stress.</span></div></li>' +
+      settleHelp(state) + compHelp(state) +
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';
   };
 
@@ -21365,11 +21723,110 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     return r;
   };
 
+  /* ---------- MG-23 Step 1 (2026-12-10): rung-keyed fights for rungs 1-3 ----------
+     Approved plan: /workspace/lw/mg23/step1-build-plan.md (v4 tuning from /workspace/lw/mg23/sim, report.md).
+     fightCtx: {rung, era, band} is stored on fg.ctx when the door opens; the fight numbers read it, never state.turn alone.
+     RUNG_TUNE (regular fights): Scrutiny by quarter (BASE 7/9/11/13 x g(r)), the round-1 intent target (r+3), the Composure
+     bar round(2.3 x intent). Bosses: their packet (ladder-boss.js) and a bar of their own. Regular intent is the engine's
+     number scaled by target / 4 (what the sim did); Q1 on rungs 2-3 is a normal two-round fight at target + (round - 1);
+     the rung-1 Q1 tutorial knock stays plain (1 round, Scrutiny 7, intent 3, the bar can't drop below 1).
+     The rigged opening hand and the plain no-Board-Scrutiny knock (fy.js) stay on every Q1, as the sim had them. */
+  LD.COMP_ON = true;            /* Composure: engine + bar + KO warning ship together (never the engine alone) */
+  LD.PLACES_V5 = false;         /* regular away fights in their own painted place: off until every away plate exists (LD.awayPlatesMissing) */
+  LD.AWAY_BOSS_PLATES = true;   /* the two 1978 bosses' rooms (bg + fg cut-out): painted, so live */
+  LD.TERM = { block: "Block" }; /* the combat stat's name (the Block -> Guard rename is deferred: change it here) */
+  LD.RUNG_INTENT_BASE = 4;      /* today's regular intent base for the 1978 rungs */
+  LD.RUNG_TUNE = {
+    1: { g: 1.00, scrut: [7, 9, 11, 13], intent: 4, bar: 9 },
+    2: { g: 1.30, scrut: [9, 12, 14, 17], intent: 5, bar: 12 },
+    3: { g: 1.45, scrut: [10, 13, 16, 19], intent: 6, bar: 14 }
+  };
+  LD.BOSS_BAR = { loomis: 12, rourke: 18 };
+  /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
+  LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3] };
+  function tagFaces() {
+    var O = LD.OPPONENTS || {};
+    Object.keys(LD.FACE_RUNGS).forEach(function (id) {
+      var o = O[id]; if (!o) return;
+      o.era = o.act; o.rungs = LD.FACE_RUNGS[id].slice(); o.travel = o.venue === "away" ? "stays" : "visits";
+    });
+  }
+  tagFaces();
+  LD.ladderTagFaces = tagFaces;
+  function band(state) { return clamp((state && state.turn) | 0 || 1, 1, 4); }
+  LD.fightCtx = function (state) {
+    if (!state || !state.ladder) return null;
+    var r = rungOf(state); return { rung: r, era: rungDef(r).era, band: band(state) };
+  };
+  function ctxOf(state, fg) { return (fg && fg.ctx) || LD.fightCtx(state); }
+  function isTut(c, fg) { return !!c && c.rung === 1 && c.band === 1 && !(fg && (fg.boss || fg.elite)); }
+  /* The face holding this rung's boss chair (June when she leads Ike's strike) is not in the regular pool. */
+  LD.rungChair = function (state) {
+    var d = rungDef(rungOf(state)); if (!d || !d.boss || !LD.bossOpp) return null;
+    var id = LD.bossOpp(state, d.boss), O = id && LD.OPPONENTS && LD.OPPONENTS[id];
+    return O ? { id: id, face: O.art } : null;
+  };
+  LD.oppEligible = function (state, id) {
+    if (!state || !state.ladder) return true;
+    var o = LD.OPPONENTS && LD.OPPONENTS[id]; if (!o) return false;
+    if (o.boss || o.base === "hearing") return true;
+    var c = LD.fightCtx(state);
+    if (o.act !== c.era) return false;
+    if (o.rungs && (c.rung < o.rungs[0] || c.rung > o.rungs[1])) return false;
+    var ch = LD.rungChair(state); if (ch && (ch.id === id || ch.face === id)) return false;
+    return true;
+  };
+  /* Door assertion, fail closed: a regular face out of era, out of its rung range or in the boss chair is re-picked from the eligible pool. */
+  function assertFace(state, fg) {
+    if (!fg.opp || fg.boss || fg.elite || LD.oppEligible(state, fg.opp)) return;
+    var bad = fg.opp, rng = LD.createRng ? LD.createRng(LD.hashString ? LD.hashString("repick:" + state.turn + ":" + bad) : 7) : null;
+    var id = LD.pickOpponent(state, fg.enc, fg.kind, rng ? rng.next || rng : null), O = id && LD.oppById(id);
+    fg.ctx.assertFail = bad;
+    if (!O || !LD.oppEligible(state, id)) { fg.ctx.noFace = true; return; }
+    var E = LD.ENCOUNTERS[fg.enc];
+    fg.opp = id; fg.name = O.who; fg.sub = O.role + " \u00b7 " + E.name; fg.pattern = O.pattern.slice(); fg.cb = null;
+    fg.venue = O.venue || null; fg.venue = LD.fightVenue(fg); fg.gal = Math.max(-3, Math.min(3, O.gal || 0));
+  }
+  LD.fightTune = function (state, fg) {
+    if (!state || !state.ladder || !fg) return;
+    var c = LD.fightCtx(state), T = LD.RUNG_TUNE[c.rung]; fg.ctx = c;
+    if (!T) return;
+    assertFace(state, fg);
+    var tut = isTut(c, fg);
+    if (!fg.boss && !fg.elite && !tut) {
+      fg.scrut = fg.max = T.scrut[c.band - 1];
+      if (c.band === 1) fg.rounds = LD.DOOR.ROUNDS;   /* Q1 on rungs 2-3 is not a tutorial any more */
+    }
+    if (LD.COMP_ON) {
+      var mx = fg.boss ? LD.BOSS_BAR[fg.boss] : T.bar;
+      if (mx) fg.comp = { max: mx, cur: mx, tut: tut, last: 0 };
+    }
+  };
+  LD.rungIntent = function (state, fg, round, n) {
+    if (!state || !state.ladder || !fg || fg.boss || fg.elite) return n;
+    var c = ctxOf(state, fg), T = c && LD.RUNG_TUNE[c.rung]; if (!T || isTut(c, fg)) return n;
+    if (c.band === 1) return Math.max(1, T.intent + ((round | 0) - 1));
+    return Math.max(1, Math.round(n * T.intent / LD.RUNG_INTENT_BASE));
+  };
+  /* Settle: $ per point of Scrutiny left, 0.5 / g(r) on a ladder rung (so a harder rung's bigger Scrutiny costs about the same). */
+  LD.settleRate = function (state) {
+    var T = state && state.ladder ? LD.RUNG_TUNE[rungOf(state)] : null;
+    return T ? 0.5 / T.g : LD.DOOR.SETTLE;
+  };
+  /* Composure, as the UI reads it: the live hit (the slip's "through") and whether it would knock you out.
+     live: at least one card was played this round (the red warning only shows then; at round start it is a quiet hint). */
+  LD.fightComposure = function (state) {
+    var fg = state && state.fy && state.fy.fight; if (!fg || !fg.comp) return null;
+    var it = !fg.done && LD.fightIntent ? LD.fightIntent(state) : null, hit = it ? Math.max(0, it.through | 0) : 0, C = fg.comp;
+    var lethal = !fg.done && !C.tut && hit > 0 && hit >= C.cur;
+    return { max: C.max, cur: C.cur, hit: hit, lethal: lethal, live: (fg.rp | 0) > 0, warn: lethal && (fg.rp | 0) > 0, tut: !!C.tut, ko: !!(fg.done && fg.done.ko) };
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = LD;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];
-LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.LADDER_ART_FILES = ["away-ike-bg", "away-ike-fg", "away-loomis-bg", "away-loomis-fg", "bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):
@@ -21403,7 +21860,9 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
      Lobbyists and Solidarity, and is weak to Shame (a key with only two pressure cards, so no new stack); S 35 → 34. The engine
      reads one Immune per boss, so Lobbyists went from immune to half; a common-Lobbyist File is the one stack that now beats him
      (balance-sim.md §9). */
-  LD.LADDER_PACKETS = { loomis: { s: 22, tsk: 3, dossier: 47 }, rourke: { s: 34, tsk: 3, dossier: 51 } };
+  /* 2026-12-10, MG-23 Step 1 (v4 tuning, approved): the Composure bar makes the boss doors a two-axis fight, so the packets go back
+     to the sim's v4 numbers, Loomis 22 -> 23 and Ike 34 -> 35 (bar 12 / 18 in ladder.js LD.RUNG_TUNE; tests/rung-tune-sim.js). */
+  LD.LADDER_PACKETS = { loomis: { s: 23, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 } };
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
@@ -23822,7 +24281,9 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
     var f0 = LD.seatFrame(W, H), grow = box ? box[3] * 0.82 * (OS - 1) * f0.s : 0;
     /* On a narrow phone the side column is only ~150px, so a long line wraps to 6–7 lines beside the head.
        Reserve a band under the HUD and put a full-width bubble there, then sit the visitor just below it. */
-    var wideTalk = !isL && W < 600, speechClear = wideTalk ? 88 : 0;
+    var v3 = !!d.querySelector(".sd-v3");
+    /* v3 (MG-23): the line always sits in a band under the HUD in portrait, two lines at most */
+    var wideTalk = !isL && (W < 600 || v3), speechClear = wideTalk ? (v3 ? 52 : 88) : 0;
     function applyFightFrame(extra) {
       var fr = LD.seatFightFrame(W, H, box, hudB + 4 + grow + extra);
       d.classList.toggle("is-land", fr.land);
@@ -23845,13 +24306,28 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
         talk.style.setProperty("--tail", Math.max(18, Math.min(tr.width - 18, tail)) + "px");
       }
     } else if (talk) talk.style.removeProperty("--tail");
-    var rim = LD.seatToScreen(f, 0, 548)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
+    var rigE = d.querySelector(".sd-rig"), rimPx = rigE && +rigE.getAttribute("data-rim") || 548;
+    var rim = LD.seatToScreen(f, 0, rimPx)[1]; d.style.setProperty("--rim", Math.round(rim) + "px");
     var it = $("df-intent"), dock = d.querySelector(".sd-fdock"), dockTop = dock ? dock.getBoundingClientRect().top : H;
     /* pop-ups (floats, the played-card toast) get their own lane on the table just above the dock */
     var lane = Math.round(dockTop - 20), laneC = f.land ? (col[0] + col[1]) / 2 : W / 2;
     d.style.setProperty("--lane", lane + "px"); d.style.setProperty("--lane-c", Math.round(laneC) + "px");
     var floor = lane - 98;
-    if (it) {
+    if (it && v3) {
+      /* the threat slip: right under the line, beside the head; 150 px on a phone up to 256 px (WP10 #5), type scales with it */
+      var bubB = talk && talk.children.length ? talk.getBoundingClientRect().bottom : hudB, top3 = Math.round(bubB + 8), fw3, fr3 = 8;
+      if (f.land) { fw3 = Math.max(150, Math.min(256, (W - col[1]) - 40)); fr3 = Math.max(8, Math.round((W - col[1] - fw3) / 2)); top3 = Math.round(hudB + 26); }
+      else {
+        fw3 = Math.max(150, Math.min(256, Math.round(W * 0.24)));
+        if (box) {
+          var hx3 = LD.seatToScreen(f, box[0] + box[2] * 0.5, 0)[0], hd3 = (LD.SEAT.head || {})[op.getAttribute("data-art")];
+          var headR3 = hd3 ? hx3 + (LD.seatToScreen(f, box[0] + box[2] * hd3[1], 0)[0] - hx3) * OS : hx3 + 34;
+          d.style.setProperty("--headx", Math.round(hx3) + "px");
+          if (W - fr3 - fw3 < headR3 + 4 && W - fr3 - 4 - headR3 >= 140) fw3 = Math.round(W - fr3 - 4 - headR3);
+        }
+      }
+      it.style.setProperty("--fw", fw3 + "px"); it.style.setProperty("--ft", top3 + "px"); it.style.setProperty("--fr", fr3 + "px"); it.style.setProperty("--sz", Math.min(1.3, fw3 / 150).toFixed(3));
+    } else if (it) {
       var pk = +getComputedStyle(d).getPropertyValue("--pk") || 1, ASP = 677 / 560, maxW = 235 * pk, minW = 100;
       var left = 8, right = 8, top = hudB + 10, fw;
       if (!f.land && box) {
@@ -23887,6 +24363,7 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
       var fin = it.querySelector(".sd-fl-in"), z = 1; it.style.removeProperty("--flz");
       while (fin && fin.scrollHeight > fin.clientHeight + 1 && z > 0.72) { z -= 0.06; it.style.setProperty("--flz", z.toFixed(2)); }
     }
+    var pqE = d.querySelector(".sd-plaque"); if (pqE) d.style.setProperty("--rs-b", Math.round(H - pqE.getBoundingClientRect().top + 10) + "px");
     var tbb = it ? it.getBoundingClientRect().bottom : rim;
     d.style.setProperty("--tbot", Math.round(Math.min(tbb + 8, dockTop - 40)) + "px");
     d.style.setProperty("--tcap", Math.round(dockTop - 8) + "px");
@@ -26259,16 +26736,21 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
     hideOverlay();
     if (!DF.start) DF.start = state;
     DF.busy = false; DF.arm = 0; DF.say = null; DF.cbHide = false; DF.cap = null; DF.reacted = {}; DF.rz = null;
+    DF.endArm = 0; DF.slipOpen = false; DF.rzAll = false; DF.talkOpen = false;
+    /* MG-23 learn mode: the first two fights this profile sees with Composure (a profile count, not state.turn, so every rung's Q1 doesn't re-teach) */
+    var fgS = state.fy.fight;
+    if (fgS && fgS.comp && !fgS.done && fgS.round === 1 && !fgS.played) pennySave(function (p) { p.v3fights = (p.v3fights | 0) + 1; });
+    DF.learn = !!(fgS && fgS.comp && (pennyMeta().penny.v3fights | 0) <= 2);
     DF.deal = true;
     paintFight(null, true);
     SFX.play("knock", Math.max(1, LD.doorLevel(state)));
-    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") pennyTip("fight"); }, 700);
+    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") { var pm = pennyMeta().penny; pennyTip(!pm.tips.fight || !$("door").querySelector(".cm-a") ? "fight" : "comp"); } }, 700);
   }
   function paintFight(flashU, enter) {
     if (state && state.fy && state.fy.fight && state.fy.fight.done && PN.mode === "tip") pennyCloseTip();
     var seat = LD.seatedOn && LD.seatedOn(state), fgp = state.fy && state.fy.fight;
     if (seat && fgp && !(fgp.rp > 0)) DF.lastCard = null;
-    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing, rz: DF.rz };
+    var fui = { flashU: flashU, enter: !!enter && !reduced(), say: DF.say, cbHide: DF.cbHide, cap: DF.cap, lastCard: DF.lastCard, landing: !!DF.landing, rz: DF.rz, slipOpen: !!DF.slipOpen, learn: !!DF.learn, rzAll: !!DF.rzAll, talkOpen: !!DF.talkOpen, endArmed: !!(DF.endArm && Date.now() - DF.endArm <= 3000) };
     showDoor(seat ? LD.renderSeatedFight(state, fui) : LD.renderFight(state, fui), "df-mode");
     var root = doorEl();
     if (!seat) { adoptScene(DF.settle); placeBubble(); }
@@ -26293,7 +26775,16 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
     Array.prototype.forEach.call(root.querySelectorAll("[data-rz]"), function (b) { b.addEventListener("click", function () { tick(); var i = +b.getAttribute("data-rz"); DF.rz = DF.rz === i ? null : i; paintFight(); }); });
     Array.prototype.forEach.call(root.querySelectorAll("[data-rz-x]"), function (b) { b.addEventListener("click", function () { tick(); DF.rz = null; paintFight(); }); });
     var caps = root.querySelector(".sd-caps"); if (caps) caps.addEventListener("click", function (e) { var c = e.target.closest && e.target.closest(".sd-cap"); if (c) { tick(); c.classList.toggle("open"); } });
+    /* MG-23 Step 1 (v3 seated fight): the slip's + opens the full folder (Got it / the scrim / Esc close it, focus returns to +),
+       Rules ▾ opens the rule chips, a tap on the line shows all of it. */
+    var sx = $("sd-slip-x"); if (sx) sx.addEventListener("click", function (ev) { ev.stopPropagation(); tick(); DF.slipOpen = !DF.slipOpen; paintFight(); var b = $(DF.slipOpen ? "sd-slip-ok" : "sd-slip-x"); if (b) try { b.focus({ preventScroll: true }); } catch (x) {} });
+    ["sd-slip-ok", "sd-slip-scrim"].forEach(function (id) { var b = $(id); if (b) b.addEventListener("click", function () { tick(); closeSlip(); }); });
+    var rh = $("sd-rules"); if (rh) rh.addEventListener("click", function () { tick(); DF.rzAll = !DF.rzAll; DF.rz = null; paintFight(); });
+    var rx = $("sd-rules-x"); if (rx) rx.addEventListener("click", function () { tick(); DF.rzAll = false; paintFight(); });
+    var bb = root.querySelector(".sd-v3 #sc-bubble"); if (bb) bb.addEventListener("click", function () { DF.talkOpen = !DF.talkOpen; bb.classList.toggle("open", DF.talkOpen); placeSeatFight(); });
+    if (!DF.escOn) { DF.escOn = true; document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && doorOpen() && (DF.slipOpen || DF.rzAll)) { DF.rzAll = false; closeSlip(); } }); }
   }
+  function closeSlip() { var was = DF.slipOpen; DF.slipOpen = false; paintFight(); var b = $("sd-slip-x"); if (was && b) try { b.focus({ preventScroll: true }); } catch (x) {} }
   function playCard(u) {
     if (DF.busy || !state.fy.fight || state.fy.fight.done) return;
     var ci = LD.fightCardInfo(state, u); if (!ci) return;
@@ -26302,7 +26793,7 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
       var bn = document.querySelector('.df-hand [data-u="' + u + '"]'); if (bn) { bn.classList.remove("shake"); void bn.offsetWidth; bn.classList.add("shake"); }
       return;
     }
-    DF.rz = null;
+    DF.rz = null; DF.slipOpen = false; DF.rzAll = false; DF.talkOpen = false; DF.endArm = 0;
     var prev = state, fg0 = state.fy.fight, s0 = fg0.scrut, b0 = fg0.block;
     var cardEl = document.querySelector('.df-hand [data-u="' + u + '"]');
     var cardRect = cardEl ? cardEl.getBoundingClientRect() : null, cardHtml = cardEl ? cardEl.outerHTML : "";
@@ -26333,6 +26824,14 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
   }
   function endRound() {
     if (DF.busy || !state.fy.fight || state.fy.fight.done) return;
+    /* MG-23: an End round that would knock you out takes a second tap (3 s, the same pattern as Settle) */
+    var KC = LD.fightComposure ? LD.fightComposure(state) : null;
+    if (KC && KC.lethal && Date.now() - (DF.endArm || 0) > 3000) {
+      DF.endArm = Date.now(); SFX.play("bad"); paintFight();
+      var arm0 = DF.endArm; setTimeout(function () { if (DF.endArm === arm0 && doorOpen() && state.fy.fight && !state.fy.fight.done) { DF.endArm = 0; paintFight(); } }, 3050);
+      return;
+    }
+    DF.endArm = 0; DF.slipOpen = false; DF.rzAll = false; DF.talkOpen = false;
     var prev = state;
     var res = LD.fightEndRound(state);
     if (!res.ok) { dfLog(res.error); return; }
@@ -26981,11 +27480,11 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
       target: function () { return pennyCard("p") || pq("#door .df-hand"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); } },
     { id: "intent", n: 3, face: "smug", next: true, back: "door",
-      text: "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) blocks it point for point. The <b>Gallery</b> shows who the room is with.",
+      text: function () { return pq("#door .cm-a") ? "The red slip is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends, and what gets through hits your <b>Composure</b> (the bar under your hand). <b>Deniability</b> (No Comment) blocks it point for point. Tap <b>+</b> for the details." : "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) blocks it point for point. The <b>Gallery</b> shows who the room is with."; },
       skip: function () { return !fightLive(); },
       target: function () { return pq("#df-intent"); } },
     { id: "win", n: 3, face: "excited", on: "fight-done", label: "Play for me ▸",
-      text: "Finish them! Play more <b>Pressure</b>, <b>Settle</b> (pay cash to make it go away), or <b>End round</b>. Win or lose, the deal still signs. Losing just lets their intent land.",
+      text: function () { return pq("#df-settle") ? "Finish them! Play more <b>Pressure</b>, <b>Settle</b> (pay cash to make it go away), or <b>End round</b>. Win or lose, the deal still signs. Losing just lets their intent land." : "Finish them! Play more <b>Pressure</b> or <b>End round</b>. There's no settling here. Win or lose, the deal still signs. Losing just lets their intent land."; },
       skip: function () { return !fightLive(); },
       target: function () { return pennyCard("p") || pq("#df-end"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); else clickEl(pq("#df-end")); } },
@@ -27126,6 +27625,9 @@ LD.LADDER_ART_FILES = ["bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "m
       target: function () { return pq("#screen-end .letter") || pq("#screen-boardroom .lg-bal"); } },
     fight: { face: "worried", text: function () { return "Someone's at the <b>door</b>! Every deal brings one. <b>Pressure</b> cards lower their Scrutiny (0 = you win), <b>Deniability</b> blocks the red intent. 3 ◆ a round. Losing still signs the deal, just with damage."; },
       target: function () { return pq("#door .df-stage"); } },
+    /* MG-23: shown once, on the first fight after the door tip; the bar is explained before it can matter */
+    comp: { face: "smug", text: function () { return "<b>Composure</b>: how much of their anger you can take. Hits land at the end of a round. At 0 you're knocked out and the fight is lost, so watch the red ghost on the bar."; },
+      target: function () { return pq("#door .cm-a"); } },
     reward: { face: "excited", text: function () { return "Your <b>reward</b>! Add a card, <b>shred</b> one (it gets pricier each time), or skip for cash. Bosses and the Hearing also frame an <b>Asset</b> on your wall."; },
       target: function () { return pq("#door .rw-in"); } },
     boss: { face: "worried", text: function () { return "Every act ends in a <b>boss quarter</b>. " + (state && LD.isHouse(state) ? "" : "Tap the red marker on the timeline any time to see what it wants. ") + "Q4 and Q8 are card fights at the door: beat them for a rare card, an Asset and loot. Miss and… well, the board remembers."; },

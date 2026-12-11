@@ -516,7 +516,7 @@
      (In the ladder, rungs 4-6 are 2008 and 7-9 are Now: they take these three tables as their 1st, 2nd and 3rd.) */
   var RUNG_ERA = {
     2: {
-      1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 902, -5], [366, 910, 3], [486, 914, 6]], spots: [[197, 682], [506, 683], [569, 924]], phone: [612, 770], ps: 0.74 },
+      1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 846, -5], [366, 854, 3], [486, 858, 6]], spots: [[210, 705], [450, 700], [470, 800]], phone: [631, 655], ps: 0.74 },   /* rung 4 corner office (2026-12-11): the map is higher and wider than the old flat table, and the plate has no painted phone (the #btn-phone sprite stands on the empty glass) */
       2: { key: "r2", win: [566, 0, 154, 330], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[267, 802], [242, 700], [532, 802]], phone: [630, 640], ps: 0.74 },
       3: { key: "r3", win: [506, 0, 214, 360], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[223, 817], [246, 733], [481, 856]], phone: [610, 700], ps: 0.74 }
     },

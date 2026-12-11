@@ -827,7 +827,8 @@
   var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)" };
   LD.BOSS_PLATE = {
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
-    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" }
+    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" },
+    crash: { bg: "assets/fight/away/crash-bg.webp", fg: "assets/fight/away/crash-fg.webp", rim: 560, tone: "", cover: "crash4" }   /* the Ticker's dead trading floor (rung 4, 2008): one oval desk as the rim; cover = the same painting, 16:9, for the landscape gutters */
   };
   /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
   LD.AWAY = {
@@ -835,7 +836,7 @@
     june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
     odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
   };
-  LD.AWAY_ART = { loomis: 1, ike: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
+  LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
   /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
   LD.awayArtHas = function (name) {
     var F = LD.LADDER_ART_FILES;
@@ -851,8 +852,9 @@
   };
   LD.fightPlate = function (state, fg) {
     var venue = LD.fightVenue(fg), RS = LD.seatRungSet ? LD.seatRungSet(state) : null, hands = RS && RS.hands ? RS.hands.dip : null;
-    if (!RS || RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;
+    if (!RS) return null;
     if (fg.boss && LD.AWAY_BOSS_PLATES && LD.BOSS_PLATE[fg.boss] && LD.awayArtHas(fg.boss === "rourke" ? "ike" : fg.boss)) { var B = LD.BOSS_PLATE[fg.boss]; return { room: B.bg, fg: B.fg, rim: B.rim, tone: B.tone, hands: hands, away: true, cover: B.cover, key: fg.boss }; }
+    if (RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;   /* the 2008 / Now home and regular-away plates are not built yet; boss plates (above) work in any era */
     if (venue === "away") {
       if (!LD.PLACES_V5) return null;
       var P = LD.awayPlateFor(fg.opp);

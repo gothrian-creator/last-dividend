@@ -112,6 +112,7 @@ ok(lint > 60 && lintBad.length === 0, "KO-text lint over " + lint + " result car
 const miss = LD.awayMissingPlates();
 ok(!LD.PLACES_V5 || miss.length === 0, "PLACES_V5 may not flip while away plates are missing: " + miss.join(", "));
 ok(LD.awayPlateFor("pops") && LD.awayPlateFor("pops").bg === LD.BOSS_PLATE.rourke.bg, "Pops and Ike share the steelgate plate");
+ok(LD.BOSS_PLATE.crash && LD.BOSS_PLATE.crash.rim === 560 && LD.awayArtHas("crash"), "the Ticker's crash-floor plate is wired (rung 4, 2008)");
 const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "..");
 ["loomis-bg", "loomis-fg", "ike-bg", "ike-fg"].forEach((n) => ok(fs.existsSync(path.join(ROOT, "assets/fight/away", n + ".webp")), "plate file " + n + ".webp"));
 Object.keys(LD.RIDER).forEach((k) => ok(LD.RIDER[k].length <= 26 && !/\b(Block|Guard)\b/.test(LD.RIDER[k]), "rider " + k + " <= 26 chars, no hard-coded Block/Guard"));

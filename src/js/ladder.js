@@ -208,14 +208,78 @@
   };
   if (LD.MISSIONS) Object.keys(MISSIONS_1978).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_1978[k]; });
   LD.ladderDealOk = function (state, d) {
-    if (!d || d.band !== B) return false;
-    var r = rungOf(state) || 1;
-    if (rungDef(r).era !== 1) return false;
+    var r = rungOf(state) || 1, band = rungDef(r).era === 1 ? B : rungDef(r).era === 2 ? 2008 : 0;
+    if (!d || !band || d.band !== band) return false;
     return (d.minRung || 1) <= r;
   };
   LD.ladderDealPool = function (rung) { return LD.DEALS.filter(function (d) { return LD.ladderDealOk({ ladder: { rung: rung } }, d); }).map(function (d) { return d.id; }); };
   LD.DEAL_ART_1978 = LD.DEAL_ART_1978 || [];
-  LD.ladderDealArt = function (id) { return (LD.DEAL_ART_1978 || []).indexOf(id) !== -1 ? "assets/deals/1978/" + id + ".webp" : null; };
+  LD.DEAL_ART_2008 = LD.DEAL_ART_2008 || [];
+  LD.ladderDealArt = function (id) {
+    if ((LD.DEAL_ART_1978 || []).indexOf(id) !== -1) return "assets/deals/1978/" + id + ".webp";
+    if ((LD.DEAL_ART_2008 || []).indexOf(id) !== -1) return "assets/deals/2008/" + id + ".webp";
+    return null;
+  };
+
+  /* ---------- The 2008 deals (rungs 4-6), MG-32 2026-12-11. The shapes copy the generic deals the rung 4-6 sim drew from
+     (water-rights, dump-grain, cut-safety, media-buy, offshore-pensions, well-repairs, calm-quarterly, crisis-kits), with
+     2008 words; the crises copy the 1978 ones. Four have paintings (assets/deals/2008). ---------- */
+  var B8 = 2008;
+  var DEALS_2008 = [
+    { id: "roll-the-condo-loans", band: B8, title: "Roll the Condo Loans", kicker: "Finance", body: "Teaser rates for the whole tower. The paperwork can wait.",
+      hint: "+$28M. In 2Q: Unrest +14, Collapse +7.", immediate: { cash: 28 }, delay: { turns: 2, unrest: 14, collapse: 7, log: "The rates reset. Half the tower stops answering the door." }, tags: ["extractive"], weight: 12 },
+    { id: "foreclosure-lot-sale", band: B8, claims: true, title: "The Foreclosure Lot Sale", kicker: "Acquisition", body: "Twelve houses on the courthouse steps. Keys on one ring.",
+      hint: "+$24M. In 2Q: Collapse +6.", immediate: { cash: 24 }, delay: { turns: 2, collapse: 6, log: "The twelve houses stand empty all winter. Then the copper goes." }, tags: ["extractive"], weight: 10 },
+    { id: "cut-the-branch-hours", band: B8, title: "Cut the Branch Hours", kicker: "Operations", body: "Close at four. Half the lights. One teller.",
+      hint: "+$18M. In 2Q: Unrest +12.", immediate: { cash: 18 }, delay: { turns: 2, unrest: 12, log: "The queue goes round the block. The paper photographs it." }, tags: ["extractive"], weight: 11 },
+    { id: "free-coffee-at-the-branch", band: B8, title: "Free Coffee at the Branch", kicker: "Communications", body: "An urn, paper cups and somebody who listens.",
+      hint: "Costs $8M. Unrest \u221210.", cost: 8, immediate: { cash: -8, unrest: -10 }, tags: ["restraint"], weight: 10 },
+    { id: "teaser-rates", band: B8, title: "Teaser Rates", kicker: "Sales", body: "Two years at nothing. Then the real number.",
+      hint: "+$30M. In 3Q: Unrest +16.", immediate: { cash: 30 }, delay: { turns: 3, unrest: 16, log: "The two years are up. The letters go out the same week." }, tags: ["extractive"], weight: 9 },
+    { id: "fund-the-food-bank", band: B8, title: "Fund the Food Bank", kicker: "Concession", body: "The church hall on Flats Road needs a fridge and a van.",
+      hint: "Costs $10M. Unrest \u22128. In 1Q: Collapse \u22124.", cost: 10, immediate: { cash: -10, unrest: -8 },
+      delay: { turns: 1, collapse: -4, log: "The van runs twice a week. The queue is shorter." }, tags: ["restraint"], weight: 10 },
+    { id: "a-quiet-settlement", band: B8, title: "A Quiet Settlement", kicker: "Legal", body: "A cheque and a signature. Nobody admits anything.",
+      hint: "Costs $6M. Unrest \u22125. Next Collapse tick is \u22122.", cost: 6, immediate: { cash: -6, unrest: -5, flags: ["softQuarter"] }, tags: ["restraint"], weight: 11 },
+    { id: "bonus-season", band: B8, title: "Bonus Season", kicker: "Payroll", body: "The desk made its number. The desk gets paid.",
+      hint: "+$26M. In 2Q: Unrest +10, Collapse +5.", immediate: { cash: 26 }, delay: { turns: 2, unrest: 10, collapse: 5, log: "The bonus list leaks the week the branch closes." }, tags: ["extractive"], weight: 10 },
+    { id: "crisis-rate-reset", band: B8, title: "The Rate Resets", kicker: "Crisis", body: "Your own condo loan, the same letter as everyone else's.", isCrisis: true, unique: true, minUnrest: 30,
+      hint: "Pay it down ($12M, Unrest \u22128), let it slide (in 2Q: Unrest +16), or blame the broker (+$8M, Unrest +8).",
+      choices: [
+        { id: "pay", label: "Pay it down", hint: "Costs $12M. Unrest \u22128.", cost: 12, immediate: { cash: -12, unrest: -8 } },
+        { id: "lose", label: "Let it slide", hint: "In 2Q: Unrest +16.", delay: { turns: 2, unrest: 16, log: "The second letter is not a form letter." } },
+        { id: "blame", label: "Blame the broker", hint: "+$8M, Unrest +8.", immediate: { cash: 8, unrest: 8 } }
+      ], weight: 18 },
+    { id: "crisis-tenants", band: B8, title: "The Tenants' Association", kicker: "Crisis", body: "Every unit in the tower signed the letter, and they are all in the lobby.", isCrisis: true, unique: true, minUnrest: 40,
+      hint: "Pay them ($15M, Unrest \u221212), break the association (+$20M, in 1Q: Unrest +18), or promise a meeting (Unrest +6 now, +14 in 2Q).",
+      choices: [
+        { id: "pay", label: "Pay them", hint: "Costs $15M. Unrest \u221212.", cost: 15, immediate: { cash: -15, unrest: -12 } },
+        { id: "break", label: "Break the association", hint: "+$20M. In 1Q: Unrest +18.", immediate: { cash: 20 }, delay: { turns: 1, unrest: 18, log: "The association folds. Nobody holds the lift door any more." } },
+        { id: "promise", label: "Promise a meeting", hint: "Unrest +6 now. In 2Q: Unrest +14.", immediate: { unrest: 6 }, delay: { turns: 2, unrest: 14, log: "The meeting never happens. The lobby remembers." } }
+      ], weight: 20 },
+    { id: "crisis-power-cut", band: B8, title: "The Grid Goes Down", kicker: "Crisis", body: "The whole of the Flats is dark, and the tower's generator is yours.", isCrisis: true, unique: true, minCollapse: 40,
+      hint: "Share the generator ($12M, Collapse \u22123, Unrest \u22125), sell the diesel (+$24M, Unrest +12), or blame the utility (Unrest +8).",
+      choices: [
+        { id: "fix", label: "Share the generator", hint: "Costs $12M. Collapse \u22123, Unrest \u22125.", cost: 12, immediate: { cash: -12, collapse: -3, unrest: -5 } },
+        { id: "sell", label: "Sell the diesel", hint: "+$24M, Unrest +12.", immediate: { cash: 24, unrest: 12 } },
+        { id: "wait", label: "Blame the utility", hint: "Unrest +8.", immediate: { unrest: 8 } }
+      ], weight: 16 }
+  ];
+  if (LD.DEALS && !LD.DEALS.some(function (d) { return d.band === B8; })) DEALS_2008.forEach(function (d) { LD.DEALS.push(d); });
+  var MISSIONS_2008 = {
+    "roll-the-condo-loans": { d: "rolling a tower of teaser-rate condo loans", it: "the condo loans", st: "the families in the tower", th: ["finance", "land"] },
+    "foreclosure-lot-sale": { d: "buying twelve foreclosed houses on the courthouse steps", it: "the foreclosure lot", st: "the families who lost them", th: ["land", "finance"] },
+    "cut-the-branch-hours": { d: "cutting the branch's hours to one teller", it: "the branch hours", st: "the people in the queue", th: ["labour", "finance"] },
+    "free-coffee-at-the-branch": { d: "pouring free coffee at the branch", it: "the coffee urn", st: "what the Flats say about the bank", th: ["media", "politics"] },
+    "teaser-rates": { d: "selling two-year teaser rates", it: "the teaser rates", st: "the borrowers after year two", th: ["finance", "media"] },
+    "fund-the-food-bank": { d: "funding the food bank on Flats Road", it: "the food bank", st: "the queue at the church hall", th: ["food", "relief"] },
+    "a-quiet-settlement": { d: "settling a claim without admitting anything", it: "the settlement", st: "the claimants", th: ["law", "finance"] },
+    "bonus-season": { d: "paying the desk its bonuses", it: "the bonus pool", st: "the branch that closed", th: ["finance", "labour"] },
+    "crisis-rate-reset": { d: "dodging your own rate reset", it: "the rate reset", st: "your condo", th: ["finance", "law"] },
+    "crisis-tenants": { d: "facing down the tenants' association", it: "the association", st: "the tower", th: ["labour", "politics"] },
+    "crisis-power-cut": { d: "working the blackout in the Flats", it: "the generator", st: "the dark streets", th: ["power", "relief"] }
+  };
+  if (LD.MISSIONS) Object.keys(MISSIONS_2008).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_2008[k]; });
 
   /* ---------- Run setup (createRun hooks in game.js) ---------- */
   LD.ladderSetup = function (state, opts) {

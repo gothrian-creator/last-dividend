@@ -305,8 +305,8 @@
     var art = deal.isCrisis ? null : LD.ladderDealArt(deal.id);
     var h = '<div class="ldc-scrim" id="ldc-scrim"></div><article class="ldc ld-raw' + (art ? " has-art" : " no-art") + (deal.isCrisis ? " crisis" : "") + '" role="dialog" aria-label="' + esc(deal.title) + '" data-deal="' + esc(deal.id) + '">';
     if (art) h += '<div class="ldc-art"><img src="' + art + '" alt="" draggable="false"></div>';
-    else h += '<div class="ldc-deco" aria-hidden="true"><i></i><span>' + (deal.isCrisis ? "Crisis" : esc(deal.kicker || "1978")) + "</span><i></i></div>";
-    h += '<div class="ldc-body"><small>' + esc(deal.isCrisis ? "Crisis \u00b7 1978" : (deal.kicker || "") + " \u00b7 1978") + "</small><h3>" + esc(deal.title) + "</h3><p class=\"ldc-flav\">" + esc(deal.body) + "</p>";
+    else h += '<div class="ldc-deco" aria-hidden="true"><i></i><span>' + (deal.isCrisis ? "Crisis" : esc(deal.kicker || String(deal.band || 1978))) + "</span><i></i></div>";
+    h += '<div class="ldc-body"><small>' + esc(deal.isCrisis ? "Crisis \u00b7 " + (deal.band || 1978) : (deal.kicker || "") + " \u00b7 " + (deal.band || 1978)) + "</small><h3>" + esc(deal.title) + "</h3><p class=\"ldc-flav\">" + esc(deal.body) + "</p>";
     if (deal.choices) h += '<ul class="ldc-ch">' + deal.choices.map(function (c) { return "<li><b>" + esc(c.label) + "</b><span>" + esc(LD.ladderText(c.hint, rung)) + "</span></li>"; }).join("") + "</ul>";
     else h += '<p class="ldc-hint">' + esc(LD.ladderText(deal.hint, rung)) + "</p>";
     h += '<div class="ldc-acts"><button type="button" class="ld-btn ghost" id="ldc-close">Close</button>' + (opts.table === false ? "" : '<button type="button" class="ld-btn go" id="ldc-take" data-deal="' + esc(deal.id) + '">Take it to the table</button>') + "</div></div></article>";

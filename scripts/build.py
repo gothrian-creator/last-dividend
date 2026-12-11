@@ -57,7 +57,9 @@ def deal_art_manifest() -> str:
     so a missing painting falls back to the text card without a 404."""
     d = ROOT / "assets" / "deals" / "1978"
     ids = sorted(p.stem for p in d.glob("*.webp")) if d.exists() else []
-    return "LD.DEAL_ART_1978 = " + json.dumps(ids) + ";"
+    d8 = ROOT / "assets" / "deals" / "2008"
+    ids8 = sorted(p.stem for p in d8.glob("*.webp")) if d8.exists() else []
+    return "LD.DEAL_ART_1978 = " + json.dumps(ids) + ";LD.DEAL_ART_2008 = " + json.dumps(ids8) + ";"
 
 
 def ladder_art_manifest() -> str:

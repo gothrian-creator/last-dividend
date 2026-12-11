@@ -1510,7 +1510,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const rep = eraDrive(LD, { seed: "lad-rep", exec: "mara", ladder: { rung: 1, replay: true }, level: 2, smart: true, homeBuild: true, full: true });
   const apr = LD.applyRunEnd(meta, rep);
   ok(rep.ladder.replay && apr.xp.gain === Math.round(LD.runXp(Object.assign({}, rep, { ladder: Object.assign({}, rep.ladder, { replay: false }) })) / 2) && !apr.ladder.promoted, "replaying a lower rung: half XP, no promotion");
-  ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: { mara: 9 } }, "mara") === 4, "rungs above 4 are capped as coming (MG-32: rung 4 open)");
+  ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: { mara: 9 } }, "mara") === LD.LADDER_BUILT, "rungs above the built cap are capped as coming (MG-32: rung 4 open; MG-33: 5, then 6)");
   ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: {} }, "mara") === 1, "a high-level save is not auto-promoted");
   // collapse 100 rule
   const f1 = lrun(1, { patchEach: "if(st.turn===3&&st.phase==='bunker')st.collapse=100;" });

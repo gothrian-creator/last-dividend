@@ -10,7 +10,7 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function log(state, text) { if (state && state.log) state.log.unshift({ turn: state.turn, text: text }); }
 
-  LD.LADDER_BUILT = 5;          /* rungs above this show as "coming" */
+  LD.LADDER_BUILT = 6;          /* rungs above this show as "coming" */
   /* New runs are ladder runs. ?fullyear=1 is a QA hatch for the retired twelve-quarter run (not in any menu). */
   LD.LADDER_ON = true;
   try { if (typeof location !== "undefined" && /[?&]fullyear=1(?:&|$)/.test(location.search || "")) LD.LADDER_ON = false; } catch (e) {}

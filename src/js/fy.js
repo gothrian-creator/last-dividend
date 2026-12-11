@@ -1011,6 +1011,11 @@
     /* MG-33 rungs 5-6: Keene's and Lang's trophies (bosses.md §5-6); Lang's reuse the hostile-takeover paintings */
     { id: "pastdue", t: "Lawyer", r: "U", trophy: "keene", icon: "📬", name: "Past Due", cost: 1, p: 6, gain: 2, up: { p: 8 }, flavor: "Her opener, turned around." },
     { id: "deedoftrust", t: "Lawyer", r: "U", trophy: "keene", icon: "📜", name: "Deed of Trust", cost: 2, d: 7, sp: "purge", up: { d: 9 }, flavor: "You learned to make a note disappear." },
+    /* MG-34 trophies: Sorel (rung 7) and Ward (rung 8), bosses.md §7-8 */
+    { id: "ninetypages", t: "Fellow", r: "U", trophy: "sorel", icon: "\ud83d\udcc4", name: "Ninety Pages", cost: 2, p: 9, expose: 15, up: { p: 12 }, flavor: "Her report, written about someone else." },
+    { id: "footnote47", t: "Silent", r: "U", trophy: "sorel", icon: "\ud83d\udd0e", name: "Footnote 47", cost: 1, peek: true, draw: 1, up: { cost: 0 }, flavor: "See the next move before it lands." },
+    { id: "theregister", t: "Fellow", r: "U", trophy: "ward", icon: "\ud83d\udcd2", name: "The Register", cost: 1, p: 7, peek: true, up: { p: 9 }, flavor: "You kept the names." },
+    { id: "seawallbond", t: "Lawyer", r: "U", trophy: "ward", icon: "\ud83e\uddf1", name: "Sea-Wall Bond", cost: 2, d: 8, col: -1, up: { d: 10 }, flavor: "A paper wall against the sea." },
     { id: "rexgreenmail", t: "Lobbyist", r: "U", trophy: "lang", icon: "💵", name: "Greenmail", cost: 1, p: 7, gain: 3, up: { p: 9 }, flavor: "His opener. Pressure that pays you." },
     { id: "poisonpill", t: "Lawyer", r: "U", trophy: "lang", icon: "💊", name: "Poison Pill", cost: 2, d: 8, ret: true, up: { d: 10 }, flavor: "Nobody buys you by the site." },
     { id: "circuitbreaker", t: "Shared", r: "U", trophy: "crash", icon: "⛔", name: "Circuit Breaker", cost: 1, sp: "cancelcash", up: { cost: 0 }, flavor: "A hard stop." },
@@ -1064,6 +1069,10 @@
     picketline: "solidarity | S+ | light | duty | social-proof | verbal | 1978 | control/room | group | light: Hold the Gate | walked,reconciled",
     pastdue: "obligation | S- | dark | coldcontrol | debt-bondage | verbal | 2008 | aggro/hero | single | light: Forgive the Arrears | bought",
     deedoftrust: "legal | S+ | dark | withholding | repression | verbal | 2008 | control/self | single | light: Return the Deeds | broken,walked",
+    ninetypages: "shame | S- | dark | grudge | public-shaming | verbal | now | aggro/gallery | group | light: Publish the Fix | exposed",
+    footnote47: "info | S+ | grey | withholding | gossip | verbal | now | control/self | single | light: Read the Footnote | walked",
+    theregister: "obligation | S+ | light | peoplepleasing | reciprocity | verbal | now | control/hero | group | light: Every Name a Room | converted",
+    seawallbond: "legal | S+ | grey | discipline | authority | verbal | now | control/room | single | light: Build the Wall | broken,deal",
     rexgreenmail: "obligation | W- | dark | grudge | reciprocity | verbal | 2008 | aggro/hero | single | light: Buy Back the Block | bought",
     poisonpill: "legal | S+ | dark | stonewalling | sunk-cost | verbal | 2008 | control/self | single | light: Keep It Local | walked",
     shortfloor: "obligation | W- | dark | coldcontrol | anchoring | verbal | 2008 | aggro/hero | single | light: Buy the Floor Back | bought",
@@ -1966,7 +1975,7 @@
       if (I.rider === "claim" && fg.claimed && fg.region && state.world.regions[fg.region]) { state.world.regions[fg.region].owned = false; fg.claimed = false; out.riders.push("Outbid: you lose the claim on " + LD.REGION_NAMES[fg.region] + "."); }
       if (I.rider === "asset") { var nw = null; for (var i = f0(state).hand.length - 1; i >= 0; i--) { var ac = cardById(f0(state).hand[i].id); if (ac && !ac.liability) { nw = ac; break; } } if (nw) { removeCard(state, nw.id); out.riders.push(nw.name + " is exposed and written off."); } }
       if (I.rider === "strip") { var rooms = LD.SYSTEMS.map(function (s) { return s.id; }).sort(function (a, b) { return state.bunker[b].level - state.bunker[a].level; }); var b = state.bunker[rooms[0]]; if (LD.isHouse && LD.isHouse(state) && state.house && state.house.rooms[rooms[0]]) { var hr = state.house.rooms[rooms[0]]; if (hr.on && hr.quality === "sound") { hr.quality = "cheap"; if (LD.houseSync) LD.houseSync(state); out.riders.push("The raider cracks your " + rooms[0] + " room."); } else if (hr.on) { out.riders.push("The raider works over your " + rooms[0] + " room, already cheap."); } } else if (b.level > 0) { b.level -= 1; out.riders.push("The raider strips your " + rooms[0] + " room to Lv " + b.level + "."); } }
-      if ((I.rider === "repo" || I.rider === "sitestrip") && LD.ladderStrip) LD.ladderStrip(state, fg, out, I.rider);
+      if ((I.rider === "repo" || I.rider === "sitestrip" || I.rider === "water") && LD.ladderStrip) LD.ladderStrip(state, fg, out, I.rider);
       if (I.rider === "drain") { var lost = Math.round(state.cash * 0.15); state.cash -= lost; fg.leaks.cash += lost; out.riders.push("The drain takes another $" + lost + "M."); }
     }
     if (I.grow && !fg.flags.noswell) fg.swell += I.grow;
@@ -1981,7 +1990,7 @@
     var it = intentNow(state, fg);
     var hit = applyThrough(state, fg, it), I1 = LD.INTENTS[it.k];
     if (it.through > 0) { fg.hits = (fg.hits || 0) + 1; if (it.through >= 4 && !trait(state, "equanimity")) hit.gal = galMove(state, fg, -1); } /* a hit the room can see */
-    if ((I1.junk || I1.lockRoom) && LD.ladderCardAttack) LD.ladderCardAttack(state, fg, I1, hit);
+    if ((I1.junk || I1.lockRoom || I1.lockPrivate) && LD.ladderCardAttack) LD.ladderCardAttack(state, fg, I1, hit);
     if (I1.ramp && it.through) { fg.ramp = (fg.ramp || 0) + I1.ramp; hit.ramp = I1.ramp; }
     if (I1.heal && it.n > 0 && fg.scrut > 0) { var hb = fg.scrut; fg.scrut = Math.min(fg.max, fg.scrut + I1.heal); hit.heal = fg.scrut - hb; if (hit.heal) hit.text += " They win back " + hit.heal + " Scrutiny."; }
     fg.log.push({ round: fg.round, intent: it.label, n: it.n, block: it.block, through: it.through, text: hit.text, riders: hit.riders });

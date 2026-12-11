@@ -37,8 +37,10 @@
   LD.LADDER_PACKETS = { loomis: { s: 23, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 },
     crash: { s: 40, tsk: 4, dossier: 52 },
     /* rungs 5-6 (MG-33, plan rev 6 §3): Keene 42 / Thick Skin 5, Lang 44 / 3 */
-    keene: { s: 42, tsk: 5, dossier: 51 }, lang: { s: 44, tsk: 2, dossier: 51 } };   /* MG-33 gate: Keene keeps the plan packet 42/5; Lang 44/3 played 43.7 live, so Thick Skin 3 -> 2 (r5build/balance-plan.md) */   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
-  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"] };
+    keene: { s: 42, tsk: 5, dossier: 51 }, lang: { s: 44, tsk: 2, dossier: 51 },
+    /* rungs 7-8 (MG-34, plan rev 6 §3): Sorel 46 / Thick Skin 4, Ward 48 / 5 (the approved Ward fix) */
+    sorel: { s: 46, tsk: 4, dossier: 32 }, ward: { s: 48, tsk: 5, dossier: 31 } };   /* MG-33 gate: Keene keeps the plan packet 42/5; Lang 44/3 played 43.7 live, so Thick Skin 3 -> 2 (r5build/balance-plan.md) */   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
+  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"], sorel: ["ninetypages", "footnote47"], ward: ["theregister", "seawallbond"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
   /* ---------- Encounters, moves, faces ---------- */
@@ -48,10 +50,14 @@
   }
   if (LD.ENCOUNTERS) {
     LD.ENCOUNTERS.keene = { name: "The Glass Floor", sub: "Rung 5 boss \u00b7 the note on your rooms", icon: "\ud83d\udd11", boss: true, pattern: ["kn_note", "kn_repo", "kn_adj", "kn_repo"], win: "A partner's chair, and two trophy cards" };
+    LD.ENCOUNTERS.sorel = { name: "Garage, Level B3", sub: "Rung 7 boss \u00b7 ninety pages on you", icon: "\ud83d\udcc4", boss: true, pattern: ["sr_report", "sr_expose", "sr_shares", "sr_expose"], win: "The nation's money, and two trophy cards" };
+    LD.ENCOUNTERS.ward = { name: "The Inner Walk", sub: "Rung 8 boss \u00b7 the register at the wall", icon: "\ud83d\udcd2", boss: true, pattern: ["wd_reg", "wd_over", "wd_names", "wd_over"], win: "The estate kept, and two trophy cards" };
     LD.ENCOUNTERS.lang = { name: "The Rented War Room", sub: "Rung 6 boss \u00b7 the island, priced by the site", icon: "\ud83c\udff7\ufe0f", boss: true, pattern: ["rx_green", "rx_strip", "rx_board", "rx_strip"], win: "Your own island, and two trophy cards" };
   }
   if (LD.BOSSES) {
     LD.BOSSES.keene = { name: "Cora Keene", icon: "\ud83d\udd11", kicker: "Rung 5 boss", act: 2 };
+    LD.BOSSES.sorel = { name: "Lena Sorel", icon: "\ud83d\udcc4", kicker: "Rung 7 boss", act: 3 };
+    LD.BOSSES.ward = { name: "Elise Ward", icon: "\ud83d\udcd2", kicker: "Rung 8 boss", act: 3 };
     LD.BOSSES.lang = { name: "Rex Lang", icon: "\ud83c\udff7\ufe0f", kicker: "Rung 6 boss", act: 2 };
     LD.BOSSES.loomis = { name: "Ned Loomis", icon: "\ud83e\uddee", kicker: "Rung 2 boss", act: 1 };
     LD.BOSSES.rourke = { name: "Ike Rourke", icon: "\u270a", kicker: "Rung 3 boss", act: 1 };
@@ -72,7 +78,21 @@
     kn_adj: { label: "The Adjustment", meter: "collapse", ramp: 2, rtext: "grows +2 each time it lands", say: "The fire was an exclusion. The note was not." },
     rx_green: { label: "Greenmail", meter: "cash", say: "Buy my stake back. At my price." },
     rx_strip: { label: "Asset Strip", meter: "cash", rider: "sitestrip", at: 6, lockRoom: true, rtext: "6+ through: a site loses a level \u00b7 locks a Room card", say: "I'll sell the Villa first." },
-    rx_board: { label: "The Board's Number", meter: "cash", ramp: 2, rtext: "grows +2 each time it lands", say: "Your board has my number. Shall we call them?" }
+    rx_board: { label: "The Board's Number", meter: "cash", ramp: 2, rtext: "grows +2 each time it lands", say: "Your board has my number. Shall we call them?" },
+    /* rungs 7-8 (MG-34). Sorel's Expose: lose the newest Asset at 5+ and lock a Private card; Ward's Overtopping always strips Water (rider "water") */
+    sr_report: { label: "The Report", meter: "unrest", say: "Ninety pages on you. I wrote the index myself." },
+    sr_expose: { label: "Expose", meter: "unrest", rider: "asset", at: 5, lockPrivate: true, rtext: "5+ through: lose newest Asset \u00b7 locks a Private card", say: "That's going in the appendix." },
+    sr_shares: { label: "Borrowed Shares", meter: "cash", ramp: 3, rtext: "grows +3 each time it lands", say: "Report drops at nine. Have coffee ready." },
+    wd_reg: { label: "The Register", meter: "unrest", say: "I have the names. All of them." },
+    wd_over: { label: "Overtopping", meter: "collapse", rider: "water", at: 0, rtext: "Water loses a level", say: "The wall was a promise too." },
+    wd_names: { label: "The Names Come Due", meter: "unrest", ramp: 2, rtext: "grows +2 each time it lands", say: "They were told they had a bed." },
+    /* the new Now faces (plan §C, existing hooks only) */
+    irs_reel: { label: "Newsreel at Nine", meter: "heat", rider: "leak", at: 4, rtext: "4+ through: a Leak curse", say: "Roll it. The nine o'clock has room for you." },
+    irs_door: { label: "Doorstep", meter: "unrest", ramp: 2, rtext: "grows +2 each time it lands", say: "I'll wait. The camera doesn't get tired." },
+    rao_sub: { label: "The Subscription", meter: "cash", cashTax: 2, rtext: "your cash cards cost +$2M this round", say: "The house renews monthly. So do I." },
+    rao_tos: { label: "Terms of Service", meter: "cash", rider: "subpoena", at: 4, rtext: "4+ through: a Subpoena curse", say: "Clause eleven. You agreed to it at the door." },
+    sol_fee: { label: "Approach Fee", meter: "cash", ramp: 3, rtext: "grows +3 each time it lands", say: "Every boat to your dock pays the patrol." },
+    sol_dock: { label: "We See the Dock", meter: "cash", say: "We see the dock. We see who lands at night." }
   };
   Object.keys(MOVES).forEach(function (k) { if (LD.INTENTS) LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
   var FACES = {
@@ -115,6 +135,24 @@
         ignored: "Nobody looked. I'll sell it quietly, then.", martyred: "Go on. Stand on the dock and tell them. I'll wait.",
         pyrrhic: "The island's yours. Look at what's left of it.", deal: "The Plant, the Desal, and the Dock. Not the Villa.",
         reconciled: "You came by boat. Alone. Sit. I'll show you the board.", walked: "The Villa goes first. Always the Villa." } },
+    sorel_l: { act: 3, boss: "sorel", who: "Lena Sorel", short: "Sorel", role: "Founder, Nightjar Capital", art: "sorel", room: "garage", place: "Garage, level B3", ar: 0.71,
+      pattern: ["sr_report", "sr_expose", "sr_shares", "sr_expose"], debate: "The story you tell about the climb, footnoted",
+      why: "Lena Sorel has ninety pages on you. She wrote the index herself.",
+      open: "Ninety pages on you. I wrote the index myself.", hit: ["Short-term noise.", "Fine. I'll add a page.", "Footnoted."], block: ["My lawyers love that.", "Page forty-seven."],
+      react: { money: "You can't buy a footnote. You can only fund one.", public: "Publicity? That's my side of the trade.", law: "Send the letter. I'll print it as an appendix." },
+      end: { bought: "Covered at a loss. Don't make me regret the coffee.", converted: "An honest number. I could short with you.",
+        broken: "The report stays in the drawer. This year.", exposed: "You found my own footnote. Elegant. Annoying.", ignored: "Nobody read it. Nobody ever reads the appendix.",
+        martyred: "Go on, walk out of a garage. The reel will love it.", pyrrhic: "The story's yours. Look at what it cost to tell it.", deal: "Restate page forty-seven and I'll cover.",
+        reconciled: "You came down to B3 alone. Sit in the car. I'll show you the index.", walked: "Report drops at nine." } },
+    ward_b: { act: 3, boss: "ward", who: "Elise Ward", short: "Ward", role: "Chair, Sea Wall Residents' Trust", art: "ward", stand: "grace", standAr: 0.482, room: "seawall", place: "The estate's inner walk, flooded", ar: 0.5,
+      pattern: ["wd_reg", "wd_over", "wd_names", "wd_over"], debate: "The register of everyone you promised a room",
+      why: "Elise Ward is at the wall with the register. She says the water is already on the walk.",
+      open: "I have the names. All of them.", hit: ["I'll note it beside the name.", "That's one.", "Hm. Fair."], block: ["She sees through you.", "The register doesn't move."],
+      react: { money: "The tide doesn't cash cheques. Neither do I.", public: "They already know. They're the names.", law: "Read me the clause about the waterline." },
+      end: { bought: "You can't buy the book. You can pay for the rooms. Do.", converted: "Chief engineer. The wall needs someone who keeps promises.",
+        broken: "The wall held. The names didn't forget.", exposed: "You showed them the drawings. They'll want the engineer.", ignored: "Nobody looked up. The water did.",
+        martyred: "Walk away from the wall, then. In front of the residents.", pyrrhic: "The estate's dry. Count the rooms you kept.", deal: "Every name gets a room. Then we talk about the wall.",
+        reconciled: "You came to the walk at high tide. Take a name. Read it aloud.", walked: "The water's on the walk. So am I." } },
     june_r3: { act: 1, boss: "rourke", who: "June Park", short: "June", role: "Chair of the General Strike", art: "june", room: "steelgate", place: "The Calder Steel gate", ar: 0.575, paid: true,
       pattern: ["ik_june", "ik_picket", "ik_general", "ik_picket"], debate: "The general strike, at your gate",
       why: "June Park has the hall. The city is out.",
@@ -125,7 +163,30 @@
         martyred: "Go on. Push through me in front of everyone.", pyrrhic: "You won the gate and lost the street.", deal: "Pensions first. Then the gate.",
         reconciled: "You came to the hall on your own. Sit down. Coffee's on.", walked: "Told you we'd be back." } }
   };
+  /* MG-34 new Now faces (plan §C). Until their sprites land, a stand-in sprite of the same build plays them (settleFaces). */
+  var NOW_FACES = {
+    iris: { act: 3, base: "journalist", who: "Iris Bellamy", short: "Iris", role: "Calder Newsreel", art: "iris", stand: "june", standAr: 0.575, room: "journalist", place: "Your lobby glass", ar: 0.5, paid: true, venue: "lobby",
+      pattern: ["irs_reel", "irs_door"], sig: "irs_reel", fits: ["media", "politics", "finance", "law", "climate", "land"], debate: "Who gets the nine o'clock",
+      why: "Iris Bellamy is at your lobby glass with a cine camera, cranking.", open: "Smile. It's for the nine o'clock.", hit: ["Cut. Again.", "That'll play.", "Hm. Good angle."], block: ["Still rolling.", "The reel keeps it."],
+      react: { money: "Paying for the reel only makes a better reel.", public: "You're talking to the public now. Smile.", law: "An injunction. Lovely. That's tomorrow's reel." },
+      end: { paid: "The reel's yours. The negative isn't.", bought: "The reel's yours. The negative isn't.", converted: "I'll film the pump house instead. You'd better have built it.", broken: "Cut. You held. This time.", exposed: "You showed me the books. That's a better reel.", ignored: "Nobody watched. Someone will.", martyred: "Push the camera. The reel loves that.", pyrrhic: "You won the shot. Look at the frame.", deal: "Give me the pump house and I'll drop the lobby.", reconciled: "Come out to the glass. Say it to the camera.", crushed: "You can stop a camera. Not a city.", walked: "Nine o'clock. Tune in." } },
+    rao: { act: 3, base: "rival", who: "Nim Rao", short: "Rao", role: "Hearthmind, house-AI service", art: "rao", stand: "honoria", standAr: 0.323, room: "hub", place: "Your home", ar: 0.5, paid: true, venue: "home",
+      pattern: ["rao_sub", "rao_tos"], sig: "rao_tos", fits: ["finance", "power", "law", "water", "food"], debate: "Who owns the house that runs your house",
+      why: "Nim Rao is here to service the house AI. She brought the contract.", open: "Routine service. And a small change to the terms.", hit: ["Noted in the log.", "The valve flickered. Fine.", "Hm."], block: ["Clause eleven.", "The house agrees with me."],
+      react: { money: "Paying early doesn't change the terms.", public: "The house doesn't read the paper.", law: "Read clause eleven. Slowly. Good." },
+      end: { paid: "Renewed. The valve stays lit.", bought: "Renewed. The valve stays lit.", converted: "You read the terms. Nobody reads the terms. Work for me.", broken: "Fine. Manual mode. Enjoy the stairs.", exposed: "You found the data clause. Hm.", ignored: "Nobody reads the terms. That's the point.", martyred: "Pull the valve, then. The house will remember.", pyrrhic: "You own the house again. It's very quiet.", deal: "Drop clause eleven and I'll waive the month.", reconciled: "You came down to the cabinet yourself. Sit. I'll show you the logs.", crushed: "The house will miss me. You'll see.", walked: "Your subscription renews at midnight." } },
+    solis: { act: 3, base: "regulator", who: "Capt. Wren Solis", short: "Solis", role: "Coast Patrol", art: "solis", stand: "gray", standAr: 0.52, room: "seawall", place: "Your gatehouse", ar: 0.5, paid: true, venue: "lobby",
+      pattern: ["sol_fee", "sol_dock"], sig: "sol_dock", fits: ["water", "climate", "law", "land", "relief", "power"], debate: "Who patrols the coast, and for whom",
+      why: "Captain Solis of the Coast Patrol is at your gatehouse with a signal lamp and a logbook.", open: "Routine patrol. Your dock is in my log.", hit: ["Logged.", "Noted, sir.", "Hm. Fair."], block: ["The lamp sees that.", "Patrol rules."],
+      react: { money: "The patrol doesn't take tips. Officially.", public: "The coast already knows who lands at night.", law: "Permits. Good. I'll log them." },
+      end: { paid: "The patrol will be elsewhere tonight.", bought: "The patrol will be elsewhere tonight.", converted: "The patrol needs a dock. Yours, maybe.", broken: "Logged. Your dock stays open.", exposed: "You showed me the manifests. I'll log the other docks.", ignored: "The lamp saw you anyway.", martyred: "Turn me away at the gate. In front of the residents.", pyrrhic: "You kept the dock. The log kept everything else.", deal: "Open the gatehouse to the residents and I'll drop the fee.", reconciled: "You walked down to the gatehouse. Hold the lamp.", crushed: "The log goes to the Authority.", walked: "Approach fee's due by the tide." } }
+  };
   function settleFaces() {
+    Object.keys(NOW_FACES).forEach(function (id) {
+      var F = NOW_FACES[id], O = Object.assign({}, F, { id: id });
+      if (F.stand && !art("opp-" + F.art + "-idle")) { O.art = F.stand; O.ar = F.standAr; O.standIn = true; }
+      if (LD.OPPONENTS) LD.OPPONENTS[id] = O;
+    });
     Object.keys(FACES).forEach(function (id) {
       var F = FACES[id], O = Object.assign({}, F, { id: id });
       if (F.stand && !art("opp-" + F.art + "-idle")) { O.art = F.stand; O.ar = F.standAr; O.standIn = true; }
@@ -134,11 +195,14 @@
     });
   }
   settleFaces();
+  if (LD.ladderTagFaces) LD.ladderTagFaces();   /* MG-34: tag the new Now faces with their rungs */
   LD.ladderSettleFaces = settleFaces;
   if (LD.RES_BOSS) {
     LD.RES_BOSS.loomis = { r: ["f:money"], im: "f:law", w: "p:shame", tsk: 3 };
     LD.RES_BOSS.rourke = { r: ["t:Lobbyist", "p:solidarity"], im: "f:law", w: "p:shame", tsk: 3 };
     LD.RES_BOSS.keene = { im: "t:PR", r: [], w: "t:Lawyer", tsk: 5 };
+    LD.RES_BOSS.sorel = { im: "t:Lobbyist", r: [], w: "p:shame", tsk: 4 };
+    LD.RES_BOSS.ward = { im: "f:money", r: ["d"], w: "t:Fellow", tsk: 5 };   /* the approved Ward fix: "Sees through you" (your Deniability blocks half) */
     LD.RES_BOSS.lang = { im: "f:money", r: [], w: "t:Lawyer", tsk: 3 };
   }
   function wrap(name, fn) { var orig = LD[name]; if (typeof orig !== "function") return; LD[name] = function () { return fn.apply(null, [orig].concat([].slice.call(arguments))); }; }
@@ -146,6 +210,8 @@
     if (id === "loomis") return "loomis_b";
     if (id === "keene") return "keene_b";
     if (id === "lang") return "lang_b";
+    if (id === "sorel") return "sorel_l";
+    if (id === "ward") return "ward_b";
     if (id === "rourke") { var fj = LD.oppFate && LD.oppFate(state, "june"); return fj && fj.how === "crushed" ? "june_r3" : "ike_b"; }
     return o(state, id);
   });
@@ -161,7 +227,8 @@
   LD.ladderPowers = function (state) {
     if (!state || !state.ladder) return null;
     var r = LD.rungOf(state), p = lv(state, "power"), a = lv(state, "air"), w = lv(state, "water"), f = r >= 3 ? lv(state, "food") : 0;
-    return { pres: Math.min(p, 3), deny: a, cash: w, draw: f >= 1 ? 1 : 0, inf: f >= 2 ? 1 : 0, door: r >= 2 && LD.ladderGoalMet(state) };
+    var now = r >= 7, up = function (n) { return now && n > 0 ? n + 1 : n; };   /* MG-34: Now rooms give +2 / +3 / +4 (plan POW3) */
+    return { pres: up(Math.min(p, 3)), deny: up(a), cash: up(w), draw: f >= 1 ? 1 : 0, inf: f >= 2 ? 1 : 0, door: r >= 2 && LD.ladderGoalMet(state) };
   };
   LD.ladderCardBonus = function (state, fg, pp, dd) {
     if (!on(state)) return null;

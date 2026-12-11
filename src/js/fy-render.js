@@ -13,7 +13,7 @@
   var ICON_SET = {}; ICON_ART.forEach(function (k) { ICON_SET[k] = 1; });
   /* The 1978 ladder bosses have their own portraits (from their fight sprites). ICON_ALIAS lets a new icon borrow a
      painting until its own lands; empty now. */
-  ICON_SET["boss-loomis"] = ICON_SET["boss-rourke"] = ICON_SET["boss-keene"] = ICON_SET["boss-lang"] = 1;
+  ICON_SET["boss-loomis"] = ICON_SET["boss-rourke"] = ICON_SET["boss-keene"] = ICON_SET["boss-lang"] = ICON_SET["boss-sorel"] = ICON_SET["boss-ward"] = 1;
   var ICON_ALIAS = {};
   LD.ICON_ALIAS = ICON_ALIAS;
   LD.ICON_ART = ICON_ART; LD.ICON_SET = ICON_SET;
@@ -396,7 +396,7 @@
    "glance","pause","smirk","watch","chair","handshake","envelope","played","stoop","chainmail","deepfake","dossier","poll","ratio","frontpage",
    "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent",
    "favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown",
-   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker","pastdue","deedoftrust","c_rate","rexgreenmail","poisonpill"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
+   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker","pastdue","deedoftrust","c_rate","rexgreenmail","poisonpill","ninetypages","footnote47","theregister","seawallbond"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
   /* Boss trophies borrow a painting until their own are made (the plan's reuse precedent, e.g. card-ht-greenmail). */
   var CARD_ART_ALIAS = { cleanbooks: "buryit", bondpile: "margincall", picketline: "chair", walkout: "astro" };
   Object.keys(CARD_ART_ALIAS).forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + CARD_ART_ALIAS[k] + ".webp"; });
@@ -952,6 +952,8 @@
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
     rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" },
     keene: { bg: "assets/fight/away/keene-bg.webp", fg: "assets/fight/away/keene-fg.webp", rim: 560, tone: "", wide: "keene" },   /* Keene's glass floor (rung 5): the window sill is the rim; the 16:9 painting is plate and wide at once (scale 1.5625, ox -640, rim src y 590) */
+    sorel: { bg: "assets/fight/away/sorel-bg.webp", fg: "assets/fight/away/sorel-fg.webp", rim: 560, tone: "", wide: "sorel" },   /* MG-34: Sorel in garage B3 (rung 7) */
+    ward: { bg: "assets/fight/away/ward-bg.webp", fg: "assets/fight/away/ward-fg.webp", rim: 560, tone: "", wide: "ward" },   /* MG-34: Ward on the estate's flooded inner walk (rung 8) */
     lang: { bg: "assets/fight/away/lang-bg.webp", fg: "assets/fight/away/lang-fg.webp", rim: 560, tone: "", wide: "lang" },   /* Lang's rented war room (rung 6): the table's far edge is the rim (src y 585) */
     crash: { bg: "assets/fight/away/crash-bg.webp", fg: "assets/fight/away/crash-fg.webp", rim: 560, tone: "", cover: "crash4", wide: "crash" }   /* the Ticker's dead trading floor (rung 4, 2008): one oval desk as the rim; cover = the same painting, 16:9, for the landscape gutters */
   };
@@ -964,7 +966,9 @@
     dana: { place: "flats", surface: "rail", wide: 1 }, delacroix: { place: "cityhall", surface: "desk", wide: 1 }, okafor: { place: "newsroom", surface: "desk", wide: 1 },
     pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 },
     /* rungs 5-6 (MG-33): same 16:9 fit (scale 1.5625, ox -640); rims src y 430 / 559 / 506 */
-    gil: { place: "culdesac", surface: "lawn", wide: 1 }, hale: { place: "regulator", surface: "table", wide: 1 }, gray: { place: "policehq", surface: "desk", wide: 1 }
+    gil: { place: "culdesac", surface: "lawn", wide: 1 }, hale: { place: "regulator", surface: "table", wide: 1 }, gray: { place: "policehq", surface: "desk", wide: 1 },
+    /* rungs 7-8 (MG-34, the Now era): Crowe's office above the freight exchange, Honoria's Outer Keys terrace, Ashby's studio, Theo's Pier 9 promenade */
+    crowe: { place: "exchange", surface: "desk", wide: 1 }, honoria: { place: "keys", surface: "table", wide: 1 }, ashby: { place: "earnings", surface: "desk", wide: 1 }, theo: { place: "seawall", surface: "rail", wide: 1 }
   };
   function wideOf(name) { var F = LD.LADDER_ART_FILES; return F && F.indexOf("away-" + name + "-wide") >= 0 ? "assets/fight/away/" + name + "-wide.webp" : null; }
   LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */

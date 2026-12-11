@@ -12,9 +12,9 @@ const N = +(process.env.N || 300), STRICT = process.env.STRICT !== "0";
 const RUNGS = (process.env.RUNGS || "1,2,3,4").split(",").map(Number);
 /* sweeps: BOSSTUNE='lang:43:3:24' = id:S:TS:bar overrides the live packet for this run only */
 (process.env.BOSSTUNE || "").split(",").filter(Boolean).forEach((x) => { const [id, S, TS, bar] = x.split(":"); LD.LADDER_PACKETS[id] = Object.assign({}, LD.LADDER_PACKETS[id], { s: +S, tsk: +TS }); if (bar) LD.BOSS_BAR[id] = +bar; });
-const BOSS_ID = { 2: "loomis", 3: "rourke", 4: "crash", 5: "keene", 6: "lang" };
+const BOSS_ID = { 2: "loomis", 3: "rourke", 4: "crash", 5: "keene", 6: "lang", 7: "sorel", 8: "ward" };
 /* v4 report (aware policy, N=600): regular win %, boss win % */
-const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0, boss: 52.0 }, 4: { reg: 96.4, boss: 52.0 }, 5: { reg: 95.1, boss: 51.1 }, 6: { reg: 94.7, boss: 51.1 } };   /* rows 5-6: plan rev 6 §3 sim targets (MG-33) */   /* row 4: overnight gate (live 2008 deals, bar 22), regular 96.4; boss 47-57 band centre */
+const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0, boss: 52.0 }, 4: { reg: 96.4, boss: 52.0 }, 5: { reg: 95.1, boss: 51.1 }, 6: { reg: 94.7, boss: 51.1 }, 7: { reg: 93.3, boss: 52.9 }, 8: { reg: 92.4, boss: 52.4 } };   /* rows 5-6: plan rev 6 §3 sim targets (MG-33) */   /* row 4: overnight gate (live 2008 deals, bar 22), regular 96.4; boss 47-57 band centre */
 
 function playFight(st, P) {
   let fg = st.fy.fight;

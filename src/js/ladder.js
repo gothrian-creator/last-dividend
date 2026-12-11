@@ -39,8 +39,11 @@
     5: { unrest: ["Claimants", "key", "The homeowners with a claim against you", "The claimants win in open court. The hills house goes to the trustee.", "Taken by the trustee"],
          collapse: ["The Hills", "block", "The subdivision burning and foreclosing", "The hills burn down to the old Calder Steel land. The street is ash and padlocks.", "The Hills burned"] },
     6: { unrest: ["Outrage", "band", "The harbour's anger at the island", "The protest boats block the jetty. Your own board stops taking your calls.", "Voted out"],
-         collapse: ["Harbour", "chimney", "The harbour and the island coming apart", "The harbour shuts. The island sites go dark one by one.", "The harbour went under"] }, 7: { unrest: ["Scandal"], collapse: ["City"] },
-    8: { unrest: ["Residents"], collapse: ["Coast"] }, 9: { unrest: ["Fury"], collapse: ["Region"] },
+         collapse: ["Harbour", "chimney", "The harbour and the island coming apart", "The harbour shuts. The island sites go dark one by one.", "The harbour went under"] },
+    7: { unrest: ["Scandal", "band", "The story the city tells about you", "The newsreel runs the index at nine. The penthouse board asks you to leave by noon.", "Run out of the tower"],
+         collapse: ["The Wall", "block", "The sea wall and the city behind it", "The sea comes over the wall at Pier 9. The tower's lifts stop at the waterline.", "Over the wall"] },
+    8: { unrest: ["Residents", "key", "The people you promised a room", "The residents take the register to the Trust. The estate gates open from the inside.", "The gates opened"],
+         collapse: ["Coast", "chimney", "The coast and the estate's wall", "The estate wall gives at high tide. The trading room is under a foot of grey water.", "The coast went under"] }, 9: { unrest: ["Fury"], collapse: ["Region"] },
     10: { unrest: ["Public Fury", null, null, null, null, "Fury"], collapse: ["Horizon"] }
   };
   /* Window and threat stages for the 1978 homes: 0-24, 25-49, 50-74, 75-100. */
@@ -56,7 +59,12 @@
     5: { collapse: [["Sprinklers on", "Lawns green, the show home open."], ["Smoke on the ridge", "Ash on the cars in the morning."], ["The subdivision burns", "Black roofs, notes still due."], ["The Hills go dark", "At 100: the boss fight if your goal is met, else lost."]],
          unrest: [["Quiet street", "Nobody has read the fine print."], ["A letter", "A lawyer's letter about the policy."], ["A meeting", "The claimants book the church hall."], ["At the door", "A process server at your gate."]] },
     6: { collapse: [["Ferries running", "The island lit, the bridge busy."], ["Boats in the harbour", "Banners on the protest boats."], ["Sites dark", "The desal plant stops at night."], ["The harbour goes dark", "At 100: the boss fight if your goal is met, else lost."]],
-         unrest: [["Good press", "Your face on the business page."], ["Letters", "Letters to the editor, then to your board."], ["Boats", "Protest boats at the jetty every morning."], ["At the door", "Your board at your door, with a lawyer."]] }
+         unrest: [["Good press", "Your face on the business page."], ["Letters", "Letters to the editor, then to your board."], ["Boats", "Protest boats at the jetty every morning."], ["At the door", "Your board at your door, with a lawyer."]] },
+    /* MG-34 (rungs 7-8, the Now era; retro-future words: newsreel, wireless, airship, valve, no phones or apps) */
+    7: { collapse: [["Golden haze", "Airships over the spires, the sky garden in bloom."], ["A crack at Pier 9", "Sandbags on the promenade, a hairline in the wall."], ["Spray over the wall", "Salt on the terrace, the trams stop at the front."], ["The wall gives", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["The good story", "Your profile in the Sunday rotogravure."], ["A newsreel", "Your name in the nine o'clock newsreel."], ["The lobby", "A crowd at the penthouse lobby glass."], ["At the door", "Ninety pages, bound, on the concierge desk."]] },
+    8: { collapse: [["Grey water", "The estate dry, the sea up to the wall."], ["Pumps running", "The pump house hums all night."], ["Water on the walk", "The inner walk is wet at high tide."], ["The coast goes under", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Grateful", "The residents wave from the gatehouse."], ["A list", "A list of who was promised what."], ["The gatehouse", "Residents at the gatehouse every morning."], ["At the door", "Elise Ward at the gate with the register."]] }
   };
   LD.ladderStage = function (v) { v = v | 0; return v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : 1; };
   LD.ladderWindowStage = function (collapse) { return LD.ladderStage(collapse); };
@@ -104,9 +112,13 @@
       next: "Island villa \u00b7 Founder (2008)", nextNeed: "Cora Keene" },
     { n: 6, era: 2, year: "2008", who: "Founder, your own HQ", home: "Island villa", homeShort: "villa", district: "Calder Island", job: "Your own HQ by the harbour",
       rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "lang", bossName: "Rex Lang", goal: "All four rooms, then the bid for the island",
-      next: "Penthouse \u00b7 Now", nextNeed: "Rex Lang" },
-    { n: 7, era: 3, year: "Now", who: "Penthouse", home: "Penthouse", coming: true },
-    { n: 8, era: 3, year: "Now", who: "Estate", home: "Estate", coming: true },
+      next: "Penthouse \u00b7 Mogul (Now)", nextNeed: "Rex Lang" },
+    { n: 7, era: 3, year: "Now", who: "Mogul, the city's money", home: "Penthouse with a sky garden", homeShort: "penthouse", district: "The Spires", job: "A console on the sky-garden terrace",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "sorel", bossName: "Lena Sorel", goal: "All four rooms, then the report at nine",
+      next: "Resilience estate \u00b7 Billionaire (Now)", nextNeed: "Lena Sorel" },
+    { n: 8, era: 3, year: "Now", who: "Billionaire, the nation's money", home: "Resilience estate by the sea wall", homeShort: "estate", district: "The Sea Wall", job: "The estate trading room",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "ward", bossName: "Elise Ward", goal: "All four rooms, then the register at the wall",
+      next: "Bunker estate \u00b7 Prepper (Now)", nextNeed: "Elise Ward" },
     { n: 9, era: 3, year: "Now", who: "Bunker estate", home: "Bunker estate", coming: true },
     { n: 10, era: 3, year: "Now", who: "The bunker", home: "Bunker", coming: true }
   ];
@@ -126,7 +138,8 @@
   };
   LD.LADDER_ROOM_ORDER = ["water", "air", "power", "food"];
   /* The same four rooms, named for the era's home (2008: the condo). */
-  LD.LADDER_ROOM_NAMES = { 2: { water: ["Kitchen", "Kitchen"], air: ["Bedroom", "Bed"], power: ["Home office", "Desk"], food: ["Pantry", "Pantry"] } };
+  LD.LADDER_ROOM_NAMES = { 2: { water: ["Kitchen", "Kitchen"], air: ["Bedroom", "Bed"], power: ["Home office", "Desk"], food: ["Pantry", "Pantry"] },
+    3: { water: ["Water room", "Water"], air: ["Sky garden", "Garden"], power: ["Power room", "Power"], food: ["Stores", "Stores"] } };
   LD.ladderRoomName = function (k, rung, short) {
     var e = rungDef(rung || 1).era, N = LD.LADDER_ROOM_NAMES[e] && LD.LADDER_ROOM_NAMES[e][k], R = LD.LADDER_ROOMS[k];
     return N ? N[short ? 1 : 0] : R ? (short ? R.short : R.name) : k;
@@ -217,16 +230,18 @@
   };
   if (LD.MISSIONS) Object.keys(MISSIONS_1978).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_1978[k]; });
   LD.ladderDealOk = function (state, d) {
-    var r = rungOf(state) || 1, band = rungDef(r).era === 1 ? B : rungDef(r).era === 2 ? 2008 : 0;
+    var r = rungOf(state) || 1, band = rungDef(r).era === 1 ? B : rungDef(r).era === 2 ? 2008 : rungDef(r).era === 3 ? "now" : 0;
     if (!d || !band || d.band !== band) return false;
     return (d.minRung || 1) <= r;
   };
   LD.ladderDealPool = function (rung) { return LD.DEALS.filter(function (d) { return LD.ladderDealOk({ ladder: { rung: rung } }, d); }).map(function (d) { return d.id; }); };
   LD.DEAL_ART_1978 = LD.DEAL_ART_1978 || [];
   LD.DEAL_ART_2008 = LD.DEAL_ART_2008 || [];
+  LD.DEAL_ART_NOW = LD.DEAL_ART_NOW || [];
   LD.ladderDealArt = function (id) {
     if ((LD.DEAL_ART_1978 || []).indexOf(id) !== -1) return "assets/deals/1978/" + id + ".webp";
     if ((LD.DEAL_ART_2008 || []).indexOf(id) !== -1) return "assets/deals/2008/" + id + ".webp";
+    if ((LD.DEAL_ART_NOW || []).indexOf(id) !== -1) return "assets/deals/now/" + id + ".webp";
     return null;
   };
 
@@ -309,6 +324,67 @@
   };
   if (LD.MISSIONS) Object.keys(MISSIONS_2008).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_2008[k]; });
 
+  /* ---------- The Now deals (rungs 7-8), MG-34. Plan rev 6 §5 / decisions #7: the Now deals pay in story (Unrest, Collapse), not only
+     cash, so a sensible player does not walk the era. Same shapes as the 2008 set; crises copy the 2008 ones in Now words. ---------- */
+  var BN = "now";
+  var DEALS_NOW = [
+    { id: "airship-freight-charter", band: BN, title: "The Airship Freight Charter", kicker: "Logistics", body: "Every crate into the Spires comes under your mooring mast. The freight exchange takes a cut, and so do you.",
+      hint: "+$30M. In 2Q: Unrest +14, Collapse +6.", immediate: { cash: 30 }, delay: { turns: 2, unrest: 14, collapse: 6, log: "The charter doubles the freight rate. The Flats pay it in bread." }, tags: ["extractive"], weight: 11 },
+    { id: "short-the-sea-wall-bonds", band: BN, claims: true, title: "Short the Sea-Wall Bonds", kicker: "Finance", body: "You know which section of the wall is cracked. The bond market does not, yet.",
+      hint: "+$32M, Unrest +4 now. In 2Q: Collapse +10.", immediate: { cash: 32, unrest: 4 }, delay: { turns: 2, collapse: 10, log: "The bond fails by four hundred votes. The crack at Pier 9 is not repaired." }, tags: ["extractive"], weight: 10 },
+    { id: "quiet-the-newsreel", band: BN, title: "Quiet the Newsreel", kicker: "Communications", body: "A word with the reel's owner over lunch. Tonight's nine o'clock runs a regatta instead.",
+      hint: "Costs $10M. Unrest \u221210. In 2Q: Unrest +4.", cost: 10, immediate: { cash: -10, unrest: -10 }, delay: { turns: 2, unrest: 4, log: "The cut reel turns up in a cinema in the Flats." }, tags: ["restraint"], weight: 10 },
+    { id: "sponsor-the-evening-bulletin", band: BN, title: "Sponsor the Evening Bulletin", kicker: "Concession", body: "Your name before the weather on every wireless in the city, and a fund for the Pier 9 families.",
+      hint: "Costs $12M. Unrest \u22128. In 1Q: Collapse \u22124.", cost: 12, immediate: { cash: -12, unrest: -8 }, delay: { turns: 1, collapse: -4, log: "The fund pays for sandbags. The bulletin says so, twice." }, tags: ["restraint"], weight: 10 },
+    { id: "tower-air-rights", band: BN, title: "Sell the Tower's Air Rights", kicker: "Acquisition", body: "The sky over the Flats is yours to sell. A new spire goes up where their sunlight was.",
+      hint: "+$26M. In 2Q: Unrest +12.", immediate: { cash: 26 }, delay: { turns: 2, unrest: 12, log: "The new spire's shadow reaches the Flats school by two." }, tags: ["extractive"], weight: 10 },
+    { id: "a-quiet-retainer", band: BN, title: "A Quiet Retainer", kicker: "Legal", body: "A retainer for the Trust's counsel. The next hearing is adjourned, politely.",
+      hint: "Costs $8M. Unrest \u22125. Next Collapse tick is \u22122.", cost: 8, immediate: { cash: -8, unrest: -5, flags: ["softQuarter"] }, tags: ["restraint"], weight: 11 },
+    { id: "buy-the-estuary-rights", band: BN, minRung: 8, claims: true, title: "Buy the Estuary Rights", kicker: "Acquisition", body: "The tidal flats, the fishing licences and the outfall, all on one deed.",
+      hint: "+$34M. In 2Q: Unrest +12, Collapse +8.", immediate: { cash: 34 }, delay: { turns: 2, unrest: 12, collapse: 8, log: "The outfall is yours. So is the smell, and the fishermen at the gate." }, tags: ["extractive"], weight: 10 },
+    { id: "clause-nine", band: BN, minRung: 8, title: "Clause Nine", kicker: "Residents", body: "Clause nine of the residents' contract: a room above the waterline, subject to availability.",
+      hint: "+$28M. In 3Q: Unrest +18.", immediate: { cash: 28 }, delay: { turns: 3, unrest: 18, log: "Availability ran out the week the water came. The residents read clause nine aloud." }, tags: ["extractive"], weight: 10 },
+    { id: "fund-the-pump-house", band: BN, minRung: 8, title: "Fund the Pump House", kicker: "Concession", body: "Diesel, valves and a night crew for the old pump house below the estate.",
+      hint: "Costs $14M. Collapse \u22126, Unrest \u22124.", cost: 14, immediate: { cash: -14, collapse: -6, unrest: -4 }, tags: ["restraint"], weight: 10 },
+    { id: "crisis-newsreel", band: BN, title: "The Newsreel at Nine", kicker: "Crisis", body: "Iris Bellamy has the reel. It runs at nine unless somebody stops it.", isCrisis: true, unique: true, minUnrest: 30,
+      hint: "Buy the reel ($12M, Unrest \u22128), let it run (in 2Q: Unrest +16), or blame the board (+$8M, Unrest +8).",
+      choices: [
+        { id: "pay", label: "Buy the reel", hint: "Costs $12M. Unrest \u22128.", cost: 12, immediate: { cash: -12, unrest: -8 } },
+        { id: "lose", label: "Let it run", hint: "In 2Q: Unrest +16.", delay: { turns: 2, unrest: 16, log: "It runs at nine. And at ten, and in every cinema in the Flats." } },
+        { id: "blame", label: "Blame the board", hint: "+$8M, Unrest +8.", immediate: { cash: 8, unrest: 8 } }
+      ], weight: 18 },
+    { id: "crisis-lobby", band: BN, title: "The Lobby Fills", kicker: "Crisis", body: "Tents in the penthouse lobby, a thermos on the concierge desk, and nobody leaving.", isCrisis: true, unique: true, minUnrest: 40,
+      hint: "Pay them ($15M, Unrest \u221212), clear the lobby (+$20M, in 1Q: Unrest +18), or promise a hearing (Unrest +6 now, +14 in 2Q).",
+      choices: [
+        { id: "pay", label: "Pay them", hint: "Costs $15M. Unrest \u221212.", cost: 15, immediate: { cash: -15, unrest: -12 } },
+        { id: "break", label: "Clear the lobby", hint: "+$20M. In 1Q: Unrest +18.", immediate: { cash: 20 }, delay: { turns: 1, unrest: 18, log: "The lobby is clear. The newsreel was there." } },
+        { id: "promise", label: "Promise a hearing", hint: "Unrest +6 now. In 2Q: Unrest +14.", immediate: { unrest: 6 }, delay: { turns: 2, unrest: 14, log: "The hearing never happens. The lobby remembers." } }
+      ], weight: 20 },
+    { id: "crisis-high-tide", band: BN, title: "The King Tide", kicker: "Crisis", body: "The highest tide in fifty years, the wall cracked at Pier 9, and your pumps are the only ones running.", isCrisis: true, unique: true, minCollapse: 40,
+      hint: "Lend the pumps ($12M, Collapse \u22123, Unrest \u22125), sell pump time (+$24M, Unrest +12), or blame the Board (Unrest +8).",
+      choices: [
+        { id: "fix", label: "Lend the pumps", hint: "Costs $12M. Collapse \u22123, Unrest \u22125.", cost: 12, immediate: { cash: -12, collapse: -3, unrest: -5 } },
+        { id: "sell", label: "Sell pump time", hint: "+$24M, Unrest +12.", immediate: { cash: 24, unrest: 12 } },
+        { id: "wait", label: "Blame the Sea Wall Board", hint: "Unrest +8.", immediate: { unrest: 8 } }
+      ], weight: 16 }
+  ];
+  if (LD.DEALS && !LD.DEALS.some(function (d) { return d.band === BN; })) DEALS_NOW.forEach(function (d) { LD.DEALS.push(d); });
+  var MISSIONS_NOW = {
+    "airship-freight-charter": { d: "chartering every freight airship into the Spires", it: "the freight charter", st: "the Flats' bread", th: ["finance", "food"] },
+    "short-the-sea-wall-bonds": { d: "shorting the sea-wall bonds", it: "the bond short", st: "Pier 9", th: ["finance", "climate"] },
+    "quiet-the-newsreel": { d: "buying the nine o'clock newsreel's silence", it: "the cut reel", st: "what the city hears", th: ["media", "politics"] },
+    "sponsor-the-evening-bulletin": { d: "sponsoring the evening bulletin", it: "the bulletin", st: "the Pier 9 families", th: ["media", "relief"] },
+    "tower-air-rights": { d: "selling the sky over the Flats", it: "the air rights", st: "the Flats school's sunlight", th: ["land", "finance"] },
+    "a-quiet-retainer": { d: "putting the Trust's counsel on retainer", it: "the retainer", st: "the hearing", th: ["law", "finance"] },
+    "buy-the-estuary-rights": { d: "buying the estuary on one deed", it: "the estuary deed", st: "the fishermen", th: ["water", "land"] },
+    "clause-nine": { d: "writing clause nine into the residents' contract", it: "clause nine", st: "the residents", th: ["law", "relief"] },
+    "fund-the-pump-house": { d: "funding the old pump house", it: "the pump house", st: "the estate's low streets", th: ["water", "relief"] },
+    "crisis-newsreel": { d: "stopping the nine o'clock newsreel", it: "the reel", st: "your name", th: ["media", "law"] },
+    "crisis-lobby": { d: "facing a lobby full of tents", it: "the lobby", st: "the tower", th: ["labour", "politics"] },
+    "crisis-high-tide": { d: "running the only pumps on the coast", it: "the pumps", st: "the low streets", th: ["water", "climate"] }
+  };
+  if (LD.MISSIONS) Object.keys(MISSIONS_NOW).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_NOW[k]; });
+
   /* ---------- Run setup (createRun hooks in game.js) ---------- */
   LD.ladderSetup = function (state, opts) {
     var n = clamp((opts && opts.rung) | 0 || 1, 1, LD.LADDER_BUILT);
@@ -378,9 +454,11 @@
     3: ["A firm with your name on it", "The line broke before you did. The row house is paid for and the plate is on the door. 2008 is coming."],
     4: ["The bid came back", "The floor gave way under everyone else. You were still standing on it when the bid came back, and Calder Mutual wants you as a partner. There is a house in the hills."],
     5: ["The note is yours", "Keene signed the release herself, which she has never done before. The hills house is paid for, and somebody is selling an island."],
-    6: ["The island is yours", "Lang tore up the bid in front of you. The villa, the plant, the dock and the desal are yours, and the city is asking who you are."]
+    6: ["The island is yours", "Lang tore up the bid in front of you. The villa, the plant, the dock and the desal are yours, and the city is asking who you are."],
+    7: ["The report never ran", "Sorel covered her position at a loss and left the ninety pages on the concierge desk. The nation's money wants a word, and there is an estate on the sea wall."],
+    8: ["The register is closed", "Ward read every name, and every name had a room. The wall held this year. Somebody at Lighthouse Point is building a bunker, and it has your name on the plans."]
   };
-  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way", 5: "The note came due", 6: "Sold by the site" };
+  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way", 5: "The note came due", 6: "Sold by the site", 7: "Page forty-seven", 8: "The names came due" };
   function forcedWin(state) {
     var r = rungOf(state), c = LD.meterView("collapse", r).name;
     return end(state, "win", "ladder-forced-win", "The " + c.toLowerCase() + " gave out. You still closed the door.",
@@ -677,7 +755,7 @@
     var s = co[slot], lv = Math.max(s.lv, s.build);
     if (lv >= d.maxLv) return null;
     if (creditRung(state) >= 4 && creditRung(state) <= 6 && slot === "power" && lv >= 2) return null;   /* the Home office tops out at Lv 2 in 2008 */
-    if (creditRung(state) >= 4 && creditRung(state) <= 6) return [15, 24, 30][lv];
+    if (creditRung(state) >= 4) return [15, 24, 30][lv];   /* 2008 and Now rooms (MG-34: rungs 7-8 the same 15 / 24 / 30, cash only) */
     return R.cost[lv];
   });
   wrap("eraCanUpgrade", function (o, state, slot) {
@@ -706,6 +784,7 @@
       if (state.ladder.gateQ < LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you: take the meeting, or finish the year first.");
       else if (state.ladder.gateQ === LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you after this quarter's job.");
     }
+    if (r >= 7) { var up = 0; LD.LADDER_ROOM_ORDER.forEach(function (k) { if ((co[k].lv | 0) >= 2) up++; }); if (up) { state.cash = Math.max(0, state.cash - up); log(state, "Upkeep on " + up + " room" + (up === 1 ? "" : "s") + " at Lv 2+: \u2212" + LD.fmtMoney(up, r) + "."); } }   /* MG-34: Now upkeep, 1 a quarter per room at Lv 2+ (the plan sim's rule) */
     if (co.water.lv) { state.cash += 3 * co.water.lv; log(state, "Kitchen table: +$" + 3 * co.water.lv + "M."); }
     if (co.air.lv) { state.unrest = clamp(state.unrest - co.air.lv, 0, LD.MAX_UNREST); log(state, "A night's sleep: Unrest \u2212" + co.air.lv + "."); }
     if (co.food.lv && r >= 3) { state.collapse = clamp(state.collapse - co.food.lv, 0, LD.MAX_COLLAPSE); log(state, "The pantry feeds the street: Collapse \u2212" + co.food.lv + "."); }
@@ -919,13 +998,15 @@
     10: { g: 2.10, scrut: [15, 18, 22, 26], intent: 13, bar: 30 }
   };
   /* Boss bars climb 12, 18, 21, 22, 24, 27, 29, 30, 32. The Ticker's 21 has a pre-approved fallback of 22 (decisions.md #6). */
-  LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 22, keene: 22, lang: 24 };   /* rungs 5-6: plan rev 6 §3 (MG-33) */   /* crash 21 -> 22 (MG-32 warnings fix, /workspace/lw/r4build/warnings-plan.md) */
+  LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 22, keene: 22, lang: 24, sorel: 27, ward: 29 };   /* rungs 5-6: plan rev 6 §3 (MG-33) */   /* crash 21 -> 22 (MG-32 warnings fix, /workspace/lw/r4build/warnings-plan.md) */
   /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
   LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3],
     /* rung 4 pool (mg28 plan §2): Dana's porch in the Flats, Delacroix's city hall, Okafor's newsroom, Pip's Calder Mutual boardroom, Harrow's club */
     dana: [4, 4], delacroix: [4, 5], okafor: [4, 6], pip: [4, 6], harrow: [4, 6],
     /* rungs 5-6 (plan §2): Gil's cul-de-sac in the Heights (5 only), Hale's oversight office and Gray's police HQ (5-6) */
-    gil: [5, 5], hale: [5, 6], gray: [5, 6] };
+    gil: [5, 5], hale: [5, 6], gray: [5, 6],
+    /* rungs 7-8 (MG-34, plan §2 / §C): Crowe and Rosa 7-10, Ashby and Honoria 7-8, Theo 7, the new Iris and Rao 7-10, Solis 8-10; Mina and Sorel leave the regular pool */
+    crowe: [7, 10], rosa: [7, 10], ashby: [7, 8], honoria: [7, 8], theo: [7, 7], iris: [7, 10], rao: [7, 10], solis: [8, 10], mina: [0, 0], sorel: [0, 0], brennan: [0, 0] };
   function tagFaces() {
     var O = LD.OPPONENTS || {};
     Object.keys(LD.FACE_RUNGS).forEach(function (id) {
@@ -1013,6 +1094,7 @@
     var rooms = rungDef(rungOf(state)).rooms, fin = {};
     ((state.ladder.credit && state.ladder.credit.loans) || []).forEach(function (l) { if ((l.left | 0) > 0 && l.room) fin[l.room] = 1; });
     var cand = rooms.filter(function (k) { return co[k] && (co[k].lv | 0) >= 2; });
+    if (kind === "water") cand = co.water && (co.water.lv | 0) >= 2 ? ["water"] : cand;   /* Ward: Water first; if it is down to Lv 1, the highest other room */
     if (!cand.length) { out.riders.push("Nothing left to strip: every room is at Lv 1."); return; }
     cand.sort(function (a, b) {
       if (kind === "repo" && !!fin[a] !== !!fin[b]) return fin[a] ? -1 : 1;
@@ -1020,8 +1102,8 @@
     });
     var k = cand[0]; co[k].lv -= 1;
     var nm = LD.ladderRoomName(k, rungOf(state));
-    out.riders.push((kind === "repo" ? "Repossessed" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
-    if (state.log) state.log.unshift({ turn: state.turn, text: (kind === "repo" ? "Keene repossesses " : "Lang strips ") + nm + " to Lv " + co[k].lv + "." });
+    out.riders.push((kind === "repo" ? "Repossessed" : kind === "water" ? "Overtopped" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
+    if (state.log) state.log.unshift({ turn: state.turn, text: (kind === "repo" ? "Keene repossesses " : kind === "water" ? "The sea takes " : "Lang strips ") + nm + " to Lv " + co[k].lv + "." });
   };
   /* Card attacks fire every time the move lands; the Panic Room eats the first one in a fight. Junk: capped at one per fight. */
   LD.ladderCardAttack = function (state, fg, I, hit) {
@@ -1038,6 +1120,13 @@
         fg.hand.push(c.u); hit.riders.push(LD.cardDef(I.junk).name + " joins your hand.");
       }
     }
+    if (I.lockPrivate) {
+      var pv = fg.hand.filter(function (u) { var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id); return cd && cd.t === "Private" && !(fg.locked && fg.locked[u]); });
+      if (pv.length && !panic()) {
+        fg.locked = fg.locked || {}; fg.locked[pv[0]] = 1;
+        hit.riders.push(LD.cardDef(LD.deckCard(state, pv[0]).id).name + " is locked for this fight (footnote 47).");
+      }
+    }
     if (I.lockRoom) {
       var rooms = fg.hand.filter(function (u) { var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id); return cd && cd.t === "Room" && !(fg.locked && fg.locked[u]); });
       if (rooms.length && !panic()) {
@@ -1046,7 +1135,7 @@
       }
     }
   };
-  LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75 };
+  LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75, sr_report: 0.95, sr_expose: 0.95, sr_shares: 0.95, wd_reg: 0.75, wd_over: 0.75, wd_names: 0.75 };   /* MG-34: Sorel hits x0.95, Ward x0.75 (plan rev 6 §3) */
   LD.rungIntent = function (state, fg, round, n, key) {
     if (state && state.ladder && fg && fg.boss && key && LD.LADDER_BOSS_TRIM[key]) { var rp = fg.ramp || 0; return Math.max(1, Math.round((n - rp) * LD.LADDER_BOSS_TRIM[key]) + rp); }
     if (!state || !state.ladder || !fg || fg.boss || fg.elite) return n;

@@ -59,7 +59,9 @@ def deal_art_manifest() -> str:
     ids = sorted(p.stem for p in d.glob("*.webp")) if d.exists() else []
     d8 = ROOT / "assets" / "deals" / "2008"
     ids8 = sorted(p.stem for p in d8.glob("*.webp")) if d8.exists() else []
-    return "LD.DEAL_ART_1978 = " + json.dumps(ids) + ";LD.DEAL_ART_2008 = " + json.dumps(ids8) + ";"
+    dn = ROOT / "assets" / "deals" / "now"
+    idsn = sorted(p.stem for p in dn.glob("*.webp")) if dn.exists() else []
+    return "LD.DEAL_ART_1978 = " + json.dumps(ids) + ";LD.DEAL_ART_2008 = " + json.dumps(ids8) + ";LD.DEAL_ART_NOW = " + json.dumps(idsn) + ";"
 
 
 def ladder_art_manifest() -> str:
@@ -70,7 +72,7 @@ def ladder_art_manifest() -> str:
     if ld.exists():
         names += [p.stem for p in ld.glob("*.webp")]
     fd = ROOT / "assets" / "fight"
-    for pat in ("opp-loomis-*.webp", "opp-ike-*.webp", "room-books.webp"):
+    for pat in ("opp-loomis-*.webp", "opp-ike-*.webp", "room-books.webp", "opp-ward-*.webp", "opp-iris-*.webp", "opp-rao-*.webp", "opp-solis-*.webp"):
         names += [p.stem for p in fd.glob(pat)]
     # MG-23 Step 1: two-layer place plates (assets/fight/away/<place>-bg.webp + -fg.webp), listed as away-<stem>
     ad = fd / "away"

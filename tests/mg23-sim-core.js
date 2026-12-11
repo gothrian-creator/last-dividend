@@ -64,7 +64,9 @@ const NAMES = { ticker: "The Ticker", keene: "Cora Keene", rex: "Rex Lang", sore
 const LIVE4 = !!(LD.LADDER[4] && LD.LADDER[4].boss === "crash") && process.env.LIVE4 !== "0";
 /* MG-33: rungs 5 (Keene) and 6 (Lang) are live too once the repo defines them (LIVE56=0 restores the overlays) */
 const LIVE5 = !!(LD.LADDER[5] && LD.LADDER[5].boss === "keene") && process.env.LIVE56 !== "0", LIVE6 = !!(LD.LADDER[6] && LD.LADDER[6].boss === "lang") && process.env.LIVE56 !== "0";
-const isLive = (r) => (LIVE4 && r === 4) || (LIVE5 && r === 5) || (LIVE6 && r === 6);
+/* MG-34: rungs 7 (Sorel) and 8 (Ward) are live too once defined (LIVE78=0 restores the overlays) */
+const LIVE7 = !!(LD.LADDER[7] && LD.LADDER[7].boss === "sorel") && process.env.LIVE78 !== "0", LIVE8 = !!(LD.LADDER[8] && LD.LADDER[8].boss === "ward") && process.env.LIVE78 !== "0";
+const isLive = (r) => (LIVE4 && r === 4) || (LIVE5 && r === 5) || (LIVE6 && r === 6) || (LIVE7 && r === 7) || (LIVE8 && r === 8);
 const LIVE_POWERS = LD.ladderPowers;
 const RATE_ID = LD.cardDef && LD.cardDef("c_rate") && process.env.RATE_SUBPOENA !== "1" ? "c_rate" : "c_subpoena";   /* the live loan curse (MG-33: c_rate) */
 const BOSS_OF = { 4: LIVE4 ? "crash" : "ticker", 5: "keene", 6: LIVE6 ? "lang" : "rex", 7: "sorel", 8: "ward", 9: "nightdesk", 10: "vale" };
@@ -112,6 +114,8 @@ const MOVES = {
 };
 if (LIVE4) delete BOSS.ticker;
 if (LIVE5) { delete BOSS.keene; ["kn_note", "kn_repo", "kn_adj"].forEach((k) => delete MOVES[k]); }
+if (LIVE7) { delete BOSS.sorel; ["sr_report", "sr_expose", "sr_shares"].forEach((k) => delete MOVES[k]); }
+if (LIVE8) { delete BOSS.ward; ["wd_reg", "wd_over", "wd_names"].forEach((k) => delete MOVES[k]); }
 if (LIVE6) { delete BOSS.rex; ["rx_green", "rx_strip", "rx_board"].forEach((k) => delete MOVES[k]); }
 Object.keys(MOVES).forEach((k) => { LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
 Object.keys(BOSS).forEach((id) => {
@@ -153,7 +157,7 @@ LD.ladderPowers = function (state) {
 /* upkeep (Now rungs): 1 point a quarter per room at Lv 2+ */
 wrap("houseBeforeClose", (o, state) => {
   const r = rungNow(state);
-  if (r >= 7 && CFG.upkeep && co(state)) { let n = 0; ["water", "air", "power", "food"].forEach((k) => { if ((co(state)[k].lv | 0) >= 2) n++; }); state.cash = Math.max(0, state.cash - n); }
+  if (r >= 7 && !isLive(r) && CFG.upkeep && co(state)) { let n = 0; ["water", "air", "power", "food"].forEach((k) => { if ((co(state)[k].lv | 0) >= 2) n++; }); state.cash = Math.max(0, state.cash - n); }
   if (CFG.credit && CFG.credit.con && r >= 4 && r <= 6 && state.simx) { const open = state.simx.loans.filter((l) => l.left > 0).length; if (open) state.collapse = Math.min(LD.MAX_COLLAPSE - 1, state.collapse + CFG.credit.con * open); }
   return o(state);
 });
@@ -339,7 +343,7 @@ function syncCurse(state) {
 }
 function drive(seed, ex, rung, o) {
   o = o || {};
-  const boss = BOSS_OF[rung] || (rung === 2 ? "loomis" : "rourke"), oppIds = rung === 2 ? ["loomis_b"] : rung === 3 ? ["ike_b", "june_r3"] : isLive(rung) ? [rung === 4 ? "ticker_b" : boss + "_b"] : [boss + "_b"];
+  const boss = BOSS_OF[rung] || (rung === 2 ? "loomis" : "rourke"), oppIds = rung === 2 ? ["loomis_b"] : rung === 3 ? ["ike_b", "june_r3"] : isLive(rung) ? [rung === 4 ? "ticker_b" : rung === 7 ? "sorel_l" : boss + "_b"] : [boss + "_b"];
   let state = LD.createRun({ seed, executiveId: ex, rating: 0, perks: [], packs: [], level: rung, ladder: { rung }, grades: o.grades || gradesFor(rung, CFG.file), loadout: o.loadout });
   state.simx = { fin: {}, loans: [], l3: false, trace: [] };
   let guard = 0; const sx = state.simx;

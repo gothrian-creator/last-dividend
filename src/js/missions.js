@@ -78,7 +78,8 @@
     harrow: ["finance", "land", "power", "food", "water"], gray: ["relief", "health", "labour", "food", "power"], gil: ["finance", "land", "climate", "water", "power"],
     pip: ["finance", "labour", "law"], dana: ["land", "health", "relief"],
     crowe: ["finance", "power", "water", "food"], rosa: ["land", "health", "climate", "relief", "labour", "media"], sorel: ["finance", "media", "law"], ashby: ["finance", "media"],
-    theo: ["climate", "water", "land", "relief"], mina: ["labour", "food", "health", "relief"], honoria: ["land", "finance", "water", "climate"]
+    theo: ["climate", "water", "land", "relief"], mina: ["labour", "food", "health", "relief"], honoria: ["land", "finance", "water", "climate"],
+    iris: ["media", "politics", "finance", "law", "climate", "land"], rao: ["finance", "power", "law", "water", "food"], solis: ["water", "climate", "law", "land", "relief", "power"]
   };
   Object.keys(FITS).forEach(function (id) { if (LD.OPPONENTS[id]) LD.OPPONENTS[id].fits = FITS[id]; });
   LD.oppFits = function (id, dealId) { var o = LD.OPPONENTS[id], m = M[dealId]; if (!o || !m || !o.fits) return true; return o.fits.some(function (t) { return m.th.indexOf(t) !== -1; }); };
@@ -159,6 +160,12 @@
       open: "Hi. Sorry. You probably know my mum. I'm here about {it}. And the wall." },
     mina: { why: "You're {doing}, and the riders who feed the Flats are paying for it. Every rider logged off at 7pm. Mina Kaur, 4.8 stars, 0 patience, is in the dark-kitchen alley. You went down to get the app back online.",
       open: "{It}, on our backs again. Five stars, every night. Tonight I'm rating you." },
+    iris: { why: "You're {doing}, and Iris Bellamy of the Calder Newsreel has it on film. She is at your lobby glass, cranking, and the reel runs at nine.",
+      open: "Smile. {It} is the nine o'clock." },
+    rao: { why: "You're {doing}, and the house AI that runs your home logged every minute of it. Nim Rao of Hearthmind is here to service the cabinet, with new terms.",
+      open: "Routine service. The house noticed {it}. So did the terms." },
+    solis: { why: "You're {doing}, and the Coast Patrol has logged every boat to your dock. Captain Wren Solis is at the gatehouse with a signal lamp.",
+      open: "Your dock is in my log. So is {it}." },
     honoria: { why: "You're {doing}, and the Calder Trust has owned the land, the bonds or the water under it since 1902. Dame Honoria Calder has asked you to lunch at the estate. The helicopter leaves at 12:30.",
       open: "Sit. Not there. That was Grandfather's chair. Now. {It}." },
     brennan: { why: "You're {doing}, and the Senate wants to know how. Committee room 214: Senator Walt Brennan has the cameras, the gavel and your old fixer on the witness list.",

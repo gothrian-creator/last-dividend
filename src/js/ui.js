@@ -1253,7 +1253,8 @@
     var bg = root && root.querySelector(".sd-bg"); if (!bg) return;
     var im = bg.querySelector(".sd-wide");
     if (!f.land) { if (im) im.style.display = "none"; return; }
-    var RW = ((LD.seatEraSet && LD.seatEraSet(state)) || {}).roomWide || LD.SEAT.roomWide, X0 = RW.x0;
+    var pw = root.querySelector && root.querySelector(".sd-v3[data-wide]");   /* a fight plate with its own wide (2008 places, the Ticker's floor) */
+    var RW = pw ? { src: pw.getAttribute("data-wide"), x0: 640 } : ((LD.seatEraSet && LD.seatEraSet(state)) || {}).roomWide || LD.SEAT.roomWide, X0 = RW.x0;
     if (!im) { im = document.createElement("img"); im.className = "sd-wide"; im.alt = ""; im.draggable = false; bg.appendChild(im); }
     if (im.getAttribute("src") !== RW.src) im.setAttribute("src", RW.src);
     im.style.display = "";

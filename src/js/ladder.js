@@ -891,7 +891,9 @@
   /* Boss bars climb 12, 18, 21, 22, 24, 27, 29, 30, 32. The Ticker's 21 has a pre-approved fallback of 22 (decisions.md #6). */
   LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 21 };
   /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
-  LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3] };
+  LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3],
+    /* rung 4 pool (mg28 plan §2): Dana's porch in the Flats, Delacroix's city hall, Okafor's newsroom, Pip's Calder Mutual boardroom, Harrow's club */
+    dana: [4, 4], delacroix: [4, 5], okafor: [4, 6], pip: [4, 6], harrow: [4, 6] };
   function tagFaces() {
     var O = LD.OPPONENTS || {};
     Object.keys(LD.FACE_RUNGS).forEach(function (id) {

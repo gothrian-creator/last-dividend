@@ -936,19 +936,25 @@
   LD.fightLeaveLabel = function (fg) { return LD.fightVenue(fg) === "away" ? "Head home ▸" : "Show them out ▸"; };
   /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
      the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
-  var RUNG_RIM = { 1: 503, 2: 498, 3: 514 };
-  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)" };
+  /* keyed by seat table (1978: 1-3) or era*10 + table (2008: 21-23, Now: 31-33). 21 = rung 4's corner office (glass desk far edge, measured y 617). */
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617 };
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)" };
+  function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
     rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" },
-    crash: { bg: "assets/fight/away/crash-bg.webp", fg: "assets/fight/away/crash-fg.webp", rim: 560, tone: "", cover: "crash4" }   /* the Ticker's dead trading floor (rung 4, 2008): one oval desk as the rim; cover = the same painting, 16:9, for the landscape gutters */
+    crash: { bg: "assets/fight/away/crash-bg.webp", fg: "assets/fight/away/crash-fg.webp", rim: 560, tone: "", cover: "crash4", wide: "crash" }   /* the Ticker's dead trading floor (rung 4, 2008): one oval desk as the rim; cover = the same painting, 16:9, for the landscape gutters */
   };
   /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
   LD.AWAY = {
     dunn: { place: "precinct", surface: "desk" }, mickey: { place: "alley", surface: "crate" }, moretti: { place: "tenement", surface: "crate" },
     june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
-    odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
+    odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" },
+    /* rung 4 (2008, MG-32): each place is one 16:9 painting fitted at scale 1.5625, so its 2000x1280 wide is the same image (no seam) */
+    dana: { place: "flats", surface: "rail", wide: 1 }, delacroix: { place: "cityhall", surface: "desk", wide: 1 }, okafor: { place: "newsroom", surface: "desk", wide: 1 },
+    pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 }
   };
+  function wideOf(name) { var F = LD.LADDER_ART_FILES; return F && F.indexOf("away-" + name + "-wide") >= 0 ? "assets/fight/away/" + name + "-wide.webp" : null; }
   LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
   /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
   LD.awayArtHas = function (name) {
@@ -958,7 +964,7 @@
   LD.awayPlateFor = function (id) {
     var A = LD.AWAY[id]; if (!A) return null;
     var name = A.plate || A.place; if (!LD.awayArtHas(name)) return null;
-    return { bg: "assets/fight/away/" + name + "-bg.webp", fg: "assets/fight/away/" + name + "-fg.webp", rim: 560, tone: "", place: A.place, surface: A.surface };
+    return { bg: "assets/fight/away/" + name + "-bg.webp", fg: "assets/fight/away/" + name + "-fg.webp", rim: 560, tone: "", place: A.place, surface: A.surface, wide: A.wide ? wideOf(name) : null };
   };
   LD.awayMissingPlates = function () {
     var out = []; Object.keys(LD.AWAY).forEach(function (id) { if (!LD.awayPlateFor(id)) out.push(id + " (" + LD.AWAY[id].place + ", " + LD.AWAY[id].surface + ")"); }); return out;
@@ -966,15 +972,15 @@
   LD.fightPlate = function (state, fg) {
     var venue = LD.fightVenue(fg), RS = LD.seatRungSet ? LD.seatRungSet(state) : null, hands = RS && RS.hands ? RS.hands.dip : null;
     if (!RS) return null;
-    if (fg.boss && LD.AWAY_BOSS_PLATES && LD.BOSS_PLATE[fg.boss] && LD.awayArtHas(fg.boss === "rourke" ? "ike" : fg.boss)) { var B = LD.BOSS_PLATE[fg.boss]; return { room: B.bg, fg: B.fg, rim: B.rim, tone: B.tone, hands: hands, away: true, cover: B.cover, key: fg.boss }; }
-    if (RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;   /* the 2008 / Now home and regular-away plates are not built yet; boss plates (above) work in any era */
+    if (fg.boss && LD.AWAY_BOSS_PLATES && LD.BOSS_PLATE[fg.boss] && LD.awayArtHas(fg.boss === "rourke" ? "ike" : fg.boss)) { var B = LD.BOSS_PLATE[fg.boss], bw = B.wide ? wideOf(B.wide) : null; return { room: B.bg, fg: B.fg, rim: B.rim, tone: B.tone, hands: hands, away: true, cover: bw ? null : B.cover, wide: bw, key: fg.boss }; }
+    if (!RUNG_RIM[rimKey(RS)]) return null;   /* a rung desk without a measured rim (Now) is not built yet; boss plates (above) work in any era */
     if (venue === "away") {
       if (!LD.PLACES_V5) return null;
       var P = LD.awayPlateFor(fg.opp);
       if (!P) return null;   /* no plate yet: today's look for this fight (LD.awayMissingPlates lists them) */
-      return { room: P.bg, fg: P.fg, rim: P.rim, tone: P.tone, hands: hands, away: true, key: fg.opp };
+      return { room: P.bg, fg: P.fg, rim: P.rim, tone: P.tone, hands: hands, away: true, wide: P.wide, key: fg.opp };
     }
-    return { room: RS.room, fg: null, rim: RUNG_RIM[RS.rung], tone: RUNG_TONE[RS.rung], hands: hands, away: false, key: "r" + RS.rung };
+    return { room: RS.room, fg: null, rim: RUNG_RIM[rimKey(RS)], tone: RUNG_TONE[rimKey(RS)], hands: hands, away: false, key: "r" + rimKey(RS) };
   };
   function v3Rig(state, fg, F, base, card, P) {
     var b = P.hands && P.hands.box, hd = P.hands ? '<img class="sd-hands sd-hands-dip" id="sc-you" src="' + P.hands.src + '" alt="" draggable="false" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px">' : "";
@@ -1001,7 +1007,7 @@
     var how = fg.done ? fg.done.how || (fg.done.win ? "crushed" : fg.done.settled ? "paid" : "walked") : null, out = fg.done ? fg.done.out : null, ko = !!(fg.done && fg.done.ko);
     var base = !fg.done ? "idle" : out === "martyred" || how === "walked" ? "attack" : out === "bought" || out === "converted" || out === "deal" || how === "paid" ? (F.paid ? "paid" : "idle") : "defeated";
     var cover = P && P.cover ? "assets/fight/room-" + P.cover + ".webp" : !P ? seatAwayRoom(state, fg, F) : "";
-    var h = '<div class="door-in sd-fin sd-v3' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + (ko ? " is-ko" : "") + (P ? " has-plate" : cover ? " has-away" : "") + (C ? " has-comp" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '"' + (P ? ' data-plate="' + P.key + '"' : "") + ">";
+    var h = '<div class="door-in sd-fin sd-v3' + (fg.boss ? " is-boss" : fg.elite ? " is-elite" : "") + (fg.done ? " is-done" : "") + (ko ? " is-ko" : "") + (P ? " has-plate" : cover ? " has-away" : "") + (C ? " has-comp" : "") + '" data-enc="' + fg.enc + '" data-venue="' + venue + '"' + (P ? ' data-plate="' + P.key + '"' : "") + (P && P.wide ? ' data-wide="' + P.wide + '"' : "") + ">";
     h += '<div class="sd-bg' + (cover ? " has-away" : "") + '" aria-hidden="true"' + (cover ? ' style="--away:url(' + cover + ')"' : "") + "></div>";
     var card = "";
     if (ui.lastCard && !fg.done) card = '<div class="sd-tcard' + (ui.landing ? " is-landing" : "") + '" id="sd-tcard">' + cardFace(ui.lastCard.id, ui.lastCard.up, { gr: ui.lastCard.gr, cls: "sd-tc" }).replace(/^<button/, "<div").replace(/<\/button>$/, "</div>") + "</div>";

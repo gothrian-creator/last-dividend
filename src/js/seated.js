@@ -517,8 +517,11 @@
   var RUNG_ERA = {
     2: {
       1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 846, -5], [366, 854, 3], [486, 858, 6]], spots: [[210, 705], [450, 700], [470, 800]], phone: [631, 655], ps: 0.74 },   /* rung 4 corner office (2026-12-11): the map is higher and wider than the old flat table, and the plate has no painted phone (the #btn-phone sprite stands on the empty glass) */
-      2: { key: "r2", win: [566, 0, 154, 330], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[267, 802], [242, 700], [532, 802]], phone: [630, 640], ps: 0.74 },
-      3: { key: "r3", win: [506, 0, 214, 360], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[223, 817], [246, 733], [481, 856]], phone: [610, 700], ps: 0.74 }
+      /* rung 5 Hills study and rung 6 island HQ (MG-33, 2026-12-11): the new paintings shifted up 44 / 76 px so the table's front lip sits at
+         the era hands' ~y996 (bottom mirror-padded, hidden under the hand); maps at x73-620 y673-927 / x20-627 y653-947; mugs top-right, so the
+         phone sits on the table's right margin */
+      2: { key: "r2", win: [520, 0, 200, 500], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[230, 760], [420, 720], [470, 850]], phone: [645, 800], ps: 0.74 },
+      3: { key: "r3", win: [300, 0, 420, 560], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[250, 760], [330, 830], [480, 760]], phone: [650, 800], ps: 0.74 }
     },
     3: {
       1: { key: "r1", win: [520, 0, 200, 370], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[266, 778], [420, 784], [303, 840]], phone: [632, 880], ps: 0.74 },

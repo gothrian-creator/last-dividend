@@ -943,8 +943,8 @@
   /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
      the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
   /* keyed by seat table (1978: 1-3) or era*10 + table (2008: 21-23, Now: 31-33). 21 = rung 4's corner office (glass desk far edge, measured y 617). */
-  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617 };
-  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)" };
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617, 22: 650, 23: 640 };   /* 22 / 23: rung 5 Hills study, rung 6 island HQ (MG-33) */
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)" };
   function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
@@ -958,7 +958,9 @@
     odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" },
     /* rung 4 (2008, MG-32): each place is one 16:9 painting fitted at scale 1.5625, so its 2000x1280 wide is the same image (no seam) */
     dana: { place: "flats", surface: "rail", wide: 1 }, delacroix: { place: "cityhall", surface: "desk", wide: 1 }, okafor: { place: "newsroom", surface: "desk", wide: 1 },
-    pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 }
+    pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 },
+    /* rungs 5-6 (MG-33): same 16:9 fit (scale 1.5625, ox -640); rims src y 430 / 559 / 506 */
+    gil: { place: "culdesac", surface: "lawn", wide: 1 }, hale: { place: "regulator", surface: "table", wide: 1 }, gray: { place: "policehq", surface: "desk", wide: 1 }
   };
   function wideOf(name) { var F = LD.LADDER_ART_FILES; return F && F.indexOf("away-" + name + "-wide") >= 0 ? "assets/fight/away/" + name + "-wide.webp" : null; }
   LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */

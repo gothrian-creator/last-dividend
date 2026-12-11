@@ -526,7 +526,7 @@
     3: {
       /* MG-34 (2026-12-12): the ladder's rung 7 penthouse and rung 8 estate desks replace Now tables 1-2 (r7/r8-home-room gens shifted +16 so
          the lip sits at ~y996); maps at x60-540 y746-986 / x110-600 y766-1006, so the deal pins sit on the map and the phone right of it */
-      1: { key: "r1", win: [240, 0, 480, 620], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[180, 820], [400, 805], [300, 915]], phone: [630, 880], ps: 0.74 },
+      1: { key: "r1", win: [240, 0, 480, 620], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[180, 790], [400, 805], [300, 760]], phone: [630, 880], ps: 0.74 },
       2: { key: "r2", win: [510, 60, 210, 420], slots: [[262, 920, -5], [430, 926, 3], [592, 922, 6]], spots: [[230, 830], [420, 820], [350, 930]], phone: [650, 905], ps: 0.74 },
       3: { key: "r3", win: [500, 0, 220, 340], slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[273, 798], [361, 846], [439, 899]], phone: [620, 760], ps: 0.74 }
     }

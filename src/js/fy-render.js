@@ -17,6 +17,11 @@
   var ICON_ALIAS = {};
   LD.ICON_ALIAS = ICON_ALIAS;
   LD.ICON_ART = ICON_ART; LD.ICON_SET = ICON_SET;
+  /* MG-32: a ladder run shows its rung's era (rung 4 = Act II, 2008), not the quarter's act */
+  function actShown(state) {
+    var f = state.fy, d = state.ladder && LD.rungDef && LD.rungOf ? LD.rungDef(LD.rungOf(state)) : null;
+    return d && d.era ? d.era : f.act;
+  }
   function IA(o, kind, id) {
     if (!o) return "";
     var k = (kind ? kind + "-" : "") + (id || o.id), em = o.icon || "";
@@ -340,7 +345,7 @@
 
   function actChip(state) {
     var f = state.fy; if (!f) return "Quarter";
-    return "Act " + LD.ACTS[f.act - 1].roman + " · " + LD.ACTS[f.act - 1].year;
+    var AE = LD.ACTS[actShown(state) - 1]; return "Act " + AE.roman + " · " + AE.year;
   }
 
   function nextBossQ(state) {
@@ -373,7 +378,8 @@
   function fyDossier(state) {
     var f = state.fy; if (!f) return "";
     var q = nextBossQ(state), info = q ? LD.bossInfo(state, q) : null;
-    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + LD.ACTS[f.act - 1].roman + " · " + esc(LD.ACTS[f.act - 1].name) + " · " + esc(LD.ACTS[f.act - 1].year) + "</b> Q" + state.turn + " of " + f.rules.finalQ;
+    var AE = LD.ACTS[actShown(state) - 1];
+    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + AE.roman + " · " + esc(AE.name) + " · " + esc(AE.year) + "</b> Q" + state.turn + " of " + f.rules.finalQ;
     if (info) h += '<button class="fy-bosslink" data-boss-q="' + q + '">' + IA(info, "boss") + " " + esc(info.name) + " · Q" + q + " ▸</button>";
     return h + "</div>";
   }
@@ -1036,7 +1042,7 @@
         "<b>" + esc(cb.who) + "</b><q>" + esc(cb.line) + "</q><em>" + esc(cb.effect) + '</em><button type="button" class="sd-cb-ok" id="sc-cb-ok">Face them ▸</button></div>';
     }
     h += '<div class="sd-talk">';
-    if (bt && bt.t) h += '<button type="button" class="sd-bubble k-' + bt.k + (ui.talkOpen ? " open" : "") + '" id="sc-bubble" role="status" aria-live="polite"><b class="sd-sr">' + esc(F.who) + ": </b>" + esc(bt.t) + "</button>";
+    if (bt && bt.t) h += '<button type="button" class="sd-bubble k-' + bt.k + (ui.talkOpen ? " open" : "") + '" id="sc-bubble" role="status" aria-live="polite"><span class="sd-btxt"><b class="sd-sr">' + esc(F.who) + ": </b>" + esc(bt.t) + "</span></button>";
     else if (ui.cap && ui.cap.t && !fg.done) h += '<div class="sd-bubble k-cap" id="sc-cap" role="note"><span>' + esc(ui.cap.t) + "</span></div>";
     h += "</div>";
     if (it) {

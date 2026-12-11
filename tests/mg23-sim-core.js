@@ -59,13 +59,19 @@ const CREDIT_LINE = { 4: 20, 5: 40, 6: 60 };
 const NAMES = { ticker: "The Ticker", keene: "Cora Keene", rex: "Rex Lang", sorel: "Lena Sorel", ward: "Elise Ward", nightdesk: "The Night Desk", vale: "Director Vale" };
 
 /* ---------- rung definitions 4-10 ---------- */
-const BOSS_OF = { 4: "ticker", 5: "keene", 6: "rex", 7: "sorel", 8: "ward", 9: "nightdesk", 10: "vale" };
+/* MG-32: once the repo has the real rung 4 (2008, the Ticker as boss "crash"), rung 4 runs on the LIVE engine: its own def,
+   packet, bar, 2008 deals, room costs and powers. Rungs 5-10 stay sim overlays. LIVE4=0 restores the old overlay. */
+const LIVE4 = !!(LD.LADDER[4] && LD.LADDER[4].boss === "crash") && process.env.LIVE4 !== "0";
+const isLive = (r) => LIVE4 && r === 4;
+const LIVE_POWERS = LD.ladderPowers;
+const BOSS_OF = { 4: LIVE4 ? "crash" : "ticker", 5: "keene", 6: "rex", 7: "sorel", 8: "ward", 9: "nightdesk", 10: "vale" };
 for (let r = 4; r <= 10; r++) {
+  if (isLive(r)) continue;
   const d = LD.LADDER[r];
   Object.assign(d, { rooms: ["water", "air", "power", "food"], maxLv: MAXLV[r], power: 0, boss: BOSS_OF[r], bossName: NAMES[BOSS_OF[r]], coming: false, goal: "all four rooms, then the door", homeShort: d.home.toLowerCase(), next: "", nextNeed: "" });
 }
 LD.LADDER_BUILT = 10;
-function setStart() { for (let r = 4; r <= 10; r++) { if (CFG.start === "kit") LD.LADDER[r].start = { power: 1, water: 1 }; else delete LD.LADDER[r].start; } }
+function setStart() { for (let r = 4; r <= 10; r++) { if (isLive(r)) continue; if (CFG.start === "kit") LD.LADDER[r].start = { power: 1, water: 1 }; else delete LD.LADDER[r].start; } }
 
 /* ---------- boss data: S / TS are overwritten per experiment ---------- */
 const BOSS = {
@@ -101,6 +107,7 @@ const MOVES = {
   vl_nc: { label: "Non-compliant", meter: "cash", rider: "simrider", at: 6, say: "That fixture would not pass." },
   vl_offer: { label: "The Authority's Offer", meter: "collapse", ramp: 2, say: "Buy mine. Tonight." },
 };
+if (LIVE4) delete BOSS.ticker;
 Object.keys(MOVES).forEach((k) => { LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
 Object.keys(BOSS).forEach((id) => {
   const B = BOSS[id], face = id + "_b";
@@ -111,7 +118,7 @@ Object.keys(BOSS).forEach((id) => {
   LD.LADDER_PACKETS[id] = { s: B.S, tsk: B.TS };
   LD.LADDER_TROPHIES[id] = [];
 });
-LD.OPPONENTS.ticker_b = Object.assign({}, LD.OPPONENTS.ticker_b, { id: "ticker_b", boss: "ticker", pattern: BOSS.ticker.pattern.slice() });
+if (!LIVE4) LD.OPPONENTS.ticker_b = Object.assign({}, LD.OPPONENTS.ticker_b, { id: "ticker_b", boss: "ticker", pattern: BOSS.ticker.pattern.slice() });
 wrap("bossOpp", (o, state, id) => (BOSS[id] ? id + "_b" : o(state, id)));
 LD.INTENTS.wd_overH.rider = "simrider"; if (LD.oppMoves) { LD.oppMoves.wd_overH = LD.INTENTS.wd_overH; }
 function setPacket(id, S, TS) { const B = BOSS[id] || {}; LD.LADDER_PACKETS[id] = { s: S, tsk: TS }; LD.RES_BOSS[id] = Object.assign({}, LD.RES_BOSS[id], { tsk: TS }); }
@@ -122,11 +129,11 @@ function co(state) { return state && state.house && state.house.era ? state.hous
 function lvOf(state, k) { const c = co(state); return c && c[k] ? c[k].lv | 0 : 0; }
 wrap("ladderDealOk", (o, state, d) => {
   const r = rungNow(state);
-  if (r >= 4) { if (!d || d.band || CFG.banned[d.id]) return false; return (d.minRung || 1) <= r; }
+  if (r >= 4 && !isLive(r)) { if (!d || d.band || CFG.banned[d.id]) return false; return (d.minRung || 1) <= r; }
   return o(state, d);
 });
 wrap("eraUpgradeCost", (o, state, slot, era) => {
-  const r = rungNow(state); if (r < 4) return o(state, slot, era);
+  const r = rungNow(state); if (r < 4 || isLive(r)) return o(state, slot, era);
   const c = co(state), e = ERA_OF[r]; if (!c || !c[slot]) return null;
   const s = c[slot], lv = Math.max(s.lv, s.build), max = e === 2 ? (state.simx && state.simx.l3 ? 3 : 2) : 3;
   if (lv >= max) return null;
@@ -134,6 +141,7 @@ wrap("eraUpgradeCost", (o, state, slot, era) => {
 });
 LD.ladderPowers = function (state) {
   if (!state || !state.ladder) return null;
+  if (isLive(rungNow(state))) return LIVE_POWERS(state);
   const r = rungNow(state), T = POW[ERA_OF[r]], p = lvOf(state, "power"), a = lvOf(state, "air"), w = lvOf(state, "water"), f = r >= 3 ? lvOf(state, "food") : 0;
   return { pres: T[p] || 0, deny: T[a] || 0, cash: T[w] || 0, draw: f >= 1 ? 1 : 0, inf: f >= 2 ? 1 : 0, door: r >= 2 && LD.ladderGoalMet(state) };
 };
@@ -326,7 +334,7 @@ function syncCurse(state) {
 }
 function drive(seed, ex, rung, o) {
   o = o || {};
-  const boss = BOSS_OF[rung] || (rung === 2 ? "loomis" : "rourke"), oppIds = rung === 2 ? ["loomis_b"] : rung === 3 ? ["ike_b", "june_r3"] : [boss + "_b"];
+  const boss = BOSS_OF[rung] || (rung === 2 ? "loomis" : "rourke"), oppIds = rung === 2 ? ["loomis_b"] : rung === 3 ? ["ike_b", "june_r3"] : isLive(rung) ? ["ticker_b"] : [boss + "_b"];
   let state = LD.createRun({ seed, executiveId: ex, rating: 0, perks: [], packs: [], level: rung, ladder: { rung }, grades: o.grades || gradesFor(rung, CFG.file), loadout: o.loadout });
   state.simx = { fin: {}, loans: [], l3: false, trace: [] };
   let guard = 0; const sx = state.simx;
@@ -489,7 +497,7 @@ function evalCell(states, boss, S, TS, rooms, botName) {
 }
 function setRung(rung) {
   const e = ERA_OF[rung]; LD.DOOR.INTENT = [0, ERA_INTENT[e], ERA_INTENT[e], ERA_INTENT[e]];
-  if (rung <= 3) LD.DOOR.INTENT = [0, 4, 7, 10];
+  if (rung <= 3 || isLive(rung)) LD.DOOR.INTENT = [0, 4, 7, 10];   /* live rung 4: the engine's own boss base (LD.ladderIntentBase) */
   LD.LADDER_QUARTERS = rung <= 3 ? 4 : CFG.Q; setStart();
 }
 function gather(rung, N, o) {

@@ -9,10 +9,10 @@
 const m = require("./mg23-sim-core.js");
 const { LD, CFG } = m; CFG.Q = 4;
 const N = +(process.env.N || 300), STRICT = process.env.STRICT !== "0";
-const RUNGS = (process.env.RUNGS || "1,2,3").split(",").map(Number);
-const BOSS_ID = { 2: "loomis", 3: "rourke" };
+const RUNGS = (process.env.RUNGS || "1,2,3,4").split(",").map(Number);
+const BOSS_ID = { 2: "loomis", 3: "rourke", 4: "crash" };
 /* v4 report (aware policy, N=600): regular win %, boss win % */
-const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0, boss: 52.0 } };
+const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0, boss: 52.0 }, 4: { reg: 96.4, boss: 52.0 } };   /* row 4: overnight gate (live 2008 deals, bar 22), regular 96.4; boss 47-57 band centre */
 
 function playFight(st, P) {
   let fg = st.fy.fight;

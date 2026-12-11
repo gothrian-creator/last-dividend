@@ -1722,7 +1722,8 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   cr0.ladder.rung = 4;
   cr0.house.era.company.power.lv = 2; cr0.house.era.company.water.lv = 1; cr0.house.era.company.air.lv = 2; cr0.house.era.company.food.lv = 1;
   cr0.turn = 4; cr0.phase = "bunker"; cr0.dealPickedThisTurn = true; cr0.cash = 10;
-  ok(LD.ladderCreditOn(cr0) && LD.eraUpgradeCost(cr0, "power") === 30, "rung 4 Power Lv 3 costs 30");
+  ok(LD.ladderCreditOn(cr0) && LD.eraUpgradeCost(cr0, "power") === null, "rung 4 Home office tops out at Lv 2");
+  ok(LD.eraCanUpgrade(cr0, "air") === LD.LADDER_CREDIT_L3, "rung 4 Lv 3 needs a loan: " + LD.eraCanUpgrade(cr0, "air"));
   const noP3 = LD.ladderBorrowToBuild(cr0, "power");
   ok(!noP3.ok && noP3.error === LD.LADDER_CREDIT_NO_POWER3, "Power Lv 3 cannot be financed (decisions.md #3): " + noP3.error);
   ok(LD.eraUpgradeCost(cr0, "air") === 30, "rung 4 Bed Lv 3 costs 30");

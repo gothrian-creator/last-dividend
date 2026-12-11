@@ -122,7 +122,7 @@
   LD.ladderPowers = function (state) {
     if (!state || !state.ladder) return null;
     var r = LD.rungOf(state), p = lv(state, "power"), a = lv(state, "air"), w = lv(state, "water"), f = r >= 3 ? lv(state, "food") : 0;
-    return { pres: [0, 1, 2][p] || 0, deny: a, cash: w, draw: f >= 1 ? 1 : 0, inf: f >= 2 ? 1 : 0, door: r >= 2 && LD.ladderGoalMet(state) };
+    return { pres: Math.min(p, 3), deny: a, cash: w, draw: f >= 1 ? 1 : 0, inf: f >= 2 ? 1 : 0, door: r >= 2 && LD.ladderGoalMet(state) };
   };
   LD.ladderCardBonus = function (state, fg, pp, dd) {
     if (!on(state)) return null;

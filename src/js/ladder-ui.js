@@ -206,6 +206,9 @@
         if (run && LD.ladderPowerLines) LD.ladderPowerLines(st).forEach(function (pl) { if (pl.room === sel.id) h += '<p class="ld-power"><b>At the door</b> ' + esc(pl.text.replace(/^[^:]*: /, "")) + "</p>"; });
         if (run) h += '<button type="button" class="ld-btn ld-build hv-era-up" id="ld-build" data-room="' + sel.id + '"' + (why ? ' data-why="' + esc(why) + '" aria-disabled="true"' : "") + ">" +
           (cost == null ? "Done for this home" : (sel.build ? "Being done" : "Build Lv " + nextLv + " \u00b7 " + esc(LD.fmtMoney(cost, rung)))) + "</button>" + (why && cost != null && !sel.build ? '<p class="ld-why">' + esc(why) + "</p>" : "");
+        var bn = run && LD.ladderBorrowNeed ? LD.ladderBorrowNeed(st, sel.id) : null;
+        if (bn && why) h += '<button type="button" class="ld-btn ld-borrow" id="ld-borrow" data-room="' + sel.id + '">Build Lv ' + bn.lv + " on credit \u00b7 borrow " + esc(LD.fmtMoney(bn.need, rung)) + "</button>" +
+          '<p class="ld-why">' + LD.LADDER_CREDIT.parts + " parts, " + Math.round(100 * LD.LADDER_CREDIT.rate) + "% interest. Due at the boss door. Miss one and the room is repossessed.</p>";
         else h += '<p class="ld-why">Cost ' + esc(LD.fmtMoney(R2.cost[0], rung)) + ". You set up the home during a run, one job a quarter.</p>";
       }
       h += "</div>";

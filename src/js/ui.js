@@ -912,6 +912,14 @@
       state = r.state; persistRun(); paintLadderHub();
       ladderFlash($("house-root"), "The meeting waits for Q" + LD.LADDER_QUARTERS + ". Each quarter it waits pays more and hits harder.");
     });
+    var bw = $("ld-borrow");
+    if (bw) bw.addEventListener("click", function () {
+      tick();
+      var k = bw.getAttribute("data-room"), r = LD.ladderBorrowToBuild(state, k);
+      if (!r.ok) { ladderFlash(root, r.error); return; }
+      state = r.state; persistRun(); paintLadderHub();
+      ladderFlash($("house-root"), LD.ladderRoomName(k, LD.rungOf(state)) + " ordered on credit. Ready at the close of Q" + state.turn + ".");
+    });
     var bu = $("ld-build");
     if (bu) bu.addEventListener("click", function () {
       tick();

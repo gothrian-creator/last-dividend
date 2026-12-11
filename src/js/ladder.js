@@ -393,7 +393,8 @@
      ladderCreditCollect(state, { atDoor: true }) and a same-quarter loan is collected. */
   LD.LADDER_CREDIT = { line: { 4: 20, 5: 40, 6: 60 }, rate: 0.1, parts: 3, missUnrest: 8, collapse: 2, minShare: 0.5, doorDue: true };
   LD.LADDER_CREDIT_DOOR_WARN = "Loan payment due when you open the boss door";
-  LD.LADDER_CREDIT_NO_POWER3 = "Power Lv 3 is cash only: no loan for it.";
+  LD.LADDER_CREDIT_NO_POWER3 = "The Home office tops out at Lv 2 in 2008. No loan for it.";
+  LD.LADDER_CREDIT_L3 = "Lv 3 is built on credit: borrow at least half of it.";
   function creditRung(state) { return state && state.ladder ? (state.ladder.rung | 0) : 0; }
   LD.ladderCreditOn = function (state) { var r = creditRung(state); return r >= 4 && r <= 6; };
   function creditState(state) {
@@ -434,24 +435,37 @@
     return { ok: true, state: state, borrowed: need, loan: loan };
   };
   /* Borrow enough to build `slot` this quarter (Power Lv 3 must have at least half its cost borrowed), then start the job. */
+  /* Rungs 4-6 (2008): rooms go to Lv 2 on cash; a Lv 3 is a financed build (at least half borrowed). The Home office (Power)
+     never goes to Lv 3 here: 2026-12-11 overnight decision (decisions.md #3), financing it lifted the boss wins +13-18 out of band;
+     without it the sim gives 52.1 / 54.5 / 51.6 (rungs 4-6) with credit on. */
+  LD.ladderBorrowNeed = function (state, slot) {
+    if (!LD.ladderCreditOn(state) || !state || state.ended) return null;
+    var co = company(state), cost, lv, need;
+    if (!co || !co[slot] || co[slot].build) return null;
+    lv = Math.max(co[slot].lv | 0, co[slot].build | 0);
+    if (slot === "power" && lv + 1 >= 3) return null;
+    state.ladder._fin = true; cost = LD.eraUpgradeCost(state, slot); delete state.ladder._fin;
+    if (cost == null) return null;
+    need = Math.max(0, cost - (state.cash | 0));
+    if (lv + 1 >= 3) need = Math.max(need, Math.ceil(cost * LD.LADDER_CREDIT.minShare));
+    if (!need) return null;
+    return LD.ladderCanBorrow(state, slot, need) ? null : { need: need, cost: cost, lv: lv + 1 };
+  };
   LD.ladderBorrowToBuild = function (state, slot) {
     state = JSON.parse(JSON.stringify(state));
-    var cost = LD.eraUpgradeCost(state, slot), lv = 0, need, share, br, up, co = company(state);
-    if (cost == null) return { ok: false, error: "Nothing to build.", state: state };
-    if (co && co[slot]) lv = Math.max(co[slot].lv | 0, co[slot].build | 0);
+    var co = company(state), lv = co && co[slot] ? Math.max(co[slot].lv | 0, co[slot].build | 0) : 0, cost, need, br, up;
+    if (slot === "power" && lv + 1 >= 3 && LD.ladderCreditOn(state)) return { ok: false, error: LD.LADDER_CREDIT_NO_POWER3, state: state };
+    state.ladder._fin = true; cost = LD.eraUpgradeCost(state, slot);
+    if (cost == null) { delete state.ladder._fin; return { ok: false, error: "Nothing to build.", state: state }; }
     need = Math.max(0, cost - (state.cash | 0));
-    /* 2026-12-11 overnight decision (decisions.md #3): credit can never pay for the Power room's Lv 3. With it, credit-on lifted
-       rung 4-6 boss wins by +13-18 (out of band); without it the sim gives 52.1 / 54.5 / 51.6. Lv 3 Power is cash-only. */
-    if (slot === "power" && lv + 1 >= 3) {
-      if (need > 0) return { ok: false, error: LD.LADDER_CREDIT_NO_POWER3, state: state };
-      share = 0;
-    }
+    if (lv + 1 >= 3) need = Math.max(need, Math.ceil(cost * LD.LADDER_CREDIT.minShare));
     if (need) {
       br = LD.ladderBorrow(state, need, slot);
-      if (!br.ok) return br;
+      if (!br.ok) { delete br.state.ladder._fin; return br; }
       state = br.state;
     }
     up = LD.eraUpgrade(state, slot);
+    delete state.ladder._fin; if (up.state && up.state.ladder) delete up.state.ladder._fin;
     if (!up.ok) return up;
     return { ok: true, state: up.state, borrowed: need, cost: cost };
   };
@@ -568,6 +582,7 @@
     if (!R || !co || R.from > rungOf(state)) return null;
     var s = co[slot], lv = Math.max(s.lv, s.build);
     if (lv >= d.maxLv) return null;
+    if (creditRung(state) >= 4 && creditRung(state) <= 6 && slot === "power" && lv >= 2) return null;   /* the Home office tops out at Lv 2 in 2008 */
     if (creditRung(state) >= 4 && creditRung(state) <= 6) return [15, 24, 30][lv];
     return R.cost[lv];
   });
@@ -581,7 +596,8 @@
     if (state.house.era.actQ === state.turn) return "One job on the home a quarter.";
     if (co[slot].build) return "Already being done. Ready next quarter.";
     var c = LD.eraUpgradeCost(state, slot);
-    if (c == null) return R.name + " is done for this home.";
+    if (c == null) return LD.ladderRoomName(slot, r) + " is done for this home.";
+    if (LD.ladderCreditOn(state) && Math.max(co[slot].lv, co[slot].build) >= 2 && !state.ladder._fin) return LD.LADDER_CREDIT_L3;
     if ((state.cash | 0) < c) return "Not enough cash (" + LD.fmtMoney(c, r) + " needed).";
     return null;
   });

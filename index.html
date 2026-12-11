@@ -18544,7 +18544,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
     odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
   };
-  LD.AWAY_ART = { loomis: 1, ike: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
+  LD.AWAY_ART = { loomis: 1, ike: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
   /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
   LD.awayArtHas = function (name) {
     var F = LD.LADDER_ART_FILES;
@@ -21732,7 +21732,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
      the rung-1 Q1 tutorial knock stays plain (1 round, Scrutiny 7, intent 3, the bar can't drop below 1).
      The rigged opening hand and the plain no-Board-Scrutiny knock (fy.js) stay on every Q1, as the sim had them. */
   LD.COMP_ON = true;            /* Composure: engine + bar + KO warning ship together (never the engine alone) */
-  LD.PLACES_V5 = false;         /* regular away fights in their own painted place: off until every away plate exists (LD.awayPlatesMissing) */
+  LD.PLACES_V5 = true;          /* regular away fights in their own painted place: all seven plates shipped (LD.awayMissingPlates) */
   LD.AWAY_BOSS_PLATES = true;   /* the two 1978 bosses' rooms (bg + fg cut-out): painted, so live */
   LD.TERM = { block: "Block" }; /* the combat stat's name (the Block -> Guard rename is deferred: change it here) */
   LD.RUNG_INTENT_BASE = 4;      /* today's regular intent base for the 1978 rungs */
@@ -21826,7 +21826,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];
-LD.LADDER_ART_FILES = ["away-ike-bg", "away-ike-fg", "away-loomis-bg", "away-loomis-fg", "bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-diner-bg", "away-diner-fg", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-precinct-bg", "away-precinct-fg", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):

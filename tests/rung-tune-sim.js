@@ -10,9 +10,11 @@ const m = require("./mg23-sim-core.js");
 const { LD, CFG } = m; CFG.Q = 4;
 const N = +(process.env.N || 300), STRICT = process.env.STRICT !== "0";
 const RUNGS = (process.env.RUNGS || "1,2,3,4").split(",").map(Number);
-const BOSS_ID = { 2: "loomis", 3: "rourke", 4: "crash" };
+/* sweeps: BOSSTUNE='lang:43:3:24' = id:S:TS:bar overrides the live packet for this run only */
+(process.env.BOSSTUNE || "").split(",").filter(Boolean).forEach((x) => { const [id, S, TS, bar] = x.split(":"); LD.LADDER_PACKETS[id] = Object.assign({}, LD.LADDER_PACKETS[id], { s: +S, tsk: +TS }); if (bar) LD.BOSS_BAR[id] = +bar; });
+const BOSS_ID = { 2: "loomis", 3: "rourke", 4: "crash", 5: "keene", 6: "lang" };
 /* v4 report (aware policy, N=600): regular win %, boss win % */
-const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0, boss: 52.0 }, 4: { reg: 96.4, boss: 52.0 } };   /* row 4: overnight gate (live 2008 deals, bar 22), regular 96.4; boss 47-57 band centre */
+const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0, boss: 52.0 }, 4: { reg: 96.4, boss: 52.0 }, 5: { reg: 95.1, boss: 51.1 }, 6: { reg: 94.7, boss: 51.1 } };   /* rows 5-6: plan rev 6 §3 sim targets (MG-33) */   /* row 4: overnight gate (live 2008 deals, bar 22), regular 96.4; boss 47-57 band centre */
 
 function playFight(st, P) {
   let fg = st.fy.fight;
@@ -81,7 +83,7 @@ for (const r of RUNGS) {
   check(mis === 0, "rung " + r + " slip through === applied hit === Composure drop (" + mis + " mismatches)");
   if (R.boss.length) {
     const b = R.boss, bw = b.filter((x) => x.out === "win").length, bko = b.filter((x) => x.out === "ko").length;
-    console.log("rung " + r + " boss: " + b.length + " doors, win " + pct(bw, b.length) + "% (v4 " + TARGET[r].boss + "), KO " + pct(bko, b.length) + "%, bar " + b[0].C);
+    console.log("rung " + r + " boss: " + b.length + " doors, win " + pct(bw, b.length) + "% (v4 " + TARGET[r].boss + "), KO " + pct(bko, b.length) + "%, warn " + pct(b.filter((x) => x.warnEnd > 0).length, b.length) + "%, bar " + b[0].C);
     check(Math.abs(pct(bw, b.length) - TARGET[r].boss) <= 6, "rung " + r + " boss win % within 6 points of v4");
     check(pct(bko, b.length) <= 3, "rung " + r + " boss KO <= 3%");
   }

@@ -62,9 +62,12 @@ const NAMES = { ticker: "The Ticker", keene: "Cora Keene", rex: "Rex Lang", sore
 /* MG-32: once the repo has the real rung 4 (2008, the Ticker as boss "crash"), rung 4 runs on the LIVE engine: its own def,
    packet, bar, 2008 deals, room costs and powers. Rungs 5-10 stay sim overlays. LIVE4=0 restores the old overlay. */
 const LIVE4 = !!(LD.LADDER[4] && LD.LADDER[4].boss === "crash") && process.env.LIVE4 !== "0";
-const isLive = (r) => LIVE4 && r === 4;
+/* MG-33: rungs 5 (Keene) and 6 (Lang) are live too once the repo defines them (LIVE56=0 restores the overlays) */
+const LIVE5 = !!(LD.LADDER[5] && LD.LADDER[5].boss === "keene") && process.env.LIVE56 !== "0", LIVE6 = !!(LD.LADDER[6] && LD.LADDER[6].boss === "lang") && process.env.LIVE56 !== "0";
+const isLive = (r) => (LIVE4 && r === 4) || (LIVE5 && r === 5) || (LIVE6 && r === 6);
 const LIVE_POWERS = LD.ladderPowers;
-const BOSS_OF = { 4: LIVE4 ? "crash" : "ticker", 5: "keene", 6: "rex", 7: "sorel", 8: "ward", 9: "nightdesk", 10: "vale" };
+const RATE_ID = LD.cardDef && LD.cardDef("c_rate") && process.env.RATE_SUBPOENA !== "1" ? "c_rate" : "c_subpoena";   /* the live loan curse (MG-33: c_rate) */
+const BOSS_OF = { 4: LIVE4 ? "crash" : "ticker", 5: "keene", 6: LIVE6 ? "lang" : "rex", 7: "sorel", 8: "ward", 9: "nightdesk", 10: "vale" };
 for (let r = 4; r <= 10; r++) {
   if (isLive(r)) continue;
   const d = LD.LADDER[r];
@@ -108,6 +111,8 @@ const MOVES = {
   vl_offer: { label: "The Authority's Offer", meter: "collapse", ramp: 2, say: "Buy mine. Tonight." },
 };
 if (LIVE4) delete BOSS.ticker;
+if (LIVE5) { delete BOSS.keene; ["kn_note", "kn_repo", "kn_adj"].forEach((k) => delete MOVES[k]); }
+if (LIVE6) { delete BOSS.rex; ["rx_green", "rx_strip", "rx_board"].forEach((k) => delete MOVES[k]); }
 Object.keys(MOVES).forEach((k) => { LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
 Object.keys(BOSS).forEach((id) => {
   const B = BOSS[id], face = id + "_b";
@@ -129,7 +134,7 @@ function co(state) { return state && state.house && state.house.era ? state.hous
 function lvOf(state, k) { const c = co(state); return c && c[k] ? c[k].lv | 0 : 0; }
 wrap("ladderDealOk", (o, state, d) => {
   const r = rungNow(state);
-  if (r >= 4 && !isLive(r)) { if (!d || d.band || CFG.banned[d.id]) return false; return (d.minRung || 1) <= r; }
+  if (r >= 4 && (!isLive(r) || process.env.GENERIC_DEALS === "1")) { if (!d || d.band || CFG.banned[d.id]) return false; return (d.minRung || 1) <= r; }
   return o(state, d);
 });
 wrap("eraUpgradeCost", (o, state, slot, era) => {
@@ -328,13 +333,13 @@ function payLoan(state, forceMiss, opt) {
 function syncCurse(state) {
   const sx = state.simx, f = state.fy; if (!CFG.credit || !CFG.credit.curse) return;
   const want = sx.loans.filter((l) => l.left > 0).length + (CFG.credit.curseStays ? sx.loans.filter((l) => l.missed).length : 0);
-  let have = f.deck.filter((d) => d.id === "c_subpoena" && d.rate).length;
-  while (have < want) { const cc = LD.fyAddCurse(state, "c_subpoena", "Adjustable Rate"); cc.rate = 1; have++; }
-  while (have > want) { const x = f.deck.filter((d) => d.id === "c_subpoena" && d.rate)[0]; f.deck = f.deck.filter((d) => d !== x); have--; }
+  let have = f.deck.filter((d) => d.id === RATE_ID && d.rate).length;
+  while (have < want) { const cc = LD.fyAddCurse(state, RATE_ID, "Adjustable Rate"); cc.rate = 1; have++; }
+  while (have > want) { const x = f.deck.filter((d) => d.id === RATE_ID && d.rate)[0]; f.deck = f.deck.filter((d) => d !== x); have--; }
 }
 function drive(seed, ex, rung, o) {
   o = o || {};
-  const boss = BOSS_OF[rung] || (rung === 2 ? "loomis" : "rourke"), oppIds = rung === 2 ? ["loomis_b"] : rung === 3 ? ["ike_b", "june_r3"] : isLive(rung) ? ["ticker_b"] : [boss + "_b"];
+  const boss = BOSS_OF[rung] || (rung === 2 ? "loomis" : "rourke"), oppIds = rung === 2 ? ["loomis_b"] : rung === 3 ? ["ike_b", "june_r3"] : isLive(rung) ? [rung === 4 ? "ticker_b" : boss + "_b"] : [boss + "_b"];
   let state = LD.createRun({ seed, executiveId: ex, rating: 0, perks: [], packs: [], level: rung, ladder: { rung }, grades: o.grades || gradesFor(rung, CFG.file), loadout: o.loadout });
   state.simx = { fin: {}, loans: [], l3: false, trace: [] };
   let guard = 0; const sx = state.simx;

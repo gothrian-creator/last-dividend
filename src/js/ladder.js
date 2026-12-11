@@ -329,21 +329,21 @@
   var BN = "now";
   var DEALS_NOW = [
     { id: "airship-freight-charter", band: BN, title: "The Airship Freight Charter", kicker: "Logistics", body: "Every crate into the Spires comes under your mooring mast. The freight exchange takes a cut, and so do you.",
-      hint: "+$30M. In 2Q: Unrest +14, Collapse +6.", immediate: { cash: 30 }, delay: { turns: 2, unrest: 14, collapse: 6, log: "The charter doubles the freight rate. The Flats pay it in bread." }, tags: ["extractive"], weight: 11 },
+      hint: "+$26M. In 2Q: Unrest +14, Collapse +6.", immediate: { cash: 26 }, delay: { turns: 2, unrest: 14, collapse: 6, log: "The charter doubles the freight rate. The Flats pay it in bread." }, tags: ["extractive"], weight: 11 },
     { id: "short-the-sea-wall-bonds", band: BN, claims: true, title: "Short the Sea-Wall Bonds", kicker: "Finance", body: "You know which section of the wall is cracked. The bond market does not, yet.",
-      hint: "+$32M, Unrest +4 now. In 2Q: Collapse +10.", immediate: { cash: 32, unrest: 4 }, delay: { turns: 2, collapse: 10, log: "The bond fails by four hundred votes. The crack at Pier 9 is not repaired." }, tags: ["extractive"], weight: 10 },
+      hint: "+$28M, Unrest +4 now. In 2Q: Collapse +10.", immediate: { cash: 28, unrest: 4 }, delay: { turns: 2, collapse: 10, log: "The bond fails by four hundred votes. The crack at Pier 9 is not repaired." }, tags: ["extractive"], weight: 10 },
     { id: "quiet-the-newsreel", band: BN, title: "Quiet the Newsreel", kicker: "Communications", body: "A word with the reel's owner over lunch. Tonight's nine o'clock runs a regatta instead.",
       hint: "Costs $10M. Unrest \u221210. In 2Q: Unrest +4.", cost: 10, immediate: { cash: -10, unrest: -10 }, delay: { turns: 2, unrest: 4, log: "The cut reel turns up in a cinema in the Flats." }, tags: ["restraint"], weight: 10 },
     { id: "sponsor-the-evening-bulletin", band: BN, title: "Sponsor the Evening Bulletin", kicker: "Concession", body: "Your name before the weather on every wireless in the city, and a fund for the Pier 9 families.",
       hint: "Costs $12M. Unrest \u22128. In 1Q: Collapse \u22124.", cost: 12, immediate: { cash: -12, unrest: -8 }, delay: { turns: 1, collapse: -4, log: "The fund pays for sandbags. The bulletin says so, twice." }, tags: ["restraint"], weight: 10 },
     { id: "tower-air-rights", band: BN, title: "Sell the Tower's Air Rights", kicker: "Acquisition", body: "The sky over the Flats is yours to sell. A new spire goes up where their sunlight was.",
-      hint: "+$26M. In 2Q: Unrest +12.", immediate: { cash: 26 }, delay: { turns: 2, unrest: 12, log: "The new spire's shadow reaches the Flats school by two." }, tags: ["extractive"], weight: 10 },
+      hint: "+$22M. In 2Q: Unrest +12.", immediate: { cash: 22 }, delay: { turns: 2, unrest: 12, log: "The new spire's shadow reaches the Flats school by two." }, tags: ["extractive"], weight: 10 },
     { id: "a-quiet-retainer", band: BN, title: "A Quiet Retainer", kicker: "Legal", body: "A retainer for the Trust's counsel. The next hearing is adjourned, politely.",
       hint: "Costs $8M. Unrest \u22125. Next Collapse tick is \u22122.", cost: 8, immediate: { cash: -8, unrest: -5, flags: ["softQuarter"] }, tags: ["restraint"], weight: 11 },
     { id: "buy-the-estuary-rights", band: BN, minRung: 8, claims: true, title: "Buy the Estuary Rights", kicker: "Acquisition", body: "The tidal flats, the fishing licences and the outfall, all on one deed.",
-      hint: "+$34M. In 2Q: Unrest +12, Collapse +8.", immediate: { cash: 34 }, delay: { turns: 2, unrest: 12, collapse: 8, log: "The outfall is yours. So is the smell, and the fishermen at the gate." }, tags: ["extractive"], weight: 10 },
+      hint: "+$30M. In 2Q: Unrest +12, Collapse +8.", immediate: { cash: 30 }, delay: { turns: 2, unrest: 12, collapse: 8, log: "The outfall is yours. So is the smell, and the fishermen at the gate." }, tags: ["extractive"], weight: 10 },
     { id: "clause-nine", band: BN, minRung: 8, title: "Clause Nine", kicker: "Residents", body: "Clause nine of the residents' contract: a room above the waterline, subject to availability.",
-      hint: "+$28M. In 3Q: Unrest +18.", immediate: { cash: 28 }, delay: { turns: 3, unrest: 18, log: "Availability ran out the week the water came. The residents read clause nine aloud." }, tags: ["extractive"], weight: 10 },
+      hint: "+$24M. In 3Q: Unrest +18.", immediate: { cash: 24 }, delay: { turns: 3, unrest: 18, log: "Availability ran out the week the water came. The residents read clause nine aloud." }, tags: ["extractive"], weight: 10 },
     { id: "fund-the-pump-house", band: BN, minRung: 8, title: "Fund the Pump House", kicker: "Concession", body: "Diesel, valves and a night crew for the old pump house below the estate.",
       hint: "Costs $14M. Collapse \u22126, Unrest \u22124.", cost: 14, immediate: { cash: -14, collapse: -6, unrest: -4 }, tags: ["restraint"], weight: 10 },
     { id: "crisis-newsreel", band: BN, title: "The Newsreel at Nine", kicker: "Crisis", body: "Iris Bellamy has the reel. It runs at nine unless somebody stops it.", isCrisis: true, unique: true, minUnrest: 30,
@@ -351,20 +351,20 @@
       choices: [
         { id: "pay", label: "Buy the reel", hint: "Costs $12M. Unrest \u22128.", cost: 12, immediate: { cash: -12, unrest: -8 } },
         { id: "lose", label: "Let it run", hint: "In 2Q: Unrest +16.", delay: { turns: 2, unrest: 16, log: "It runs at nine. And at ten, and in every cinema in the Flats." } },
-        { id: "blame", label: "Blame the board", hint: "+$8M, Unrest +8.", immediate: { cash: 8, unrest: 8 } }
+        { id: "blame", label: "Blame the board", hint: "+$12M, Unrest +8.", immediate: { cash: 12, unrest: 8 } }
       ], weight: 18 },
     { id: "crisis-lobby", band: BN, title: "The Lobby Fills", kicker: "Crisis", body: "Tents in the penthouse lobby, a thermos on the concierge desk, and nobody leaving.", isCrisis: true, unique: true, minUnrest: 40,
       hint: "Pay them ($15M, Unrest \u221212), clear the lobby (+$20M, in 1Q: Unrest +18), or promise a hearing (Unrest +6 now, +14 in 2Q).",
       choices: [
         { id: "pay", label: "Pay them", hint: "Costs $15M. Unrest \u221212.", cost: 15, immediate: { cash: -15, unrest: -12 } },
-        { id: "break", label: "Clear the lobby", hint: "+$20M. In 1Q: Unrest +18.", immediate: { cash: 20 }, delay: { turns: 1, unrest: 18, log: "The lobby is clear. The newsreel was there." } },
+        { id: "break", label: "Clear the lobby", hint: "+$16M. In 1Q: Unrest +18.", immediate: { cash: 16 }, delay: { turns: 1, unrest: 18, log: "The lobby is clear. The newsreel was there." } },
         { id: "promise", label: "Promise a hearing", hint: "Unrest +6 now. In 2Q: Unrest +14.", immediate: { unrest: 6 }, delay: { turns: 2, unrest: 14, log: "The hearing never happens. The lobby remembers." } }
       ], weight: 20 },
     { id: "crisis-high-tide", band: BN, title: "The King Tide", kicker: "Crisis", body: "The highest tide in fifty years, the wall cracked at Pier 9, and your pumps are the only ones running.", isCrisis: true, unique: true, minCollapse: 40,
       hint: "Lend the pumps ($12M, Collapse \u22123, Unrest \u22125), sell pump time (+$24M, Unrest +12), or blame the Board (Unrest +8).",
       choices: [
         { id: "fix", label: "Lend the pumps", hint: "Costs $12M. Collapse \u22123, Unrest \u22125.", cost: 12, immediate: { cash: -12, collapse: -3, unrest: -5 } },
-        { id: "sell", label: "Sell pump time", hint: "+$24M, Unrest +12.", immediate: { cash: 24, unrest: 12 } },
+        { id: "sell", label: "Sell pump time", hint: "+$20M, Unrest +12.", immediate: { cash: 20, unrest: 12 } },
         { id: "wait", label: "Blame the Sea Wall Board", hint: "Unrest +8.", immediate: { unrest: 8 } }
       ], weight: 16 }
   ];

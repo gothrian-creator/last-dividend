@@ -15,7 +15,11 @@
     2: { plate: "home-flat-1978", w: 1280, h: 720, glass: [386, 54, 248, 326], win: "window-docks", focus: [510, 330], endFocus: [510, 300],
       spots: { air: [176, 560], water: [470, 532], power: [600, 440] } },
     3: { plate: "home-rowhouse-1978", w: 1280, h: 720, glass: [340, 90, 229, 315], win: "window-steel", focus: [470, 360], endFocus: [455, 330],
-      spots: { air: [160, 520], water: [880, 520], power: [677, 372], food: [1140, 430] } }
+      spots: { air: [160, 520], water: [880, 520], power: [677, 372], food: [1140, 430] } },
+    /* rung 4 (2008): the condo by the old mill. Glass measured inside the frame (the stage art covers the central mullion);
+       the stages are cropped to the glass's 243:310 so the 458x630 files land unstretched. */
+    4: { plate: "home-condo-2008", w: 1280, h: 720, glass: [340, 94, 243, 310], win: "window-flats", focus: [480, 360], endFocus: [470, 330],
+      spots: { air: [210, 440], water: [1000, 288], power: [700, 452], food: [880, 392] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
   /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */

@@ -272,7 +272,20 @@
         { id: "fix", label: "Share the generator", hint: "Costs $12M. Collapse \u22123, Unrest \u22125.", cost: 12, immediate: { cash: -12, collapse: -3, unrest: -5 } },
         { id: "sell", label: "Sell the diesel", hint: "+$24M, Unrest +12.", immediate: { cash: 24, unrest: 12 } },
         { id: "wait", label: "Blame the utility", hint: "Unrest +8.", immediate: { unrest: 8 } }
-      ], weight: 16 }
+      ], weight: 16 },
+    /* MG-33, rungs 5-6 (phase 2): added to the 2008 band from the rung they open on (minRung); the rung-4 deals stay in the pool */
+    { id: "repackage-the-hills-mortgages", band: B8, minRung: 5, title: "Repackage the Hills Mortgages", kicker: "Finance", body: "Bundle the hills notes, slice them, sell the slices on.",
+      hint: "+$32M. In 2Q: Unrest +12, Collapse +6.", immediate: { cash: 32 }, delay: { turns: 2, unrest: 12, collapse: 6, log: "The slices come back marked down. The notes on the hill still come due." }, tags: ["extractive"], weight: 11 },
+    { id: "buy-the-bankrupt-builder", band: B8, minRung: 5, claims: true, title: "Buy the Bankrupt Builder", kicker: "Acquisition", body: "Half a subdivision, the plans and the diggers, for the price of the diggers.",
+      hint: "+$24M. In 2Q: Collapse +6.", immediate: { cash: 24 }, delay: { turns: 2, collapse: 6, log: "Half-built streets stand open to the weather all winter." }, tags: ["extractive"], weight: 10 },
+    { id: "rush-the-rezoning", band: B8, minRung: 5, title: "Rush the Rezoning", kicker: "Politics", body: "The fire break becomes forty lots. The council votes after lunch.",
+      hint: "+$28M. In 3Q: Collapse +8.", immediate: { cash: 28 }, delay: { turns: 3, collapse: 8, log: "The fire break is a street now. The next dry week finds it." }, tags: ["extractive"], weight: 9 },
+    { id: "island-site-option", band: B8, minRung: 6, title: "The Island Site Option", kicker: "Acquisition", body: "An option on the last free site on Calder Island, signed on the ferry.",
+      hint: "+$30M. In 2Q: Unrest +14.", immediate: { cash: 30 }, delay: { turns: 2, unrest: 14, log: "The harbour finds out who owns the island now. The boats come out." }, tags: ["extractive"], weight: 10 },
+    { id: "quiet-the-auditor", band: B8, minRung: 6, title: "Quiet the Auditor", kicker: "Legal", body: "A consultancy for the auditor's brother. The report goes out a week late, and clean.",
+      hint: "Costs $10M. Unrest \u22128.", cost: 10, immediate: { cash: -10, unrest: -8 }, tags: ["restraint"], weight: 10 },
+    { id: "sponsor-the-harbour-regatta", band: B8, minRung: 6, title: "Sponsor the Harbour Regatta", kicker: "Communications", body: "Your name on the sails, free beer on the quay, the mayor on your boat.",
+      hint: "Costs $8M. Unrest \u221210.", cost: 8, immediate: { cash: -8, unrest: -10 }, tags: ["restraint"], weight: 10 }
   ];
   if (LD.DEALS && !LD.DEALS.some(function (d) { return d.band === B8; })) DEALS_2008.forEach(function (d) { LD.DEALS.push(d); });
   var MISSIONS_2008 = {
@@ -286,7 +299,13 @@
     "bonus-season": { d: "paying the desk its bonuses", it: "the bonus pool", st: "the branch that closed", th: ["finance", "labour"] },
     "crisis-rate-reset": { d: "dodging your own rate reset", it: "the rate reset", st: "your condo", th: ["finance", "law"] },
     "crisis-tenants": { d: "facing down the tenants' association", it: "the association", st: "the tower", th: ["labour", "politics"] },
-    "crisis-power-cut": { d: "working the blackout in the Flats", it: "the generator", st: "the dark streets", th: ["power", "relief"] }
+    "crisis-power-cut": { d: "working the blackout in the Flats", it: "the generator", st: "the dark streets", th: ["power", "relief"] },
+    "repackage-the-hills-mortgages": { d: "slicing the hills mortgages and selling them on", it: "the hills notes", st: "the families on the hill", th: ["finance", "land"] },
+    "buy-the-bankrupt-builder": { d: "buying a bankrupt builder for the price of his diggers", it: "the half-built subdivision", st: "the streets left open", th: ["land", "finance"] },
+    "rush-the-rezoning": { d: "rezoning the fire break into forty lots", it: "the rezoning", st: "the hills in a dry week", th: ["land", "politics"] },
+    "island-site-option": { d: "taking an option on the last free island site", it: "the island site", st: "the harbour", th: ["land", "finance"] },
+    "quiet-the-auditor": { d: "keeping the auditor's report quiet", it: "the auditor", st: "your own books", th: ["law", "finance"] },
+    "sponsor-the-harbour-regatta": { d: "sponsoring the harbour regatta", it: "the regatta", st: "what the harbour says about you", th: ["media", "politics"] }
   };
   if (LD.MISSIONS) Object.keys(MISSIONS_2008).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_2008[k]; });
 

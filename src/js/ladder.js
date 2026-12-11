@@ -35,8 +35,11 @@
     3: { unrest: ["Union", "band", "The workforce at your gate", "The line holds the gate. You are the one outside.", "Outside the gate"],
          collapse: ["Ward", "chimney", "Your ward's industry closing", "The ward is shut. You are on the last bus out.", "Last bus out"] },
     4: { unrest: ["Lender", "key", "How close the bank is to calling the condo loan", "The bank calls the loan. Your boxes are in the lobby by lunch.", "Foreclosed"],
-         collapse: ["The Flats", "block", "The Flats going under", "The Flats are boarded up. The tower stands half empty.", "The Flats went under"] }, 5: { unrest: ["Claimants"], collapse: ["Suburbs"] },
-    6: { unrest: ["Outrage"], collapse: ["Harbour"] }, 7: { unrest: ["Scandal"], collapse: ["City"] },
+         collapse: ["The Flats", "block", "The Flats going under", "The Flats are boarded up. The tower stands half empty.", "The Flats went under"] },
+    5: { unrest: ["Claimants", "key", "The homeowners with a claim against you", "The claimants win in open court. The hills house goes to the trustee.", "Taken by the trustee"],
+         collapse: ["The Hills", "block", "The subdivision burning and foreclosing", "The hills burn down to the old Calder Steel land. The street is ash and padlocks.", "The Hills burned"] },
+    6: { unrest: ["Outrage", "band", "The harbour's anger at the island", "The protest boats block the jetty. Your own board stops taking your calls.", "Voted out"],
+         collapse: ["Harbour", "chimney", "The harbour and the island coming apart", "The harbour shuts. The island sites go dark one by one.", "The harbour went under"] }, 7: { unrest: ["Scandal"], collapse: ["City"] },
     8: { unrest: ["Residents"], collapse: ["Coast"] }, 9: { unrest: ["Fury"], collapse: ["Region"] },
     10: { unrest: ["Public Fury", null, null, null, null, "Fury"], collapse: ["Horizon"] }
   };
@@ -49,7 +52,11 @@
     3: { collapse: [["The ward ticks over", "Two shifts, smoke in the stacks."], ["Chimneys cold", "Queues at the labour office."], ["Gates chained", "No buses past the yard."], ["The ward burns", "At 100: the boss fight if your goal is met, else lost."]],
          unrest: [["Quiet yard", "The men clock in."], ["A note", "A list of demands on the board."], ["Banging", "Pickets at the gate at dawn."], ["At the door", "The line is at your office."]] },
     4: { collapse: [["Cranes still turning", "Show flats lit, a queue for the open house."], ["For sale signs", "Every third balcony has a board."], ["Foreclosure notices", "Padlocks on the porches, tape on the doors."], ["The Flats go dark", "At 100: the boss fight if your goal is met, else lost."]],
-         unrest: [["Paid up", "The statement is boring. Good."], ["A letter", "A form letter about your rate."], ["Calls", "The bank's number, twice a day."], ["At the door", "A man with a clipboard in the lobby."]] }
+         unrest: [["Paid up", "The statement is boring. Good."], ["A letter", "A form letter about your rate."], ["Calls", "The bank's number, twice a day."], ["At the door", "A man with a clipboard in the lobby."]] },
+    5: { collapse: [["Sprinklers on", "Lawns green, the show home open."], ["Smoke on the ridge", "Ash on the cars in the morning."], ["The subdivision burns", "Black roofs, notes still due."], ["The Hills go dark", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Quiet street", "Nobody has read the fine print."], ["A letter", "A lawyer's letter about the policy."], ["A meeting", "The claimants book the church hall."], ["At the door", "A process server at your gate."]] },
+    6: { collapse: [["Ferries running", "The island lit, the bridge busy."], ["Boats in the harbour", "Banners on the protest boats."], ["Sites dark", "The desal plant stops at night."], ["The harbour goes dark", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Good press", "Your face on the business page."], ["Letters", "Letters to the editor, then to your board."], ["Boats", "Protest boats at the jetty every morning."], ["At the door", "Your board at your door, with a lawyer."]] }
   };
   LD.ladderStage = function (v) { v = v | 0; return v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : 1; };
   LD.ladderWindowStage = function (collapse) { return LD.ladderStage(collapse); };
@@ -92,10 +99,12 @@
     { n: 4, era: 2, year: "2008", who: "Manager at Calder Mutual", home: "Condo in the Flats", homeShort: "condo", district: "The Flats", job: "A corner office at Calder Mutual",
       rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "crash", bossName: "The Ticker", goal: "All four rooms, then the trading floor",
       next: "Hills house \u00b7 Partner (2008)", nextNeed: "The Ticker" },
-    { n: 5, era: 2, year: "2008", who: "Hills house", home: "Hills house", homeShort: "hills house", district: "The hills",
-      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "Cora Keene" },
-    { n: 6, era: 2, year: "2008", who: "Villa", home: "Villa", homeShort: "villa", district: "The island",
-      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "Rex Lang" },
+    { n: 5, era: 2, year: "2008", who: "Partner at Calder Mutual", home: "Hills house", homeShort: "hills house", district: "The Heights", job: "A partner's floor at Calder Mutual",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "keene", bossName: "Cora Keene", goal: "All four rooms, then the note on them",
+      next: "Island villa \u00b7 Founder (2008)", nextNeed: "Cora Keene" },
+    { n: 6, era: 2, year: "2008", who: "Founder, your own HQ", home: "Island villa", homeShort: "villa", district: "Calder Island", job: "Your own HQ by the harbour",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "lang", bossName: "Rex Lang", goal: "All four rooms, then the bid for the island",
+      next: "Penthouse \u00b7 Now", nextNeed: "Rex Lang" },
     { n: 7, era: 3, year: "Now", who: "Penthouse", home: "Penthouse", coming: true },
     { n: 8, era: 3, year: "Now", who: "Estate", home: "Estate", coming: true },
     { n: 9, era: 3, year: "Now", who: "Bunker estate", home: "Bunker estate", coming: true },
@@ -348,9 +357,11 @@
     1: ["Out of the bedsit", "The table is set and the bed is made. Someone on the stair says the typing pool wants a clerk, and there is a room going in a shared flat."],
     2: ["Your own key", "The call went your way. The flat is in your name now, and a row house on Harbour Row has a card in the window."],
     3: ["A firm with your name on it", "The line broke before you did. The row house is paid for and the plate is on the door. 2008 is coming."],
-    4: ["The bid came back", "The floor gave way under everyone else. You were still standing on it when the bid came back, and Calder Mutual wants you as a partner. There is a house in the hills."]
+    4: ["The bid came back", "The floor gave way under everyone else. You were still standing on it when the bid came back, and Calder Mutual wants you as a partner. There is a house in the hills."],
+    5: ["The note is yours", "Keene signed the release herself, which she has never done before. The hills house is paid for, and somebody is selling an island."],
+    6: ["The island is yours", "Lang tore up the bid in front of you. The villa, the plant, the dock and the desal are yours, and the city is asking who you are."]
   };
-  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way" };
+  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way", 5: "The note came due", 6: "Sold by the site" };
   function forcedWin(state) {
     var r = rungOf(state), c = LD.meterView("collapse", r).name;
     return end(state, "win", "ladder-forced-win", "The " + c.toLowerCase() + " gave out. You still closed the door.",
@@ -772,7 +783,7 @@
       { id: "heights", name: "The Heights", rung: 5, req: "Rung 5 \u00b7 hills house", lock: [60, 230], veil: [[0, 0], [720, 0], [720, 300], [400, 300], [400, 330], [0, 330]] },
       { id: "lighthouse", name: "Lighthouse Point", rung: 9, req: "Rung 9", lock: [420, 360], veil: [[400, 300], [720, 300], [720, 450], [400, 450]] }
     ],
-    home: { 1: [76, 1066], 2: [200, 600], 3: [560, 600], 4: [230, 560] }
+    home: { 1: [76, 1066], 2: [200, 600], 3: [560, 600], 4: [230, 560], 5: [210, 190], 6: [560, 380] }
   };
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   LD.ladderMap = function (state, rung) {

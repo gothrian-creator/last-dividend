@@ -18536,7 +18536,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)" };
   LD.BOSS_PLATE = {
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
-    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" }
+    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" },
+    crash: { bg: "assets/fight/away/crash-bg.webp", fg: "assets/fight/away/crash-fg.webp", rim: 560, tone: "", cover: "crash4" }   /* the Ticker's dead trading floor (rung 4, 2008): one oval desk as the rim; cover = the same painting, 16:9, for the landscape gutters */
   };
   /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
   LD.AWAY = {
@@ -18544,7 +18545,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
     odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
   };
-  LD.AWAY_ART = { loomis: 1, ike: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
+  LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
   /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
   LD.awayArtHas = function (name) {
     var F = LD.LADDER_ART_FILES;
@@ -18560,8 +18561,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   };
   LD.fightPlate = function (state, fg) {
     var venue = LD.fightVenue(fg), RS = LD.seatRungSet ? LD.seatRungSet(state) : null, hands = RS && RS.hands ? RS.hands.dip : null;
-    if (!RS || RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;
+    if (!RS) return null;
     if (fg.boss && LD.AWAY_BOSS_PLATES && LD.BOSS_PLATE[fg.boss] && LD.awayArtHas(fg.boss === "rourke" ? "ike" : fg.boss)) { var B = LD.BOSS_PLATE[fg.boss]; return { room: B.bg, fg: B.fg, rim: B.rim, tone: B.tone, hands: hands, away: true, cover: B.cover, key: fg.boss }; }
+    if (RS.era !== 1 || !RUNG_RIM[RS.rung]) return null;   /* the 2008 / Now home and regular-away plates are not built yet; boss plates (above) work in any era */
     if (venue === "away") {
       if (!LD.PLACES_V5) return null;
       var P = LD.awayPlateFor(fg.opp);
@@ -19671,7 +19673,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
      (In the ladder, rungs 4-6 are 2008 and 7-9 are Now: they take these three tables as their 1st, 2nd and 3rd.) */
   var RUNG_ERA = {
     2: {
-      1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 902, -5], [366, 910, 3], [486, 914, 6]], spots: [[197, 682], [506, 683], [569, 924]], phone: [612, 770], ps: 0.74 },
+      1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 846, -5], [366, 854, 3], [486, 858, 6]], spots: [[210, 705], [450, 700], [470, 800]], phone: [631, 655], ps: 0.74 },   /* rung 4 corner office (2026-12-11): the map is higher and wider than the old flat table, and the plate has no painted phone (the #btn-phone sprite stands on the empty glass) */
       2: { key: "r2", win: [566, 0, 154, 330], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[267, 802], [242, 700], [532, 802]], phone: [630, 640], ps: 0.74 },
       3: { key: "r3", win: [506, 0, 214, 360], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[223, 817], [246, 733], [481, 856]], phone: [610, 700], ps: 0.74 }
     },
@@ -21826,7 +21828,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];
-LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-diner-bg", "away-diner-fg", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-precinct-bg", "away-precinct-fg", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-crash-bg", "away-crash-fg", "away-diner-bg", "away-diner-fg", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-precinct-bg", "away-precinct-fg", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):

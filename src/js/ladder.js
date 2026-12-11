@@ -773,7 +773,7 @@
      the rung-1 Q1 tutorial knock stays plain (1 round, Scrutiny 7, intent 3, the bar can't drop below 1).
      The rigged opening hand and the plain no-Board-Scrutiny knock (fy.js) stay on every Q1, as the sim had them. */
   LD.COMP_ON = true;            /* Composure: engine + bar + KO warning ship together (never the engine alone) */
-  LD.PLACES_V5 = false;         /* regular away fights in their own painted place: off until every away plate exists (LD.awayPlatesMissing) */
+  LD.PLACES_V5 = true;          /* regular away fights in their own painted place: all seven plates shipped (LD.awayMissingPlates) */
   LD.AWAY_BOSS_PLATES = true;   /* the two 1978 bosses' rooms (bg + fg cut-out): painted, so live */
   LD.TERM = { block: "Block" }; /* the combat stat's name (the Block -> Guard rename is deferred: change it here) */
   LD.RUNG_INTENT_BASE = 4;      /* today's regular intent base for the 1978 rungs */

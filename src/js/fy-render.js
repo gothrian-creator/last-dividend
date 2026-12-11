@@ -835,7 +835,7 @@
     june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
     odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" }
   };
-  LD.AWAY_ART = { loomis: 1, ike: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
+  LD.AWAY_ART = { loomis: 1, ike: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
   /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
   LD.awayArtHas = function (name) {
     var F = LD.LADDER_ART_FILES;

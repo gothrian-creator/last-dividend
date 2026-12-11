@@ -36,7 +36,7 @@
      to the sim's v4 numbers, Loomis 22 -> 23 and Ike 34 -> 35 (bar 12 / 18 in ladder.js LD.RUNG_TUNE; tests/rung-tune-sim.js). */
   LD.LADDER_PACKETS = { loomis: { s: 23, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 },
     crash: { s: 40, tsk: 4, dossier: 52 } };   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
-  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"] };
+  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
   /* ---------- Encounters, moves, faces ---------- */

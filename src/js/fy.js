@@ -1008,12 +1008,18 @@
     { id: "walkout", t: "Shared", r: "U", trophy: "rourke", icon: "✊", name: "Walkout", cost: 2, p: 7, sp: "vsprotest", up: { p: 9 }, flavor: "Your own crowd." },
     /* MG-32 rung 4: the Ticker's trophies (plan §4, approved; Circuit Breaker cancels a CASH intent only) */
     { id: "shortfloor", t: "Lobbyist", r: "U", trophy: "crash", icon: "📉", name: "Short the Floor", cost: 0, cash: 5, p: 13, up: { p: 16 }, flavor: "His crash, your trade." },
+    /* MG-33 rungs 5-6: Keene's and Lang's trophies (bosses.md §5-6); Lang's reuse the hostile-takeover paintings */
+    { id: "pastdue", t: "Lawyer", r: "U", trophy: "keene", icon: "📬", name: "Past Due", cost: 1, p: 6, gain: 2, up: { p: 8 }, flavor: "Her opener, turned around." },
+    { id: "deedoftrust", t: "Lawyer", r: "U", trophy: "keene", icon: "📜", name: "Deed of Trust", cost: 2, d: 7, sp: "purge", up: { d: 9 }, flavor: "You learned to make a note disappear." },
+    { id: "rexgreenmail", t: "Lobbyist", r: "U", trophy: "lang", icon: "💵", name: "Greenmail", cost: 1, p: 7, gain: 3, up: { p: 9 }, flavor: "His opener. Pressure that pays you." },
+    { id: "poisonpill", t: "Lawyer", r: "U", trophy: "lang", icon: "💊", name: "Poison Pill", cost: 2, d: 8, ret: true, up: { d: 10 }, flavor: "Nobody buys you by the site." },
     { id: "circuitbreaker", t: "Shared", r: "U", trophy: "crash", icon: "⛔", name: "Circuit Breaker", cost: 1, sp: "cancelcash", up: { cost: 0 }, flavor: "A hard stop." },
     { id: "c_class", t: "Curse", r: "X", icon: "⚖️", name: "Class Action", unplay: true, sp: "classaction" },
     { id: "c_subpoena", t: "Curse", r: "X", icon: "📜", name: "Subpoena", cost: 1, sp: "discardpay" },
     { id: "c_whistle", t: "Curse", r: "X", icon: "📯", name: "Whistleblower", unplay: true, sp: "drawheat" },
     { id: "c_leak", t: "Curse", r: "X", icon: "💧", name: "Leak", unplay: true },
     { id: "c_crack", t: "Curse", r: "X", icon: "🧱", name: "Crack", unplay: true, sp: "crackroom" },
+    { id: "c_rate", t: "Curse", r: "X", icon: "📈", name: "Adjustable Rate", cost: 1, sp: "discardpay" },
     { id: "c_stranded", t: "Curse", r: "X", icon: "🪨", name: "Stranded Asset", unplay: true, sp: "noshred" }
   ];
   var CARD_BY = {}; LD.CARDS.forEach(function (c) { CARD_BY[c.id] = c; });
@@ -1056,6 +1062,10 @@
     cleanbooks: "legal | S+ | dark | withholding | repression | verbal | 1978 | control/self | single | light: Open the Books | broken,walked",
     bondpile: "precarity | S- | dark | grudge | anchoring | verbal | 1978 | aggro/hero | group | light: Refinance the Block | broken,pyrrhic",
     picketline: "solidarity | S+ | light | duty | social-proof | verbal | 1978 | control/room | group | light: Hold the Gate | walked,reconciled",
+    pastdue: "obligation | S- | dark | coldcontrol | debt-bondage | verbal | 2008 | aggro/hero | single | light: Forgive the Arrears | bought",
+    deedoftrust: "legal | S+ | dark | withholding | repression | verbal | 2008 | control/self | single | light: Return the Deeds | broken,walked",
+    rexgreenmail: "obligation | W- | dark | grudge | reciprocity | verbal | 2008 | aggro/hero | single | light: Buy Back the Block | bought",
+    poisonpill: "legal | S+ | dark | stonewalling | sunk-cost | verbal | 2008 | control/self | single | light: Keep It Local | walked",
     shortfloor: "obligation | W- | dark | coldcontrol | anchoring | verbal | 2008 | aggro/hero | single | light: Buy the Floor Back | bought",
     circuitbreaker: "legal | S+ | grey | stonewalling | authority | verbal | 2008 | control/room | single | light: Halt the Trading | walked",
     walkout: "solidarity | S- | light | duty | social-proof | verbal | 1978 | aggro/gallery | group | light: Walk Out Together | exposed,ignored",
@@ -1133,6 +1143,7 @@
     c_whistle: "none: a curse is never played as pressure | none: curses carry no temper | light | none: a curse has no owner | conscience | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | exposed",
     c_leak: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | exposure | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | exposed",
     c_crack: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | sunk-cost | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | pyrrhic",
+    c_rate: "legal | none: curses carry no temper | neutral | none: a curse has no owner | debt-bondage | verbal | 2008 | none: curses are inert in PvP | single | none: curses have no Light reading | broken",
     c_stranded: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | sunk-cost | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | pyrrhic"
   };
   LD.CARD_TAGS_RAW = TAGS;
@@ -1317,7 +1328,7 @@
   LD.deckCard = deckCard;
   function isCurse(id) { var c = CARD_BY[id]; return !!(c && c.t === "Curse"); }
   LD.isCurse = isCurse;
-  var CURSE_TEXT = { c_class: "Unplayable. While in your hand, Protest intents +2.", c_subpoena: "Costs 1◆ to file away, or it sits in your hand.", c_whistle: "Unplayable. Drawing it adds Heat to a fixer.",
+  var CURSE_TEXT = { c_class: "Unplayable. While in your hand, Protest intents +2.", c_subpoena: "Costs 1◆ to file away, or it sits in your hand.", c_rate: "Costs 1◆ to refinance away, or it sits in your hand.", c_whistle: "Unplayable. Drawing it adds Heat to a fixer.",
     c_leak: "Unplayable. Takes a slot in your hand.", c_crack: "Unplayable. At the Reckoning, a Discount room loses a level.", c_stranded: "Unplayable. Can't be shredded: only Settle Quietly removes it." };
   LD.curseText = function (id) { return CURSE_TEXT[id] || ""; };
   /* Add a curse to the deck (and to the live fight's discard pile). */
@@ -1826,7 +1837,7 @@
     if (o.sp === "discardpay") {
       if (fg.inf < 1) return { ok: false, error: "Needs 1◆ to discard.", state: state };
       fg.inf -= 1; fg.hand.splice(ix, 1); fg.disc.push(u);
-      return { ok: true, state: state, fx: [{ k: "discard", text: "Subpoena filed away (−1◆)." }], card: o };
+      return { ok: true, state: state, fx: [{ k: "discard", text: (o.name || "Subpoena") + (c.id === "c_rate" ? " refinanced" : " filed away") + " (−1◆)." }], card: o };
     }
     if (info.why) return { ok: false, error: info.why, state: state };
     fg.inf -= info.cost;

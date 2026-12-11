@@ -523,7 +523,7 @@
     state.cash += need;
     /* Approved curse is c_rate (Adjustable Rate). Until that card is painted, stamp a Subpoena as the rate curse; it stays on a miss. */
     if (LD.fyAddCurse && !(state.fy && state.fy.deck && state.fy.deck.some(function (c) { return c.rate; }))) {
-      var cz = LD.fyAddCurse(state, "c_subpoena", "the loan"); if (cz) cz.rate = 1;
+      var cz = LD.fyAddCurse(state, LD.cardDef && LD.cardDef("c_rate") ? "c_rate" : "c_subpoena", "the loan"); if (cz) cz.rate = 1;
     }
     log(state, "A loan of " + need + " (interest " + I + ", " + C.parts + " parts of " + loan.part + ").");
     return { ok: true, state: state, borrowed: need, loan: loan };

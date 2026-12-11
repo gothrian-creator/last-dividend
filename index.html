@@ -7308,7 +7308,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 #door.sd-fight:not(.is-land) .sd-v3 .sd-talk { left: 8px; right: 8px; top: calc(var(--hud) + 6px); }
 #door.sd-fight .sd-v3 .sd-talk { pointer-events: none; }
 #door.sd-fight .sd-v3 .sd-bubble { display: block; width: 100%; text-align: left; padding: 6px 12px 7px; font: 600 13px/1.28 var(--font-sans); color: var(--ink); background: #faf3e2; border-radius: 12px; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; min-height: 44px; box-sizing: border-box; }
-#door.sd-fight .sd-v3 .sd-bubble:not(.open):not(.k-cap) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* the clamp sits on the text span, so the bubble's bottom padding no longer shows a sliver of line 3 (MG-32) */
+#door.sd-fight .sd-v3 .sd-bubble:not(.open):not(.k-cap) > .sd-btxt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 #door.sd-fight .sd-v3 .sd-bubble.k-hit { background: #f6e2d4; } #door.sd-fight .sd-v3 .sd-bubble.k-block { background: #e6efe4; } #door.sd-fight .sd-v3 .sd-bubble.k-attack { background: #f6e2d4; }
 #door.sd-fight .sd-v3 .sd-bubble > b:not(.sd-sr) { display: inline; font-size: inherit; letter-spacing: 0.04em; margin-right: 4px; }
 #door.sd-fight .sd-v3 .sd-bubble::before { border-radius: 10px; }
@@ -11851,7 +11852,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   function intentFor(state, fg, round, keyOverride) {
     var key = keyOverride || fg.pattern[(round - 1) % fg.pattern.length], I = LD.INTENTS[key], E = LD.ENCOUNTERS[fg.enc];
     var act = actOf(state.turn);
-    var n = LD.DOOR.INTENT[act] + (round - 1);
+    var n = (LD.ladderIntentBase ? LD.ladderIntentBase(state, fg, LD.DOOR.INTENT[act]) : LD.DOOR.INTENT[act]) + (round - 1);
     if (state.turn === 1) n = 3;
     if (E.boss) n += 2;
     if (E.elite) n += 1;
@@ -17765,6 +17766,11 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   var ICON_ALIAS = {};
   LD.ICON_ALIAS = ICON_ALIAS;
   LD.ICON_ART = ICON_ART; LD.ICON_SET = ICON_SET;
+  /* MG-32: a ladder run shows its rung's era (rung 4 = Act II, 2008), not the quarter's act */
+  function actShown(state) {
+    var f = state.fy, d = state.ladder && LD.rungDef && LD.rungOf ? LD.rungDef(LD.rungOf(state)) : null;
+    return d && d.era ? d.era : f.act;
+  }
   function IA(o, kind, id) {
     if (!o) return "";
     var k = (kind ? kind + "-" : "") + (id || o.id), em = o.icon || "";
@@ -18088,7 +18094,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
   function actChip(state) {
     var f = state.fy; if (!f) return "Quarter";
-    return "Act " + LD.ACTS[f.act - 1].roman + " · " + LD.ACTS[f.act - 1].year;
+    var AE = LD.ACTS[actShown(state) - 1]; return "Act " + AE.roman + " · " + AE.year;
   }
 
   function nextBossQ(state) {
@@ -18121,7 +18127,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   function fyDossier(state) {
     var f = state.fy; if (!f) return "";
     var q = nextBossQ(state), info = q ? LD.bossInfo(state, q) : null;
-    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + LD.ACTS[f.act - 1].roman + " · " + esc(LD.ACTS[f.act - 1].name) + " · " + esc(LD.ACTS[f.act - 1].year) + "</b> Q" + state.turn + " of " + f.rules.finalQ;
+    var AE = LD.ACTS[actShown(state) - 1];
+    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + AE.roman + " · " + esc(AE.name) + " · " + esc(AE.year) + "</b> Q" + state.turn + " of " + f.rules.finalQ;
     if (info) h += '<button class="fy-bosslink" data-boss-q="' + q + '">' + IA(info, "boss") + " " + esc(info.name) + " · Q" + q + " ▸</button>";
     return h + "</div>";
   }
@@ -18784,7 +18791,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
         "<b>" + esc(cb.who) + "</b><q>" + esc(cb.line) + "</q><em>" + esc(cb.effect) + '</em><button type="button" class="sd-cb-ok" id="sc-cb-ok">Face them ▸</button></div>';
     }
     h += '<div class="sd-talk">';
-    if (bt && bt.t) h += '<button type="button" class="sd-bubble k-' + bt.k + (ui.talkOpen ? " open" : "") + '" id="sc-bubble" role="status" aria-live="polite"><b class="sd-sr">' + esc(F.who) + ": </b>" + esc(bt.t) + "</button>";
+    if (bt && bt.t) h += '<button type="button" class="sd-bubble k-' + bt.k + (ui.talkOpen ? " open" : "") + '" id="sc-bubble" role="status" aria-live="polite"><span class="sd-btxt"><b class="sd-sr">' + esc(F.who) + ": </b>" + esc(bt.t) + "</span></button>";
     else if (ui.cap && ui.cap.t && !fg.done) h += '<div class="sd-bubble k-cap" id="sc-cap" role="note"><span>' + esc(ui.cap.t) + "</span></div>";
     h += "</div>";
     if (it) {
@@ -21129,7 +21136,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function log(state, text) { if (state && state.log) state.log.unshift({ turn: state.turn, text: text }); }
 
-  LD.LADDER_BUILT = 3;          /* rungs above this show as "coming" */
+  LD.LADDER_BUILT = 4;          /* rungs above this show as "coming" */
   /* New runs are ladder runs. ?fullyear=1 is a QA hatch for the retired twelve-quarter run (not in any menu). */
   LD.LADDER_ON = true;
   try { if (typeof location !== "undefined" && /[?&]fullyear=1(?:&|$)/.test(location.search || "")) LD.LADDER_ON = false; } catch (e) {}
@@ -22008,7 +22015,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     10: { g: 2.10, scrut: [15, 18, 22, 26], intent: 13, bar: 30 }
   };
   /* Boss bars climb 12, 18, 21, 22, 24, 27, 29, 30, 32. The Ticker's 21 has a pre-approved fallback of 22 (decisions.md #6). */
-  LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 21 };
+  LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 22 };   /* crash 21 -> 22 (MG-32 warnings fix, /workspace/lw/r4build/warnings-plan.md) */
   /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
   LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3],
     /* rung 4 pool (mg28 plan §2): Dana's porch in the Flats, Delacroix's city hall, Okafor's newsroom, Pip's Calder Mutual boardroom, Harrow's club */
@@ -22071,6 +22078,14 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       if (mx) fg.comp = { max: mx, cur: mx, tut: tut, last: 0 };
     }
   };
+  /* MG-32: a ladder boss from 2008 on hits from its era's base (2008: 7, Now: 10) instead of the Q1-4 act base (4), the
+     "scale has changed" step the rung 4-10 sim was tuned with (mg23-sim-core setRung: DOOR.INTENT = era base). Regular fights scale through LD.rungIntent. */
+  LD.LADDER_ERA_INTENT = { 2: 7, 3: 10 };
+  LD.ladderIntentBase = function (state, fg, base) {
+    if (!state || !state.ladder || !fg || !fg.boss) return base;
+    var d = LD.rungDef ? LD.rungDef(LD.rungOf ? LD.rungOf(state) : state.ladder.rung) : null, e = d && d.era;
+    return e >= 2 && LD.LADDER_ERA_INTENT[e] ? LD.LADDER_ERA_INTENT[e] : base;
+  };
   /* MG-28 Ticker trim (approved): on a ladder run, Margin Call and Liquidity Drain base hits x0.75 (rounded); the ramp and the 15% rider stay */
   LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75 };
   LD.rungIntent = function (state, fg, round, n, key) {
@@ -22098,7 +22113,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];LD.DEAL_ART_2008 = ["cut-the-branch-hours", "foreclosure-lot-sale", "free-coffee-at-the-branch", "roll-the-condo-loans"];
-LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-diner-bg", "away-diner-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-precinct-bg", "away-precinct-fg", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-diner-bg", "away-diner-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-precinct-bg", "away-precinct-fg", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-condo-2008", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):
@@ -22362,7 +22377,11 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     2: { plate: "home-flat-1978", w: 1280, h: 720, glass: [386, 54, 248, 326], win: "window-docks", focus: [510, 330], endFocus: [510, 300],
       spots: { air: [176, 560], water: [470, 532], power: [600, 440] } },
     3: { plate: "home-rowhouse-1978", w: 1280, h: 720, glass: [340, 90, 229, 315], win: "window-steel", focus: [470, 360], endFocus: [455, 330],
-      spots: { air: [160, 520], water: [880, 520], power: [677, 372], food: [1140, 430] } }
+      spots: { air: [160, 520], water: [880, 520], power: [677, 372], food: [1140, 430] } },
+    /* rung 4 (2008): the condo by the old mill. Glass measured inside the frame (the stage art covers the central mullion);
+       the stages are cropped to the glass's 243:310 so the 458x630 files land unstretched. */
+    4: { plate: "home-condo-2008", w: 1280, h: 720, glass: [340, 94, 243, 310], win: "window-flats", focus: [480, 360], endFocus: [470, 330],
+      spots: { air: [210, 440], water: [1000, 288], power: [700, 452], food: [880, 392] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
   /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */

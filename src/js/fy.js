@@ -1006,6 +1006,9 @@
     { id: "bondpile", t: "Lawyer", r: "U", trophy: "loomis", icon: "🧾", name: "The Bond Pile-On", cost: 2, p: 4, per: 2, up: { per: 3 }, flavor: "His ramp, turned on others." },
     { id: "picketline", t: "Shared", r: "U", trophy: "rourke", icon: "🚧", name: "Picket Line", cost: 1, d: 5, sp: "defer", up: { d: 7 }, flavor: "Hold the gate for a round." },
     { id: "walkout", t: "Shared", r: "U", trophy: "rourke", icon: "✊", name: "Walkout", cost: 2, p: 7, sp: "vsprotest", up: { p: 9 }, flavor: "Your own crowd." },
+    /* MG-32 rung 4: the Ticker's trophies (plan §4, approved; Circuit Breaker cancels a CASH intent only) */
+    { id: "shortfloor", t: "Lobbyist", r: "U", trophy: "crash", icon: "📉", name: "Short the Floor", cost: 0, cash: 5, p: 13, up: { p: 16 }, flavor: "His crash, your trade." },
+    { id: "circuitbreaker", t: "Shared", r: "U", trophy: "crash", icon: "⛔", name: "Circuit Breaker", cost: 1, sp: "cancelcash", up: { cost: 0 }, flavor: "A hard stop." },
     { id: "c_class", t: "Curse", r: "X", icon: "⚖️", name: "Class Action", unplay: true, sp: "classaction" },
     { id: "c_subpoena", t: "Curse", r: "X", icon: "📜", name: "Subpoena", cost: 1, sp: "discardpay" },
     { id: "c_whistle", t: "Curse", r: "X", icon: "📯", name: "Whistleblower", unplay: true, sp: "drawheat" },
@@ -1053,6 +1056,8 @@
     cleanbooks: "legal | S+ | dark | withholding | repression | verbal | 1978 | control/self | single | light: Open the Books | broken,walked",
     bondpile: "precarity | S- | dark | grudge | anchoring | verbal | 1978 | aggro/hero | group | light: Refinance the Block | broken,pyrrhic",
     picketline: "solidarity | S+ | light | duty | social-proof | verbal | 1978 | control/room | group | light: Hold the Gate | walked,reconciled",
+    shortfloor: "obligation | W- | dark | coldcontrol | anchoring | verbal | 2008 | aggro/hero | single | light: Buy the Floor Back | bought",
+    circuitbreaker: "legal | S+ | grey | stonewalling | authority | verbal | 2008 | control/room | single | light: Halt the Trading | walked",
     walkout: "solidarity | S- | light | duty | social-proof | verbal | 1978 | aggro/gallery | group | light: Walk Out Together | exposed,ignored",
     countersue: "legal | S- | dark | grudge | projection | verbal | any | control/hero | single | light: Defend the Block | broken",
     astro: "solidarity | S- | dark | vanity | social-proof | verbal | any | aggro/gallery | group | light: Block Party | exposed,martyred",
@@ -1228,6 +1233,7 @@
     halfcol: function () { return "Intents that raise collapse are halved this fight."; },
     crack: function () { return "25% chance to add a Crack."; },
     vsprotest: function () { return "Doubled against Protests."; },
+    cancelcash: function () { return "Cancel this round's intent if it hits Cash."; },
     vsprotestd: function () { return "Doubled against Protests."; },
     classaction: function () { return "Unplayable. Protest intents +2 while it's in your hand."; },
     discardpay: function () { return "Clogs your hand. Pay 1◆ to discard it."; },
@@ -1472,7 +1478,7 @@
     }
     n = Math.max(1, Math.round(n));
     /* MG-23 Step 1: the ladder rung's intent curve (ladder.js LD.rungIntent; regular fights only) */
-    if (LD.rungIntent) n = LD.rungIntent(state, fg, round, n);
+    if (LD.rungIntent) n = LD.rungIntent(state, fg, round, n, key);
     return { k: key, n: n, label: I.label, meter: I.meter };
   }
   /* The intent as it will land right now (whisper, Class Action in hand, halved collapse). */
@@ -1881,6 +1887,7 @@
     switch (o.sp) {
       case "codb": fg.flags.payCash = o.mult || 1.5; break;
       case "cancel": fg.flags.cancel = true; break;
+      case "cancelcash": var Ic = fg.intent && LD.INTENTS[fg.intent.k]; if (Ic && Ic.meter === "cash") fg.flags.cancel = true; break;
       case "whisper": fg.flags.whisper = true; break;
       case "defer": fg.flags.defer = true; break;
       case "noswell": fg.flags.noswell = true; break;

@@ -390,7 +390,7 @@
    "glance","pause","smirk","watch","chair","handshake","envelope","played","stoop","chainmail","deepfake","dossier","poll","ratio","frontpage",
    "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent",
    "favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown",
-   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
+   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
   /* Boss trophies borrow a painting until their own are made (the plan's reuse precedent, e.g. card-ht-greenmail). */
   var CARD_ART_ALIAS = { cleanbooks: "buryit", bondpile: "margincall", picketline: "chair", walkout: "astro" };
   Object.keys(CARD_ART_ALIAS).forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + CARD_ART_ALIAS[k] + ".webp"; });

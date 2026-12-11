@@ -952,7 +952,10 @@
       if (mx) fg.comp = { max: mx, cur: mx, tut: tut, last: 0 };
     }
   };
-  LD.rungIntent = function (state, fg, round, n) {
+  /* MG-28 Ticker trim (approved): on a ladder run, Margin Call and Liquidity Drain base hits x0.75 (rounded); the ramp and the 15% rider stay */
+  LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75 };
+  LD.rungIntent = function (state, fg, round, n, key) {
+    if (state && state.ladder && fg && fg.boss && key && LD.LADDER_BOSS_TRIM[key]) { var rp = fg.ramp || 0; return Math.max(1, Math.round((n - rp) * LD.LADDER_BOSS_TRIM[key]) + rp); }
     if (!state || !state.ladder || !fg || fg.boss || fg.elite) return n;
     var c = ctxOf(state, fg), T = c && LD.RUNG_TUNE[c.rung]; if (!T || isTut(c, fg)) return n;
     if (c.band === 1) return Math.max(1, T.intent + ((round | 0) - 1));

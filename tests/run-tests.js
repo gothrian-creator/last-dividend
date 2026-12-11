@@ -1720,12 +1720,15 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   ok(LD.LADDER_CREDIT.doorDue === true, "doorDue is on");
   const cr0 = LD.createRun({ seed: "q4-loan", executiveId: "mara", rating: 0, perks: [], packs: [], level: 4, ladder: { rung: 4 } });
   cr0.ladder.rung = 4;
-  cr0.house.era.company.power.lv = 2; cr0.house.era.company.water.lv = 1; cr0.house.era.company.air.lv = 1; cr0.house.era.company.food.lv = 1;
+  cr0.house.era.company.power.lv = 2; cr0.house.era.company.water.lv = 1; cr0.house.era.company.air.lv = 2; cr0.house.era.company.food.lv = 1;
   cr0.turn = 4; cr0.phase = "bunker"; cr0.dealPickedThisTurn = true; cr0.cash = 10;
   ok(LD.ladderCreditOn(cr0) && LD.eraUpgradeCost(cr0, "power") === 30, "rung 4 Power Lv 3 costs 30");
-  const loaned = LD.ladderBorrowToBuild(cr0, "power");
-  ok(loaned.ok && loaned.borrowed >= 15 && loaned.state.house.era.company.power.build === 3 && loaned.state.ladder.credit.loans[0].turn === 4 && loaned.state.fy.deck.some((c) => c.rate),
-    "Q4 borrow finances Power Lv 3 (borrowed " + (loaned.ok ? loaned.borrowed : loaned.error) + ")");
+  const noP3 = LD.ladderBorrowToBuild(cr0, "power");
+  ok(!noP3.ok && noP3.error === LD.LADDER_CREDIT_NO_POWER3, "Power Lv 3 cannot be financed (decisions.md #3): " + noP3.error);
+  ok(LD.eraUpgradeCost(cr0, "air") === 30, "rung 4 Bed Lv 3 costs 30");
+  const loaned = LD.ladderBorrowToBuild(cr0, "air");
+  ok(loaned.ok && loaned.borrowed >= 15 && loaned.state.house.era.company.air.build === 3 && loaned.state.ladder.credit.loans[0].turn === 4 && loaned.state.fy.deck.some((c) => c.rate),
+    "Q4 borrow finances a Lv 3 room (borrowed " + (loaned.ok ? loaned.borrowed : loaned.error) + ")");
   const warn = LD.ladderCreditDoorDue(loaned.state);
   ok(warn && warn.warn === "Loan payment due when you open the boss door", "Q4 home/deal warning: " + (warn && warn.warn));
   const hubHtml = LD.renderLadderHome({ mode: "run", state: loaned.state, exec: "mara", w: 360, h: 800, canEnd: true });
@@ -1737,7 +1740,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const paidEv = LD.ladderCreditCollect(paid, { atDoor: true });
   const paidLoan = (paid.ladder.credit.loans || []).filter((l) => l.left > 0)[0];
   const part = loaned.state.ladder.credit.loans[0].part;
-  ok(paidEv.some((e) => e.kind === "paid") && paidLoan && paidLoan.left === 2 && paid.house.era.company.power.build === 3 && paid.cash === 80 - part && !paid.ladder.credit.closed,
+  ok(paidEv.some((e) => e.kind === "paid") && paidLoan && paidLoan.left === 2 && paid.house.era.company.air.build === 3 && paid.cash === 80 - part && !paid.ladder.credit.closed,
     "paid at the door: installment taken, the build stays");
   ok((paid.log || []).some((l) => l.text === "Loan payment collected (\u2212" + part + ").") && paid.ladder.credit.notice[0].text === "Loan payment collected (\u2212" + part + ").",
     "paid at the door: toast/log line");
@@ -1746,7 +1749,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const missed = JSON.parse(JSON.stringify(loaned.state));
   missed.cash = 0; missed.unrest = 4;
   const missedEv = LD.ladderCreditCollect(missed, { atDoor: true });
-  ok(missedEv.some((e) => e.kind === "repossessed") && missed.ladder.credit.loans[0].missed && missed.house.era.company.power.build === 0 && missed.house.era.company.power.lv === 2 && missed.unrest === 12 && missed.ladder.credit.closed && missed.ladder.credit.line === 0,
+  ok(missedEv.some((e) => e.kind === "repossessed") && missed.ladder.credit.loans[0].missed && missed.house.era.company.air.build === 0 && missed.house.era.company.air.lv === 2 && missed.unrest === 12 && missed.ladder.credit.closed && missed.ladder.credit.line === 0,
     "missed at the door: repossessed, Unrest +8, line closed");
   ok((missed.log || []).some((l) => /Repossessed:/.test(l.text || "")) && /The line closes\. Unrest \+8/.test(missed.ladder.credit.notice[0].text),
     "missed at the door: toast/log line (" + (missed.ladder.credit.notice[0] && missed.ladder.credit.notice[0].text) + ")");

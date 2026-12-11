@@ -458,6 +458,119 @@
   }
   LD.cardFace = cardFace;
 
+  /* ---------- Card face top row (MG-31): the name sits beside the cost diamond ----------
+     CSS (the "Card face top row" block in style.css) lays the row out; this step only measures what CSS can't know:
+     how far right the diamond (and a wide cash cost like "$2M+1◆") reaches, and how low it hangs. It sets --dc-nl
+     (name left offset) and --dc-row (row height = the diamond's lower point) on the card, then shrinks the name from
+     its base size (--dc-nbase) until it fits: two lines where it can, three tight lines, never under FLOOR px unless
+     a single word is wider than the space left (then down to HARD). Runs on render (MutationObserver, before paint),
+     when the card resizes, and when fonts finish loading. Layout reads only (offset sizes, scrollWidth/Height), no animation. */
+  var NM_FLOOR = 9, NM_HARD = 6, NM_STEP = 0.25, nmCache = {};
+  /* [squeeze, long words may break] in the order they are tried: whole words first, then a slight condense, then word breaks, then a stronger condense */
+  var NM_TIERS = [[1, false], [0.9, false], [0.9, true], [0.8, true]];
+  /* where a long word may break (soft hyphens), used only when a name will not fit at the floor size with whole words */
+  var NM_SHY = ("Ar|bi|tra|tion Astro|turf Bill|able Busi|ness Cam|paign Check|ing Com|mis|sion Com|ment Con|sent Con|sult|ing Con|trac|tors Con|tri|bu|tion Cor|ners Cor|po|rate Counter|sue " +
+    "Deep|fake Dis|clo|sure Dis|cov|ery Dos|sier Emer|gen|cy En|ve|lope Evic|tion Exec|u|tive Ex|ter|nal|ize Flow|ers Gen|er|a|tor God|par|ent Grand|moth|ers Guid|ance Hand|off Hand|shake " +
+    "In|dus|try In|junc|tion In|vi|ta|tion Kom|pro|mat Laun|dry Leav|ing Mort|gage Ob|jec|tion Opin|ion Out|look Pre|cise Prec|e|dent Pres|ence Pri|vate Qui|et|ly Re|clas|si|fy Re|hearsed " +
+    "Re|route Re|struc|tur|ing Re|tain|er Re|volv|ing Scape|goat Sci|ence Se|cu|ri|ty Ses|sion Slid|ing Some|thing Spon|sor Speak|er's Strand|ed Strike|break|er Study|ing Sub|poe|na Sub|sid|i|ary " +
+    "Talk|ing Un|set|tled Vari|ance Walk|out Whis|per Whis|tle|blow|er Wit|ness").split(" ").reduce(function (m, w) { m[w.replace(/\|/g, "")] = w.replace(/\|/g, "\u00ad"); return m; }, {});
+  function nmHyphenate(t) { return t.replace(/[A-Za-z']+/g, function (w) { return NM_SHY[w] || w; }); }
+  function diamondExtent(card, cost) {
+    var cs = getComputedStyle(cost), t = cs.transform, w = cost.offsetWidth, h = cost.offsetHeight, ox = cost.offsetLeft, oy = cost.offsetTop;
+    var a = 1, b = 0, c = 0, d = 1, e = 0, f = 0;
+    if (t && t !== "none") { var v = t.match(/-?[\d.]+(?:e-?\d+)?/g); if (v && v.length === 6) { a = +v[0]; b = +v[1]; c = +v[2]; d = +v[3]; e = +v[4]; f = +v[5]; } }
+    /* getComputedStyle().transform is relative to transform-origin, so apply the origin explicitly */
+    var to = cs.transformOrigin.split(" "), tx = parseFloat(to[0]) || 0, ty = parseFloat(to[1]) || 0;
+    var map = function (px, py) { var dx = px - tx, dy = py - ty; return [a * dx + c * dy + e + tx + ox, b * dx + d * dy + f + ty + oy]; };
+    var xs = [0, w, w, 0], ys = [0, 0, h, h], R = -1e9, B = -1e9, i, q;
+    for (i = 0; i < 4; i++) { q = map(xs[i], ys[i]); if (q[0] > R) R = q[0]; if (q[1] > B) B = q[1]; }
+    var s = Math.sqrt(a * a + b * b), em = cost.firstElementChild;
+    if (em) { var tr = map(w / 2, h / 2)[0] + em.offsetWidth * s / 2; if (tr > R) R = tr; }
+    return { right: R + 2 * s, bottom: B + 2 * s };   /* + the 2px ink ring */
+  }
+  function fitCardName(card) {
+    var nm = card.querySelector(".dc-name"), cost = card.querySelector(".dc-cost");
+    if (!nm || !card.offsetWidth) return;
+    var st = card.style, tn = nm.firstChild && nm.firstChild.nodeType === 3 ? nm.firstChild : null, text;
+    if (tn) { if (card._nmOrig === undefined) card._nmOrig = tn.nodeValue; else tn.nodeValue = card._nmOrig; }
+    text = nm.textContent;
+    ["--dc-nfs", "--dc-nl", "--dc-nr", "--dc-row", "--dc-sx"].forEach(function (v) { st.removeProperty(v); });
+    var base = parseFloat(getComputedStyle(nm).fontSize) || 12, nlV, row;
+    /* the room the diamond takes (nlV) and the row height it needs; no diamond (hidden in the narrow Card File strip): a plain two-line row */
+    if (cost && cost.offsetWidth) {
+      var ex = diamondExtent(card, cost);
+      nlV = Math.max(4, Math.ceil(ex.right + 3 - nm.offsetLeft));
+      /* The row reaches the diamond's lower point and is never shorter than the lines the name needs: three tight lines at the floor size in the fight hand
+         (where the art is the point), two lines elsewhere, where the diamond's tip may dip a few px into the corner of the art, as it always has. */
+      var inHand = card.parentElement && card.parentElement.classList.contains("sd-fhand");
+      row = Math.max(inHand ? Math.ceil(NM_FLOOR * 3.12 + 4) : Math.ceil(base * 2.08 + 4), Math.ceil(ex.bottom + 1 - nm.offsetTop - (inHand ? 0 : 6)));
+    } else { nlV = 6; row = Math.ceil(base * 2.08 + 4); }
+    /* the right-hand space: the default, or in a fanned hand the strip the next card covers (+ a little for the tilt) */
+    var nrV = parseFloat(getComputedStyle(nm).borderRightWidth) || 6;
+    var nx = card.parentElement && card.parentElement.classList.contains("sd-fhand") ? card.nextElementSibling : null;
+    if (nx && nx.classList.contains("dc")) nrV = Math.max(4, Math.ceil(card.offsetLeft + card.offsetWidth - nx.offsetLeft + 1));
+    st.setProperty("--dc-row", row + "px");
+    var wide = nm.offsetWidth;   /* layout width of the band at sx = 1 */
+    /* one candidate = size, horizontal squeeze (sx < 1 condenses the letters), whether long words may break */
+    var apply = function (fs, sx, hy) {
+      if (tn) tn.nodeValue = hy ? nmHyphenate(card._nmOrig) : card._nmOrig;
+      st.setProperty("--dc-sx", sx); st.setProperty("--dc-nl", nlV / sx + "px"); st.setProperty("--dc-nr", nrV / sx + "px"); st.setProperty("--dc-nfs", fs + "px");
+    };
+    var fits = function () { return nm.scrollHeight <= nm.clientHeight + 0.5 && nm.scrollWidth <= nm.clientWidth + 0.5; };
+    var key = text + "|" + Math.round(wide * 4) + "|" + nlV + "|" + nrV + "|" + row + "|" + base, hit = nmCache[key];
+    if (hit === undefined) {
+      var floor = Math.min(NM_FLOOR, base), t, fs, ok = false;
+      /* the first tier that fits at some size >= floor wins; the largest such size */
+      for (t = 0; t < NM_TIERS.length && !ok; t++)
+        for (fs = base; fs >= floor - 1e-6 && !ok; fs -= NM_STEP) { apply(fs, NM_TIERS[t][0], NM_TIERS[t][1]); ok = fits(); if (ok) hit = { fs: fs, sx: NM_TIERS[t][0], hy: NM_TIERS[t][1] }; }
+      if (!ok) {   /* nothing fits at the floor: keep shrinking with the strongest squeeze and word breaks, down to NM_HARD */
+        var last = NM_TIERS[NM_TIERS.length - 1];
+        for (fs = floor - NM_STEP; fs >= NM_HARD - 1e-6 && !ok; fs -= NM_STEP) { apply(fs, last[0], last[1]); ok = fits(); if (ok) hit = { fs: fs, sx: last[0], hy: last[1] }; }
+        if (!ok) hit = { fs: NM_HARD, sx: last[0], hy: last[1] };
+      }
+      nmCache[key] = hit;
+    }
+    apply(hit.fs, hit.sx, hit.hy);
+    if (hit.fs === base) st.removeProperty("--dc-nfs");
+    if (hit.sx === 1) st.removeProperty("--dc-sx");
+    card._nmSig = card.offsetWidth + "|" + text;
+    if (nmRO) nmRO.observe(card);
+    card._nmFs = hit.fs; card._nmSx = hit.sx;
+  }
+  function fitCardNames(root) {
+    if (typeof document === "undefined") return;
+    var cards = (root || document).querySelectorAll ? (root || document).querySelectorAll(".dc:not(.chip)") : [], i;
+    if (root && root.matches && root.matches(".dc:not(.chip)")) fitCardName(root);
+    for (i = 0; i < cards.length; i++) fitCardName(cards[i]);
+  }
+  LD.fitCardNames = fitCardNames;
+  var nmRO = null, nmQueued = false;
+  function nmRefit() {
+    if (nmQueued) return; nmQueued = true;
+    requestAnimationFrame(function () {
+      nmQueued = false;
+      var cards = document.querySelectorAll(".dc:not(.chip)"), i, c;
+      for (i = 0; i < cards.length; i++) { c = cards[i]; if (c.offsetWidth && c._nmSig !== c.offsetWidth + "|" + (c.querySelector(".dc-name") || {}).textContent) fitCardName(c); }
+    });
+  }
+  function nmInit() {
+    if (typeof MutationObserver === "undefined" || !document.body) return;
+    if (typeof ResizeObserver !== "undefined") nmRO = new ResizeObserver(nmRefit);
+    new MutationObserver(function (muts) {
+      var i, j, n, nodes;
+      for (i = 0; i < muts.length; i++) {
+        nodes = muts[i].addedNodes;
+        for (j = 0; j < nodes.length; j++) { n = nodes[j]; if (n.nodeType === 1) fitCardNames(n); }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener("resize", function () { nmCache = {}; nmRefit(); });
+    window.addEventListener("orientationchange", function () { nmCache = {}; nmRefit(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { nmCache = {}; fitCardNames(document); });
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", function () { nmCache = {}; nmRefit(); });
+    fitCardNames(document);
+  }
+  if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", nmInit); else nmInit(); }
+
   /* ---------- Fight scenes: one shared stage, a room and a face per faction ---------- */
   var FACTIONS = {
     regulator: { who: "Agnes Hale", role: "Federal Regulator", art: "hale", room: "regulator", place: "Her hearing room" },

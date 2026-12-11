@@ -2625,19 +2625,18 @@ body:has(#screen-tutorial.on) .shell,
 @keyframes dc-pop { 50% { transform: scale(1.06); } }
 .t-shared { --tc: #c9c3b0; } .t-lob { --tc: #e8b04a; } .t-law { --tc: #6fa8ff; } .t-pr { --tc: #ff8fb0; } .t-fel { --tc: #9ff5de; } .t-room { --tc: #b08cff; } .t-priv { --tc: #f3d98f; }
 .t-curse { --tc: #ff5a3c; background: linear-gradient(180deg, rgba(70, 16, 12, 0.98), rgba(24, 6, 4, 0.98)); border-color: rgba(255, 120, 90, 0.7); }
-.dc.r-r { border-color: var(--gold); } .dc.up .dc-name { color: #9ff5de; }
+.dc.r-r { border-color: var(--gold); }
 .dc-cost { position: absolute; left: 6px; top: 8px; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font: 800 12px var(--font-sans); color: #1b1305; background: linear-gradient(180deg, #f3d98f, #c9942a); }
 .dc-stats { position: absolute; right: 6px; top: 8px; display: flex; gap: 3px; }
 .dc-stats i { font-style: normal; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px; display: grid; place-items: center; font: 800 13px var(--font-sans); }
 .dc-p { background: #b8402f; color: #fff; } .dc-d { background: #0e6b5a; color: #fff; box-shadow: inset 0 0 0 1px #9ff5de; }
 .dc-ico { font-size: 28px; line-height: 1.1; }
-.dc-name { font-family: var(--font-serif); font-size: 15px; line-height: 1.15; color: var(--gold-hi); }
 .dc-txt { font-size: 12px; line-height: 1.25; color: var(--ivory); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 .dc-type { margin-top: auto; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ivory-muted); }
 .dc-why { position: absolute; left: 4px; right: 4px; bottom: 4px; padding: 2px 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.8); font-size: 11px; color: #ffb3a1; }
 .dc.mini { padding: 20px 6px 6px; }
-.dc.mini .dc-ico { font-size: 20px; } .dc.mini .dc-name { font-size: 13px; } .dc.mini .dc-txt { font-size: 11px; -webkit-line-clamp: 3; }
-.dc.big { padding: 26px 10px 10px; } .dc.big .dc-ico { font-size: 40px; } .dc.big .dc-name { font-size: 18px; } .dc.big .dc-txt { font-size: 14px; -webkit-line-clamp: 5; }
+.dc.mini .dc-ico { font-size: 20px; } .dc.mini .dc-txt { font-size: 11px; -webkit-line-clamp: 3; }
+.dc.big { padding: 26px 10px 10px; } .dc.big .dc-ico { font-size: 40px; } .dc.big .dc-txt { font-size: 14px; -webkit-line-clamp: 5; }
 /* Reward */
 .rw-in { grid-template-rows: auto minmax(0, 1fr) auto; max-width: 920px; align-content: stretch; }
 .rw-head { flex-direction: column; align-items: center; text-align: center; gap: 0; }
@@ -2688,10 +2687,10 @@ body:has(#screen-tutorial.on) .shell,
   
   .df-k b, .di-main b { font-size: 20px; }
   .df-hand { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-columns: auto; }
-  .dc { padding: 22px 5px 6px; } .dc-ico { font-size: 22px; } .dc-name { font-size: 13px; } .dc-txt { font-size: 11px; -webkit-line-clamp: 3; }
+  .dc { padding: 22px 5px 6px; } .dc-ico { font-size: 22px; } .dc-txt { font-size: 11px; -webkit-line-clamp: 3; }
   .df-actions .btn { min-height: 50px; }
   .rw-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-  .rw-cards .dc { min-height: 200px; } .dc.big { padding: 24px 6px 8px; } .dc.big .dc-ico { font-size: 30px; } .dc.big .dc-name { font-size: 15px; } .dc.big .dc-txt { font-size: 12px; -webkit-line-clamp: 7; }
+  .rw-cards .dc { min-height: 200px; } .dc.big { padding: 24px 6px 8px; } .dc.big .dc-ico { font-size: 30px; } .dc.big .dc-txt { font-size: 12px; -webkit-line-clamp: 7; }
   .rw-assets { grid-template-columns: 1fr; gap: 6px; }
   .rw-assets .fy-card { flex-direction: row; text-align: left; padding: 8px 10px; }
   .rw-assets .fy-ico { width: 52px; height: 52px; font-size: 30px; flex: none; }
@@ -2950,7 +2949,7 @@ body:not(.on-desk) { background: var(--grain), linear-gradient(180deg, rgba(18, 
 .dc-cost em { font-style: normal; transform: rotate(-45deg); white-space: nowrap; }
 .dc-cost.cash { background: #3d6b2f; width: 40px; height: 40px; }
 .dc-cost.cash em { font-size: 10px; }
-.dc-name { display: block; margin: 0 -7px; padding: 3px 10px 3px 24px; background: var(--tc); color: var(--ink-line); font: 700 13.5px/1.12 var(--font-serif); text-align: center; border-top: 1.5px solid var(--ink-line); border-bottom: 1.5px solid var(--ink-line); clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dc.chip .dc-name { display: block; color: var(--ink-line); font: 700 13.5px/1.12 var(--font-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc.up .dc-name { color: #0f4f42; } .dc.up .dc-name sup { color: var(--terra); }
 .dc-art { position: relative; flex: 1 1 auto; min-height: 36px; border: 2px solid var(--ink-line); border-radius: 3px; background-color: #2f6f6a; background-size: cover; background-position: center; display: grid; place-items: center;
   background-image: repeating-conic-gradient(from 0deg at 50% 100%, rgba(241, 219, 160, 0.35) 0 6deg, transparent 6deg 14deg); }
@@ -2963,8 +2962,8 @@ body:not(.on-desk) { background: var(--grain), linear-gradient(180deg, rgba(18, 
 .dc-type { margin: 0 -7px; padding: 1px 6px; background: var(--ink-line); color: var(--gold-hi); font: 700 9px/1.4 var(--font-sans); letter-spacing: 0.12em; text-transform: uppercase; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dc-txt { flex: none; font-size: 12px; line-height: 1.22; color: #22302e; text-align: center; -webkit-line-clamp: 3; font-weight: 600; }
 .dc-why { background: rgba(20, 33, 31, 0.9); color: #ffc9b8; }
-.dc.mini { padding: 6px 6px 5px; } .dc.mini .dc-name { font-size: 12px; } .dc.mini .dc-art { min-height: 30px; } .dc.mini .dc-txt { font-size: 11px; -webkit-line-clamp: 2; }
-.dc.big { padding: 8px 8px 7px; } .dc.big .dc-name { font-size: 16px; padding-left: 28px; } .dc.big .dc-art { min-height: 90px; } .dc.big .dc-txt { font-size: 13.5px; -webkit-line-clamp: 4; }
+.dc.mini { padding: 6px 6px 5px; } .dc.mini .dc-art { min-height: 30px; } .dc.mini .dc-txt { font-size: 11px; -webkit-line-clamp: 2; }
+.dc.big { padding: 8px 8px 7px; } .dc.big .dc-art { min-height: 90px; } .dc.big .dc-txt { font-size: 13.5px; -webkit-line-clamp: 4; }
 .dc.chip { background: var(--paper-c); padding: 4px 8px; }
 .dc.chip .dc-art { display: none; }
 .dc.chip .dc-name { margin: 0; padding: 0; background: none; border: 0; clip-path: none; text-align: left; }
@@ -2973,7 +2972,6 @@ body:not(.on-desk) { background: var(--grain), linear-gradient(180deg, rgba(18, 
 .dk-cards .dc, .rw-deck .dc { min-height: 150px; }
 @media (max-width: 600px) {
   .dc { padding: 5px 5px 5px; gap: 3px; }
-  .dc-name { margin: 0 -5px; font-size: 12px; padding: 2px 6px 2px 20px; }
   .dc-type { margin: 0 -5px; font-size: 8px; }
   .dc-txt { font-size: 11px; -webkit-line-clamp: 3; }
   .dc-cost { width: 30px; height: 30px; font-size: 11px; }
@@ -4360,7 +4358,6 @@ body:has(#screen-end.rc-host.on) .shell { width: 100% !important; max-width: non
 .rc-door-tally { margin: 6px 0 0; font: 700 11px/1.3 var(--font-sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); text-align: center; }
 /* Narrow phones: card names wrap to two lines instead of cutting off ("Word on the…"). */
 @media (max-width: 420px) {
-  .dc:not(.chip) .dc-name { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 11px; line-height: 1.08; min-height: calc(2.16em + 4px); padding: 2px 4px 2px 25px; overflow-wrap: anywhere; }
   .fight2 .di-main b { font-size: 15px; line-height: 1.1; } .fight2 .df-k b { font-size: 16px; }
 }
 /* Painted icons: one framing everywhere (rounded square, ink keyline, flat poster tile). Emoji only if the image fails. */
@@ -4944,8 +4941,7 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 #door.fb-mode .fb-bar .df-end { background: linear-gradient(180deg, #d4553a, #a83a24); color: #fff6ea; border: 1.5px solid #4a160c; box-shadow: 0 2px 0 rgba(0, 0, 0, .45); }
 /* the hand: a docked row, scrolls sideways when it holds more than fits */
 #door.fb-mode .fb-dock .df-hand { --cw: 92px; justify-content: flex-start; display: flex; flex-wrap: nowrap; gap: 7px; overflow-x: auto; overflow-y: visible; overscroll-behavior-x: contain; scroll-snap-type: x proximity; padding: 6px 2px 2px; margin: -6px 0 0; grid-template-columns: none; scrollbar-width: thin; scrollbar-color: rgba(201, 148, 42, .6) transparent; }
-#door.fb-mode .fb-dock .df-hand .dc { flex: 0 0 var(--cw); width: var(--cw); min-height: 0; height: calc(var(--cw) * 1.5); scroll-snap-align: start; padding: 5px 5px 4px; gap: 3px; }
-#door.fb-mode .fb-dock .df-hand .dc .dc-name { font-size: 10.5px; line-height: 1.05; white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: calc(2.1em + 4px); padding: 2px 3px 2px 22px; overflow-wrap: anywhere; }
+#door.fb-mode .fb-dock .df-hand .dc { flex: 0 0 var(--cw); width: var(--cw); min-height: 0; height: calc(var(--cw) * 1.5); scroll-snap-align: start; padding-inline: 5px; padding-bottom: 4px; gap: 3px; }
 #door.fb-mode .fb-dock .df-hand .dc .dc-art { flex: 1 1 auto; min-height: 0; }
 #door.fb-mode .fb-dock .df-hand .dc .dc-type { font-size: 7.5px; }
 #door.fb-mode .fb-dock .df-hand .dc .dc-txt { font-size: 10px; line-height: 1.18; -webkit-line-clamp: 3; flex: none; }
@@ -4954,7 +4950,7 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 #door.fb-mode .fb-dock .df-hand.dealing .dc:nth-child(2) { animation-delay: .06s; } #door.fb-mode .fb-dock .df-hand.dealing .dc:nth-child(3) { animation-delay: .12s; } #door.fb-mode .fb-dock .df-hand.dealing .dc:nth-child(4) { animation-delay: .18s; } #door.fb-mode .fb-dock .df-hand.dealing .dc:nth-child(5) { animation-delay: .24s; } #door.fb-mode .fb-dock .df-hand.dealing .dc:nth-child(n+6) { animation-delay: .3s; }
 @keyframes fb-deal { from { transform: translate(-90px, 10px) rotate(-10deg) scale(.6); opacity: 0; } }
 #door.fb-mode .fb-dock .df-empty { margin: 0; padding: 18px 8px; font: 600 13px var(--font-sans); color: rgba(246, 236, 212, .7); }
-@media (min-width: 600px) { #door.fb-mode .fb-dock .df-hand { --cw: 112px; } #door.fb-mode .fb-dock .df-hand .dc .dc-name { font-size: 12.5px; } #door.fb-mode .fb-dock .df-hand .dc .dc-txt { font-size: 11px; } #door.fb-mode .fb-dock .fb-pile { width: 74px; } }
+@media (min-width: 600px) { #door.fb-mode .fb-dock .df-hand { --cw: 112px; } #door.fb-mode .fb-dock .df-hand .dc .dc-txt { font-size: 11px; } #door.fb-mode .fb-dock .fb-pile { width: 74px; } }
 @media (orientation: landscape) and (min-width: 900px) { #door.fb-mode .fb-dock .df-hand { --cw: 122px; justify-content: safe center; } #door.fb-mode .fb-dock .df-hand .dc { height: calc(var(--cw) * 1.42); } }
 @media (max-height: 820px) and (max-width: 420px) { #door.fb-mode .fb-dock .df-hand { --cw: 86px; } }
 /* knockdown: the dock turns into the outcome tray */
@@ -5018,11 +5014,10 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 #door.disc-mode .rw-head h2 { margin: 0; font: 700 clamp(24px, 6.4vw, 34px)/1.1 var(--font-serif); color: #fbf3dc; text-shadow: 0 2px 0 rgba(0, 0, 0, .55), 0 0 18px rgba(0, 0, 0, .6); }
 #door.disc-mode .rw-sub { margin: 0; font: 600 12px/1.3 var(--font-sans); color: rgba(246, 236, 212, .85); text-shadow: 0 1px 2px #000; }
 #door.disc-mode .rw-cards, #door.disc-mode .rw-assets { display: flex; flex-wrap: nowrap; justify-content: center; align-items: flex-end; gap: clamp(6px, 2.2vw, 22px); width: 100%; padding: 14px 0 4px; margin: 0; grid-template-columns: none; }
-#door.disc-mode .rw-cards .dc { flex: 0 1 220px; width: auto; min-width: 0; min-height: 0; height: auto; aspect-ratio: 2 / 3.15; max-height: none; padding: 7px 7px 7px; transition: transform .18s cubic-bezier(.2, .9, .3, 1.2), box-shadow .18s; box-shadow: inset 0 0 0 2px var(--paper-c), inset 0 0 0 3px var(--rim2), 0 14px 26px rgba(0, 0, 0, .55); animation: disc-float .45s cubic-bezier(.2, .9, .3, 1.15) both; }
+#door.disc-mode .rw-cards .dc { flex: 0 1 220px; width: auto; min-width: 0; min-height: 0; height: auto; aspect-ratio: 2 / 3.15; max-height: none; padding-inline: 7px; padding-bottom: 7px; transition: transform .18s cubic-bezier(.2, .9, .3, 1.2), box-shadow .18s; box-shadow: inset 0 0 0 2px var(--paper-c), inset 0 0 0 3px var(--rim2), 0 14px 26px rgba(0, 0, 0, .55); animation: disc-float .45s cubic-bezier(.2, .9, .3, 1.15) both; }
 #door.disc-mode .rw-cards .dc:nth-child(2) { animation-delay: .07s; } #door.disc-mode .rw-cards .dc:nth-child(3) { animation-delay: .14s; }
 #door.disc-mode .rw-cards .dc.sel { transform: translateY(-12px) scale(1.03); box-shadow: inset 0 0 0 2px var(--paper-c), inset 0 0 0 3px var(--rim2), 0 0 0 3px #e0a040, 0 0 26px rgba(243, 200, 110, .55), 0 18px 28px rgba(0, 0, 0, .55); }
 @keyframes disc-float { from { transform: translateY(40px) scale(.85); opacity: 0; } }
-#door.disc-mode .rw-cards .dc .dc-name { font-size: clamp(12px, 3.4vw, 17px); }
 #door.disc-mode .rw-cards .dc .dc-art { flex: 1 1 auto; min-height: 0; }
 #door.disc-mode .rw-cards .dc .dc-txt { font-size: clamp(10.5px, 2.9vw, 13.5px); line-height: 1.22; -webkit-line-clamp: 4; flex: none; }
 #door.disc-mode .rw-cards .dc .dc-type { font-size: clamp(7px, 2vw, 9.5px); }
@@ -5049,7 +5044,7 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 .disc-fly.go { transition: transform .58s cubic-bezier(.5, 0, .25, 1), opacity .58s ease-in; opacity: .85; }
 @media (max-width: 420px) {
   #door.disc-mode .rw-in { gap: 10px; padding-left: 8px; padding-right: 8px; }
-  #door.disc-mode .rw-cards .dc { padding: 5px 5px 6px; aspect-ratio: 2 / 3.35; }
+  #door.disc-mode .rw-cards .dc { padding-inline: 5px; padding-bottom: 6px; aspect-ratio: 2 / 3.35; }
   #door.disc-mode .rw-cards .dc .dc-txt { -webkit-line-clamp: 5; }
   #door.disc-mode .rw-foot { gap: 6px; } #door.disc-mode .rw-foot .btn { padding: 0 10px; font-size: 12px; min-height: 40px; }
   #door.disc-mode .rw-assets .rw-asset { padding: 6px 6px 8px; }
@@ -5080,10 +5075,6 @@ body.in-fight #side-rail .sr-btn:not(.sr-deck):not(.sr-menu) { pointer-events: n
 @keyframes vt-spin { to { transform: rotate(360deg); } }
 @media (max-height: 820px), (max-width: 380px) { .sr-btn.sr-bunker { min-height: 150px; } .sr-vault .vt-svg { max-width: 46px; } }
 @media (prefers-reduced-motion: reduce) { .sr-bunker.ready .sr-vault .vt-rays { animation: none; } }
-/* cash-cost cards: the wider $NM badge must not cover the start of the name */
-.dc:not(.chip):has(.dc-cost.cash) .dc-name,
-#door.fb-mode .fb-dock .df-hand .dc:has(.dc-cost.cash) .dc-name,
-#door.disc-mode .rw-cards .dc:has(.dc-cost.cash) .dc-name { padding-left: 34px; }
 
 /* ===== Phase 2 house view (1978 Mara chair-turn). Hidden unless a house run opens it. ===== */
 #house-root { position: fixed; inset: 0; z-index: 82; pointer-events: none; --dock: 72px; }
@@ -5541,9 +5532,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-fhand .dc:nth-child(odd) { transform: rotate(-2deg); } .sd-fhand .dc:nth-child(even) { transform: rotate(2deg) translateY(3px); }
 .sd-fhand .dc:hover, .sd-fhand .dc:focus-visible { transform: translateY(-12px); z-index: 2; }
 .sd-fhand .dc .dc-txt { font-size: calc(10px * var(--k)); line-height: 1.2; -webkit-line-clamp: 3; }
-.sd-fhand .dc { --cp: calc(6px * var(--k)); padding: calc(30px * var(--k)) var(--cp) calc(8px * var(--k)); }
-#door.sd-fight .sd-fhand .dc .dc-name { padding: 2px calc(12px * var(--k)) 2px 3px; margin: 0 calc(-1 * var(--cp)); box-sizing: border-box; width: calc(100% + 2 * var(--cp)); max-width: none; }
-.sd-fhand .dc .dc-name { font-size: calc(12px * var(--k)); line-height: 1.1; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: normal; word-break: normal; hyphens: none; max-width: 100%; display: block; }
+.sd-fhand .dc { --cp: calc(6px * var(--k)); padding-inline: var(--cp); padding-bottom: calc(8px * var(--k)); }
 @media (max-width: 400px) { .sd-fhand .dc { --cp: 3px; } }
 .sd-fhand.dealing .dc { animation: sdDeal 0.34s cubic-bezier(.3,.7,.2,1) both; }
 .sd-fhand.dealing .dc:nth-child(1) { animation-delay: 0s; } .sd-fhand.dealing .dc:nth-child(2) { animation-delay: 0.06s; } .sd-fhand.dealing .dc:nth-child(3) { animation-delay: 0.12s; }
@@ -6267,7 +6256,6 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .cf-slot .dc, .cf-cell .dc { width: 100%; min-height: 0; box-sizing: border-box; }
 .cf-strip .dc { height: clamp(78px, 11.5vh, 128px); }
 .cf-strip .dc .dc-txt, .cf-strip .dc .dc-type { display: none; }
-.cf-strip .dc .dc-name { font-size: 10.5px; line-height: 1.05; padding: 2px 3px 2px 20px; min-height: 2.1em; display: flex; align-items: center; justify-content: center; overflow: hidden; overflow-wrap: normal; word-break: normal; }
 .cf-strip .dc .dc-cost { transform: rotate(45deg) scale(0.56); left: -9px; top: -9px; }
 .cf-strip .dc-stats i { min-width: 18px; height: 18px; font-size: 11px; padding: 0 3px; }
 .cf-slot.locked .dc { filter: saturate(0.55); --rim: #6f7774; --rim2: #b9bfbd; }
@@ -6339,7 +6327,6 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
   .cf-sum { font-size: 11px; gap: 6px; }
   .cf-bar { width: 18px; } .cf-curve { gap: 3px; }
   .cf-strip .dc .dc-cost { display: none; }
-  .cf-strip .dc .dc-name { font-size: 10px; padding: 2px 2px; }
   .cf-grid { gap: 8px 6px; }
   .cf-cell .dc { height: 150px; }
   .cf-sheet { grid-template-columns: 112px 1fr; gap: 10px; padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); max-height: 82%; }
@@ -6354,7 +6341,6 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 @media (min-width: 700px) and (min-height: 1000px) {
   .cf-strip { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .cf-strip .dc { height: 128px; }
-  .cf-strip .dc .dc-name { font-size: 12.5px; }
 }
 @media (orientation: landscape) and (min-width: 1000px) {
   .cf-inner { display: grid; grid-template-columns: minmax(380px, 40%) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); grid-template-areas: "head head" "execs chips" "deck coll" "deck coll"; }
@@ -6565,7 +6551,6 @@ body:has(#screen-cardfile.on) .shell { height: 100dvh; max-height: 100dvh; overf
 .cfb-cell { --cw: min(100cqw, calc((100cqh - 32px) * 0.72)); }
 .cfb-cell > .dc, .cfb-cback { flex: none; width: var(--cw); height: calc(100cqh - 32px); max-height: calc(var(--cw) * 1.62); min-height: 0; box-sizing: border-box; margin: 0 auto; }
 .cfb-cell > .dc { padding: calc(var(--cw) * 0.05); gap: calc(var(--cw) * 0.03); overflow: visible; }
-.cfb-cell > .dc .dc-name { margin: 0 calc(var(--cw) * -0.05); padding: 2px 3px 2px calc(var(--cw) * 0.24); font-size: clamp(8.5px, calc(var(--cw) * 0.105), 14px); line-height: 1.05; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: center; }
 .cfb-cell > .dc .dc-cost { left: 0; top: 0; transform: rotate(45deg) scale(calc(var(--cw) / 150px + 0.18)); transform-origin: 30% 30%; }
 .cfb-cell > .dc .dc-cost.cash { left: 1px; top: 1px; }
 .cfb-cell > .dc .dc-cost.cash em { font-size: 8.5px; letter-spacing: -0.03em; }
@@ -7050,9 +7035,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 @media (max-width: 500px) {
   .sd-fhand .dc .dc-rar { display: none; }
   .sd-fhand .dc { width: min(calc(96px * var(--k)), calc((100vw - 20px) / var(--n) + 10px * var(--k))); margin: 0 calc(-5px * var(--k)); }
-  #door.sd-fight .sd-fhand .dc .dc-name { padding-right: 8px; font-size: 11px; }
 }
-@media (max-width: 400px) { .sd-fhand .dc .dc-name { font-size: 11px; } }
 .sd-fhead .rz-row { flex-wrap: wrap; overflow: visible; justify-content: center; }
 
 @media (max-width: 400px) { .sd-bubble { font-size: 12.5px; padding: 6px 10px 7px; line-height: 1.25; } .sd-bubble b { font-size: 9px; } }
@@ -7418,3 +7401,52 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 #door.sd-fight .sd-v3 .sd-fdock.is-out .sd-fhead { order: 0; }
 #door.sd-fight .sd-v3 .sd-result.ko .sd-stamp { color: #a0342a; }
 #door.sd-fight .sd-v3 .mk-sl-l { font: 600 calc(10.5px * var(--s)) / 1.25 var(--font-sans); color: #5a3a1a; font-style: italic; }
+
+/* ===================== Card face top row (MG-31) =====================
+   One row at the top of every full card face: the cost diamond sits top-left and the card name fills the row to its
+   right, on the type-tinted band. The art window starts right under that row and takes all the height that frees up.
+   The name is Playfair (the original serif). fitCardNames() in fy-render.js measures the diamond (and the cash text, e.g.
+   "$2M+1◆") per card and sets --dc-nl (name left offset) and --dc-row (row height = the diamond's lower point), then
+   shrinks --dc-nfs from --dc-nbase until the name fits: two lines where it can, three tight lines before it goes under
+   9px. The values below are the first-paint fallback. Chips (.dc.chip) keep their own one-line name. */
+.dc:not(.chip) { --dc-nbase: 13px; --dc-bx: 7px; --dc-nr: 6px; --dc-nl: 36px; --dc-row: 36px; --dc-ink: var(--ink-line); padding-top: 1px; }
+@media (max-width: 600px) { .dc:not(.chip) { --dc-nbase: 12px; --dc-bx: 5px; } }
+.dc:not(.chip) .dc-name {
+  /* the left/right space is a transparent border, so clientWidth is exactly the room the text has (the band's tint still runs underneath, behind the diamond) */
+  box-sizing: border-box; flex: none; height: var(--dc-row); margin: 0 calc(-1 * var(--dc-bx)); padding: 0;
+  width: calc((100% + 2 * var(--dc-bx)) / var(--dc-sx, 1)); transform: scaleX(var(--dc-sx, 1)); transform-origin: 0 50%;   /* --dc-sx < 1 = condensed letters, the band keeps its width */
+  border: solid transparent; border-width: 2px var(--dc-nr) 2px var(--dc-nl);
+  background: linear-gradient(var(--ink-line), var(--ink-line)) top / 100% 1.5px no-repeat, linear-gradient(var(--ink-line), var(--ink-line)) bottom / 100% 1.5px no-repeat, var(--tc);
+  background-origin: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; align-content: safe center;
+  color: var(--dc-ink); text-align: center;
+  clip-path: polygon(0 0, 100% 0, 97% 50%, 100% 100%, 0 100%, 3% 50%);
+  font-family: var(--font-serif); font-weight: 700; font-size: var(--dc-nfs, var(--dc-nbase)); line-height: 1.04; letter-spacing: -0.025em;
+  white-space: normal; overflow: hidden; overflow-wrap: normal; word-break: normal; hyphens: manual; text-overflow: clip;
+}
+.dc.up:not(.chip) { --dc-ink: #0f4f42; }
+.dc:not(.chip) .dc-art { min-height: 0; }
+/* where each card face is used: base name size, how far the band bleeds to the card edge, how much of the right edge to keep clear */
+.dc.mini { --dc-nbase: 12px; --dc-bx: 6px; }
+.dc.big { --dc-nbase: 16px; --dc-bx: 8px; }
+@media (max-width: 600px) { .dc.big { --dc-nbase: 15px; } }
+#door.fb-mode .fb-dock .df-hand .dc { --dc-nbase: 10.5px; --dc-bx: 5px; }
+@media (min-width: 600px) { #door.fb-mode .fb-dock .df-hand .dc { --dc-nbase: 12.5px; } }
+#door.disc-mode .rw-cards .dc { --dc-nbase: clamp(12px, 3.4vw, 17px); --dc-bx: 7px; }
+@media (max-width: 420px) { #door.disc-mode .rw-cards .dc { --dc-bx: 5px; } }
+.sd-fan .dc { --dc-nbase: calc(12px * var(--k)); }
+.sd-fhand .dc { --dc-nbase: calc(12px * var(--k)); --dc-bx: var(--cp); }
+/* the diamond is the widest thing in a narrow hand (the name needs the room): a touch smaller, with the digits sized up to keep the number as legible as before */
+.sd-fhand .dc .dc-cost { transform: rotate(45deg) scale(0.7); left: -2px; top: -2px; font-size: 13px; }
+.sd-fhand .dc .dc-cost.cash { width: 34px; height: 34px; }
+.sd-fhand .dc .dc-cost.cash em { font-size: 11px; }
+/* the fight hand's neighbours cover the right edge of each card: fitCardNames() sets --dc-nr from the real overlap; this is the fallback */
+.sd-fhand .dc { --dc-nr: calc(13px * var(--k)); }
+/* the bottom block stays where it was: the rules box keeps today's visible height (about one line; the rest ran into the card's bottom padding and was clipped by the card edge).
+   The art takes everything the shorter top row frees, and never gives space back: if the type line wraps to two lines, the rules box shrinks instead. */
+.sd-fhand .dc .dc-art { flex: 1 0 calc(56px * var(--k)); }
+.sd-fhand .dc .dc-txt { flex: 0 1 calc(12.6px * var(--k)); min-height: 0; margin-bottom: calc(-1.6px * var(--k)); overflow: hidden; }
+.cf-strip .dc { --dc-nbase: 10.5px; --dc-bx: 7px; }
+@media (max-width: 600px) { .cf-strip .dc { --dc-nbase: 10px; --dc-bx: 5px; } }
+@media (min-width: 700px) and (min-height: 1000px) { .cf-strip .dc { --dc-nbase: 12.5px; } }
+.cfb-cell > .dc { --dc-nbase: clamp(8.5px, calc(var(--cw) * 0.105), 14px); --dc-bx: calc(var(--cw) * 0.05); }

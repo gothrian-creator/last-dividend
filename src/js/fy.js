@@ -1500,7 +1500,8 @@
       var ca = fg.hand.filter(function (u) { var c = deckCard(state, u); return c && c.id === "c_class"; }).length;
       if (ca) { n += 2 * ca; notes.push("Class Action +" + 2 * ca); }
     }
-    if (I.bribeUp && fg.bribes) { n += I.bribeUp * fg.bribes; notes.push("+" + I.bribeUp * fg.bribes + " for your bribes"); }
+    if (I.bribeUp && fg.bribes && LD.ladderCounsel && LD.ladderCounsel(state)) notes.push("Offshore Counsel: bribe-ups waived");
+    else if (I.bribeUp && fg.bribes) { n += I.bribeUp * fg.bribes; notes.push("+" + I.bribeUp * fg.bribes + " for your bribes"); }
     if (I.lobbyDown && fg.lobby) { var ld = Math.min(n, I.lobbyDown * fg.lobby); n -= ld; notes.push("captured −" + ld); }
     if (fg.flags.whisper) { n = Math.round(n * 0.7); notes.push("whispered −30%"); }
     if (fg.flags.icut) { n = Math.round(n * (1 - fg.flags.icut)); notes.push("intents −" + Math.round(fg.flags.icut * 100) + "%"); }
@@ -1783,9 +1784,10 @@
     var f = fy(state), fg = f && f.fight; if (!fg || fg.done) return null;
     var c = deckCard(state, u); if (!c) return null;
     var o = cv(c.id, c.up, c.gr), cost = costNow(state, fg, o), why = null;
-    var I0 = fg.intent ? LD.INTENTS[fg.intent.k] : null, cashNow = o.cash ? o.cash + (I0 && I0.cashTax ? I0.cashTax : 0) : 0;
+    var I0 = fg.intent ? LD.INTENTS[fg.intent.k] : null, cashNow = o.cash ? o.cash + (I0 && I0.cashTax && !(LD.ladderCounsel && LD.ladderCounsel(state)) ? I0.cashTax : 0) : 0;
     if (cashNow && LD.ladderCashCut) cashNow = Math.max(1, cashNow - LD.ladderCashCut(state, fg));   /* the home's water room: cash cards cost less (house-powers layer E) */
     if (o.unplay) why = "Unplayable.";
+    else if (fg.locked && fg.locked[u]) why = "Locked for the rest of this fight.";
     else if (cashNow && state.cash < cashNow) why = "Needs $" + cashNow + "M.";
     else if (cost > fg.inf) why = "Needs " + cost + "◆.";
     else if (o.sp === "purge" && !f.deck.some(function (d) { return isCurse(d.id); })) why = "No curse to remove.";
@@ -1924,6 +1926,7 @@
     if (o.win) fg.wins.push(o.win);
     if (o.ex) fg.exh.push(u); else fg.disc.push(u);
     fg.lastT = CARD_BY[c.id] && CARD_BY[c.id].t;
+    if (fg.lastT === "Room") fg.guard = fg.round;   /* strip guard (MG-33): a Room card played this round holds the rooms against a strip */
     var res = { ok: true, state: state, fx: fx, card: o, silent: vtag, pres: info.pres, gal: gd };
     if (fg.scrut <= 0) { resolve(state, true, false); res.ended = fg.done; }
     return res;
@@ -1963,6 +1966,7 @@
       if (I.rider === "claim" && fg.claimed && fg.region && state.world.regions[fg.region]) { state.world.regions[fg.region].owned = false; fg.claimed = false; out.riders.push("Outbid: you lose the claim on " + LD.REGION_NAMES[fg.region] + "."); }
       if (I.rider === "asset") { var nw = null; for (var i = f0(state).hand.length - 1; i >= 0; i--) { var ac = cardById(f0(state).hand[i].id); if (ac && !ac.liability) { nw = ac; break; } } if (nw) { removeCard(state, nw.id); out.riders.push(nw.name + " is exposed and written off."); } }
       if (I.rider === "strip") { var rooms = LD.SYSTEMS.map(function (s) { return s.id; }).sort(function (a, b) { return state.bunker[b].level - state.bunker[a].level; }); var b = state.bunker[rooms[0]]; if (LD.isHouse && LD.isHouse(state) && state.house && state.house.rooms[rooms[0]]) { var hr = state.house.rooms[rooms[0]]; if (hr.on && hr.quality === "sound") { hr.quality = "cheap"; if (LD.houseSync) LD.houseSync(state); out.riders.push("The raider cracks your " + rooms[0] + " room."); } else if (hr.on) { out.riders.push("The raider works over your " + rooms[0] + " room, already cheap."); } } else if (b.level > 0) { b.level -= 1; out.riders.push("The raider strips your " + rooms[0] + " room to Lv " + b.level + "."); } }
+      if ((I.rider === "repo" || I.rider === "sitestrip") && LD.ladderStrip) LD.ladderStrip(state, fg, out, I.rider);
       if (I.rider === "drain") { var lost = Math.round(state.cash * 0.15); state.cash -= lost; fg.leaks.cash += lost; out.riders.push("The drain takes another $" + lost + "M."); }
     }
     if (I.grow && !fg.flags.noswell) fg.swell += I.grow;
@@ -1977,6 +1981,7 @@
     var it = intentNow(state, fg);
     var hit = applyThrough(state, fg, it), I1 = LD.INTENTS[it.k];
     if (it.through > 0) { fg.hits = (fg.hits || 0) + 1; if (it.through >= 4 && !trait(state, "equanimity")) hit.gal = galMove(state, fg, -1); } /* a hit the room can see */
+    if ((I1.junk || I1.lockRoom) && LD.ladderCardAttack) LD.ladderCardAttack(state, fg, I1, hit);
     if (I1.ramp && it.through) { fg.ramp = (fg.ramp || 0) + I1.ramp; hit.ramp = I1.ramp; }
     if (I1.heal && it.n > 0 && fg.scrut > 0) { var hb = fg.scrut; fg.scrut = Math.min(fg.max, fg.scrut + I1.heal); hit.heal = fg.scrut - hb; if (hit.heal) hit.text += " They win back " + hit.heal + " Scrutiny."; }
     fg.log.push({ round: fg.round, intent: it.label, n: it.n, block: it.block, through: it.through, text: hit.text, riders: hit.riders });

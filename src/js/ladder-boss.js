@@ -35,7 +35,9 @@
   /* 2026-12-10, MG-23 Step 1 (v4 tuning, approved): the Composure bar makes the boss doors a two-axis fight, so the packets go back
      to the sim's v4 numbers, Loomis 22 -> 23 and Ike 34 -> 35 (bar 12 / 18 in ladder.js LD.RUNG_TUNE; tests/rung-tune-sim.js). */
   LD.LADDER_PACKETS = { loomis: { s: 23, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 },
-    crash: { s: 40, tsk: 4, dossier: 52 } };   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
+    crash: { s: 40, tsk: 4, dossier: 52 },
+    /* rungs 5-6 (MG-33, plan rev 6 §3): Keene 42 / Thick Skin 5, Lang 44 / 3 */
+    keene: { s: 42, tsk: 5, dossier: 51 }, lang: { s: 44, tsk: 3, dossier: 51 } };   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
@@ -44,7 +46,13 @@
     LD.ENCOUNTERS.loomis = { name: "The Comptroller's Office", sub: "Rung 2 boss \u00b7 the city's books", icon: "\ud83e\uddee", boss: true, pattern: ["lm_walk", "lm_miss", "lm_bond", "lm_miss"], win: "Your own key, and two trophy cards" };
     LD.ENCOUNTERS.rourke = { name: "The General Strike", sub: "Rung 3 boss \u00b7 the Calder Steel gate", icon: "\u270a", boss: true, pattern: ["ik_down", "ik_picket", "ik_general", "ik_picket"], win: "A firm with your name on it, and two trophy cards" };
   }
+  if (LD.ENCOUNTERS) {
+    LD.ENCOUNTERS.keene = { name: "The Glass Floor", sub: "Rung 5 boss \u00b7 the note on your rooms", icon: "\ud83d\udd11", boss: true, pattern: ["kn_note", "kn_repo", "kn_adj", "kn_repo"], win: "A partner's chair, and two trophy cards" };
+    LD.ENCOUNTERS.lang = { name: "The Rented War Room", sub: "Rung 6 boss \u00b7 the island, priced by the site", icon: "\ud83c\udff7\ufe0f", boss: true, pattern: ["rx_green", "rx_strip", "rx_board", "rx_strip"], win: "Your own island, and two trophy cards" };
+  }
   if (LD.BOSSES) {
+    LD.BOSSES.keene = { name: "Cora Keene", icon: "\ud83d\udd11", kicker: "Rung 5 boss", act: 2 };
+    LD.BOSSES.lang = { name: "Rex Lang", icon: "\ud83c\udff7\ufe0f", kicker: "Rung 6 boss", act: 2 };
     LD.BOSSES.loomis = { name: "Ned Loomis", icon: "\ud83e\uddee", kicker: "Rung 2 boss", act: 1 };
     LD.BOSSES.rourke = { name: "Ike Rourke", icon: "\u270a", kicker: "Rung 3 boss", act: 1 };
   }
@@ -57,7 +65,14 @@
     ik_down: { label: "Down Tools", meter: "unrest", protest: true, rtext: "the mills walk out", say: "Twenty-two years at that furnace. Nobody crosses." },
     ik_june: { label: "Down Tools", meter: "unrest", protest: true, ramp: 2, rtext: "grows +2 each time it lands", say: "You took the job. You don't get the city." },
     ik_picket: { label: "Picket Line", meter: "unrest", protest: true, mult: 1.5, rtext: "\u00d71.5", say: "The gate holds." },
-    ik_general: { label: "General Strike", meter: "unrest", protest: true, mult: 1.5, rtext: "\u00d71.5", say: "Week twelve. Still here." }
+    ik_general: { label: "General Strike", meter: "unrest", protest: true, mult: 1.5, rtext: "\u00d71.5", say: "Week twelve. Still here." },
+    /* rungs 5-6 (MG-33). rider "repo" / "sitestrip": a room loses a level (never below Lv 1, so the goal stands); junk / lockRoom are card attacks that fire every time the move lands (Panic Room cancels the first per fight) */
+    kn_note: { label: "The Note Comes Due", meter: "cash", cashTax: 2, rtext: "your cash cards cost +$2M this round", say: "Payment is due. The policy is not the note." },
+    kn_repo: { label: "Repossession", meter: "cash", rider: "repo", at: 6, junk: "c_rate", rtext: "6+ through: a room loses a level (a financed one first) \u00b7 adds Adjustable Rate", say: "That's what the subdivision looks like, after." },
+    kn_adj: { label: "The Adjustment", meter: "collapse", ramp: 2, rtext: "grows +2 each time it lands", say: "The fire was an exclusion. The note was not." },
+    rx_green: { label: "Greenmail", meter: "cash", say: "Buy my stake back. At my price." },
+    rx_strip: { label: "Asset Strip", meter: "cash", rider: "sitestrip", at: 6, lockRoom: true, rtext: "6+ through: a site loses a level \u00b7 locks a Room card", say: "I'll sell the Villa first." },
+    rx_board: { label: "The Board's Number", meter: "cash", ramp: 2, rtext: "grows +2 each time it lands", say: "Your board has my number. Shall we call them?" }
   };
   Object.keys(MOVES).forEach(function (k) { if (LD.INTENTS) LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
   var FACES = {
@@ -80,6 +95,26 @@
         ignored: "Nobody looked at you. Nobody had to. We're going home anyway.", martyred: "Walk through, then. The whole city watched you do it.",
         pyrrhic: "Gate's open. Half your street is on the line. Count that.", deal: "Ten percent and the pensions. Then we talk about the gate.",
         reconciled: "You brought coffee in week twelve. Hot. Sit by the brazier.", walked: "Week thirteen, then." } },
+    keene_b: { act: 2, boss: "keene", who: "Cora Keene", short: "Keene", role: "Partner, Special Assets, Hills Mortgage & Fire", art: "keene", room: "keene", place: "Her glass floor, Hills Mortgage & Fire", ar: 0.606,
+      pattern: ["kn_note", "kn_repo", "kn_adj", "kn_repo"], debate: "The note, the fire policy, and who pays for the smoke",
+      why: "Cora Keene has the note on your rooms. She can see the subdivision from her floor.",
+      open: "Sit if you like. This will be tidy.", hit: ["Noted.", "That's a fair point. It isn't a payment.", "I'll add it to your file."], block: ["The policy is not the note.", "Exclusion four."],
+      react: { money: "Cash is a good start. It is not the schedule.", public: "The paper already ran the fire. It didn't run the note.", law: "Now you're reading the contract. Slowly. Good." },
+      end: { bought: "The note is restructured. Don't make me regret the signature.", converted: "A partner who reads the schedule. We have a desk for that.",
+        broken: "You held the rooms. The subdivision is still black.", exposed: "You found the exclusion. I will have to tell the board I let you.",
+        ignored: "Nobody looked up from the smoke. Payment is still due.", martyred: "Walk out, then. The whole floor is watching you do it.",
+        pyrrhic: "The rooms are yours. Look at what the note took to keep them.", deal: "Three payments, then we talk about the key.",
+        reconciled: "You came up in the lift on your own. Sit. The view is worse than the file.", walked: "The key is tagged. Your door is next." } },
+    lang_b: { act: 2, boss: "lang", who: "Rex Lang", short: "Rex", role: "Principal, Lang & Site", art: "rex", room: "lang", place: "A rented war room, Calder Island", ar: 0.606,
+      pattern: ["rx_green", "rx_strip", "rx_board", "rx_strip"], debate: "Who owns the island once it's priced",
+      why: "Rex Lang has a bid in. He has priced the island by the site.",
+      open: "I'd already sold you in my head. Sorry. Sit.", hit: ["Hm. A rounding error.", "Fair. Not fair enough.", "I'll mark that down."], block: ["Priced in.", "I sold that last year."],
+      react: { money: "Money's the one thing I can't be sold. Try another.", public: "Bring a camera. I price those too.", law: "Now there's a clause I'd have to read." },
+      end: { bought: "Greenmail accepted. You paid more than the Villa's worth. Pleasure.", converted: "I could use someone who can't be sold. Monday.",
+        broken: "You kept the sites. I'll find another island.", exposed: "You showed them the red sticker. The board won't forgive either of us.",
+        ignored: "Nobody looked. I'll sell it quietly, then.", martyred: "Go on. Stand on the dock and tell them. I'll wait.",
+        pyrrhic: "The island's yours. Look at what's left of it.", deal: "The Plant, the Desal, and the Dock. Not the Villa.",
+        reconciled: "You came by boat. Alone. Sit. I'll show you the board.", walked: "The Villa goes first. Always the Villa." } },
     june_r3: { act: 1, boss: "rourke", who: "June Park", short: "June", role: "Chair of the General Strike", art: "june", room: "steelgate", place: "The Calder Steel gate", ar: 0.575, paid: true,
       pattern: ["ik_june", "ik_picket", "ik_general", "ik_picket"], debate: "The general strike, at your gate",
       why: "June Park has the hall. The city is out.",
@@ -103,10 +138,14 @@
   if (LD.RES_BOSS) {
     LD.RES_BOSS.loomis = { r: ["f:money"], im: "f:law", w: "p:shame", tsk: 3 };
     LD.RES_BOSS.rourke = { r: ["t:Lobbyist", "p:solidarity"], im: "f:law", w: "p:shame", tsk: 3 };
+    LD.RES_BOSS.keene = { im: "t:PR", r: [], w: "t:Lawyer", tsk: 5 };
+    LD.RES_BOSS.lang = { im: "f:money", r: [], w: "t:Lawyer", tsk: 3 };
   }
   function wrap(name, fn) { var orig = LD[name]; if (typeof orig !== "function") return; LD[name] = function () { return fn.apply(null, [orig].concat([].slice.call(arguments))); }; }
   wrap("bossOpp", function (o, state, id) {
     if (id === "loomis") return "loomis_b";
+    if (id === "keene") return "keene_b";
+    if (id === "lang") return "lang_b";
     if (id === "rourke") { var fj = LD.oppFate && LD.oppFate(state, "june"); return fj && fj.how === "crushed" ? "june_r3" : "ike_b"; }
     return o(state, id);
   });
@@ -157,6 +196,7 @@
     fg.lb = { s: P.s, waited: w };
     fg.scrut = fg.max = Math.round(P.s * (1 + LD.LADDER_WAIT.boss * w));
     var R = JSON.parse(JSON.stringify(LD.RES_BOSS[fg.boss])); R.kind = "boss"; R.r = R.r || [];
+    if (P.tsk != null) R.tsk = P.tsk;   /* MG-33: the packet's Thick Skin is the one that counts (the Ticker's 4 lived only here, so he fought with 0 before) */
     fg.res = R; fg.tskLeft = R.tsk | 0;
     if (L) { L.met = (L.met | 0) + 1; L.waitedAtFight = w; }
   });
@@ -178,6 +218,7 @@
     info.afterJob = !!(q == null ? state.turn : q) >= LD.LADDER_QUARTERS && !(state.ladder.gate && state.ladder.gate.q === (q == null ? state.turn : q) && (q == null ? state.turn : q) < LD.LADDER_QUARTERS);
     info.demand = (info.afterJob ? "After this quarter's job, a card fight in " : "A card fight in ") + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " +
       O.pattern.slice(0, 3).map(function (k) { return LD.INTENTS[k].label; }).join(", then ") + ".";
+    if (LD.ladderSigLines) { var sg = LD.ladderSigLines(state); if (sg.length) info.demand += " Your house: " + sg.join("; ") + "."; }
     info.beat = "Win: the promotion, and " + LD.LADDER_TROPHIES[info.id].map(function (id) { var c = LD.cardDef(id); return c ? c.name : id; }).join(" and ") + " for the Card File";
     info.miss = "Lose: what got through lands on your meters" + (LD.ladderTries(state) < 1 ? "; one more try this year" : "");
     return info;

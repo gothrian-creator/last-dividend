@@ -990,9 +990,62 @@
   LD.ladderIntentBase = function (state, fg, base) {
     if (!state || !state.ladder || !fg || !fg.boss) return base;
     var d = LD.rungDef ? LD.rungDef(LD.rungOf ? LD.rungOf(state) : state.ladder.rung) : null, e = d && d.era;
+    if (e === 2) { var T = LD.RUNG_TUNE[rungOf(state)]; if (T && T.intent) return T.intent; }   /* 2008: the rung's own round-1 intent (7 / 8 / 9) */
     return e >= 2 && LD.LADDER_ERA_INTENT[e] ? LD.LADDER_ERA_INTENT[e] : base;
   };
   /* MG-28 Ticker trim (approved): on a ladder run, Margin Call and Liquidity Drain base hits x0.75 (rounded); the ramp and the 15% rider stay */
+  /* ---------- Rungs 4-6 house signatures and the boss card attacks (MG-33, plan rev 6 §4) ---------- */
+  /* Offshore Counsel (is_sig, from rung 4, passive): a cash levy (cashTax) and a bribe-up cost you nothing. */
+  LD.ladderCounsel = function (state) { return !!(state && state.ladder && rungOf(state) >= 4); };
+  /* Panic Room (vt_sig, from rung 5, passive): the first Lock, Junk or Downgrade each fight is cancelled. */
+  LD.ladderPanic = function (state) { return !!(state && state.ladder && rungOf(state) >= 5); };
+  LD.ladderSigLines = function (state) {
+    var out = [];
+    if (LD.ladderCounsel(state)) out.push("Offshore Counsel: cash levies and bribe-ups skip you");
+    if (LD.ladderPanic(state)) out.push("Panic Room: the first card attack each fight is cancelled");
+    return out;
+  };
+  /* A room loses a level to a strip. Never below Lv 1 (the goal stands). Keene ("repo") takes a financed room first; Lang ("sitestrip") the
+     highest site. A Room card played this round is the strip guard. */
+  LD.ladderStrip = function (state, fg, out, kind) {
+    var co = company(state); if (!co || !state.ladder) return;
+    if (fg.guard === fg.round) { out.riders.push("Your Room card holds the rooms: nothing is stripped."); return; }
+    var rooms = rungDef(rungOf(state)).rooms, fin = {};
+    ((state.ladder.credit && state.ladder.credit.loans) || []).forEach(function (l) { if ((l.left | 0) > 0 && l.room) fin[l.room] = 1; });
+    var cand = rooms.filter(function (k) { return co[k] && (co[k].lv | 0) >= 2; });
+    if (!cand.length) { out.riders.push("Nothing left to strip: every room is at Lv 1."); return; }
+    cand.sort(function (a, b) {
+      if (kind === "repo" && !!fin[a] !== !!fin[b]) return fin[a] ? -1 : 1;
+      return ((co[b].lv | 0) - (co[a].lv | 0)) || (LD.LADDER_ROOM_ORDER.indexOf(a) - LD.LADDER_ROOM_ORDER.indexOf(b));
+    });
+    var k = cand[0]; co[k].lv -= 1;
+    var nm = LD.ladderRoomName(k, rungOf(state));
+    out.riders.push((kind === "repo" ? "Repossessed" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
+    if (state.log) state.log.unshift({ turn: state.turn, text: (kind === "repo" ? "Keene repossesses " : "Lang strips ") + nm + " to Lv " + co[k].lv + "." });
+  };
+  /* Card attacks fire every time the move lands; the Panic Room eats the first one in a fight. Junk: capped at one per fight. */
+  LD.ladderCardAttack = function (state, fg, I, hit) {
+    hit.riders = hit.riders || [];
+    function panic() {
+      if (LD.ladderPanic(state) && !fg.panicUsed) { fg.panicUsed = 1; hit.riders.push("Panic Room: that card attack is cancelled."); return true; }
+      return false;
+    }
+    if (I.junk && !fg.junked && LD.fyAddCurse && LD.cardDef(I.junk)) {
+      fg.junked = 1;
+      if (!panic()) {
+        var c = LD.fyAddCurse(state, I.junk, "repossession"), ix = fg.disc.indexOf(c.u);
+        if (ix >= 0) fg.disc.splice(ix, 1);
+        fg.hand.push(c.u); hit.riders.push(LD.cardDef(I.junk).name + " joins your hand.");
+      }
+    }
+    if (I.lockRoom) {
+      var rooms = fg.hand.filter(function (u) { var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id); return cd && cd.t === "Room" && !(fg.locked && fg.locked[u]); });
+      if (rooms.length && !panic()) {
+        fg.locked = fg.locked || {}; fg.locked[rooms[0]] = 1;
+        hit.riders.push(LD.cardDef(LD.deckCard(state, rooms[0]).id).name + " is locked for this fight.");
+      }
+    }
+  };
   LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75 };
   LD.rungIntent = function (state, fg, round, n, key) {
     if (state && state.ladder && fg && fg.boss && key && LD.LADDER_BOSS_TRIM[key]) { var rp = fg.ramp || 0; return Math.max(1, Math.round((n - rp) * LD.LADDER_BOSS_TRIM[key]) + rp); }

@@ -19,7 +19,12 @@
     /* rung 4 (2008): the condo by the old mill. Glass measured inside the frame (the stage art covers the central mullion);
        the stages are cropped to the glass's 243:310 so the 458x630 files land unstretched. */
     4: { plate: "home-condo-2008", w: 1280, h: 720, glass: [340, 94, 243, 310], win: "window-flats", focus: [480, 360], endFocus: [470, 330],
-      spots: { air: [210, 440], water: [1000, 288], power: [700, 452], food: [880, 392] } }
+      spots: { air: [210, 440], water: [1000, 288], power: [700, 452], food: [880, 392] } },
+    /* rungs 5-6 (MG-33): glass measured inside the frame on the 1280x720 plates; stages cropped to the glass ratio, stored at 2x */
+    5: { plate: "home-hills-2008", w: 1280, h: 720, glass: [413, 198, 197, 183], win: "window-hills", focus: [520, 380], endFocus: [515, 360],
+      spots: { air: [337, 312], water: [1025, 331], power: [737, 337], food: [850, 440] } },
+    6: { plate: "home-villa-2008", w: 1280, h: 720, glass: [431, 163, 210, 232], win: "window-island", focus: [546, 368], endFocus: [541, 348],
+      spots: { air: [337, 312], water: [987, 425], power: [270, 330], food: [800, 437] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
   /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */

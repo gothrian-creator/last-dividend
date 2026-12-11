@@ -1460,7 +1460,7 @@
   function intentFor(state, fg, round, keyOverride) {
     var key = keyOverride || fg.pattern[(round - 1) % fg.pattern.length], I = LD.INTENTS[key], E = LD.ENCOUNTERS[fg.enc];
     var act = actOf(state.turn);
-    var n = LD.DOOR.INTENT[act] + (round - 1);
+    var n = (LD.ladderIntentBase ? LD.ladderIntentBase(state, fg, LD.DOOR.INTENT[act]) : LD.DOOR.INTENT[act]) + (round - 1);
     if (state.turn === 1) n = 3;
     if (E.boss) n += 2;
     if (E.elite) n += 1;

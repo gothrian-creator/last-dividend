@@ -11400,12 +11400,18 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     { id: "walkout", t: "Shared", r: "U", trophy: "rourke", icon: "✊", name: "Walkout", cost: 2, p: 7, sp: "vsprotest", up: { p: 9 }, flavor: "Your own crowd." },
     /* MG-32 rung 4: the Ticker's trophies (plan §4, approved; Circuit Breaker cancels a CASH intent only) */
     { id: "shortfloor", t: "Lobbyist", r: "U", trophy: "crash", icon: "📉", name: "Short the Floor", cost: 0, cash: 5, p: 13, up: { p: 16 }, flavor: "His crash, your trade." },
+    /* MG-33 rungs 5-6: Keene's and Lang's trophies (bosses.md §5-6); Lang's reuse the hostile-takeover paintings */
+    { id: "pastdue", t: "Lawyer", r: "U", trophy: "keene", icon: "📬", name: "Past Due", cost: 1, p: 6, gain: 2, up: { p: 8 }, flavor: "Her opener, turned around." },
+    { id: "deedoftrust", t: "Lawyer", r: "U", trophy: "keene", icon: "📜", name: "Deed of Trust", cost: 2, d: 7, sp: "purge", up: { d: 9 }, flavor: "You learned to make a note disappear." },
+    { id: "rexgreenmail", t: "Lobbyist", r: "U", trophy: "lang", icon: "💵", name: "Greenmail", cost: 1, p: 7, gain: 3, up: { p: 9 }, flavor: "His opener. Pressure that pays you." },
+    { id: "poisonpill", t: "Lawyer", r: "U", trophy: "lang", icon: "💊", name: "Poison Pill", cost: 2, d: 8, ret: true, up: { d: 10 }, flavor: "Nobody buys you by the site." },
     { id: "circuitbreaker", t: "Shared", r: "U", trophy: "crash", icon: "⛔", name: "Circuit Breaker", cost: 1, sp: "cancelcash", up: { cost: 0 }, flavor: "A hard stop." },
     { id: "c_class", t: "Curse", r: "X", icon: "⚖️", name: "Class Action", unplay: true, sp: "classaction" },
     { id: "c_subpoena", t: "Curse", r: "X", icon: "📜", name: "Subpoena", cost: 1, sp: "discardpay" },
     { id: "c_whistle", t: "Curse", r: "X", icon: "📯", name: "Whistleblower", unplay: true, sp: "drawheat" },
     { id: "c_leak", t: "Curse", r: "X", icon: "💧", name: "Leak", unplay: true },
     { id: "c_crack", t: "Curse", r: "X", icon: "🧱", name: "Crack", unplay: true, sp: "crackroom" },
+    { id: "c_rate", t: "Curse", r: "X", icon: "📈", name: "Adjustable Rate", cost: 1, sp: "discardpay" },
     { id: "c_stranded", t: "Curse", r: "X", icon: "🪨", name: "Stranded Asset", unplay: true, sp: "noshred" }
   ];
   var CARD_BY = {}; LD.CARDS.forEach(function (c) { CARD_BY[c.id] = c; });
@@ -11448,6 +11454,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     cleanbooks: "legal | S+ | dark | withholding | repression | verbal | 1978 | control/self | single | light: Open the Books | broken,walked",
     bondpile: "precarity | S- | dark | grudge | anchoring | verbal | 1978 | aggro/hero | group | light: Refinance the Block | broken,pyrrhic",
     picketline: "solidarity | S+ | light | duty | social-proof | verbal | 1978 | control/room | group | light: Hold the Gate | walked,reconciled",
+    pastdue: "obligation | S- | dark | coldcontrol | debt-bondage | verbal | 2008 | aggro/hero | single | light: Forgive the Arrears | bought",
+    deedoftrust: "legal | S+ | dark | withholding | repression | verbal | 2008 | control/self | single | light: Return the Deeds | broken,walked",
+    rexgreenmail: "obligation | W- | dark | grudge | reciprocity | verbal | 2008 | aggro/hero | single | light: Buy Back the Block | bought",
+    poisonpill: "legal | S+ | dark | stonewalling | sunk-cost | verbal | 2008 | control/self | single | light: Keep It Local | walked",
     shortfloor: "obligation | W- | dark | coldcontrol | anchoring | verbal | 2008 | aggro/hero | single | light: Buy the Floor Back | bought",
     circuitbreaker: "legal | S+ | grey | stonewalling | authority | verbal | 2008 | control/room | single | light: Halt the Trading | walked",
     walkout: "solidarity | S- | light | duty | social-proof | verbal | 1978 | aggro/gallery | group | light: Walk Out Together | exposed,ignored",
@@ -11525,6 +11535,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     c_whistle: "none: a curse is never played as pressure | none: curses carry no temper | light | none: a curse has no owner | conscience | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | exposed",
     c_leak: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | exposure | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | exposed",
     c_crack: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | sunk-cost | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | pyrrhic",
+    c_rate: "legal | none: curses carry no temper | neutral | none: a curse has no owner | debt-bondage | verbal | 2008 | none: curses are inert in PvP | single | none: curses have no Light reading | broken",
     c_stranded: "none: a curse is never played as pressure | none: curses carry no temper | neutral | none: a curse has no owner | sunk-cost | verbal | any | none: curses are inert in PvP | single | none: curses have no Light reading | pyrrhic"
   };
   LD.CARD_TAGS_RAW = TAGS;
@@ -11709,7 +11720,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   LD.deckCard = deckCard;
   function isCurse(id) { var c = CARD_BY[id]; return !!(c && c.t === "Curse"); }
   LD.isCurse = isCurse;
-  var CURSE_TEXT = { c_class: "Unplayable. While in your hand, Protest intents +2.", c_subpoena: "Costs 1◆ to file away, or it sits in your hand.", c_whistle: "Unplayable. Drawing it adds Heat to a fixer.",
+  var CURSE_TEXT = { c_class: "Unplayable. While in your hand, Protest intents +2.", c_subpoena: "Costs 1◆ to file away, or it sits in your hand.", c_rate: "Costs 1◆ to refinance away, or it sits in your hand.", c_whistle: "Unplayable. Drawing it adds Heat to a fixer.",
     c_leak: "Unplayable. Takes a slot in your hand.", c_crack: "Unplayable. At the Reckoning, a Discount room loses a level.", c_stranded: "Unplayable. Can't be shredded: only Settle Quietly removes it." };
   LD.curseText = function (id) { return CURSE_TEXT[id] || ""; };
   /* Add a curse to the deck (and to the live fight's discard pile). */
@@ -12218,7 +12229,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (o.sp === "discardpay") {
       if (fg.inf < 1) return { ok: false, error: "Needs 1◆ to discard.", state: state };
       fg.inf -= 1; fg.hand.splice(ix, 1); fg.disc.push(u);
-      return { ok: true, state: state, fx: [{ k: "discard", text: "Subpoena filed away (−1◆)." }], card: o };
+      return { ok: true, state: state, fx: [{ k: "discard", text: (o.name || "Subpoena") + (c.id === "c_rate" ? " refinanced" : " filed away") + " (−1◆)." }], card: o };
     }
     if (info.why) return { ok: false, error: info.why, state: state };
     fg.inf -= info.cost;
@@ -17228,7 +17239,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     h += '<div class="dz-k">Executive dossier</div>';
     h += '<div class="exec-id"><div class="avatar" aria-hidden="true">' + esc(initials) + '</div><div><h3>' + esc(exec.name) + "</h3>" +
       '<div class="exec-t">' + esc(exec.title) + "<br>" + esc(exec.firm) + "</div></div></div>";
-    h += '<div class="target"><span>◎</span><b>Goal</b> ' + (LD.isHouse && LD.isHouse(state) ? "All 4 rooms on and holding" : "All 4 bunker systems at Lv 2+") + ", then seal (from Q" + LD.MIN_EVAC_TURN + ").</div>";
+    var rgd = state.ladder && LD.rungDef && LD.rungOf ? LD.rungDef(LD.rungOf(state)) : null;   /* MG-33: a ladder run's goal is its rung's */
+    h += '<div class="target"><span>◎</span><b>Goal</b> ' + (rgd && rgd.goal ? esc(rgd.goal) + "." : (LD.isHouse && LD.isHouse(state) ? "All 4 rooms on and holding" : "All 4 bunker systems at Lv 2+") + ", then seal (from Q" + LD.MIN_EVAC_TURN + ").") + "</div>";
     if (LD.fyDossier) h += LD.fyDossier(state);
     var md = LD.mandateById(state.mandate);
     if (md) h += '<div class="target mandate"><span>◈</span><b>Board mandate</b> ' + esc(md.text) + " · +" + LD.MANDATE_BONUS + " ◈ on a win</div>";
@@ -17754,7 +17766,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* Painted icons (assets/icons/*.webp) for Assets, briefcase items, fixers, curses, bosses, memos and encounters; the emoji stays as the fallback. */
   var ICON_ART = ("shell lobby creative vertical regcap press thoughts astro philan narrative bulk prefab oncall redund easement plantmgr utility toll " +
     "hedge chaser short offsets geo consult buyback loyalty toobig overtime penthouse surge influencer brine privgrid disfut futures rolodex chief soundproof holo " +
-    "doorman prblitz gala hotline contract rush cloud security liquidity hush pod c_class c_subpoena c_whistle c_leak c_crack c_stranded " +
+    "doorman prblitz gala hotline contract rush cloud security liquidity hush pod c_class c_subpoena c_whistle c_leak c_crack c_stranded c_rate " +
     "hollis chip pike ines tamsin bryce dex priya gus lorne margo").split(" ");
   ICON_ART = ICON_ART.concat("boss-earnings boss-shortseller boss-strike boss-bid boss-crash boss-reckoning boss-heatdome boss-seawall".split(" "),
     "memo-leak memo-celebrity memo-troll memo-wedding memo-summit memo-union memo-activist memo-space memo-collab memo-taxholiday memo-pension memo-drought memo-headhunter memo-distressed memo-oldfriend".split(" "),
@@ -18145,7 +18157,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
    "glance","pause","smirk","watch","chair","handshake","envelope","played","stoop","chainmail","deepfake","dossier","poll","ratio","frontpage",
    "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent",
    "favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown",
-   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
+   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker","pastdue","deedoftrust","c_rate","rexgreenmail","poisonpill"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
   /* Boss trophies borrow a painting until their own are made (the plan's reuse precedent, e.g. card-ht-greenmail). */
   var CARD_ART_ALIAS = { cleanbooks: "buryit", bondpile: "margincall", picketline: "chair", walkout: "astro" };
   Object.keys(CARD_ART_ALIAS).forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + CARD_ART_ALIAS[k] + ".webp"; });
@@ -18692,8 +18704,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
      the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
   /* keyed by seat table (1978: 1-3) or era*10 + table (2008: 21-23, Now: 31-33). 21 = rung 4's corner office (glass desk far edge, measured y 617). */
-  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617 };
-  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)" };
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617, 22: 650, 23: 640 };   /* 22 / 23: rung 5 Hills study, rung 6 island HQ (MG-33) */
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)" };
   function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
@@ -18707,7 +18719,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" },
     /* rung 4 (2008, MG-32): each place is one 16:9 painting fitted at scale 1.5625, so its 2000x1280 wide is the same image (no seam) */
     dana: { place: "flats", surface: "rail", wide: 1 }, delacroix: { place: "cityhall", surface: "desk", wide: 1 }, okafor: { place: "newsroom", surface: "desk", wide: 1 },
-    pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 }
+    pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 },
+    /* rungs 5-6 (MG-33): same 16:9 fit (scale 1.5625, ox -640); rims src y 430 / 559 / 506 */
+    gil: { place: "culdesac", surface: "lawn", wide: 1 }, hale: { place: "regulator", surface: "table", wide: 1 }, gray: { place: "policehq", surface: "desk", wide: 1 }
   };
   function wideOf(name) { var F = LD.LADDER_ART_FILES; return F && F.indexOf("away-" + name + "-wide") >= 0 ? "assets/fight/away/" + name + "-wide.webp" : null; }
   LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
@@ -19839,8 +19853,11 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   var RUNG_ERA = {
     2: {
       1: { key: "r1", win: [556, 0, 164, 330], slots: [[246, 846, -5], [366, 854, 3], [486, 858, 6]], spots: [[210, 705], [450, 700], [470, 800]], phone: [631, 655], ps: 0.74 },   /* rung 4 corner office (2026-12-11): the map is higher and wider than the old flat table, and the plate has no painted phone (the #btn-phone sprite stands on the empty glass) */
-      2: { key: "r2", win: [566, 0, 154, 330], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[267, 802], [242, 700], [532, 802]], phone: [630, 640], ps: 0.74 },
-      3: { key: "r3", win: [506, 0, 214, 360], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[223, 817], [246, 733], [481, 856]], phone: [610, 700], ps: 0.74 }
+      /* rung 5 Hills study and rung 6 island HQ (MG-33, 2026-12-11): the new paintings shifted up 44 / 76 px so the table's front lip sits at
+         the era hands' ~y996 (bottom mirror-padded, hidden under the hand); maps at x73-620 y673-927 / x20-627 y653-947; mugs top-right, so the
+         phone sits on the table's right margin */
+      2: { key: "r2", win: [520, 0, 200, 500], slots: [[262, 900, -5], [430, 908, 3], [592, 912, 6]], spots: [[230, 760], [420, 720], [470, 850]], phone: [645, 800], ps: 0.74 },
+      3: { key: "r3", win: [300, 0, 420, 560], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[250, 760], [330, 830], [480, 760]], phone: [650, 800], ps: 0.74 }
     },
     3: {
       1: { key: "r1", win: [520, 0, 200, 370], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[266, 778], [420, 784], [303, 840]], phone: [632, 880], ps: 0.74 },
@@ -21161,8 +21178,11 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     3: { unrest: ["Union", "band", "The workforce at your gate", "The line holds the gate. You are the one outside.", "Outside the gate"],
          collapse: ["Ward", "chimney", "Your ward's industry closing", "The ward is shut. You are on the last bus out.", "Last bus out"] },
     4: { unrest: ["Lender", "key", "How close the bank is to calling the condo loan", "The bank calls the loan. Your boxes are in the lobby by lunch.", "Foreclosed"],
-         collapse: ["The Flats", "block", "The Flats going under", "The Flats are boarded up. The tower stands half empty.", "The Flats went under"] }, 5: { unrest: ["Claimants"], collapse: ["Suburbs"] },
-    6: { unrest: ["Outrage"], collapse: ["Harbour"] }, 7: { unrest: ["Scandal"], collapse: ["City"] },
+         collapse: ["The Flats", "block", "The Flats going under", "The Flats are boarded up. The tower stands half empty.", "The Flats went under"] },
+    5: { unrest: ["Claimants", "key", "The homeowners with a claim against you", "The claimants win in open court. The hills house goes to the trustee.", "Taken by the trustee"],
+         collapse: ["The Hills", "block", "The subdivision burning and foreclosing", "The hills burn down to the old Calder Steel land. The street is ash and padlocks.", "The Hills burned"] },
+    6: { unrest: ["Outrage", "band", "The harbour's anger at the island", "The protest boats block the jetty. Your own board stops taking your calls.", "Voted out"],
+         collapse: ["Harbour", "chimney", "The harbour and the island coming apart", "The harbour shuts. The island sites go dark one by one.", "The harbour went under"] }, 7: { unrest: ["Scandal"], collapse: ["City"] },
     8: { unrest: ["Residents"], collapse: ["Coast"] }, 9: { unrest: ["Fury"], collapse: ["Region"] },
     10: { unrest: ["Public Fury", null, null, null, null, "Fury"], collapse: ["Horizon"] }
   };
@@ -21175,7 +21195,11 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     3: { collapse: [["The ward ticks over", "Two shifts, smoke in the stacks."], ["Chimneys cold", "Queues at the labour office."], ["Gates chained", "No buses past the yard."], ["The ward burns", "At 100: the boss fight if your goal is met, else lost."]],
          unrest: [["Quiet yard", "The men clock in."], ["A note", "A list of demands on the board."], ["Banging", "Pickets at the gate at dawn."], ["At the door", "The line is at your office."]] },
     4: { collapse: [["Cranes still turning", "Show flats lit, a queue for the open house."], ["For sale signs", "Every third balcony has a board."], ["Foreclosure notices", "Padlocks on the porches, tape on the doors."], ["The Flats go dark", "At 100: the boss fight if your goal is met, else lost."]],
-         unrest: [["Paid up", "The statement is boring. Good."], ["A letter", "A form letter about your rate."], ["Calls", "The bank's number, twice a day."], ["At the door", "A man with a clipboard in the lobby."]] }
+         unrest: [["Paid up", "The statement is boring. Good."], ["A letter", "A form letter about your rate."], ["Calls", "The bank's number, twice a day."], ["At the door", "A man with a clipboard in the lobby."]] },
+    5: { collapse: [["Sprinklers on", "Lawns green, the show home open."], ["Smoke on the ridge", "Ash on the cars in the morning."], ["The subdivision burns", "Black roofs, notes still due."], ["The Hills go dark", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Quiet street", "Nobody has read the fine print."], ["A letter", "A lawyer's letter about the policy."], ["A meeting", "The claimants book the church hall."], ["At the door", "A process server at your gate."]] },
+    6: { collapse: [["Ferries running", "The island lit, the bridge busy."], ["Boats in the harbour", "Banners on the protest boats."], ["Sites dark", "The desal plant stops at night."], ["The harbour goes dark", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Good press", "Your face on the business page."], ["Letters", "Letters to the editor, then to your board."], ["Boats", "Protest boats at the jetty every morning."], ["At the door", "Your board at your door, with a lawyer."]] }
   };
   LD.ladderStage = function (v) { v = v | 0; return v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : 1; };
   LD.ladderWindowStage = function (collapse) { return LD.ladderStage(collapse); };
@@ -21218,10 +21242,12 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     { n: 4, era: 2, year: "2008", who: "Manager at Calder Mutual", home: "Condo in the Flats", homeShort: "condo", district: "The Flats", job: "A corner office at Calder Mutual",
       rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "crash", bossName: "The Ticker", goal: "All four rooms, then the trading floor",
       next: "Hills house \u00b7 Partner (2008)", nextNeed: "The Ticker" },
-    { n: 5, era: 2, year: "2008", who: "Hills house", home: "Hills house", homeShort: "hills house", district: "The hills",
-      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "Cora Keene" },
-    { n: 6, era: 2, year: "2008", who: "Villa", home: "Villa", homeShort: "villa", district: "The island",
-      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, coming: true, goal: "Rex Lang" },
+    { n: 5, era: 2, year: "2008", who: "Partner at Calder Mutual", home: "Hills house", homeShort: "hills house", district: "The Heights", job: "A partner's floor at Calder Mutual",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "keene", bossName: "Cora Keene", goal: "All four rooms, then the note on them",
+      next: "Island villa \u00b7 Founder (2008)", nextNeed: "Cora Keene" },
+    { n: 6, era: 2, year: "2008", who: "Founder, your own HQ", home: "Island villa", homeShort: "villa", district: "Calder Island", job: "Your own HQ by the harbour",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "lang", bossName: "Rex Lang", goal: "All four rooms, then the bid for the island",
+      next: "Penthouse \u00b7 Now", nextNeed: "Rex Lang" },
     { n: 7, era: 3, year: "Now", who: "Penthouse", home: "Penthouse", coming: true },
     { n: 8, era: 3, year: "Now", who: "Estate", home: "Estate", coming: true },
     { n: 9, era: 3, year: "Now", who: "Bunker estate", home: "Bunker estate", coming: true },
@@ -21389,7 +21415,20 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
         { id: "fix", label: "Share the generator", hint: "Costs $12M. Collapse \u22123, Unrest \u22125.", cost: 12, immediate: { cash: -12, collapse: -3, unrest: -5 } },
         { id: "sell", label: "Sell the diesel", hint: "+$24M, Unrest +12.", immediate: { cash: 24, unrest: 12 } },
         { id: "wait", label: "Blame the utility", hint: "Unrest +8.", immediate: { unrest: 8 } }
-      ], weight: 16 }
+      ], weight: 16 },
+    /* MG-33, rungs 5-6 (phase 2): added to the 2008 band from the rung they open on (minRung); the rung-4 deals stay in the pool */
+    { id: "repackage-the-hills-mortgages", band: B8, minRung: 5, title: "Repackage the Hills Mortgages", kicker: "Finance", body: "Bundle the hills notes, slice them, sell the slices on.",
+      hint: "+$32M. In 2Q: Unrest +12, Collapse +6.", immediate: { cash: 32 }, delay: { turns: 2, unrest: 12, collapse: 6, log: "The slices come back marked down. The notes on the hill still come due." }, tags: ["extractive"], weight: 11 },
+    { id: "buy-the-bankrupt-builder", band: B8, minRung: 5, claims: true, title: "Buy the Bankrupt Builder", kicker: "Acquisition", body: "Half a subdivision, the plans and the diggers, for the price of the diggers.",
+      hint: "+$24M. In 2Q: Collapse +6.", immediate: { cash: 24 }, delay: { turns: 2, collapse: 6, log: "Half-built streets stand open to the weather all winter." }, tags: ["extractive"], weight: 10 },
+    { id: "rush-the-rezoning", band: B8, minRung: 5, title: "Rush the Rezoning", kicker: "Politics", body: "The fire break becomes forty lots. The council votes after lunch.",
+      hint: "+$28M. In 3Q: Collapse +8.", immediate: { cash: 28 }, delay: { turns: 3, collapse: 8, log: "The fire break is a street now. The next dry week finds it." }, tags: ["extractive"], weight: 9 },
+    { id: "island-site-option", band: B8, minRung: 6, title: "The Island Site Option", kicker: "Acquisition", body: "An option on the last free site on Calder Island, signed on the ferry.",
+      hint: "+$30M. In 2Q: Unrest +14.", immediate: { cash: 30 }, delay: { turns: 2, unrest: 14, log: "The harbour finds out who owns the island now. The boats come out." }, tags: ["extractive"], weight: 10 },
+    { id: "quiet-the-auditor", band: B8, minRung: 6, title: "Quiet the Auditor", kicker: "Legal", body: "A consultancy for the auditor's brother. The report goes out a week late, and clean.",
+      hint: "Costs $10M. Unrest \u22128.", cost: 10, immediate: { cash: -10, unrest: -8 }, tags: ["restraint"], weight: 10 },
+    { id: "sponsor-the-harbour-regatta", band: B8, minRung: 6, title: "Sponsor the Harbour Regatta", kicker: "Communications", body: "Your name on the sails, free beer on the quay, the mayor on your boat.",
+      hint: "Costs $8M. Unrest \u221210.", cost: 8, immediate: { cash: -8, unrest: -10 }, tags: ["restraint"], weight: 10 }
   ];
   if (LD.DEALS && !LD.DEALS.some(function (d) { return d.band === B8; })) DEALS_2008.forEach(function (d) { LD.DEALS.push(d); });
   var MISSIONS_2008 = {
@@ -21403,7 +21442,13 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     "bonus-season": { d: "paying the desk its bonuses", it: "the bonus pool", st: "the branch that closed", th: ["finance", "labour"] },
     "crisis-rate-reset": { d: "dodging your own rate reset", it: "the rate reset", st: "your condo", th: ["finance", "law"] },
     "crisis-tenants": { d: "facing down the tenants' association", it: "the association", st: "the tower", th: ["labour", "politics"] },
-    "crisis-power-cut": { d: "working the blackout in the Flats", it: "the generator", st: "the dark streets", th: ["power", "relief"] }
+    "crisis-power-cut": { d: "working the blackout in the Flats", it: "the generator", st: "the dark streets", th: ["power", "relief"] },
+    "repackage-the-hills-mortgages": { d: "slicing the hills mortgages and selling them on", it: "the hills notes", st: "the families on the hill", th: ["finance", "land"] },
+    "buy-the-bankrupt-builder": { d: "buying a bankrupt builder for the price of his diggers", it: "the half-built subdivision", st: "the streets left open", th: ["land", "finance"] },
+    "rush-the-rezoning": { d: "rezoning the fire break into forty lots", it: "the rezoning", st: "the hills in a dry week", th: ["land", "politics"] },
+    "island-site-option": { d: "taking an option on the last free island site", it: "the island site", st: "the harbour", th: ["land", "finance"] },
+    "quiet-the-auditor": { d: "keeping the auditor's report quiet", it: "the auditor", st: "your own books", th: ["law", "finance"] },
+    "sponsor-the-harbour-regatta": { d: "sponsoring the harbour regatta", it: "the regatta", st: "what the harbour says about you", th: ["media", "politics"] }
   };
   if (LD.MISSIONS) Object.keys(MISSIONS_2008).forEach(function (k) { if (!LD.MISSIONS[k]) LD.MISSIONS[k] = MISSIONS_2008[k]; });
 
@@ -21474,9 +21519,11 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     1: ["Out of the bedsit", "The table is set and the bed is made. Someone on the stair says the typing pool wants a clerk, and there is a room going in a shared flat."],
     2: ["Your own key", "The call went your way. The flat is in your name now, and a row house on Harbour Row has a card in the window."],
     3: ["A firm with your name on it", "The line broke before you did. The row house is paid for and the plate is on the door. 2008 is coming."],
-    4: ["The bid came back", "The floor gave way under everyone else. You were still standing on it when the bid came back, and Calder Mutual wants you as a partner. There is a house in the hills."]
+    4: ["The bid came back", "The floor gave way under everyone else. You were still standing on it when the bid came back, and Calder Mutual wants you as a partner. There is a house in the hills."],
+    5: ["The note is yours", "Keene signed the release herself, which she has never done before. The hills house is paid for, and somebody is selling an island."],
+    6: ["The island is yours", "Lang tore up the bid in front of you. The villa, the plant, the dock and the desal are yours, and the city is asking who you are."]
   };
-  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way" };
+  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way", 5: "The note came due", 6: "Sold by the site" };
   function forcedWin(state) {
     var r = rungOf(state), c = LD.meterView("collapse", r).name;
     return end(state, "win", "ladder-forced-win", "The " + c.toLowerCase() + " gave out. You still closed the door.",
@@ -21619,7 +21666,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     state.cash += need;
     /* Approved curse is c_rate (Adjustable Rate). Until that card is painted, stamp a Subpoena as the rate curse; it stays on a miss. */
     if (LD.fyAddCurse && !(state.fy && state.fy.deck && state.fy.deck.some(function (c) { return c.rate; }))) {
-      var cz = LD.fyAddCurse(state, "c_subpoena", "the loan"); if (cz) cz.rate = 1;
+      var cz = LD.fyAddCurse(state, LD.cardDef && LD.cardDef("c_rate") ? "c_rate" : "c_subpoena", "the loan"); if (cz) cz.rate = 1;
     }
     log(state, "A loan of " + need + " (interest " + I + ", " + C.parts + " parts of " + loan.part + ").");
     return { ok: true, state: state, borrowed: need, loan: loan };
@@ -21898,7 +21945,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       { id: "heights", name: "The Heights", rung: 5, req: "Rung 5 \u00b7 hills house", lock: [60, 230], veil: [[0, 0], [720, 0], [720, 300], [400, 300], [400, 330], [0, 330]] },
       { id: "lighthouse", name: "Lighthouse Point", rung: 9, req: "Rung 9", lock: [420, 360], veil: [[400, 300], [720, 300], [720, 450], [400, 450]] }
     ],
-    home: { 1: [76, 1066], 2: [200, 600], 3: [560, 600], 4: [230, 560] }
+    home: { 1: [76, 1066], 2: [200, 600], 3: [560, 600], 4: [230, 560], 5: [210, 190], 6: [560, 380] }
   };
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   LD.ladderMap = function (state, rung) {
@@ -22019,7 +22066,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
   LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3],
     /* rung 4 pool (mg28 plan §2): Dana's porch in the Flats, Delacroix's city hall, Okafor's newsroom, Pip's Calder Mutual boardroom, Harrow's club */
-    dana: [4, 4], delacroix: [4, 5], okafor: [4, 6], pip: [4, 6], harrow: [4, 6] };
+    dana: [4, 4], delacroix: [4, 5], okafor: [4, 6], pip: [4, 6], harrow: [4, 6],
+    /* rungs 5-6 (plan §2): Gil's cul-de-sac in the Heights (5 only), Hale's oversight office and Gray's police HQ (5-6) */
+    gil: [5, 5], hale: [5, 6], gray: [5, 6] };
   function tagFaces() {
     var O = LD.OPPONENTS || {};
     Object.keys(LD.FACE_RUNGS).forEach(function (id) {
@@ -22112,8 +22161,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   if (typeof module !== "undefined" && module.exports) module.exports = LD;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
-LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];LD.DEAL_ART_2008 = ["cut-the-branch-hours", "foreclosure-lot-sale", "free-coffee-at-the-branch", "roll-the-condo-loans"];
-LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-diner-bg", "away-diner-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-precinct-bg", "away-precinct-fg", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-condo-2008", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];LD.DEAL_ART_2008 = ["buy-the-bankrupt-builder", "cut-the-branch-hours", "foreclosure-lot-sale", "free-coffee-at-the-branch", "island-site-option", "quiet-the-auditor", "repackage-the-hills-mortgages", "roll-the-condo-loans", "rush-the-rezoning", "sponsor-the-harbour-regatta"];
+LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-culdesac-bg", "away-culdesac-fg", "away-culdesac-wide", "away-diner-bg", "away-diner-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-library-bg", "away-library-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-policehq-bg", "away-policehq-fg", "away-policehq-wide", "away-precinct-bg", "away-precinct-fg", "away-regulator-bg", "away-regulator-fg", "away-regulator-wide", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "bedsit-1978", "home-condo-2008", "home-flat-1978", "home-rowhouse-1978", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):
@@ -22151,7 +22200,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
      to the sim's v4 numbers, Loomis 22 -> 23 and Ike 34 -> 35 (bar 12 / 18 in ladder.js LD.RUNG_TUNE; tests/rung-tune-sim.js). */
   LD.LADDER_PACKETS = { loomis: { s: 23, tsk: 3, dossier: 47 }, rourke: { s: 35, tsk: 3, dossier: 51 },
     crash: { s: 40, tsk: 4, dossier: 52 } };   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
-  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"] };
+  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
   /* ---------- Encounters, moves, faces ---------- */

@@ -167,7 +167,7 @@
     h += '<header class="ld-panel ld-head"><div class="ld-head-t"><small>Rung ' + rung + " of 10 \u00b7 " + esc(d.year) + "</small><h2>" + esc(d.who) + "</h2><p>" + esc(d.home + " \u00b7 " + d.district) + "</p></div>";
     h += '<div class="ld-head-r">' + pips(rung, Math.max(cur, promo - 1 > cur ? cur : cur)) + '<span class="ld-xp">' + esc(exec.name) + " \u00b7 Lv " + L.level + (L.need ? " \u00b7 XP " + L.into + " / " + L.need : "") + "</span></div></header>";
     if (run) {
-      var goal = LD.ladderGoalMet(st), q = st.turn, need = d.rooms.map(function (k) { var R = LD.LADDER_ROOMS[k], lv = st.house.era.company[k].lv, b = st.house.era.company[k].build; return '<span class="' + (lv ? "ok" : b ? "soon" : "") + '">' + (lv ? "\u2713 " : b ? "\u2026 " : "") + esc(R.name) + "</span>"; }).join("");
+      var goal = LD.ladderGoalMet(st), q = st.turn, need = d.rooms.map(function (k) { var R = LD.LADDER_ROOMS[k], lv = st.house.era.company[k].lv, b = st.house.era.company[k].build; return '<span class="' + (lv ? "ok" : b ? "soon" : "") + '">' + (lv ? "\u2713 " : b ? "\u2026 " : "") + esc(LD.ladderRoomName(k, rung)) + "</span>"; }).join("");
       var forced = st.ladder.forced;
       h += '<div class="ld-panel ld-next' + (forced ? " is-forced" : "") + '"><b>' + (forced ? "Forced fight" : "This year") + '</b><em>Q' + q + " of " + LD.LADDER_QUARTERS + "</em>" +
         "<p>" + esc(forced ? cm.name + " hit 100. " + d.bossName + (forced.q === q ? " comes after this quarter's job." : " is next quarter.") + " Win it or the run is lost." : d.goal + (goal ? " \u00b7 rooms done" : "")) + "</p><div class=\"ld-need\">" + need + "</div></div>";
@@ -316,7 +316,7 @@
     var lad = info && info.ladder, xp = info && info.xp;
     var stage = LD.ladderStage(state.collapse);
     var nd = LD.rungDef(rung + 1);
-    var stamp = win ? (lad && lad.promoted ? (nd && !nd.coming ? "Moving day \u00b7 " + nd.home : "Rung " + (rung + 1) + " earned \u00b7 " + (nd ? nd.year : "") + " is coming") : lad && lad.replay ? "Replay cleared" : "Year closed") : "Same " + d.homeShort + ", another year";
+    var stamp = win ? (lad && lad.promoted ? (nd && !LD.rungComing(rung + 1) ? "Moving day \u00b7 " + nd.home : "Rung " + (rung + 1) + " earned \u00b7 " + (nd ? nd.year : "") + " is coming") : lad && lad.replay ? "Replay cleared" : "Year closed") : "Same " + d.homeShort + ", another year";
     var F = LD.ldFrame(w, hh, A.endFocus[0], A.endFocus[1], A), g = A.glass;
     var h = '<div class="ld-end ld-raw ' + (win ? "win" : "lose") + (F.land ? " land" : "") + '" id="ld-end">';
     if (F.land && !F.cover) h += '<div class="ld-backdrop" style="background-image:url(' + A.plate + ')"></div>';

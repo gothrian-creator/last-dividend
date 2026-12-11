@@ -919,7 +919,7 @@
       var k = bu.getAttribute("data-room"), r = LD.eraUpgrade(state, k);
       if (!r.ok) { ladderFlash(root, r.error); return; }
       state = r.state; persistRun(); paintLadderHub();
-      ladderFlash($("house-root"), LD.LADDER_ROOMS[k].name + " ordered. Ready at the close of Q" + state.turn + ".");
+      ladderFlash($("house-root"), LD.ladderRoomName(k, LD.rungOf(state)) + " ordered. Ready at the close of Q" + state.turn + ".");
     });
   }
   function closeLadderHub(quiet) {

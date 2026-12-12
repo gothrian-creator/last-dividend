@@ -767,7 +767,7 @@
       h += '<div class="df-intent fb-intent m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite">' +
         '<div class="di-main"><span class="df-k">Next:</span> <span class="di-say">' + esc(F.short) + " will <b>" + esc(it.label) + "</b>" + (F.opp && F.opp.sig === it.k ? '<i class="di-sig" title="Signature move">★</i>' : "") + "</span></div>" +
         '<div class="di-chips"><span class="di-chip di-hit m-' + it.meter + '"><span class="di-ico" aria-hidden="true">' + ico + "</span>" + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
-        '<span class="di-chip di-math">Blk <b>' + it.block + "</b> · <b>" + thr + "</b> through</span>" +
+        '<span class="di-chip di-math">' + esc(LD.TERM.block) + ' <b>' + it.block + "</b> · <b>" + thr + "</b> through</span>" +
         (it.rtext ? '<span class="di-chip di-rider' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
         (it.notes.length ? '<span class="di-chip di-notes">' + esc(it.notes.join(" · ")) + "</span>" : "") +
         (pk ? '<span class="di-chip di-peek">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</div></div>";
@@ -798,7 +798,7 @@
       h += '<span class="df-piles fb-piles">Draw ' + fg.draw.length + " · Disc " + fg.disc.length + "</span>";
       var sc = LD.fightSettleCost(state), noSet = LD.ladderNoSettle && LD.ladderNoSettle(state);
       h += '<div class="df-actions"><button class="btn df-settle" id="df-settle"' + (noSet || state.cash < sc ? " disabled" : "") + '><b>Settle $' + sc + "M</b><small>" + (noSet ? "No settling here" : state.cash < sc ? "Not enough cash" : "Pay it off now") + "</small></button>" +
-        '<button class="btn btn-coral df-end" id="df-end"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits for " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last round" : "") + "</small></button></div></div>";
+        '<button class="btn btn-coral df-end" id="df-end"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits for " + it.through : "Fully guarded") : "") + (fg.round >= fg.rounds ? " · last round" : "") + "</small></button></div></div>";
       h += '<div class="df-hand" role="group" aria-label="Your hand">';
       fg.hand.forEach(function (u) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;
@@ -867,7 +867,7 @@
       h += '<div class="df-intent sd-intent sd-folder m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
         '<span class="sd-fl-in"><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
         '<span class="sd-stamp-n m-' + it.meter + '">' + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
-        '<span class="sd-fl-type">Block ' + it.block + " · <b>" + thr + "</b> through</span>" +
+        '<span class="sd-fl-type">' + esc(LD.TERM.block) + ' ' + it.block + " · <b>" + thr + "</b> through</span>" +
         (it.rtext ? '<span class="sd-stamp-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
         (it.notes.length ? '<span class="sd-fl-type">' + esc(it.notes.join(" · ")) + "</span>" : "") +
         (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</span></div>";
@@ -897,7 +897,7 @@
         '<span class="sd-mid"><span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button></span>" +
-        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-img" aria-hidden="true"></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-img" aria-hidden="true"></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully guarded") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
       h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
@@ -934,10 +934,35 @@
     mick_vig: "Cash cards cost +$2M", mick_fire: "Rattles the room", lm_miss: "Rattles the room", ik_down: "The mills walk out",
     ik_picket: "Hits the street ×1.5", ik_general: "Hits the street ×1.5"
   };
+  /* MG-36: one voice for every rider on the slip, rungs 1-8 and the shared intents. LD.RIDER above is the hand-written table; every other intent's
+     rtext is shortened by these rules (first clause only, "signature" marker dropped), so no slip shows a clipped sentence, "Signature" or a bare "x1.5". */
+  var RIDER_RULES = [
+    [/^(\d\+|any) through: (?:a |an )?(\w+) curse$/i, function (m) { return cap(m[1]) + " through: " + m[2]; }],
+    [/^(\d\+|any) through: (?:a |an )?(Subpoena|Leak)$/i, function (m) { return cap(m[1]) + " through: " + m[2]; }],
+    [/^(\d\+) through: you lose the claim$/i, function (m) { return m[1] + " through: lose the claim"; }],
+    [/^(\d\+) through: (?:you lose your newest|lose newest) Asset$/i, function (m) { return m[1] + " through: lose an Asset"; }],
+    [/^(\d\+) through: a (?:bunker )?room loses a level/i, function (m) { return m[1] + " through: room −1 level"; }],
+    [/^(\d\+) through: a site loses a level/i, function (m) { return m[1] + " through: site −1 level"; }],
+    [/^any through: lose (\d+)% of your cash$/i, function (m) { return "Any through: −" + m[1] + "% cash"; }],
+    [/^grows \+(\d)(?: each time(?: it lands)?)?$/i, function (m) { return "Grows +" + m[1] + " each time"; }],
+    [/^your cash cards cost \+(\$\d+M)(?: this round)?$/i, function (m) { return "Cash cards cost +" + m[1]; }],
+    [/^your cards cost \+(\d◆)(?: this round)?$/i, function (m) { return "Your cards cost +" + m[1]; }],
+    [/^\+(\d) for every paid card you've played$/i, function (m) { return "+" + m[1] + " per paid card"; }],
+    [/^they win back (\d) Scrutiny$/i, function (m) { return "Wins back " + m[1] + " Scrutiny"; }],
+    [/^your Deniability is halved this round$/i, function () { return "Halves your Deniability"; }],
+    [/^−(\d) for every Lobbyist card you play/i, function (m) { return "−" + m[1] + " per Lobbyist card"; }],
+    [/^Heat \+1 per 4, unrest half$/i, function () { return "Leaks to the press"; }],
+    [/^×1\.5$/, function () { return "Hits the street ×1.5"; }]
+  ];
+  function cap(t) { return String(t).charAt(0).toUpperCase() + String(t).slice(1); }
   LD.riderFor = function (it) {
     if (!it || !it.rtext) return "";
     var r = LD.RIDER[it.k]; if (r) return r;
-    var t = String(it.rtext).split(" · ")[0]; t = t.charAt(0).toUpperCase() + t.slice(1);
+    var segs = String(it.rtext).split(" · ").filter(function (x) { return x && x.toLowerCase() !== "signature"; });
+    if (!segs.length) return "Signature move";
+    var seg = segs[0].trim(), i, m;
+    for (i = 0; i < RIDER_RULES.length; i++) { m = RIDER_RULES[i][0].exec(seg); if (m) return RIDER_RULES[i][1](m); }
+    var t = cap(seg);
     return t.length <= 26 ? t : t.slice(0, 25).replace(/\s+\S*$/, "") + "…";
   };
   /* WP9: the way out names the venue. Home / lobby: the visitor leaves your room. Away: you leave theirs. */
@@ -1001,6 +1026,23 @@
       return { room: P.bg, fg: P.fg, rim: P.rim, tone: P.tone, hands: hands, away: true, wide: P.wide, key: fg.opp };
     }
     return { room: RS.room, fg: null, rim: RUNG_RIM[rimKey(RS)], tone: RUNG_TONE[rimKey(RS)], hands: hands, away: false, key: "r" + rimKey(RS) };
+  };
+  /* MG-36: every image the seated fight paints on its first frame (room / foreground plates, the landscape wide, the hands, the visitor's poses), so ui.js
+     can decode them before the door opens. A face or plate with no art simply contributes nothing. */
+  LD.fightPlateUrls = function (state) {
+    var fg = state && state.fy && state.fy.fight, out = [];
+    if (!fg || !LD.fightPlate || !LD.seatOppHtml) return out;
+    var F = LD.fightFace(fg), P = LD.fightPlate(state, fg);
+    if (P) {
+      out.push(P.room, P.fg, P.wide || null, P.hands && P.hands.src);
+      if (!P.wide && !P.away) { var ES = LD.seatEraSet && LD.seatEraSet(state); out.push(((ES && ES.roomWide) || (LD.SEAT && LD.SEAT.roomWide) || {}).src); }
+      if (P.cover) out.push("assets/fight/room-" + P.cover + ".webp");
+    } else {
+      out.push(seatAwayRoom(state, fg, F) || null);
+    }
+    var html = LD.seatOppHtml(F.art, "idle", POSES.concat(F.paid ? ["paid"] : [])), re = /src="([^"]+)"/g, m;
+    while ((m = re.exec(html))) out.push(m[1]);
+    return out.filter(function (u, i) { return u && out.indexOf(u) === i; });
   };
   function v3Rig(state, fg, F, base, card, P) {
     var b = P.hands && P.hands.box, hd = P.hands ? '<img class="sd-hands sd-hands-dip" id="sc-you" src="' + P.hands.src + '" alt="" draggable="false" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px">' : "";
@@ -1105,8 +1147,8 @@
         '<span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
-        '<button type="button" class="sd-bellbtn df-end' + (ui.endArmed ? " armed" : "") + '" id="df-end" aria-label="' + esc(ui.endArmed ? "This ends the round and knocks you out. Tap again to end it" : "End round" + (it ? (it.through ? ". " + it.label + " hits " + it.through : ". Fully blocked") : "") + (fg.round >= fg.rounds ? ", last round" : "")) + '">' + V3_BELL +
-        '<span class="mk-tx"><b>' + (ui.endArmed ? "KO · tap again" : "End round") + "</b><small>" + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+        '<button type="button" class="sd-bellbtn df-end' + (ui.endArmed ? " armed" : "") + '" id="df-end" aria-label="' + esc(ui.endArmed ? "This ends the round and knocks you out. Tap again to end it" : "End round" + (it ? (it.through ? ". " + it.label + " hits " + it.through : ". Fully guarded") : "") + (fg.round >= fg.rounds ? ", last round" : "")) + '">' + V3_BELL +
+        '<span class="mk-tx"><b>' + (ui.endArmed ? "KO · tap again" : "End round") + "</b><small>" + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully guarded") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
       h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
@@ -1220,7 +1262,7 @@
       '<li><span class="fy-ico">🎭</span><div><b>How you win matters</b><span>The pressure that did most of the work picks the ending: Debt buys them, Legal breaks them, Shame with the room on your side exposes them. Win with the room against you and you make a martyr.</span></div></li>' +
       (T ? '<li><span class="fy-ico">🪞</span><div><b>' + esc(T.good.name) + " · " + esc(T.bad.name) + "</b><span>" + esc(T.good.text) + " " + esc(T.bad.text) + "</span></div></li>" : "") +
       '<li><span class="fy-ico">🎯</span><div><b>Win: Scrutiny to 0</b><span>Pressure cards lower Scrutiny. Hit 0 and they leave. Each encounter pays a bonus.</span></div></li>' +
-      '<li><span class="fy-ico">🛡️</span><div><b>Block the intent</b><span>The badge shows what lands when you end the round, and on which meter. Deniability blocks it point for point.</span></div></li>' +
+      '<li><span class="fy-ico">🛡️</span><div><b>Guard against the intent</b><span>The badge shows what lands when you end the round, and on which meter. Deniability builds your Guard, which cancels it point for point.</span></div></li>' +
       '<li><span class="fy-ico">◆</span><div><b>3 Influence a round</b><span>Cards cost ◆ (some cost cash). 5 cards a round. Unplayed cards go to the discard.</span></div></li>' +
       settleHelp(state) + compHelp(state) +
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';

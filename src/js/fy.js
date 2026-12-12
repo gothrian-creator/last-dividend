@@ -1739,7 +1739,7 @@
     var R = fg && fg.res; if (!R) return [];
     var out = [];
     if (R.im) out.push({ k: "im", key: R.im, ico: "⛔", label: "Immune: " + resLabel(R.im), short: "×0", text: "Immune to " + resLabel(R.im) + ": " + resWhat(R.im) + " deal no Pressure here." });
-    (R.r || []).forEach(function (k) { out.push(k === "d" ? { k: "res", key: k, ico: "🛡", label: "Sees through you", short: "D ×0.5", text: "Sees through you: your Deniability blocks half (rounded up)." } :
+    (R.r || []).forEach(function (k) { out.push(k === "d" ? { k: "res", key: k, ico: "🛡", label: "Sees through you", short: "D ×0.5", text: "Sees through you: your Deniability gives half the Guard (rounded up)." } :
       { k: "res", key: k, ico: "🛡", label: "Resists " + resLabel(k), short: "×0.5", text: "Resists " + resLabel(k) + ": " + resWhat(k) + " deal half Pressure (rounded up)." }); });
     if (R.ry) out.push({ k: "ry", key: R.ryk || null, ico: "👁", label: R.ryk ? "Read you: " + resLabel(R.ryk) : "Reads you", short: R.ryk ? "×0.5" : "round 2+",
       text: R.ryk ? "They read you: this round they resist " + resLabel(R.ryk) + ", the family you played most last round. " + resWhat(R.ryk) + " deal half Pressure." : "From round 2 they resist the pressure family you played most the round before. Mix it up." });
@@ -1942,7 +1942,7 @@
   };
   function applyThrough(state, fg, it) {
     var out = { meter: it.meter, n: it.through, text: "", riders: [] };
-    if (!it.through) { out.text = it.label + ": blocked."; return out; }
+    if (!it.through) { out.text = it.label + ": guarded."; return out; }
     var M = LD.DOOR.METER, t = it.through;
     if (fg.flags.defer) {
       t = Math.max(1, Math.round(t / 2));

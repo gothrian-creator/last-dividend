@@ -4033,7 +4033,7 @@
     var hitPose = dS > 0 ? "hit" : dB > 0 ? "block" : null;
     var react = function () {
       if (hitPose === "hit") { scPose("hit", 440, "shake"); scBurst("−" + dS + " Scrutiny!", "pow", opp); }
-      else if (hitPose === "block") { scPose("block", 440, "brace"); scBurst("Block +" + dB, "shield", you || opp); }
+      else if (hitPose === "block") { scPose("block", 440, "brace"); scBurst(LD.TERM.block + " +" + dB, "shield", you || opp); }
     };
     if (LD.O4 && LD.O4.fightPose) LD.O4.fightPose(hitPose === "block" ? "watch" : "snap", 650);
     if (you) { you.classList.remove("flick"); void you.offsetWidth; you.classList.add("flick"); }
@@ -4073,7 +4073,7 @@
     if (LD.O4 && LD.O4.fightPose) setTimeout(function () { LD.O4.fightPose(n ? "panic" : "nervous", 800); }, reduced() ? 0 : 200);
     setTimeout(function () {
       if (you) { you.classList.remove("recoil"); void you.offsetWidth; if (n) you.classList.add("recoil"); }
-      scBurst(n ? "Hit " + n : "Blocked!", n ? "ouch" : "shield", you || "#sc-opp");
+      scBurst(n ? "Hit " + n : "Guarded!", n ? "ouch" : "shield", you || "#sc-opp");
     }, reduced() ? 0 : 200);
   }
   /* ---------- Travel plate: the trip to an away fight. A painted plate per era (cab / launch / lift) fades in and
@@ -4144,8 +4144,32 @@
     var fg = state && state.fy && state.fy.fight;
     return !!(fg && !fg.done && !fg.played && (fg.round | 0) <= 1 && !fg.trip && FI.key !== LD.fightIntroKey(state));
   }
+  /* MG-36: decode the fight's plates (room, foreground, wide, hands, visitor poses) before the door opens, so none of them pops in. The decoded
+     images stay referenced here (oldest dropped past 48). A failed decode, or a slow device, falls through silently after the cap. */
+  var PLATE_PRE = { map: {}, order: [] };
+  function decodePlates(urls, cap) {
+    var ps = [];
+    (urls || []).forEach(function (u) {
+      var im = PLATE_PRE.map[u];
+      if (!im) {
+        im = new Image(); im.decoding = "async"; im.src = u;
+        im.ldDone = false;
+        im.ldP = (im.decode ? im.decode() : Promise.resolve()).then(function () { im.ldDone = true; }, function () { im.ldDone = true; });
+        PLATE_PRE.map[u] = im; PLATE_PRE.order.push(u);
+        if (PLATE_PRE.order.length > 48) delete PLATE_PRE.map[PLATE_PRE.order.shift()];
+      }
+      if (!im.ldDone) ps.push(im.ldP);
+    });
+    if (!ps.length) return null;
+    return Promise.race([Promise.all(ps), new Promise(function (r) { setTimeout(r, cap || 450); })]);
+  }
+  function fightPlatesPre(cap) {
+    try { return LD.fightPlateUrls ? decodePlates(LD.fightPlateUrls(state), cap) : null; } catch (e) { return null; }
+  }
+  LD.decodePlates = decodePlates;
   function startFight() {
     if (FI.on) return;
+    var pre = fightPlatesPre(450);
     var want = false; try { want = fightIntroWanted(); } catch (e) { want = false; }
     if (want && !reduced() && screen === "desk" && LD.seatedOn && LD.seatedOn(state) && TRAVEL_SEATED) {
       /* seated desk: the visitor always sits across your table, but an away fight still starts with the trip */
@@ -4156,7 +4180,11 @@
         return;
       }
     }
-    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) { if (want) rememberIntro(); openFight(); return; }
+    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) {
+      if (want) rememberIntro();
+      if (pre) { FI.on = true; pre.then(function () { FI.on = false; if (state && state.fy && state.fy.fight) openFight(); }); return; }
+      openFight(); return;
+    }
     try {
       FI.on = true;
       var go = function () { FI.on = false; rememberIntro(); DF.settle = true; openFight(); };
@@ -4291,7 +4319,19 @@
     DF.deal = true;
     paintFight(null, true);
     SFX.play("knock", Math.max(1, LD.doorLevel(state)));
-    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") { var pm = pennyMeta().penny; pennyTip(!pm.tips.fight || !$("door").querySelector(".cm-a") ? "fight" : "comp"); } }, 700);
+    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") { var pm = pennyMeta().penny; if (!pm.tips.fight) pennyTip("fight"); else compTipTry(3); } }, 700);
+  }
+  /* MG-36: the Composure tip shows once, when the bar is on screen and nothing else is asking for attention: not during the door entrance, not over
+     another Penny prompt, the round resolving, the threat slip, the talk sheet or an open deck / inspect / reward overlay. It waits for the "fight" tip
+     (that one goes first and hands over when it closes) and retries a few times while the room is busy. */
+  function compTipTry(tries) {
+    var fg = state && state.fy && state.fy.fight;
+    if (!fg || fg.done || !fg.comp || !doorOpen()) return;
+    var pm = pennyMeta().penny; if (pm.tipsOff || pm.tips.comp || !pm.tips.fight) return;
+    var busy = FI.on || PN.on || PN.mode || DF.busy || DF.landing || (DF.rz != null) || DF.rzAll || DF.slipOpen || DF.talkOpen || DF.cap || (state.fy.fight.rp | 0) > 0 ||
+      !!document.querySelector("#overlay.on, #door .sd-slip-scrim, .pn-box:not([hidden])");
+    if (busy || !$("door").querySelector(".cm-a")) { if (tries > 0) setTimeout(function () { compTipTry(tries - 1); }, 900); return; }
+    pennyTip("comp");
   }
   function paintFight(flashU, enter) {
     if (state && state.fy && state.fy.fight && state.fy.fight.done && PN.mode === "tip") pennyCloseTip();
@@ -4362,10 +4402,10 @@
     if (res.gal) dfFloat("Gallery " + (res.gal > 0 ? "+" : "−") + Math.abs(res.gal), res.gal > 0 ? "good" : "bad", ".df-gal", 200);
     scPlayAnim(cardHtml, cardRect, dS, dB);
     if (dS > 0) dfFloat("−" + dS + " Scrutiny", "good big", ".df-scrut");
-    if (dB > 0) dfFloat("Block +" + dB, "good", "#df-intent");
+    if (dB > 0) dfFloat(LD.TERM.block + " +" + dB, "good", "#df-intent");
     if (state.cash !== prev.cash) dfFloat((state.cash > prev.cash ? "+$" : "−$") + Math.abs(state.cash - prev.cash) + "M", state.cash > prev.cash ? "cash" : "cost", ".df-meters", 120);
     var msgs = (res.fx || []).map(function (x) { return x.text; }).filter(Boolean);
-    dfLog(ci.o.name + (dS > 0 ? " · Scrutiny −" + dS : "") + (dB > 0 ? " · block +" + dB : "") + (msgs.length ? " · " + msgs.join(" ") : ""));
+    dfLog(ci.o.name + (dS > 0 ? " · Scrutiny −" + dS : "") + (dB > 0 ? " · " + LD.TERM.block.toLowerCase() + " +" + dB : "") + (msgs.length ? " · " + msgs.join(" ") : ""));
     pennyEmit("fight-card");
     if (fg.done) fightOver();
   }
@@ -4401,7 +4441,7 @@
       if (state.unrest !== prev.unrest) d.push("Unrest " + signed(state.unrest - prev.unrest));
       if (state.collapse !== prev.collapse) d.push("Collapse " + signed(state.collapse - prev.collapse));
       d.forEach(function (t, i) { dfFloat(t, "bad", ".df-meters", i * 160); });
-      if (!d.length && !res.hit.n) dfFloat("Blocked!", "good big", ".df-stage");
+      if (!d.length && !res.hit.n) dfFloat("Guarded!", "good big", ".df-stage");
       if (res.rumour) dfFloat("The rumour lands: Scrutiny −" + res.rumour, "good big", ".df-scrut", 300);
       if (state.fy.fight.done) fightOver();
     }, reduced() ? 60 : 420);
@@ -5027,7 +5067,7 @@
       target: function () { return pennyCard("p") || pq("#door .df-hand"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); } },
     { id: "intent", n: 3, face: "smug", next: true, back: "door",
-      text: function () { return pq("#door .cm-a") ? "The red slip is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends, and what gets through hits your <b>Composure</b> (the bar under your hand). <b>Deniability</b> (No Comment) blocks it point for point. Tap <b>+</b> for the details." : "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) blocks it point for point. The <b>Gallery</b> shows who the room is with."; },
+      text: function () { return pq("#door .cm-a") ? "The red slip is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends, and what gets through hits your <b>Composure</b> (the bar under your hand). <b>Deniability</b> (No Comment) adds <b>Guard</b>, which cancels it point for point. Tap <b>+</b> for the details." : "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) adds <b>Guard</b>, which cancels it point for point. The <b>Gallery</b> shows who the room is with."; },
       skip: function () { return !fightLive(); },
       target: function () { return pq("#df-intent"); } },
     { id: "win", n: 3, face: "excited", on: "fight-done", label: "Play for me ▸",
@@ -5170,7 +5210,7 @@
       target: function () { return pq("#dossier .dz") || pq("#dossier"); } },
     dividends: { face: "excited", text: function () { return "Payday! Every run pays <b>Dividends ◈</b>, itemised in your Shareholder Letter. Spend them in the <b>Summit Lounge</b>: new executives, perks, deal packs and very tasteful cosmetics."; },
       target: function () { return pq("#screen-end .letter") || pq("#screen-boardroom .lg-bal"); } },
-    fight: { face: "worried", text: function () { return "Someone's at the <b>door</b>! Every deal brings one. <b>Pressure</b> cards lower their Scrutiny (0 = you win), <b>Deniability</b> blocks the red intent. 3 ◆ a round. Losing still signs the deal, just with damage."; },
+    fight: { face: "worried", text: function () { return "Someone's at the <b>door</b>! Every deal brings one. <b>Pressure</b> cards lower their Scrutiny (0 = you win), <b>Deniability</b> adds <b>Guard</b> against the red intent. 3 ◆ a round. Losing still signs the deal, just with damage."; },
       target: function () { return pq("#door .df-stage"); } },
     /* MG-23: shown once, on the first fight after the door tip; the bar is explained before it can matter */
     comp: { face: "smug", text: function () { return "<b>Composure</b>: how much of their anger you can take. Hits land at the end of a round. At 0 you're knocked out and the fight is lost, so watch the red ghost on the bar."; },
@@ -5520,6 +5560,9 @@
     }
   }
   function pennyStop() {
+    var tipWas = PN.mode === "tip" ? PN.tipKey : null;
+    PN.tipKey = null;
+    if (tipWas === "fight") setTimeout(function () { compTipTry(3); }, 500);   /* the Composure tip follows the fight tip, never on top of it */
     PN.on = false;
     PN.mode = null;
     PN.cur = null;
@@ -5550,7 +5593,7 @@
     if (!t || !pvis(t)) return;
     pennySave(function (p) { p.tips[key] = true; });
     PN.on = true;
-    PN.mode = "tip";
+    PN.mode = "tip"; PN.tipKey = key;
     clearInterval(PN.loop);
     PN.loop = setInterval(pennyTickLoop, 180);
     pennyShowStep({ id: "tip-" + key, face: tip.face, text: tip.text, target: tip.target, n: 0 });

@@ -981,7 +981,7 @@
   LD.COMP_ON = true;            /* Composure: engine + bar + KO warning ship together (never the engine alone) */
   LD.PLACES_V5 = true;          /* regular away fights in their own painted place: all seven plates shipped (LD.awayMissingPlates) */
   LD.AWAY_BOSS_PLATES = true;   /* the two 1978 bosses' rooms (bg + fg cut-out): painted, so live */
-  LD.TERM = { block: "Block" }; /* the combat stat's name (the Block -> Guard rename is deferred: change it here) */
+  LD.TERM = { block: "Guard" }; /* the combat stat's name (internal ids stay "block"); the rung-2 collapse meter keeps "Block" (decisions #18) */
   LD.RUNG_INTENT_BASE = 4;      /* today's regular intent base for the 1978 rungs */
   LD.RUNG_TUNE = {
     1: { g: 1.00, scrut: [7, 9, 11, 13], intent: 4, bar: 9 },

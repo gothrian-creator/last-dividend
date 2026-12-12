@@ -18,9 +18,10 @@ const TARGET = { 1: { reg: 98.7 }, 2: { reg: 98.8, boss: 52.5 }, 3: { reg: 97.0,
 
 function playFight(st, P) {
   let fg = st.fy.fight;
-  const rec = { rung: P.rung, opp: fg.opp, boss: !!fg.boss, q: st.turn, scrut0: fg.max, rounds: fg.rounds, C: fg.comp ? fg.comp.max : 0, hits: [], mismatch: 0, warnEnd: 0, out: "" };
+  const rec = { rung: P.rung, opp: fg.opp, boss: !!fg.boss, q: st.turn, scrut0: fg.max, rounds: fg.rounds, C: fg.comp ? fg.comp.max : 0, hits: [], mismatch: 0, warnEnd: 0, warnStart: 0, out: "" };
   let guard = 0;
   while (fg && !fg.done && guard++ < 300) {
+    { const cv0 = LD.fightComposure(st); if (cv0 && cv0.lethal) rec.warnStart++; }   /* MG-36: the KO warning the player sees at the START of the round, before any card is played */
     let g2 = 0;
     while (g2++ < 40) {
       fg = st.fy.fight; const it = LD.fightIntent(st), through = it ? it.through : 0, cur = fg.comp ? fg.comp.cur : 1e9;
@@ -84,7 +85,7 @@ for (const r of RUNGS) {
   check(mis === 0, "rung " + r + " slip through === applied hit === Composure drop (" + mis + " mismatches)");
   if (R.boss.length) {
     const b = R.boss, bw = b.filter((x) => x.out === "win").length, bko = b.filter((x) => x.out === "ko").length;
-    console.log("rung " + r + " boss: " + b.length + " doors, win " + pct(bw, b.length) + "% (v4 " + TARGET[r].boss + "), KO " + pct(bko, b.length) + "%, warn " + pct(b.filter((x) => x.warnEnd > 0).length, b.length) + "%, bar " + b[0].C);
+    console.log("rung " + r + " boss: " + b.length + " doors, win " + pct(bw, b.length) + "% (v4 " + TARGET[r].boss + "), KO " + pct(bko, b.length) + "%, warn " + pct(b.filter((x) => x.warnEnd > 0).length, b.length) + "% (end of round), warnings " + pct(b.filter((x) => x.warnStart > 0).length, b.length) + "% (shown at round start), bar " + b[0].C);
     if (process.env.OUTS) { const oc = {}; b.forEach((x) => { oc[x.out] = (oc[x.out] || 0) + 1; }); console.log("boss outs", JSON.stringify(oc), "left avg", (b.reduce((a, x) => a + (x.out === "win" ? 0 : x.left), 0) / Math.max(1, b.filter((x) => x.out !== "win").length)).toFixed(1)); }
     check(Math.abs(pct(bw, b.length) - TARGET[r].boss) <= 6, "rung " + r + " boss win % within 6 points of v4");
     check(pct(bko, b.length) <= 3, "rung " + r + " boss KO <= 3%");

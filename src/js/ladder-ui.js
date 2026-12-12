@@ -32,9 +32,9 @@
     8: { plate: "home-estate-now", w: 1280, h: 720, glass: [309, 202, 390, 230], win: "window-seawall", focus: [504, 330], endFocus: [499, 310],
       spots: { air: [815, 340], water: [780, 500], power: [960, 460], food: [250, 530] } },
     /* Phase 4: the bunker estate at Lighthouse Point (rung 9) and the bunker (rung 10); glass measured on the 1280x720 plates, stages at 2x */
-    9: { plate: "home-bunker-estate-now", w: 1280, h: 720, glass: [177, 117, 429, 269], win: "window-lighthouse", focus: [391, 300], endFocus: [386, 280],
+    9: { plate: "home-bunker-estate-now", w: 1280, h: 720, glass: [172, 118, 466, 268], win: "window-lighthouse", focus: [391, 300], endFocus: [386, 280],
       spots: { air: [180, 480], water: [560, 520], power: [640, 470], food: [1010, 560] } },
-    10: { plate: "home-bunker-now", w: 1280, h: 720, glass: [333, 140, 293, 207], win: "window-hatch", focus: [480, 300], endFocus: [475, 280],
+    10: { plate: "home-bunker-now", w: 1280, h: 720, glass: [356, 190, 292, 170], win: "window-hatch", focus: [480, 300], endFocus: [475, 280],
       spots: { air: [1030, 360], water: [690, 600], power: [300, 560], food: [760, 450] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }

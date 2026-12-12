@@ -7472,3 +7472,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 .ld-ending .ld-end-dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 4px; background: rgba(243,233,214,.3); }
 .ld-ending .ld-end-dots i.on { background: #f3e9d6; }
 .ld-end-watch { display: block; margin: 14px auto 24px; min-height: 48px; }
+.ld-acts .ld-end-watch { display: inline-flex; align-items: center; justify-content: center; margin: 0; min-height: 44px; }
+
+/* Phase 4 boss props: on the table beside the Duty Commander (the harbour map) and Director Vale (her drier model); static, under the hands and cards */
+.sd-rig .sd-prop { position: absolute; pointer-events: none; object-fit: contain; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .42)); user-select: none; -webkit-user-drag: none; }

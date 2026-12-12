@@ -617,6 +617,8 @@
   }
   /* Opponent art drawn head to toe (the rest are framed to the old 3/4 crop and stand a little lower, fading at the knee). */
   var FULL_BODY = { benny: 1, dana: 1, gil: 1, grace: 1, honoria: 1, pip: 1, pops: 1, theo: 1, loomis: 1, ike: 1 };
+  /* Phase 4: the boss props stand beside them in their own fight (the Commandeer's harbour map, Vale's drier model). */
+  var PROPS = { nightdesk: { src: "prop-commander-map", box: [172, 694, 184, 145], rot: -5 }, vale: { src: "prop-vale-model", box: [492, 696, 150, 129], rot: 0 } };
   var VENUE_PILL = { home: "At your desk", lobby: "At the glass" };
   /* The fight happens in the scene: a visitor stands in your own office (the live 40s room, borrowed by office.js),
      or you have gone out to their room and stand there full-body. Cards fly into it; the hand stays docked below. */
@@ -997,6 +999,8 @@
     /* rungs 7-8 (MG-34, the Now era): Crowe's office above the freight exchange, Honoria's Outer Keys terrace, Ashby's studio, Theo's Pier 9 promenade */
     crowe: { place: "exchange", surface: "desk", wide: 1 }, honoria: { place: "keys", surface: "table", wide: 1 }, ashby: { place: "earnings", surface: "desk", wide: 1 }, theo: { place: "seawall", surface: "rail", wide: 1 }
   };
+  /* where the visitor is hidden from: the lodge counter's back edge and the hatch window's sill (the other lobbies keep their desk at 560) */
+  var LOBBY_RIM = { "lobby-lodge": 652, "lobby-hatch": 792 };
   LD.LOBBY_PLATE = { 7: "lobby-penthouse", 8: "lobby-gatehouse", 9: "lobby-lodge", 10: "lobby-hatch" };
   function wideOf(name) { var F = LD.LADDER_ART_FILES; return F && F.indexOf("away-" + name + "-wide") >= 0 ? "assets/fight/away/" + name + "-wide.webp" : null; }
   LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
@@ -1020,7 +1024,7 @@
     if (!RUNG_RIM[rimKey(RS)]) return null;   /* a rung desk without a measured rim (Now) is not built yet; boss plates (above) work in any era */
     /* MG-34: the Now lobby plates (rung 7 penthouse lobby glass, rung 8 estate gatehouse): the visitor stands behind the desk, the desk is the rim */
     var lob = venue === "lobby" && state && state.ladder ? LD.LOBBY_PLATE[LD.rungOf ? LD.rungOf(state) : state.ladder.rung] : null;
-    if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: 560, tone: "", hands: hands, away: true, wide: wideOf(lob), key: lob };
+    if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: LOBBY_RIM[lob] || 560, tone: "", hands: hands, away: true, wide: wideOf(lob), key: lob };
     /* Phase 4: the last two bosses come to you; they fight at your own rung desk (the home plate is the boss room) */
     if (fg.boss === "nightdesk" || fg.boss === "vale") return { room: RS.room, fg: null, rim: RUNG_RIM[rimKey(RS)], tone: RUNG_TONE[rimKey(RS)], hands: hands, away: false, key: "r" + rimKey(RS) };
     if (venue === "away") {
@@ -1044,14 +1048,19 @@
     } else {
       out.push(seatAwayRoom(state, fg, F) || null);
     }
+    if (PROPS[F.art]) out.push("assets/fight/" + PROPS[F.art].src + ".webp");
     var html = LD.seatOppHtml(F.art, "idle", POSES.concat(F.paid ? ["paid"] : [])), re = /src="([^"]+)"/g, m;
     while ((m = re.exec(html))) out.push(m[1]);
     return out.filter(function (u, i) { return u && out.indexOf(u) === i; });
   };
+  function propHtml(art) {
+    var q = PROPS[art]; if (!q) return "";
+    return '<img class="sd-prop" src="assets/fight/' + q.src + '.webp" alt="" draggable="false" style="left:' + q.box[0] + "px;top:" + q.box[1] + "px;width:" + q.box[2] + "px;height:" + q.box[3] + "px" + (q.rot ? ";transform:rotate(" + q.rot + "deg)" : "") + '">';
+  }
   function v3Rig(state, fg, F, base, card, P) {
     var b = P.hands && P.hands.box, hd = P.hands ? '<img class="sd-hands sd-hands-dip" id="sc-you" src="' + P.hands.src + '" alt="" draggable="false" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px">' : "";
     return '<div class="sd-clip"><div class="sd-rig has-plate" aria-hidden="true" data-rim="' + P.rim + '"><img class="sd-room" src="' + P.room + '" alt="" draggable="false">' +
-      '<div class="sd-oclip" style="height:' + P.rim + "px" + (P.tone ? ";filter:" + P.tone : "") + '">' + LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])) + '<i class="sd-rimshade"></i></div>' +
+      '<div class="sd-oclip" style="height:' + P.rim + "px" + (P.tone ? ";filter:" + P.tone : "") + '">' + LD.seatOppHtml(F.art, base, POSES.concat(F.paid ? ["paid"] : [])) + '<i class="sd-rimshade"></i></div>' + propHtml(F.art) +
       (P.fg ? '<img class="sd-pfg" src="' + P.fg + '" alt="" draggable="false">' : "") + card + hd + "</div></div>";
   }
   function v3Bar(C) {

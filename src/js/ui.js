@@ -4484,6 +4484,8 @@
   }
   function finishDoor() {
     var from = DF.start; DF.start = null;
+    /* a fight that ends the run (the rung-10 meeting won from a resumed save, or a boss that decides the year) goes straight to the end screen, never an ended desk with no way on */
+    if (state && state.ended) { hideDoor(); if (!endInfo()) recordEnding(); showEnd(); return; }
     hideDoor(); renderDesk(from);
     if (state && state.fy && state.fy.lastFight && state.fy.lastFight.q === state.turn) officeReact(state.fy.lastFight.win ? "glee" : "shock");
     fyNext(700);
@@ -4827,9 +4829,10 @@
   function addEndingLink() {
     if (!(LD.endingDue && LD.endingDue(state, true))) return;
     var host = $("screen-end"); if (!host || host.querySelector("#ld-end-watch")) return;
-    var b = document.createElement("button"); b.type = "button"; b.id = "ld-end-watch"; b.className = "btn ld-end-watch"; b.textContent = "Watch the ending";
+    var acts = host.querySelector(".ld-acts"), b = document.createElement("button"); b.type = "button"; b.id = "ld-end-watch"; b.textContent = "Watch the ending";
+    b.className = acts ? "ld-btn ghost ld-end-watch" : "btn ld-end-watch";
     b.addEventListener("click", function () { tick(); playEnding(state, function () {}); });
-    host.appendChild(b);
+    if (acts) acts.insertBefore(b, acts.firstChild.nextSibling); else host.appendChild(b);
   }
   function playEnding(st, done) {
     var beats = LD.endingBeats(st), i = 0, old = document.getElementById("ld-ending"); if (old) old.remove();

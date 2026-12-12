@@ -102,8 +102,8 @@
   /* Each visitor's head across their box: [left, right, top] as fractions of the box (measured off the idle art's alpha),
      so the Next-move column can stand clear of hair, hats and headscarves, not just the face. */
   /* chin line per visitor as a fraction of their box height (measured once off the idle art: narrowest row below the head), so props can stay clear of faces */
-  SEAT.chin = {"nightdesk":0.13,"vale":0.13,"solis":0.138,"rao":0.138,"iris":0.14,"ward":0.124,"keene":0.133,"rex":0.116,"ashby":0.354,"benny":0.156,"brennan":0.202,"crowe":0.221,"dana":0.15,"delacroix":0.187,"dunn":0.246,"gil":0.146,"grace":0.2,"gray":0.185,"hale":0.238,"harrow":0.209,"honoria":0.182,"june":0.264,"mickey":0.215,"mina":0.167,"moretti":0.187,"odell":0.213,"okafor":0.183,"pip":0.148,"pops":0.205,"rosa":0.319,"sorel":0.219,"theo":0.129,"ticker":0.307,"varga":0.249,"mina-seat":0.232,"pops-seat":0.232};
-  SEAT.head = {"nightdesk":[0.36,0.66,0.0],"vale":[0.36,0.66,0.0],"solis":[0.39,0.64,0.0],"rao":[0.352,0.641,0.0],"iris":[0.324,0.718,0.0],"ward":[0.394,0.683,0.004],"keene":[0.385,0.604,0.011],"rex":[0.49,0.66,0.011],"ashby":[0.241,0.773,0.061],"benny":[0.345,0.668,0.0],"brennan":[0.315,0.627,0.0],"crowe":[0.353,0.703,0.0],"dana":[0.364,0.684,0.0],"delacroix":[0.346,0.658,0.0],"dunn":[0.314,0.734,0.0],"gil":[0.323,0.634,0.005],"grace":[0.312,0.684,0.0],"gray":[0.352,0.663,0.0],"hale":[0.321,0.665,0.0],"harrow":[0.33,0.764,0.0],"honoria":[0.285,0.787,0.0],"june":[0.279,0.745,0.026],"mickey":[0.458,0.831,0.007],"mina":[0.291,0.615,0.003],"moretti":[0.414,0.775,0.013],"odell":[0.314,0.675,0.0],"okafor":[0.361,0.68,0.0],"pip":[0.352,0.648,0.0],"pops":[0.322,0.663,0.003],"rosa":[0.348,0.74,0.038],"sorel":[0.317,0.705,0.0],"theo":[0.345,0.716,0.0],"ticker":[0.261,0.798,0.0],"varga":[0.356,0.6,0.038],"mina-seat":[0.291,0.615,0.003],"pops-seat":[0.322,0.663,0.003]};
+  SEAT.chin = {"nightdesk":0.116,"vale":0.122,"solis":0.138,"rao":0.138,"iris":0.14,"ward":0.124,"keene":0.133,"rex":0.116,"ashby":0.354,"benny":0.156,"brennan":0.202,"crowe":0.221,"dana":0.15,"delacroix":0.187,"dunn":0.246,"gil":0.146,"grace":0.2,"gray":0.185,"hale":0.238,"harrow":0.209,"honoria":0.182,"june":0.264,"mickey":0.215,"mina":0.167,"moretti":0.187,"odell":0.213,"okafor":0.183,"pip":0.148,"pops":0.205,"rosa":0.319,"sorel":0.219,"theo":0.129,"ticker":0.307,"varga":0.249,"mina-seat":0.232,"pops-seat":0.232};
+  SEAT.head = {"nightdesk":[0.391,0.643,0.0],"vale":[0.402,0.608,0.0],"solis":[0.39,0.64,0.0],"rao":[0.352,0.641,0.0],"iris":[0.324,0.718,0.0],"ward":[0.394,0.683,0.004],"keene":[0.385,0.604,0.011],"rex":[0.49,0.66,0.011],"ashby":[0.241,0.773,0.061],"benny":[0.345,0.668,0.0],"brennan":[0.315,0.627,0.0],"crowe":[0.353,0.703,0.0],"dana":[0.364,0.684,0.0],"delacroix":[0.346,0.658,0.0],"dunn":[0.314,0.734,0.0],"gil":[0.323,0.634,0.005],"grace":[0.312,0.684,0.0],"gray":[0.352,0.663,0.0],"hale":[0.321,0.665,0.0],"harrow":[0.33,0.764,0.0],"honoria":[0.285,0.787,0.0],"june":[0.279,0.745,0.026],"mickey":[0.458,0.831,0.007],"mina":[0.291,0.615,0.003],"moretti":[0.414,0.775,0.013],"odell":[0.314,0.675,0.0],"okafor":[0.361,0.68,0.0],"pip":[0.352,0.648,0.0],"pops":[0.322,0.663,0.003],"rosa":[0.348,0.74,0.038],"sorel":[0.317,0.705,0.0],"theo":[0.345,0.716,0.0],"ticker":[0.261,0.798,0.0],"varga":[0.356,0.6,0.038],"mina-seat":[0.291,0.615,0.003],"pops-seat":[0.322,0.663,0.003]};
   /* The fight framing: the desk frame, nudged so a seated visitor's whole head (box top, plate px) stands below the name bar
      (screen y `top`). Bottom-anchored portrait plates lose their top on short tablets (a browser bar eats ~130px of an
      800x1280 tab): slide the plate down into its spare bottom first, then pull the camera back (never narrower than the plate). */
@@ -449,6 +449,7 @@
   LD.seatIslandHtml = function (state) {
     if (!LD.seatIslandEra(state)) { LD.SEAT_ISL_SHOWN = 0; return ""; }
     var S = LD.seatEraSet(state), I = (S && S.island) || null, w = LD.seatIslandWin(state), st = LD.seatIslandStage(state);
+    if (S && S.nowin) return "";
     var from = LD.SEAT_ISL_SHOWN || st, h = '<div class="sd-isl st-' + from + (I && I.plates ? " has-art" : " is-generic") + '" data-st="' + st + '" style="left:' + w[0] + "px;top:" + w[1] + "px;width:" + w[2] + "px;height:" + w[3] + 'px" aria-hidden="true">';
     function rel(b) { return "left:" + (b[0] - w[0]) + "px;top:" + (b[1] - w[1]) + "px;width:" + b[2] + "px;height:" + b[3] + "px"; }
     if (I && I.plates) {
@@ -528,9 +529,9 @@
          the lip sits at the Now hands' ~y1004); maps at x60-540 y754-994 / x110-600 y774-1014, so the deal pins sit on the map and the phone right of it */
       1: { key: "r1", win: [240, 0, 480, 620], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[180, 798], [400, 813], [300, 768]], phone: [630, 888], ps: 0.74 },
       2: { key: "r2", win: [510, 60, 210, 420], slots: [[262, 920, -5], [430, 926, 3], [592, 922, 6]], spots: [[230, 838], [420, 828], [350, 938]], phone: [650, 913], ps: 0.74 },
-      3: { key: "r3", win: [500, 0, 220, 340], slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[240, 830], [400, 820], [330, 930]], phone: [640, 905], ps: 0.74 },
-      /* Phase 4: rung 10's hatch room (new table key r4) */
-      4: { key: "r4", win: [500, 0, 220, 340], slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[240, 830], [400, 820], [330, 930]], phone: [640, 905], ps: 0.74 }
+      3: { key: "r3", win: [500, 0, 220, 340], nowin: true, slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[240, 830], [400, 820], [330, 930]], phone: [640, 905], ps: 0.74 },   /* rung 9's command room has no window (the wall is corrugated iron): nowin keeps the smoke and glow overlay off it */
+      /* Phase 4: rung 10's hatch room (new table key r4); the glass measured on the plate (inside the brass frame, running off the right edge), the pins moved down onto the map (its back edge is ~y857) */
+      4: { key: "r4", win: [356, 62, 364, 318], slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[240, 895], [420, 888], [330, 955]], phone: [640, 905], ps: 0.74 }
     }
   };
   var RUNG_ERA_DIR = { 2: DESK + "2008-rungs/", 3: DESK + "now-rungs/" };
@@ -560,7 +561,7 @@
   LD.seatRungSet = function (state) {
     var o = rungOf(state); if (!o || !o.d) return null;
     var n = o.n, d = o.d, id = state.executiveId, H = SEAT.hands;
-    if (o.era > 1) return { rung: n, era: o.era, room: RUNG_ERA_DIR[o.era] + d.key + "-room.webp", roomWide: { src: RUNG_ERA_DIR[o.era] + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, ots: null, fit: null, door: null, island: null, hands: rungEraHands(state, o.era) };
+    if (o.era > 1) return { rung: n, era: o.era, room: RUNG_ERA_DIR[o.era] + d.key + "-room.webp", roomWide: { src: RUNG_ERA_DIR[o.era] + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, nowin: !!d.nowin, ots: null, fit: null, door: null, island: null, hands: rungEraHands(state, o.era) };
     var own = id === "mara" && d.hands;
     return { rung: n, era: 1, room: RUNG_DIR + d.key + "-room.webp", roomWide: { src: RUNG_DIR + d.key + "-wide.webp", x0: 640, w: 2000 }, table: null, win: d.win, ots: null, fit: null, door: null, island: null,
       hands: own ? { rest: { src: RUNG_DIR + "sd-hands-rest-mara-" + d.hands + ".webp", box: [100, 770, 614, 372] }, dip: { src: RUNG_DIR + "sd-hands-dip-mara-" + d.hands + ".webp", box: [100, 879, 620, 263] } }

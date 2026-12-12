@@ -7273,6 +7273,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 /* painted plates: the rung desk, or a boss room as bg + fg; the visitor is clipped at the desk's front edge (data-rim) */
 #door.sd-fight .sd-v3 .sd-oclip { position: absolute; left: 0; top: 0; width: 720px; overflow: hidden; pointer-events: none; }
 #door.sd-fight .sd-v3 .sd-rimshade { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: linear-gradient(to bottom, rgba(24, 12, 4, 0), rgba(24, 12, 4, 0.42)); }
+/* MG-36: in landscape the plate is a strip inside a wide; the rim shade fades out at the plate's sides so it doesn't end in a hard dark box (W >= 1.2 H, same as LD.seatLandscape) */
+@media (min-aspect-ratio: 6/5) {
+  #door.sd-fight .sd-v3 .sd-rimshade { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%); }
+}
 #door.sd-fight .sd-v3 .sd-pfg { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; pointer-events: none; }
 #door.sd-fight .sd-v3.has-plate .sd-rig > img.sd-room { visibility: visible; }
 /* 1 HUD strip, one row, 56px (64px from 501px) */

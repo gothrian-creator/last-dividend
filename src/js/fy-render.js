@@ -974,8 +974,9 @@
   var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)", 31: "brightness(.92) sepia(.06)", 32: "brightness(.9) sepia(.06)" };
   function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
-    loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
-    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" },
+    /* MG-36: Loomis and Ike get a same-image wide (plate pixels at x0 640, mirrored-and-blurred flanks) instead of the old room-books / room-steelgate cover, which met the plate in a hard vertical edge at 1280x800 */
+    loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books", wide: "loomis" },
+    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate", wide: "ike" },
     keene: { bg: "assets/fight/away/keene-bg.webp", fg: "assets/fight/away/keene-fg.webp", rim: 560, tone: "", wide: "keene" },   /* Keene's glass floor (rung 5): the window sill is the rim; the 16:9 painting is plate and wide at once (scale 1.5625, ox -640, rim src y 590) */
     sorel: { bg: "assets/fight/away/sorel-bg.webp", fg: "assets/fight/away/sorel-fg.webp", rim: 560, tone: "", wide: "sorel" },   /* MG-34: Sorel in garage B3 (rung 7) */
     ward: { bg: "assets/fight/away/ward-bg.webp", fg: "assets/fight/away/ward-fg.webp", rim: 560, tone: "", wide: "ward" },   /* MG-34: Ward on the estate's flooded inner walk (rung 8) */
@@ -984,9 +985,10 @@
   };
   /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
   LD.AWAY = {
-    dunn: { place: "precinct", surface: "desk" }, mickey: { place: "alley", surface: "crate" }, moretti: { place: "tenement", surface: "crate" },
-    june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
-    odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" },
+    /* the 1978 places (MG-36): wide:1 = a same-image wide (plate at x0 640, blurred mirrored flanks), so the landscape flanks continue the place instead of the hub desk */
+    dunn: { place: "precinct", surface: "desk", wide: 1 }, mickey: { place: "alley", surface: "crate", wide: 1 }, moretti: { place: "tenement", surface: "crate", wide: 1 },
+    june: { place: "diner", surface: "counter", wide: 1 }, benny: { place: "grocery", surface: "counter", wide: 1 }, grace: { place: "library", surface: "counter", wide: 1 },
+    odell: { place: "stoop", surface: "steps", wide: 1 }, pops: { place: "steelgate", surface: "trestle", plate: "ike", wide: 1 },
     /* rung 4 (2008, MG-32): each place is one 16:9 painting fitted at scale 1.5625, so its 2000x1280 wide is the same image (no seam) */
     dana: { place: "flats", surface: "rail", wide: 1 }, delacroix: { place: "cityhall", surface: "desk", wide: 1 }, okafor: { place: "newsroom", surface: "desk", wide: 1 },
     pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 },
@@ -1018,7 +1020,7 @@
     if (!RUNG_RIM[rimKey(RS)]) return null;   /* a rung desk without a measured rim (Now) is not built yet; boss plates (above) work in any era */
     /* MG-34: the Now lobby plates (rung 7 penthouse lobby glass, rung 8 estate gatehouse): the visitor stands behind the desk, the desk is the rim */
     var lob = venue === "lobby" && state && state.ladder ? LD.LOBBY_PLATE[LD.rungOf ? LD.rungOf(state) : state.ladder.rung] : null;
-    if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: 560, tone: "", hands: hands, away: true, wide: null, key: lob };
+    if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: 560, tone: "", hands: hands, away: true, wide: wideOf(lob), key: lob };
     if (venue === "away") {
       if (!LD.PLACES_V5) return null;
       var P = LD.awayPlateFor(fg.opp);

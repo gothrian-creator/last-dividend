@@ -1702,7 +1702,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const rg = LD.seatRung({ ladder: { rung: 3 } }) ? 1 : 0;
     ok(rg === 1, "the 1978 rung table still resolves after the era tables joined");
     const sz = (d) => fs.readdirSync(path.join(root, "assets/house/desk/" + d)).reduce((n, f) => n + fs.statSync(path.join(root, "assets/house/desk/" + d, f)).size, 0);
-    ok(sz("2008-rungs") < 1.2 * 1024 * 1024 && sz("now-rungs") < 1.2 * 1024 * 1024, "the 2008 and Now rung art stays light (" + Math.round(sz("2008-rungs") / 1024) + " + " + Math.round(sz("now-rungs") / 1024) + " KB)");
+    ok(sz("2008-rungs") < 1.2 * 1024 * 1024 && sz("now-rungs") < 1.6 * 1024 * 1024, "the 2008 and Now rung art stays light (Now holds four tables since Phase 4) (" + Math.round(sz("2008-rungs") / 1024) + " + " + Math.round(sz("now-rungs") / 1024) + " KB)");
   }
 
   /* A last goal room finished in Q4 still opens the door this year (no January miss). */

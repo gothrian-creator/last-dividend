@@ -1017,9 +1017,9 @@
     { id: "theregister", t: "Fellow", r: "U", trophy: "ward", icon: "\ud83d\udcd2", name: "The Register", cost: 1, p: 7, peek: true, up: { p: 9 }, flavor: "You kept the names." },
     { id: "seawallbond", t: "Lawyer", r: "U", trophy: "ward", icon: "\ud83e\uddf1", name: "Sea-Wall Bond", cost: 2, d: 8, col: -1, up: { d: 10 }, flavor: "A paper wall against the sea." },
     /* Phase 4 trophies: the Duty Commander (rung 9), Director Vale (rung 10) */
-    { id: "holdtheline", t: "Room", r: "U", trophy: "nightdesk", icon: "\ud83e\uddf1", name: "Hold the Line", cost: 1, d: 8, col: -1, up: { d: 10 }, flavor: "The grid held because you did." },
+    { id: "holdtheline", t: "Lawyer", guard: true, r: "U", trophy: "nightdesk", icon: "\ud83e\uddf1", name: "Hold the Line", cost: 1, d: 8, col: -1, up: { d: 10 }, flavor: "The grid held because you did. Holds the rooms against a strip this round." },
     { id: "authorityoffer", t: "Lobbyist", r: "U", trophy: "vale", icon: "\ud83d\udcdc", name: "The Authority's Offer", cost: 2, p: 12, col: 2, up: { p: 14 }, flavor: "Her offer, turned around. It still costs the city." },
-    { id: "compliancemodel", t: "Room", r: "U", trophy: "vale", icon: "\ud83c\udfe0", name: "Compliance Model", cost: 1, d: 6, up: { d: 8 }, flavor: "Her model, dry on your table. It holds a room." },
+    { id: "compliancemodel", t: "Lawyer", guard: true, r: "U", trophy: "vale", icon: "\ud83c\udfe0", name: "Compliance Model", cost: 1, d: 6, up: { d: 8 }, flavor: "Her model, dry on your table. Holds the rooms against a strip this round." },
     { id: "rexgreenmail", t: "Lobbyist", r: "U", trophy: "lang", icon: "💵", name: "Greenmail", cost: 1, p: 7, gain: 3, up: { p: 9 }, flavor: "His opener. Pressure that pays you." },
     { id: "poisonpill", t: "Lawyer", r: "U", trophy: "lang", icon: "💊", name: "Poison Pill", cost: 2, d: 8, ret: true, up: { d: 10 }, flavor: "Nobody buys you by the site." },
     { id: "circuitbreaker", t: "Shared", r: "U", trophy: "crash", icon: "⛔", name: "Circuit Breaker", cost: 1, sp: "cancelcash", up: { cost: 0 }, flavor: "A hard stop." },
@@ -1942,7 +1942,7 @@
     if (o.win) fg.wins.push(o.win);
     if (o.ex) fg.exh.push(u); else fg.disc.push(u);
     fg.lastT = CARD_BY[c.id] && CARD_BY[c.id].t;
-    if (fg.lastT === "Room") fg.guard = fg.round;   /* strip guard (MG-33): a Room card played this round holds the rooms against a strip */
+    if (fg.lastT === "Room" || (CARD_BY[c.id] && CARD_BY[c.id].guard)) fg.guard = fg.round;   /* strip guard (MG-33): a Room card played this round holds the rooms against a strip */
     var res = { ok: true, state: state, fx: fx, card: o, silent: vtag, pres: info.pres, gal: gd };
     if (fg.scrut <= 0) { resolve(state, true, false); res.ended = fg.done; }
     return res;

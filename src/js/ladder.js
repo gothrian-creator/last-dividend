@@ -882,6 +882,7 @@
   /* What stands between you and the next rung. */
   LD.ladderNext = function (meta, ex) {
     if (LD.ladderPromo(meta, ex) > 10 && LD.LADDER_BUILT >= 10) return { rung: 10, to: null, top: true, home: "", title: "Top of the ladder", coming: false, needLv: false, needWin: false, level: LD.execLevel ? LD.execLevel(meta, ex) : 1, need: "The top of the ladder. Climb again any year you like." };
+    if (LD.ladderRung(meta, ex) >= 10 && LD.LADDER_BUILT >= 10) return { rung: 10, to: null, home: "", title: "Top of the ladder", coming: false, needLv: false, needWin: true, level: LD.execLevel ? LD.execLevel(meta, ex) : 1, need: "Beat Director Vale. Nothing is above the bunker." };
     var cur = LD.ladderRung(meta, ex), lv = LD.execLevel ? LD.execLevel(meta, ex) : 1, promo = LD.ladderPromo(meta, ex), d = rungDef(cur), nx = rungDef(cur + 1);
     var out = { rung: cur, to: cur + 1, home: nx ? nx.home : "", title: d.next, coming: !!(nx && LD.rungComing(cur + 1)), needLv: lv < cur + 1, needWin: promo < cur + 1, level: lv };
     var parts = [];

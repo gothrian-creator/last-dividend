@@ -417,6 +417,11 @@
     if (fg && fg.held != null && (fg.round | 0) >= 2) { fg.hand.push(fg.held); fg.held = null; fg.heldBack = fg.heldName; }
     return o(state, fg);
   });
+  wrap("fightIntent", function (o, state) {
+    var it = o(state), fg = state && state.fy && state.fy.fight;
+    if (it && fg && fg.held != null) it.rtext = (it.rtext ? it.rtext + " · " : "") + "Held: " + fg.heldName;
+    return it;
+  });
   LD.ladderHeldChip = function (state) { var fg = state && state.fy && state.fy.fight; return fg && fg.held != null ? "Commandeered: " + fg.heldName + " \u00b7 back in R2" : ""; };
   /* Vale reads the grade: a \u26051 File card deals 1/2 its Pressure (rounded up), 3/4 with Offshore Counsel (passive from rung 4). */
   wrap("fightCardInfo", function (o, state, u) {

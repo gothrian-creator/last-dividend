@@ -12,6 +12,7 @@ Pass --pages to also copy into /workspace/last-dividend-pages/index.html
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
@@ -30,6 +31,7 @@ JS_NAMES = [
     "rivals.js",
     "fy.js",
     "house.js",
+    "dev-boot.js",
     "house-view.js",
     "eras.js",
     "lore.js",
@@ -81,9 +83,30 @@ def ladder_art_manifest() -> str:
     return "LD.LADDER_ART_FILES = " + json.dumps(sorted(set(names))) + ";"
 
 
+DEV_SRC = ROOT / "src" / "dev" / "devmenu.js"
+
+
+def build_dev_assets() -> str:
+    """The lazy dev menu: src/dev/devmenu.js is copied to assets/dev/devmenu.js (loaded only when the dev menu is on), plus assets/dev/manifest.json,
+    a list of every image under assets/ for the plate viewer. Returns a short content hash that dev-boot.js appends to the script URL."""
+    out = ROOT / "assets" / "dev"
+    out.mkdir(parents=True, exist_ok=True)
+    code = DEV_SRC.read_bytes()
+    ver = hashlib.md5(code).hexdigest()[:8]
+    (out / "devmenu.js").write_bytes(code)
+    root = ROOT / "assets"
+    files = []
+    for p in sorted(root.rglob("*")):
+        if p.is_file() and p.suffix.lower() in (".webp", ".png", ".jpg", ".jpeg", ".gif", ".svg") and p.relative_to(root).parts[0] != "dev":
+            files.append([str(p.relative_to(root)), p.stat().st_size])
+    (out / "manifest.json").write_text(json.dumps({"v": ver, "files": files}, separators=(",", ":")), encoding="utf-8")
+    return ver
+
+
 def build(out: Path) -> Path:
     parts = json.loads((ROOT / "scripts" / "shell-parts.json").read_text(encoding="utf-8"))
     css = (SRC / "css" / "style.css").read_text(encoding="utf-8")
+    dev_ver = build_dev_assets()
     chunks = [parts["before_style"], "<style>", css, "</style>"]
     chunks.append(parts["between_style_and_first_script"])
     betweens = parts["between_scripts"]
@@ -91,6 +114,8 @@ def build(out: Path) -> Path:
         js = (SRC / "js" / name).read_text(encoding="utf-8")
         if name == "ladder.js":
             js += "\n" + deal_art_manifest() + "\n" + ladder_art_manifest()
+        if name == "dev-boot.js":
+            js += "\nLD.DEV_VER = " + json.dumps(dev_ver) + ";"
         chunks.append("<script>")
         chunks.append(js)
         chunks.append("</script>")

@@ -139,7 +139,7 @@
     var meta = o.meta || {}, ex = o.exec || (st && st.executiveId) || "mara", exec = LD.execById ? LD.execById(ex) : { name: ex };
     var cur = LD.ladderRung ? LD.ladderRung(meta, ex) : 1, promo = LD.ladderPromo ? LD.ladderPromo(meta, ex) : 1;
     var xp = ((meta.xp || {})[ex]) | 0, L = LD.levelFromXp ? LD.levelFromXp(xp) : { level: 1, into: xp, need: 100 };
-    var cash = run ? st.cash : 30, unrest = run ? st.unrest : 14, collapse = run ? st.collapse : 20;
+    var cash = run ? st.cash : 30, unrest = run ? st.unrest : 14, collapse = run ? st.collapse : (o.collapse != null ? o.collapse | 0 : 20);
     var stage = LD.ladderStage(collapse), A = LD.ladderHomeArt(rung), F = LD.ldFrame(o.w, o.h, A.focus[0], A.focus[1], A), SPOTS = A.spots;
     var prev = o.lastStage || stage;
     var h = '<div class="ld-hub ld-raw' + (F.land ? " land" : "") + (F.cover ? " wide" : "") + (run ? " is-run" : " is-pre") + '" id="ld-hub" data-home="' + A.rung + '" data-stage="' + stage + '" data-prev="' + prev + '" style="--ld-pw:' + Math.round(F.pw) + 'px">';

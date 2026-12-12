@@ -1989,6 +1989,15 @@
     return out;
   }
   function f0(state) { return fy(state); }
+  /* Dev menu: end the live fight as a win or a loss through the engine's own resolve() (rewards, fates and boss log all run). */
+  LD.fightForce = function (state, win) {
+    state = clone(state);
+    var f = fy(state), fg = f && f.fight; if (!fg) return { ok: false, error: "Nobody at the door.", state: state };
+    if (fg.done) return { ok: false, error: "The fight is already over.", state: state };
+    if (win) fg.scrut = 0;
+    resolve(state, !!win, false);
+    return { ok: true, state: state, ended: fg.done };
+  };
   LD.fightEndRound = function (state) {
     state = clone(state);
     var why = fightCheck(state); if (why) return { ok: false, error: why, state: state };

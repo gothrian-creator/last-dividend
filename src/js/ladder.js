@@ -947,7 +947,7 @@
       pins.push({ id: id, title: deal.title, crisis: !!deal.isCrisis, district: dist.id, x: at[0], y: at[1] });
     });
     var openNames = districts.filter(function (x) { return x.open; }).map(function (x) { return x.name; });
-    return { rung: r, year: d.year || "1978", districts: districts, pins: pins, home: { x: P.home[r][0], y: P.home[r][1], label: "Home \u00b7 " + (d.homeShort || "bedsit") },
+    return { rung: r, year: d.year || "1978", districts: districts, pins: pins, home: { x: (P.home[r] || P.home[6])[0], y: (P.home[r] || P.home[6])[1], label: "Home \u00b7 " + (d.homeShort || "bedsit") },
       work: openNames, count: pins.length };
   };
 

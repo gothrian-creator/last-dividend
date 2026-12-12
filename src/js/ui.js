@@ -814,7 +814,7 @@
   function goLadderHome(execId) {
     selectedExec = execId || selectedExec;
     var meta = loadMeta();
-    LH.rung = LD.ladderRung(meta, selectedExec); LH.sel = null; LH.lastStage = 0;
+    LH.rung = LD.ladderRung(meta, selectedExec); LH.sel = null; LH.lastStage = 0; LH.devCollapse = null;
     ladderScreen();
     show("ladder");
     paintLadderHome();
@@ -855,7 +855,7 @@
   }
   function paintLadderHome() {
     var el = ladderScreen(), meta = loadMeta();
-    el.innerHTML = LD.renderLadderHome({ mode: "pre", meta: meta, exec: selectedExec, rung: LH.rung, sel: LH.sel, w: vw(), h: vh(), lastStage: LH.lastStage });
+    el.innerHTML = LD.renderLadderHome({ mode: "pre", meta: meta, exec: selectedExec, rung: LH.rung, sel: LH.sel, w: vw(), h: vh(), lastStage: LH.lastStage, collapse: LH.devCollapse });
     crossfadeWindow(el);
     bindLadderCommon(el, false);
     var go = $("ld-go");
@@ -4834,8 +4834,8 @@
     b.addEventListener("click", function () { tick(); playEnding(state, function () {}); });
     if (acts) acts.insertBefore(b, acts.firstChild.nextSibling); else host.appendChild(b);
   }
-  function playEnding(st, done) {
-    var beats = LD.endingBeats(st), i = 0, old = document.getElementById("ld-ending"); if (old) old.remove();
+  function playEnding(st, done, from) {
+    var beats = LD.endingBeats(st), i = Math.max(0, Math.min(beats.length - 1, from | 0)), old = document.getElementById("ld-ending"); if (old) old.remove();
     var el = document.createElement("div"); el.id = "ld-ending"; el.className = "ld-ending"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "The ending");
     document.body.appendChild(el);
     beats.forEach(function (b) { var im = new Image(); im.src = b.plate; });
@@ -5867,6 +5867,71 @@
   }
   setInterval(function () { if (document.hidden) return; if (HL.target || (HL.arrow && !HL.arrow.hidden)) applyHighlights(); else if (screen === "desk" || screen === "exec") scheduleHighlights(); }, 500);
   window.addEventListener("resize", scheduleHighlights);
+
+  /* ---------- Dev menu hooks (dev-boot.js, assets/dev/devmenu.js). Nothing here runs unless the dev menu calls it. ---------- */
+  LD.devApi = {
+    state: function () { return state; },
+    screen: function () { return screen; },
+    exec: function () { return selectedExec; },
+    setExec: function (id) { selectedExec = id; },
+    meta: loadMeta,
+    saveMeta: saveMeta,
+    doorOpen: function () { return doorOpen(); },
+    fightOpen: function () { return !!(state && state.fy && state.fy.fight && doorOpen()); },
+    /* Adopt a state the way Continue does, then open it on its real screen: the hub, or whatever the run is waiting on (fight, reward, memo, deal). */
+    resume: function (st, o) {
+      o = o || {};
+      try { if (PN.on) pennyStop(); } catch (e) {}
+      hideOverlay(); hideDoor();
+      if (LH.map) closePortCalder();
+      if (LH.open) closeLadderHub(true);
+      ["ld-ending", "ld-move"].forEach(function (id) { var n = document.getElementById(id); if (n && n.parentNode) n.parentNode.removeChild(n); });
+      FI.on = false; DF.start = null;
+      state = st;
+      if (state && LD.adoptRun) LD.adoptRun(state);
+      if (state && LD.ensureSupply) LD.ensureSupply(state);
+      if (state && LD.ensureWorld) LD.ensureWorld(state);
+      if (state && LD.ensureFY) LD.ensureFY(state);
+      if (state && LD.ladderMigrateRun) LD.ladderMigrateRun(state);
+      if (o.noIntro && state && state.fy && state.fy.fight && LD.fightIntroKey) FI.key = LD.fightIntroKey(state); else if (!o.keepIntro) FI.key = null;
+      crisisOpen = null; lastEnd = null; lastFired = []; LH.sel = null; LH.lastStage = 0; LH.devCollapse = null; clearSel(); hidePins = false;
+      persistRun();
+      enterPlay();
+      if (state && !state.ended) { if (o.hub) openLadderHub(); else fyAfterOpen(); }
+    },
+    /* The fight (or its reward) changed under the open door: store it and repaint. */
+    fightUpdate: function (st) {
+      state = st; persistRun();
+      var fg = state.fy && state.fy.fight;
+      if (fg) { paintFight(); if (fg.done) fightOver(); }
+      else if (state.fy && state.fy.reward) openReward();
+    },
+    /* Show a finished run on the real end screen (records it in the open save slot, like a real end). */
+    endScreen: function (st) {
+      hideOverlay(); hideDoor(); if (LH.map) closePortCalder(); if (LH.open) closeLadderHub(true);
+      ["ld-ending", "ld-move"].forEach(function (id) { var n = document.getElementById(id); if (n && n.parentNode) n.parentNode.removeChild(n); });
+      state = st; lastEnd = null; recordEnding(); showEnd();
+    },
+    ending: function (st, from) { hideOverlay(); hideDoor(); playEnding(st, function () {}, from); },
+    /* Home before a run (the rung picker) at a chosen collapse value, which sets the window stage (null = the usual stage 1). */
+    homePre: function (rung, collapse) {
+      hideOverlay(); hideDoor(); if (LH.map) closePortCalder();
+      goLadderHome(selectedExec); LH.rung = rung; LH.devCollapse = collapse == null ? null : collapse; LH.lastStage = 0; paintLadderHome();
+    },
+    map: function (rung) { LH.rung = rung || LH.rung || 1; openPortCalder(); },
+    bossCard: function (q) { showBossCard(q, null); },
+    bossConfirm: function () { showBossConfirm(); },
+    bossBanner: function () { var i = LD.bossInfo(state, state.turn); if (i) bossBanner(i); },
+    go: {
+      title: function () { hideOverlay(); hideDoor(); show("title"); renderTitle(); },
+      seats: function () { hideOverlay(); hideDoor(); goExec(); },
+      cardfile: function () { hideOverlay(); hideDoor(); goCardFile("title", selectedExec || "mara"); },
+      lounge: function () { hideOverlay(); hideDoor(); openBoardroom("title"); },
+      history: function () { hideOverlay(); hideDoor(); show("history"); renderHistory(); },
+      howto: function () { hideOverlay(); hideDoor(); openHowTo(false); },
+      penny: function () { hideOverlay(); pennyStart(); }
+    }
+  };
 
   function boot() {
     seedDraft = "";

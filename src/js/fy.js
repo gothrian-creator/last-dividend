@@ -1532,7 +1532,7 @@
     var through = Math.max(0, n - fg.block);
     if (through && !fg.hits && trait(state, "humour")) { var hm = Math.min(2, through); through -= hm; notes.push("laughed off −" + hm); }
     if (through >= 2 && !fg.hits && LD.ladderDoor && LD.ladderDoor(state, fg)) { var hdr = Math.floor(through / 2); through -= hdr; notes.push("Hardened Door −" + hdr); }
-    return { k: it.k, label: it.label, meter: meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? ((fg.flags.norider || (fg.dis | 0) > 0) ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : (I.cashTax && LD.ladderCounsel && LD.ladderCounsel(state) ? "Offshore Counsel waives the $" + I.cashTax + "M levy" : I.rtext), oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax && !(LD.ladderCounsel && LD.ladderCounsel(state)) ? I.cashTax : 0 };
+    return { k: it.k, label: it.label, meter: meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? ((fg.flags.norider || (fg.dis | 0) > 0) ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : (I.cashTax && LD.ladderCounsel && LD.ladderCounsel(state) ? "Offshore Counsel waives the $" + I.cashTax + "M levy" : (I.lockRoom || I.junk || I.rider === "repo" || I.rider === "sitestrip") && LD.ladderRiderText ? LD.ladderRiderText(state, fg, I, I.rtext) : I.rtext), oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax && !(LD.ladderCounsel && LD.ladderCounsel(state)) ? I.cashTax : 0 };
   }
   /* The Glance / You've Played This Before: what they'll do next round. */
   LD.fightPeek = function (state) {

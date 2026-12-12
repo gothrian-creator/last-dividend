@@ -1105,6 +1105,19 @@
     out.riders.push((kind === "repo" ? "Repossessed" : kind === "water" ? "Overtopped" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
     if (state.log) state.log.unshift({ turn: state.turn, text: (kind === "repo" ? "Keene repossesses " : kind === "water" ? "The sea takes " : "Lang strips ") + nm + " to Lv " + co[k].lv + "." });
   };
+  /* MG-36: the rider line tells the truth about THIS hand. A Room lock with no unlocked Room card in hand is a no-op, so it is not announced; a Junk
+     that already fired this fight (capped at one) is not announced again; a strip names its guard (a Room card played this round) while one is playable. */
+  LD.ladderRiderText = function (state, fg, I, rt) {
+    if (!rt || !fg || !state || !state.ladder) return rt;
+    var hasT = function (t) { return fg.hand.some(function (u) { var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id); return cd && cd.t === t && !(fg.locked && fg.locked[u]); }); };
+    var parts = String(rt).split(" · ").filter(function (x) {
+      if (I.lockRoom && /^locks a Room card/i.test(x)) return hasT("Room");
+      if (I.junk && /^adds /i.test(x)) return !fg.junked;
+      return true;
+    });
+    if ((I.rider === "repo" || I.rider === "sitestrip") && fg.guard !== fg.round && hasT("Room")) parts.push("play a Room card to hold the rooms");
+    return parts.join(" · ");
+  };
   /* Card attacks fire every time the move lands; the Panic Room eats the first one in a fight. Junk: capped at one per fight. */
   LD.ladderCardAttack = function (state, fg, I, hit) {
     hit.riders = hit.riders || [];

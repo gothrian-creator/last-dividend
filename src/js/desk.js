@@ -791,9 +791,10 @@
     var rgd = state.ladder && LD.rungDef && LD.rungOf ? LD.rungDef(LD.rungOf(state)) : null;   /* MG-33: a ladder run's goal is its rung's */
     h += '<div class="target"><span>◎</span><b>Goal</b> ' + (rgd && rgd.goal ? esc(rgd.goal) + "." : (LD.isHouse && LD.isHouse(state) ? "All 4 rooms on and holding" : "All 4 bunker systems at Lv 2+") + ", then seal (from Q" + LD.MIN_EVAC_TURN + ").") + "</div>";
     if (LD.fyDossier) h += LD.fyDossier(state);
-    var md = LD.mandateById(state.mandate);
+    var lad = !!(state.ladder && rgd);   /* MG-36: a ladder run pays in its own terms (applyRunEnd in ladder.js): no Board mandate, no credit-rating exit multiplier */
+    var md = lad ? null : LD.mandateById(state.mandate);
     if (md) h += '<div class="target mandate"><span>◈</span><b>Board mandate</b> ' + esc(md.text) + " · +" + LD.MANDATE_BONUS + " ◈ on a win</div>";
-    h += '<div class="dz-stat"><span>Credit rating</span><b>' + esc(LD.ratingName(state.rating)) + " · exit ×" + LD.ratingMultiplier(state.rating).toFixed(1) + " ◈</b></div>";
+    if (!lad) h += '<div class="dz-stat"><span>Credit rating</span><b>' + esc(LD.ratingName(state.rating)) + " · exit ×" + LD.ratingMultiplier(state.rating).toFixed(1) + " ◈</b></div>";
     if (state.perks && state.perks.length) {
       var slots = LD.perkSlots({ owned: ["slot:2"] }, state.rating);
       h += '<div class="dz-stat"><span>Perquisites</span><b>' + state.perks.slice(0, slots).map(function (id) { return (LD.perkById(id) || {}).name; }).join(", ") + "</b></div>";

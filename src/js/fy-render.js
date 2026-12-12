@@ -379,7 +379,7 @@
     var f = state.fy; if (!f) return "";
     var q = nextBossQ(state), info = q ? LD.bossInfo(state, q) : null;
     var AE = LD.ACTS[actShown(state) - 1];
-    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + AE.roman + " · " + esc(AE.name) + " · " + esc(AE.year) + "</b> Q" + state.turn + " of " + f.rules.finalQ;
+    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + AE.roman + " · " + esc(AE.name) + " · " + esc(AE.year) + "</b> · Q" + state.turn + " of " + f.rules.finalQ;
     if (info) h += '<button class="fy-bosslink" data-boss-q="' + q + '">' + IA(info, "boss") + " " + esc(info.name) + " · Q" + q + " ▸</button>";
     return h + "</div>";
   }

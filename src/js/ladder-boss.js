@@ -39,8 +39,10 @@
     /* rungs 5-6 (MG-33, plan rev 6 §3): Keene 42 / Thick Skin 5, Lang 44 / 3 */
     keene: { s: 42, tsk: 5, dossier: 51 }, lang: { s: 44, tsk: 2, dossier: 51 },
     /* rungs 7-8 (MG-34, plan rev 6 §3): Sorel 46 / Thick Skin 4, Ward 48 / 5 (the approved Ward fix) */
-    sorel: { s: 34, tsk: 4, dossier: 32 }, ward: { s: 43, tsk: 5, dossier: 31 } };   /* MG-33 gate: Keene keeps the plan packet 42/5; Lang 44/3 played 43.7 live, so Thick Skin 3 -> 2 (r5build/balance-plan.md) */   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
-  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"], sorel: ["ninetypages", "footnote47"], ward: ["theregister", "seawallbond"] };
+    sorel: { s: 34, tsk: 4, dossier: 32 }, ward: { s: 43, tsk: 5, dossier: 31 },
+    /* Phase 4 (rungs 9-10, phase4-plan.md P4-01/02): the Duty Commander 43 / Thick Skin 4, Vale 47 / 4, plus the deal ledger */
+    nightdesk: { s: 44, tsk: 4, dossier: 44 }, vale: { s: 36, tsk: 4, dossier: 36 } };   /* gate-tuned 2026-12-12: plan 43 / 47 played 64 / 22 live (grade-read bites harder live than in the planning sim) */   /* MG-33 gate: Keene keeps the plan packet 42/5; Lang 44/3 played 43.7 live, so Thick Skin 3 -> 2 (r5build/balance-plan.md) */   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
+  LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"], sorel: ["ninetypages", "footnote47"], ward: ["theregister", "seawallbond"], nightdesk: ["holdtheline"], vale: ["authorityoffer", "compliancemodel"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
   /* ---------- Encounters, moves, faces ---------- */
@@ -52,12 +54,16 @@
     LD.ENCOUNTERS.keene = { name: "The Glass Floor", sub: "Rung 5 boss \u00b7 the note on your rooms", icon: "\ud83d\udd11", boss: true, pattern: ["kn_note", "kn_repo", "kn_adj", "kn_repo"], win: "A partner's chair, and two trophy cards" };
     LD.ENCOUNTERS.sorel = { name: "Garage, Level B3", sub: "Rung 7 boss \u00b7 ninety pages on you", icon: "\ud83d\udcc4", boss: true, pattern: ["sr_report", "sr_expose", "sr_shares", "sr_expose"], win: "The nation's money, and two trophy cards" };
     LD.ENCOUNTERS.ward = { name: "The Inner Walk", sub: "Rung 8 boss \u00b7 the register at the wall", icon: "\ud83d\udcd2", boss: true, pattern: ["wd_reg", "wd_over", "wd_names", "wd_over"], win: "The estate kept, and two trophy cards" };
+    LD.ENCOUNTERS.nightdesk = { name: "The Night Log", sub: "Rung 9 boss \u00b7 your command room", icon: "\ud83d\uddfa\ufe0f", boss: true, pattern: ["nd_map", "nd_heat", "nd_all", "nd_heat"], win: "The bunker, and a trophy card" };
+    LD.ENCOUNTERS.vale = { name: "The Inspection", sub: "Rung 10 boss \u00b7 the hatch", icon: "\ud83d\udee1\ufe0f", boss: true, pattern: ["vl_insp", "vl_nc", "vl_offer", "vl_nc"], win: "The seal, and two trophy cards" };
     LD.ENCOUNTERS.lang = { name: "The Rented War Room", sub: "Rung 6 boss \u00b7 the island, priced by the site", icon: "\ud83c\udff7\ufe0f", boss: true, pattern: ["rx_green", "rx_strip", "rx_board", "rx_strip"], win: "Your own island, and two trophy cards" };
   }
   if (LD.BOSSES) {
     LD.BOSSES.keene = { name: "Cora Keene", icon: "\ud83d\udd11", kicker: "Rung 5 boss", act: 2 };
     LD.BOSSES.sorel = { name: "Lena Sorel", icon: "\ud83d\udcc4", kicker: "Rung 7 boss", act: 3 };
     LD.BOSSES.ward = { name: "Elise Ward", icon: "\ud83d\udcd2", kicker: "Rung 8 boss", act: 3 };
+    LD.BOSSES.nightdesk = { name: "The Duty Commander", icon: "\ud83d\uddfa\ufe0f", kicker: "Rung 9 boss", act: 3 };
+    LD.BOSSES.vale = { name: "Director Vale", icon: "\ud83d\udee1\ufe0f", kicker: "Rung 10 boss", act: 3 };
     LD.BOSSES.lang = { name: "Rex Lang", icon: "\ud83c\udff7\ufe0f", kicker: "Rung 6 boss", act: 2 };
     LD.BOSSES.loomis = { name: "Ned Loomis", icon: "\ud83e\uddee", kicker: "Rung 2 boss", act: 1 };
     LD.BOSSES.rourke = { name: "Ike Rourke", icon: "\u270a", kicker: "Rung 3 boss", act: 1 };
@@ -86,6 +92,13 @@
     wd_reg: { label: "The Register", meter: "unrest", say: "I have the names. All of them." },
     wd_over: { label: "Overtopping", meter: "collapse", rider: "water", at: 0, rtext: "Water loses a level", say: "The wall was a promise too." },
     wd_names: { label: "The Names Come Due", meter: "unrest", ramp: 2, rtext: "grows +2 each time it lands", say: "They were told they had a bed." },
+    /* Phase 4: the Duty Commander (rung 9) and Director Vale (rung 10). Heat Advisory / Non-compliant strip a room at 6+ (a Room card played that round guards it) */
+    nd_map: { label: "The Map is Red", meter: "collapse", say: "Your county is red from the Flats to the point." },
+    nd_heat: { label: "Heat Advisory", meter: "collapse", rider: "power", at: 6, rtext: "6+ through: Power loses a level", say: "The grid goes first. Then the rooms." },
+    nd_all: { label: "All Stations", meter: "collapse", ramp: 3, rtext: "grows +3 each time it lands", say: "All stations. Stay off the coast road." },
+    vl_insp: { label: "The Inspection", meter: "collapse", say: "We'll see what you built. Every fixture." },
+    vl_nc: { label: "Non-compliant", meter: "cash", rider: "water", at: 6, rtext: "6+ through: a room loses a level (Water first)", say: "That fixture would not pass." },
+    vl_offer: { label: "The Authority's Offer", meter: "collapse", ramp: 2, rtext: "grows +2 each time it lands", say: "Sign ours tonight, and the seal is yours." },
     /* the new Now faces (plan §C, existing hooks only) */
     irs_reel: { label: "Newsreel at Nine", meter: "heat", rider: "leak", at: 4, rtext: "4+ through: a Leak curse", say: "Roll it. The nine o'clock has room for you." },
     irs_door: { label: "Doorstep", meter: "unrest", ramp: 2, rtext: "grows +2 each time it lands", say: "I'll wait. The camera doesn't get tired." },
@@ -135,6 +148,24 @@
         ignored: "Nobody looked. I'll sell it quietly, then.", martyred: "Go on. Stand on the dock and tell them. I'll wait.",
         pyrrhic: "The island's yours. Look at what's left of it.", deal: "The Plant, the Desal, and the Dock. Not the Villa.",
         reconciled: "You came by boat. Alone. Sit. I'll show you the board.", walked: "The Villa goes first. Always the Villa." } },
+    nightdesk_b: { act: 3, boss: "nightdesk", who: "The Duty Commander", short: "Commander", role: "Duty Commander, Regional Authority night desk", art: "nightdesk", place: "Your command room, under the lodge", ar: 0.424,
+      pattern: ["nd_map", "nd_heat", "nd_all", "nd_heat"], debate: "Whose name goes in the night log",
+      why: "The Duty Commander is at your desk with the night log and a red pencil. The map behind him is going red.",
+      open: "Sit. Your desk, my log. We'll go district by district.", hit: ["Noted in the log.", "Hm. One district holds.", "Fair. Pencil, not ink."], block: ["The map is red.", "All stations."],
+      react: { money: "Cash doesn't keep a grid up.", public: "The wireless is mine tonight.", law: "Emergency order seven. Read it." },
+      end: { bought: "Logged as a requisition. Don't make me write it twice.", converted: "The Authority needs a desk that reads the map. Monday.",
+        broken: "The grid held. This night.", exposed: "You found the silo order. The log will say I let you.", ignored: "Nobody reads the night log. Nobody ever did.",
+        martyred: "Go on, walk out of your own command room.", pyrrhic: "The grid held. Look at what you switched off to hold it.", deal: "Turn the lodge lights on and I'll close the log.",
+        reconciled: "You opened the gate for a night. Sit. I'll read you the log.", walked: "Next shift, then." } },
+    vale_b: { act: 3, boss: "vale", who: "Director Vale", short: "Vale", role: "Director, Regional Authority inspections", art: "vale", place: "The hatch side of your bunker", ar: 0.537,
+      pattern: ["vl_insp", "vl_nc", "vl_offer", "vl_nc"], debate: "Whether your seal passes, and who it holds",
+      why: "Director Vale has come down the ladder with the filings and her own model, wrapped against the damp. The inspection is tonight.",
+      open: "Pencil only, down here. Ink runs in the damp.", hit: ["Noted.", "That fixture passes.", "Hm. Compliant, for now."], block: ["Non-compliant.", "That was graded before you came."],
+      react: { money: "The Authority prints its own.", public: "There is no public down here.", law: "The filing is the law, tonight." },
+      end: { bought: "Passed, on paper. Don't make me regret the pencil.", converted: "The Authority could use someone who reads a seal.",
+        broken: "The seal holds. I'll sign.", exposed: "You read my filing back to me. Clean work.", ignored: "Nobody inspects the inspector.",
+        martyred: "Go on, then. Climb out and tell them.", pyrrhic: "It passes. Look at what you sealed out to pass it.", deal: "Stock the pantry and I'll sign the seal.",
+        reconciled: "You kept beds for forty. Sit. The model can stay on your table.", walked: "The seal waits for no one." } },
     sorel_l: { act: 3, boss: "sorel", who: "Lena Sorel", short: "Sorel", role: "Founder, Nightjar Capital", art: "sorel", room: "garage", place: "Garage, level B3", ar: 0.71,
       pattern: ["sr_report", "sr_expose", "sr_shares", "sr_expose"], debate: "The story you tell about the climb, footnoted",
       why: "Lena Sorel has ninety pages on you. She wrote the index herself.",
@@ -203,6 +234,8 @@
     LD.RES_BOSS.keene = { im: "t:PR", r: [], w: "t:Lawyer", tsk: 5 };
     LD.RES_BOSS.sorel = { im: "t:Lobbyist", r: [], w: "p:shame", tsk: 4 };
     LD.RES_BOSS.ward = { im: "f:money", r: ["d"], w: "t:Fellow", tsk: 5 };   /* the approved Ward fix: "Sees through you" (your Deniability blocks half) */
+    LD.RES_BOSS.nightdesk = { im: "t:PR", r: [], w: "t:Fellow", tsk: 4 };
+    LD.RES_BOSS.vale = { im: "t:PR", r: [], w: "t:Fellow", tsk: 4 };
     LD.RES_BOSS.lang = { im: "f:money", r: [], w: "t:Lawyer", tsk: 3 };
   }
   function wrap(name, fn) { var orig = LD[name]; if (typeof orig !== "function") return; LD[name] = function () { return fn.apply(null, [orig].concat([].slice.call(arguments))); }; }
@@ -212,6 +245,8 @@
     if (id === "lang") return "lang_b";
     if (id === "sorel") return "sorel_l";
     if (id === "ward") return "ward_b";
+    if (id === "nightdesk") return "nightdesk_b";
+    if (id === "vale") return "vale_b";
     if (id === "rourke") { var fj = LD.oppFate && LD.oppFate(state, "june"); return fj && fj.how === "crushed" ? "june_r3" : "ike_b"; }
     return o(state, id);
   });
@@ -282,8 +317,11 @@
     }
     return r;
   });
+  /* Phase 4 (P4-01/02, decisions.md): the Duty Commander's night log and Vale's filings read the same ledger: +1 per $10M extractive (gate-tuned from 8),
+     a restraint deal tears out 2 (tear 2 decided for the restraint line, kept if the gates hold), cap 16 */
+  LD.BOSS_PAGES = { sorel: LD.SOREL_PAGES, ward: LD.WARD_PAGES, nightdesk: { per: 10, tear: 2, cap: 16 }, vale: { per: 10, tear: 2, cap: 16 } };   /* gate: per 8 left the sensible bot at 40 / 42; per 10 brings it level */
   LD.ladderBossPages = function (state, id) {
-    var C = id === "sorel" ? LD.SOREL_PAGES : id === "ward" ? LD.WARD_PAGES : null;
+    var C = id === "sorel" ? LD.SOREL_PAGES : id === "ward" ? LD.WARD_PAGES : LD.BOSS_PAGES[id] || null;
     if (!C || !state || !state.ladder || !state.ladder.pages) return 0;
     var P = state.ladder.pages;
     return Math.max(0, Math.min(C.cap, Math.floor(P.ec / C.per) - C.tear * P.res));
@@ -304,7 +342,7 @@
     info.pre = O ? O.why : "";
     info.who = O ? O.who : info.name;
     info.afterJob = !!(q == null ? state.turn : q) >= LD.LADDER_QUARTERS && !(state.ladder.gate && state.ladder.gate.q === (q == null ? state.turn : q) && (q == null ? state.turn : q) < LD.LADDER_QUARTERS);
-    info.demand = (info.afterJob ? "After this quarter's job, a card fight in " : "A card fight in ") + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " + (info.id === "sorel" ? (pg ? "Her report has " + pg + " pages on your deals this year (+" + pg + " Scrutiny). " : "Her report has nothing on your deals this year. ") : info.id === "ward" ? (pg ? "Her register has " + pg + " new names from your deals this year (+" + pg + " Scrutiny). " : "Her register has no new names from you this year. ") : "") +
+    info.demand = (info.afterJob ? "After this quarter's job, a card fight in " : "A card fight in ") + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " + (info.id === "sorel" ? (pg ? "Her report has " + pg + " pages on your deals this year (+" + pg + " Scrutiny). " : "Her report has nothing on your deals this year. ") : info.id === "ward" ? (pg ? "Her register has " + pg + " new names from your deals this year (+" + pg + " Scrutiny). " : "Her register has no new names from you this year. ") : info.id === "nightdesk" ? (pg ? "Night log: " + pg + " entries on your deals this year (+" + pg + " Scrutiny). " : "The night log has nothing on your deals this year. ") + "He commandeers your strongest Pressure card in round 1 (back in round 2). " : info.id === "vale" ? (pg ? "Filings: " + pg + " on your deals this year (+" + pg + " Scrutiny). " : "Her filings have nothing on your deals this year. ") + "She grades your \u26051 File cards down: they deal 3/4 Pressure (Offshore Counsel). " : "") +
       O.pattern.slice(0, 3).map(function (k) { return LD.INTENTS[k].label; }).join(", then ") + ".";
     if (LD.ladderSigLines) { var sg = LD.ladderSigLines(state); if (sg.length) info.demand += " Your house: " + sg.join("; ") + "."; }
     info.beat = "Win: the promotion, and " + LD.LADDER_TROPHIES[info.id].map(function (id) { var c = LD.cardDef(id); return c ? c.name : id; }).join(" and ") + " for the Card File";
@@ -358,6 +396,39 @@
     var w = L.waitedAtFight != null ? L.waitedAtFight : LD.ladderWaited(state);
     return 1 + Math.min(LD.LADDER_WAIT.divCap, LD.LADDER_WAIT.div * w);
   };
+
+  /* ---------- Phase 4: Commandeer (the Duty Commander, P4-07) and Vale's grade-read (P4-08) ---------- */
+  /* At the round-1 deal his order holds your highest-Pressure File card (tie: less Deniability, then leftmost) until round 2. Room and
+     Private cards are never held; a hand with no Pressure card holds nothing; the Panic Room does not stop it. */
+  LD.ladderCommandeer = function (state) {
+    var fg = state && state.fy && state.fy.fight; if (!fg || fg.done || fg.boss !== "nightdesk" || fg.round !== 1 || fg.held || fg.heldDone) return;
+    fg.heldDone = 1;
+    var best = null;
+    fg.hand.forEach(function (u, ix) {
+      var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id); if (!cd || cd.t === "Room" || cd.t === "Private" || cd.t === "Curse") return;
+      var i = LD.fightCardInfo(state, u); if (!i || !((i.p || 0) + (i.tsk || 0) > 0)) return;
+      var p = (i.p || 0) + (i.tsk || 0), dd = i.d || 0;
+      if (!best || p > best.p || (p === best.p && dd < best.d)) best = { u: u, p: p, d: dd, name: cd.name };
+    });
+    if (best && fg.hand.length > 1) { fg.hand = fg.hand.filter(function (x) { return x !== best.u; }); fg.held = best.u; fg.heldName = best.name; if (state.log) state.log.unshift({ turn: state.turn, text: "Commandeered: " + best.name + " (back in round 2)." }); }
+  };
+  wrap("fyStartEncounter", function (o, state, enc, ctx) { var r = o(state, enc, ctx); LD.ladderCommandeer(state); return r; });
+  wrap("houseFightStart", function (o, state, fg) {
+    if (fg && fg.held != null && (fg.round | 0) >= 2) { fg.hand.push(fg.held); fg.held = null; fg.heldBack = fg.heldName; }
+    return o(state, fg);
+  });
+  LD.ladderHeldChip = function (state) { var fg = state && state.fy && state.fy.fight; return fg && fg.held != null ? "Commandeered: " + fg.heldName + " \u00b7 back in R2" : ""; };
+  /* Vale reads the grade: a \u26051 File card deals 1/2 its Pressure (rounded up), 3/4 with Offshore Counsel (passive from rung 4). */
+  wrap("fightCardInfo", function (o, state, u) {
+    var info = o(state, u); if (!info) return info;
+    var fg = state && state.fy && state.fy.fight; if (!fg || fg.boss !== "vale" || !fg.res || !state.ladder) return info;
+    var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id), tot = (info.p || 0) + (info.tsk || 0);
+    if (d && cd && cd.t !== "Room" && cd.t !== "Private" && cd.t !== "Curse" && !((d.gr | 0) >= 2) && tot > 0) {
+      var keep = LD.ladderCounsel && LD.ladderCounsel(state) ? 0.75 : 0.5, pre = Math.ceil(tot * keep), t = Math.min(pre, fg.tskLeft | 0);
+      info.tsk = t; info.p = pre - t; info.gradeRead = true;
+    }
+    return info;
+  });
 
   /* ---------- Trophies into the Card File on a win ---------- */
   wrap("applyRunEnd", function (o, meta, state) {

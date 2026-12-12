@@ -13,7 +13,7 @@
   var ICON_SET = {}; ICON_ART.forEach(function (k) { ICON_SET[k] = 1; });
   /* The 1978 ladder bosses have their own portraits (from their fight sprites). ICON_ALIAS lets a new icon borrow a
      painting until its own lands; empty now. */
-  ICON_SET["boss-loomis"] = ICON_SET["boss-rourke"] = ICON_SET["boss-keene"] = ICON_SET["boss-lang"] = ICON_SET["boss-sorel"] = ICON_SET["boss-ward"] = 1;
+  ICON_SET["boss-loomis"] = ICON_SET["boss-rourke"] = ICON_SET["boss-keene"] = ICON_SET["boss-lang"] = ICON_SET["boss-sorel"] = ICON_SET["boss-ward"] = ICON_SET["boss-nightdesk"] = ICON_SET["boss-vale"] = 1;
   var ICON_ALIAS = {};
   LD.ICON_ALIAS = ICON_ALIAS;
   LD.ICON_ART = ICON_ART; LD.ICON_SET = ICON_SET;
@@ -396,7 +396,7 @@
    "glance","pause","smirk","watch","chair","handshake","envelope","played","stoop","chainmail","deepfake","dossier","poll","ratio","frontpage",
    "perpwalk","lunch","mortgage","marker","margincall","consent","arbitration","layoff","eviction","gig","boardseat","bothstages","turnwitness","littleleague","botswarm","tab","sunday","grandmas","godparent",
    "favorbank","kompromat","callin","dirtylaundry","coffee","consultancy","speakersfee","wellfunded","leakedmemo","shiny","newscycle","lookdown",
-   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker","pastdue","deedoftrust","c_rate","rexgreenmail","poisonpill","ninetypages","footnote47","theregister","seawallbond"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
+   "rehearsed","pressroom","precedent","handoff","reroute","scapegoat","reroll","flowers","bridge","emergency","wedge","veil","shortfloor","circuitbreaker","pastdue","deedoftrust","c_rate","rexgreenmail","poisonpill","ninetypages","footnote47","theregister","seawallbond","holdtheline","authorityoffer","compliancemodel"].forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + k + ".webp"; });
   /* Boss trophies borrow a painting until their own are made (the plan's reuse precedent, e.g. card-ht-greenmail). */
   var CARD_ART_ALIAS = { cleanbooks: "buryit", bondpile: "margincall", picketline: "chair", walkout: "astro" };
   Object.keys(CARD_ART_ALIAS).forEach(function (k) { CARD_ART[k] = "assets/cardart/card-" + CARD_ART_ALIAS[k] + ".webp"; });
@@ -592,7 +592,7 @@
     keene: { who: "Cora Keene", role: "Hills Mortgage & Fire", art: "keene", room: "keene", place: "Her glass floor" },
     lang: { who: "Rex Lang", role: "Lang & Site", art: "rex", room: "lang", place: "A rented war room" }
   };
-  var ART_AR = { ward: 0.441, iris: 0.423, rao: 0.482, solis: 0.482, ashby: 0.575, brennan: 0.69, crowe: 0.571, hale: 0.667, okafor: 0.485, dunn: 0.526, moretti: 0.522, june: 0.575, mickey: 0.534, odell: 0.583, delacroix: 0.521, harrow: 0.52, gray: 0.52, rosa: 0.63, sorel: 0.71, ticker: 0.606, keene: 0.606, rex: 0.606, varga: 0.854, loomis: 0.854, ike: 0.854,
+  var ART_AR = { nightdesk: 0.424, vale: 0.537, ward: 0.441, iris: 0.423, rao: 0.482, solis: 0.482, ashby: 0.575, brennan: 0.69, crowe: 0.571, hale: 0.667, okafor: 0.485, dunn: 0.526, moretti: 0.522, june: 0.575, mickey: 0.534, odell: 0.583, delacroix: 0.521, harrow: 0.52, gray: 0.52, rosa: 0.63, sorel: 0.71, ticker: 0.606, keene: 0.606, rex: 0.606, varga: 0.854, loomis: 0.854, ike: 0.854,
     "back-cassius": 0.817, "back-imani": 0.778, "back-julian": 0.817, "back-mara": 0.778, "back-reid": 0.778, "back-soren": 0.817,
     };
   var POSES = ["idle", "attack", "hit", "block", "defeated"];
@@ -970,8 +970,8 @@
   /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
      the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
   /* keyed by seat table (1978: 1-3) or era*10 + table (2008: 21-23, Now: 31-33). 21 = rung 4's corner office (glass desk far edge, measured y 617). */
-  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617, 22: 650, 23: 640, 31: 714, 32: 714 };   /* 31 / 32: rung 7 penthouse, rung 8 estate desks (MG-34; table back edge, plate +24) */   /* 22 / 23: rung 5 Hills study, rung 6 island HQ (MG-33) */
-  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)", 31: "brightness(.92) sepia(.06)", 32: "brightness(.9) sepia(.06)" };
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617, 22: 650, 23: 640, 31: 714, 32: 714, 33: 714, 34: 714 };   /* 31 / 32: rung 7 penthouse, rung 8 estate desks (MG-34; table back edge, plate +24) */   /* 22 / 23: rung 5 Hills study, rung 6 island HQ (MG-33) */
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)", 31: "brightness(.92) sepia(.06)", 32: "brightness(.9) sepia(.06)", 33: "brightness(.9) sepia(.06)", 34: "brightness(.88) sepia(.08)" };
   function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
     /* MG-36: Loomis and Ike get a same-image wide (plate pixels at x0 640, mirrored-and-blurred flanks) instead of the old room-books / room-steelgate cover, which met the plate in a hard vertical edge at 1280x800 */
@@ -997,7 +997,7 @@
     /* rungs 7-8 (MG-34, the Now era): Crowe's office above the freight exchange, Honoria's Outer Keys terrace, Ashby's studio, Theo's Pier 9 promenade */
     crowe: { place: "exchange", surface: "desk", wide: 1 }, honoria: { place: "keys", surface: "table", wide: 1 }, ashby: { place: "earnings", surface: "desk", wide: 1 }, theo: { place: "seawall", surface: "rail", wide: 1 }
   };
-  LD.LOBBY_PLATE = { 7: "lobby-penthouse", 8: "lobby-gatehouse" };
+  LD.LOBBY_PLATE = { 7: "lobby-penthouse", 8: "lobby-gatehouse", 9: "lobby-lodge", 10: "lobby-hatch" };
   function wideOf(name) { var F = LD.LADDER_ART_FILES; return F && F.indexOf("away-" + name + "-wide") >= 0 ? "assets/fight/away/" + name + "-wide.webp" : null; }
   LD.AWAY_ART = { loomis: 1, ike: 1, crash: 1, precinct: 1, alley: 1, tenement: 1, diner: 1, grocery: 1, library: 1, stoop: 1 };   /* without a build manifest (tests): the plates known to exist under assets/fight/away/ */
   /* a plate is live when both layers are on disk (build.py lists them in LD.LADDER_ART_FILES as away-<name>-bg / -fg), so new art needs no code change */
@@ -1021,6 +1021,8 @@
     /* MG-34: the Now lobby plates (rung 7 penthouse lobby glass, rung 8 estate gatehouse): the visitor stands behind the desk, the desk is the rim */
     var lob = venue === "lobby" && state && state.ladder ? LD.LOBBY_PLATE[LD.rungOf ? LD.rungOf(state) : state.ladder.rung] : null;
     if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: 560, tone: "", hands: hands, away: true, wide: wideOf(lob), key: lob };
+    /* Phase 4: the last two bosses come to you; they fight at your own rung desk (the home plate is the boss room) */
+    if (fg.boss === "nightdesk" || fg.boss === "vale") return { room: RS.room, fg: null, rim: RUNG_RIM[rimKey(RS)], tone: RUNG_TONE[rimKey(RS)], hands: hands, away: false, key: "r" + rimKey(RS) };
     if (venue === "away") {
       if (!LD.PLACES_V5) return null;
       var P = LD.awayPlateFor(fg.opp);

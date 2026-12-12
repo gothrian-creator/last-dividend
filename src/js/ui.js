@@ -4818,6 +4818,41 @@
     );
   }
 
+  /* ---------- Phase 4: the ending (five beats on six plates, after the rung-10 win; once per executive, replayable) ---------- */
+  function endingSeen(ex) { try { return !!(loadMeta().endingSeen || {})[ex] || localStorage.getItem("lastDividend.endingSeen." + ex) === "1"; } catch (e) { return false; } }
+  function markEndingSeen(ex) {
+    try { localStorage.setItem("lastDividend.endingSeen." + ex, "1"); } catch (e) {}
+    try { var m = loadMeta(); m.endingSeen = m.endingSeen || {}; m.endingSeen[ex] = true; if (typeof saveMeta === "function") saveMeta(m); } catch (e) {}
+  }
+  function addEndingLink() {
+    if (!(LD.endingDue && LD.endingDue(state, true))) return;
+    var host = $("screen-end"); if (!host || host.querySelector("#ld-end-watch")) return;
+    var b = document.createElement("button"); b.type = "button"; b.id = "ld-end-watch"; b.className = "btn ld-end-watch"; b.textContent = "Watch the ending";
+    b.addEventListener("click", function () { tick(); playEnding(state, function () {}); });
+    host.appendChild(b);
+  }
+  function playEnding(st, done) {
+    var beats = LD.endingBeats(st), i = 0, old = document.getElementById("ld-ending"); if (old) old.remove();
+    var el = document.createElement("div"); el.id = "ld-ending"; el.className = "ld-ending"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "The ending");
+    document.body.appendChild(el);
+    beats.forEach(function (b) { var im = new Image(); im.src = b.plate; });
+    function finish() { markEndingSeen(st.executiveId); el.classList.remove("on"); setTimeout(function () { el.remove(); done && done(); }, 450); }
+    function paint() {
+      var b = beats[i];
+      el.innerHTML = '<img class="ld-end-plate" alt="" src="' + b.plate + '"><div class="ld-end-shade"></div>' +
+        '<button type="button" class="ld-end-skip">Skip</button>' +
+        '<div class="ld-end-text"><p>' + b.text.map(function (t) { return LD.escapeHtml(t); }).join("</p><p>") + "</p>" +
+        (b.button ? '<button type="button" class="btn primary ld-end-go">' + LD.escapeHtml(b.button) + "</button>" : '<span class="ld-end-tap">Tap to continue ›</span>') + "</div>" +
+        '<div class="ld-end-dots">' + beats.map(function (_, k) { return "<i" + (k === i ? ' class="on"' : "") + "></i>"; }).join("") + "</div>";
+      el.classList.remove("in"); void el.offsetWidth; el.classList.add("on", "in");
+      el.querySelector(".ld-end-skip").addEventListener("click", function (e) { e.stopPropagation(); tick(); finish(); });
+      var go = el.querySelector(".ld-end-go"); if (go) go.addEventListener("click", function (e) { e.stopPropagation(); tick(); next(); });
+    }
+    function next() { if (i >= beats.length - 1) { finish(); return; } i++; paint(); }
+    el.addEventListener("click", function () { if (!beats[i].button) next(); });
+    paint();
+  }
+  LD.qaEnding = function (st) { playEnding(st || state, function () {}); };
   function showEnd() {
     show("end");
     endLetter = false;
@@ -4835,7 +4870,10 @@
     if (recapPlayer) { recapPlayer.end = function () {}; recapPlayer = null; }
     var meta = loadMeta();
     var info = endInfo();
-    if (state && state.ladder && LD.renderLadderEnd) { paintLadderEnd(info); return; }
+    if (state && state.ladder && LD.renderLadderEnd) {
+      if (LD.endingDue && LD.endingDue(state) && !endingSeen(state.executiveId)) { playEnding(state, function () { paintLadderEnd(info); addEndingLink(); }); return; }
+      paintLadderEnd(info); addEndingLink(); return;
+    }
     if (endLetter) {
       $("screen-end").innerHTML = LD.renderEnd(state, { payout: info ? info.payout : null, newRating: info ? info.newRating : null, meta: meta, letter: true, xp: info ? info.xp : null });
       $("screen-end").classList.remove("rc-host");

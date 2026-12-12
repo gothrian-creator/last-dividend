@@ -66,7 +66,9 @@ const LIVE4 = !!(LD.LADDER[4] && LD.LADDER[4].boss === "crash") && process.env.L
 const LIVE5 = !!(LD.LADDER[5] && LD.LADDER[5].boss === "keene") && process.env.LIVE56 !== "0", LIVE6 = !!(LD.LADDER[6] && LD.LADDER[6].boss === "lang") && process.env.LIVE56 !== "0";
 /* MG-34: rungs 7 (Sorel) and 8 (Ward) are live too once defined (LIVE78=0 restores the overlays) */
 const LIVE7 = !!(LD.LADDER[7] && LD.LADDER[7].boss === "sorel") && process.env.LIVE78 !== "0", LIVE8 = !!(LD.LADDER[8] && LD.LADDER[8].boss === "ward") && process.env.LIVE78 !== "0";
-const isLive = (r) => (LIVE4 && r === 4) || (LIVE5 && r === 5) || (LIVE6 && r === 6) || (LIVE7 && r === 7) || (LIVE8 && r === 8);
+/* Phase 4: rungs 9 (the Duty Commander) and 10 (Vale) are live once defined (LIVE910=0 restores the overlays) */
+const LIVE9 = !!(LD.LADDER[9] && LD.LADDER[9].boss === "nightdesk" && LD.LADDER_PACKETS.nightdesk && LD.LADDER_PACKETS.nightdesk.s < 60) && process.env.LIVE910 !== "0", LIVE10 = !!(LD.LADDER[10] && LD.LADDER[10].boss === "vale" && LD.LADDER_PACKETS.vale && LD.LADDER_PACKETS.vale.s < 60) && process.env.LIVE910 !== "0";
+const isLive = (r) => (LIVE4 && r === 4) || (LIVE5 && r === 5) || (LIVE6 && r === 6) || (LIVE7 && r === 7) || (LIVE8 && r === 8) || (LIVE9 && r === 9) || (LIVE10 && r === 10);
 const LIVE_POWERS = LD.ladderPowers;
 const RATE_ID = LD.cardDef && LD.cardDef("c_rate") && process.env.RATE_SUBPOENA !== "1" ? "c_rate" : "c_subpoena";   /* the live loan curse (MG-33: c_rate) */
 const BOSS_OF = { 4: LIVE4 ? "crash" : "ticker", 5: "keene", 6: LIVE6 ? "lang" : "rex", 7: "sorel", 8: "ward", 9: "nightdesk", 10: "vale" };
@@ -116,6 +118,8 @@ if (LIVE4) delete BOSS.ticker;
 if (LIVE5) { delete BOSS.keene; ["kn_note", "kn_repo", "kn_adj"].forEach((k) => delete MOVES[k]); }
 if (LIVE7) { delete BOSS.sorel; ["sr_report", "sr_expose", "sr_shares"].forEach((k) => delete MOVES[k]); }
 if (LIVE8) { delete BOSS.ward; ["wd_reg", "wd_over", "wd_names"].forEach((k) => delete MOVES[k]); }
+if (LIVE9) { delete BOSS.nightdesk; ["nd_map", "nd_heat", "nd_all"].forEach((k) => delete MOVES[k]); }
+if (LIVE10) { delete BOSS.vale; ["vl_insp", "vl_nc", "vl_offer"].forEach((k) => delete MOVES[k]); }
 if (LIVE6) { delete BOSS.rex; ["rx_green", "rx_strip", "rx_board"].forEach((k) => delete MOVES[k]); }
 Object.keys(MOVES).forEach((k) => { LD.INTENTS[k] = MOVES[k]; if (LD.oppMoves) LD.oppMoves[k] = MOVES[k]; });
 Object.keys(BOSS).forEach((id) => {
@@ -131,6 +135,7 @@ if (!LIVE4) LD.OPPONENTS.ticker_b = Object.assign({}, LD.OPPONENTS.ticker_b, { i
 wrap("bossOpp", (o, state, id) => (BOSS[id] ? id + "_b" : o(state, id)));
 LD.INTENTS.wd_overH.rider = "simrider"; if (LD.oppMoves) { LD.oppMoves.wd_overH = LD.INTENTS.wd_overH; }
 if (process.env.WARD_PAGES) { const q = process.env.WARD_PAGES.split(",").map(Number); LD.WARD_PAGES = { per: q[0], tear: q[1], cap: q[2] || 12 }; }
+if (process.env.P4_PAGES) { const q = process.env.P4_PAGES.split(",").map(Number); ["nightdesk", "vale"].forEach((id) => { LD.BOSS_PAGES[id] = { per: q[0], tear: q[1], cap: q[2] || 16 }; }); }
 if (process.env.SOREL_PAGES) { const q = process.env.SOREL_PAGES.split(",").map(Number); LD.SOREL_PAGES = { per: q[0], tear: q[1], cap: q[2] || 24 }; }
 if (process.env.RTUNE) { const [r, q] = process.env.RTUNE.split(":"); LD.RUNG_TUNE[+r].scrut = q.split(",").map(Number); }
 function setPacket(id, S, TS) { const B = BOSS[id] || {}; LD.LADDER_PACKETS[id] = { s: S, tsk: TS }; LD.RES_BOSS[id] = Object.assign({}, LD.RES_BOSS[id], { tsk: TS }); }

@@ -30,7 +30,12 @@
     7: { plate: "home-penthouse-now", w: 1280, h: 720, glass: [306, 148, 374, 271], win: "window-spires", focus: [493, 300], endFocus: [488, 280],
       spots: { air: [1180, 400], water: [830, 470], power: [950, 270], food: [170, 470] } },
     8: { plate: "home-estate-now", w: 1280, h: 720, glass: [309, 202, 390, 230], win: "window-seawall", focus: [504, 330], endFocus: [499, 310],
-      spots: { air: [815, 340], water: [780, 500], power: [960, 460], food: [250, 530] } }
+      spots: { air: [815, 340], water: [780, 500], power: [960, 460], food: [250, 530] } },
+    /* Phase 4: the bunker estate at Lighthouse Point (rung 9) and the bunker (rung 10); glass measured on the 1280x720 plates, stages at 2x */
+    9: { plate: "home-bunker-estate-now", w: 1280, h: 720, glass: [177, 117, 429, 269], win: "window-lighthouse", focus: [391, 300], endFocus: [386, 280],
+      spots: { air: [180, 480], water: [560, 520], power: [640, 470], food: [1010, 560] } },
+    10: { plate: "home-bunker-now", w: 1280, h: 720, glass: [333, 140, 293, 207], win: "window-hatch", focus: [480, 300], endFocus: [475, 280],
+      spots: { air: [1030, 360], water: [690, 600], power: [300, 560], food: [760, 450] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
   /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */
@@ -334,7 +339,7 @@
     var lad = info && info.ladder, xp = info && info.xp;
     var stage = LD.ladderStage(state.collapse);
     var nd = LD.rungDef(rung + 1);
-    var stamp = win ? (lad && lad.promoted ? (nd && !LD.rungComing(rung + 1) ? "Moving day \u00b7 " + nd.home : "Rung " + (rung + 1) + " earned \u00b7 " + (nd ? nd.year : "") + " is coming") : lad && lad.replay ? "Replay cleared" : "Year closed") : "Same " + d.homeShort + ", another year";
+    var stamp = win && rung >= 10 ? (lad && lad.replay ? "Replay cleared" : "Top of the ladder") : win ? (lad && lad.promoted ? (nd && !LD.rungComing(rung + 1) ? "Moving day \u00b7 " + nd.home : "Rung " + (rung + 1) + " earned \u00b7 " + (nd ? nd.year : "") + " is coming") : lad && lad.replay ? "Replay cleared" : "Year closed") : "Same " + d.homeShort + ", another year";
     var F = LD.ldFrame(w, hh, A.endFocus[0], A.endFocus[1], A), g = A.glass;
     var h = '<div class="ld-end ld-raw ' + (win ? "win" : "lose") + (F.land ? " land" : "") + '" id="ld-end">';
     if (F.land && !F.cover) h += '<div class="ld-backdrop" style="background-image:url(' + A.plate + ')"></div>';

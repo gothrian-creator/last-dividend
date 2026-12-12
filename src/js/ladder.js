@@ -10,7 +10,7 @@
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function log(state, text) { if (state && state.log) state.log.unshift({ turn: state.turn, text: text }); }
 
-  LD.LADDER_BUILT = 8;          /* rungs above this show as "coming" */
+  LD.LADDER_BUILT = 10;          /* rungs above this show as "coming" */
   /* New runs are ladder runs. ?fullyear=1 is a QA hatch for the retired twelve-quarter run (not in any menu). */
   LD.LADDER_ON = true;
   try { if (typeof location !== "undefined" && /[?&]fullyear=1(?:&|$)/.test(location.search || "")) LD.LADDER_ON = false; } catch (e) {}
@@ -43,8 +43,10 @@
     7: { unrest: ["Scandal", "band", "The story the city tells about you", "The newsreel runs the index at nine. The penthouse board asks you to leave by noon.", "Run out of the tower"],
          collapse: ["The Wall", "block", "The sea wall and the city behind it", "The sea comes over the wall at Pier 9. The tower's lifts stop at the waterline.", "Over the wall"] },
     8: { unrest: ["Residents", "key", "The people you promised a room", "The residents take the register to the Trust. The estate gates open from the inside.", "The gates opened"],
-         collapse: ["Coast", "chimney", "The coast and the estate's wall", "The estate wall gives at high tide. The trading room is under a foot of grey water.", "The coast went under"] }, 9: { unrest: ["Fury"], collapse: ["Region"] },
-    10: { unrest: ["Public Fury", null, null, null, null, "Fury"], collapse: ["Horizon"] }
+         collapse: ["Coast", "chimney", "The coast and the estate's wall", "The estate wall gives at high tide. The trading room is under a foot of grey water.", "The coast went under"] }, 9: { unrest: ["Fury", "band", "The county's anger at the bunker on the point", "The ration line marches on the lodge. The guards open the gate from the inside.", "The gate gave"],
+         collapse: ["The Grid", "chimney", "The grid and the region behind your fence", "The grid goes dark from the Flats to the point. The lighthouse is the last light, and then it is not.", "The map went dark"] },
+    10: { unrest: ["Public Fury", "band", "The people left above the hatch", "The crowd at the hatch finds the wheel. The seal holds for no one.", "The hatch opened", "Fury"],
+         collapse: ["Horizon", "chimney", "What is left of the city above", "The city above goes quiet. The air filters run on and on.", "The horizon went"] }
   };
   /* Window and threat stages for the 1978 homes: 0-24, 25-49, 50-74, 75-100. */
   var STAGES = {
@@ -64,7 +66,11 @@
     7: { collapse: [["Golden haze", "Airships over the spires, the sky garden in bloom."], ["A crack at Pier 9", "Sandbags on the promenade, a hairline in the wall."], ["Spray over the wall", "Salt on the terrace, the trams stop at the front."], ["The wall gives", "At 100: the boss fight if your goal is met, else lost."]],
          unrest: [["The good story", "Your profile in the Sunday rotogravure."], ["A newsreel", "Your name in the nine o'clock newsreel."], ["The lobby", "A crowd at the penthouse lobby glass."], ["At the door", "Ninety pages, bound, on the concierge desk."]] },
     8: { collapse: [["Grey water", "The estate dry, the sea up to the wall."], ["Pumps running", "The pump house hums all night."], ["Water on the walk", "The inner walk is wet at high tide."], ["The coast goes under", "At 100: the boss fight if your goal is met, else lost."]],
-         unrest: [["Grateful", "The residents wave from the gatehouse."], ["A list", "A list of who was promised what."], ["The gatehouse", "Residents at the gatehouse every morning."], ["At the door", "Elise Ward at the gate with the register."]] }
+         unrest: [["Grateful", "The residents wave from the gatehouse."], ["A list", "A list of who was promised what."], ["The gatehouse", "Residents at the gatehouse every morning."], ["At the door", "Elise Ward at the gate with the register."]] },
+    9: { collapse: [["The lamp turns", "The lighthouse sweeps, the grid holds."], ["Brownouts", "The county lights flicker at nine."], ["Red on the map", "Whole districts dark on the night log."], ["The grid goes", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Quiet road", "Nobody walks out to the point."], ["A ration line", "A line at the lodge window by dawn."], ["Sandbags", "Sandbags and placards at the guard lodge."], ["At the door", "The Duty Commander at your desk with the night log."]] },
+    10: { collapse: [["Filters humming", "Grey light down the shaft."], ["Ash on the hatch", "The viewport goes grey by noon."], ["Silence above", "No traffic, no bells, no gulls."], ["The horizon goes", "At 100: the boss fight if your goal is met, else lost."]],
+         unrest: [["Nobody knows", "The hatch is just a hatch in a field."], ["Knocking", "Somebody knocks twice a night."], ["A crowd", "Faces at the viewport, all day."], ["At the door", "Director Vale at the hatch with the filings."]] }
   };
   LD.ladderStage = function (v) { v = v | 0; return v >= 75 ? 4 : v >= 50 ? 3 : v >= 25 ? 2 : 1; };
   LD.ladderWindowStage = function (collapse) { return LD.ladderStage(collapse); };
@@ -119,8 +125,12 @@
     { n: 8, era: 3, year: "Now", who: "Billionaire, the nation's money", home: "Resilience estate by the sea wall", homeShort: "estate", district: "The Sea Wall", job: "The estate trading room",
       rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "ward", bossName: "Elise Ward", goal: "All four rooms, then the register at the wall",
       next: "Bunker estate \u00b7 Prepper (Now)", nextNeed: "Elise Ward" },
-    { n: 9, era: 3, year: "Now", who: "Bunker estate", home: "Bunker estate", coming: true },
-    { n: 10, era: 3, year: "Now", who: "The bunker", home: "Bunker", coming: true }
+    { n: 9, era: 3, year: "Now", who: "Prepper, the region's grid", home: "Bunker estate, Lighthouse Point", homeShort: "bunker estate", district: "Lighthouse Point", job: "The command room under the lodge",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "nightdesk", bossName: "The Duty Commander", goal: "All four rooms, then the night log",
+      next: "The bunker \u00b7 Sealed (Now)", nextNeed: "The Duty Commander" },
+    { n: 10, era: 3, year: "Now", who: "Sealed, the last dividend", home: "The bunker", homeShort: "bunker", district: "Under Lighthouse Point", job: "The hatch room",
+      rooms: ["water", "air", "power", "food"], maxLv: 3, power: 1, start: { power: 1, water: 1 }, boss: "vale", bossName: "Director Vale", goal: "All four rooms, then the inspection at the hatch",
+      next: "Top of the ladder", nextNeed: "Director Vale" }
   ];
   function rungDef(n) { return LD.LADDER[clamp(n | 0 || 1, 1, 10)]; }
   /* A rung above LD.LADDER_BUILT is "coming" whatever its text says (rung 4's text is written before it opens). */
@@ -346,6 +356,17 @@
       hint: "+$24M. In 3Q: Unrest +18.", immediate: { cash: 24 }, delay: { turns: 3, unrest: 18, log: "Availability ran out the week the water came. The residents read clause nine aloud." }, tags: ["extractive"], weight: 10 },
     { id: "fund-the-pump-house", band: BN, minRung: 8, title: "Fund the Pump House", kicker: "Concession", body: "Diesel, valves and a night crew for the old pump house below the estate.",
       hint: "Costs $14M. Collapse \u22126, Unrest \u22124.", cost: 14, immediate: { cash: -14, collapse: -6, unrest: -4 }, tags: ["restraint"], weight: 10 },
+    /* Phase 4 (rungs 9-10): three extractive, two restraint, so the night log and the filings have something to read */
+    { id: "requisition-the-grain-silos", band: BN, minRung: 9, title: "Requisition the Grain Silos", kicker: "Requisition", body: "The Authority's list says the silos are strategic. Your name is on the list, so the grain is yours to ration.",
+      hint: "+$30M. In 2Q: Unrest +16, Collapse +6.", immediate: { cash: 30 }, delay: { turns: 2, unrest: 16, collapse: 6, log: "The ration line starts at the silos and ends at your gate." }, tags: ["extractive"], weight: 10 },
+    { id: "sell-the-last-generators", band: BN, minRung: 9, claims: true, title: "Sell the Last Generators", kicker: "Logistics", body: "Every diesel set in the Flats is on one invoice. The buyer collects after dark.",
+      hint: "+$32M, Unrest +4 now. In 2Q: Collapse +12.", immediate: { cash: 32, unrest: 4 }, delay: { turns: 2, collapse: 12, log: "The Flats go dark at nine. The sets are already on the barge." }, tags: ["extractive"], weight: 10 },
+    { id: "open-the-lodge-gate-for-a-night", band: BN, minRung: 9, title: "Open the Lodge Gate for a Night", kicker: "Concession", body: "Soup in the guard lodge, sandbags for the road, and the siren off. Just for tonight.",
+      hint: "Costs $14M. Unrest \u221212, Collapse \u22122.", cost: 14, immediate: { cash: -14, unrest: -12, collapse: -2 }, tags: ["restraint"], weight: 10 },
+    { id: "stock-the-hatch-pantry", band: BN, minRung: 10, title: "Stock the Hatch Pantry", kicker: "Concession", body: "Tins, lamp oil and blankets for forty, down the hatch before it closes.",
+      hint: "Costs $16M. Collapse \u22128, Unrest \u22124.", cost: 16, immediate: { cash: -16, collapse: -8, unrest: -4 }, tags: ["restraint"], weight: 10 },
+    { id: "seal-the-annex", band: BN, minRung: 10, title: "Seal the Annex", kicker: "Operations", body: "A whole wing of the bunker, closed and welded to save the air in the rest.",
+      hint: "+$34M. In 2Q: Unrest +18, Collapse +4.", immediate: { cash: 34 }, delay: { turns: 2, unrest: 18, collapse: 4, log: "The annex wall is warm. Someone has been knocking since Tuesday." }, tags: ["extractive"], weight: 10 },
     { id: "crisis-newsreel", band: BN, title: "The Newsreel at Nine", kicker: "Crisis", body: "Iris Bellamy has the reel. It runs at nine unless somebody stops it.", isCrisis: true, unique: true, minUnrest: 30,
       hint: "Buy the reel ($12M, Unrest \u22128), let it run (in 2Q: Unrest +16), or blame the board (+$8M, Unrest +8).",
       choices: [
@@ -379,6 +400,11 @@
     "buy-the-estuary-rights": { d: "buying the estuary on one deed", it: "the estuary deed", st: "the fishermen", th: ["water", "land"] },
     "clause-nine": { d: "writing clause nine into the residents' contract", it: "clause nine", st: "the residents", th: ["law", "relief"] },
     "fund-the-pump-house": { d: "funding the old pump house", it: "the pump house", st: "the estate's low streets", th: ["water", "relief"] },
+    "requisition-the-grain-silos": { d: "requisitioning the county's grain silos", it: "the silos", st: "the ration line", th: ["food", "power"] },
+    "sell-the-last-generators": { d: "selling the Flats' last generators", it: "the generators", st: "the Flats after dark", th: ["power", "finance"] },
+    "open-the-lodge-gate-for-a-night": { d: "opening the lodge gate for a night", it: "the lodge gate", st: "the road outside", th: ["relief", "food"] },
+    "stock-the-hatch-pantry": { d: "stocking the hatch pantry for forty", it: "the pantry", st: "the forty", th: ["relief", "food"] },
+    "seal-the-annex": { d: "sealing the bunker's annex", it: "the annex", st: "whoever is behind the wall", th: ["health", "relief"] },
     "crisis-newsreel": { d: "stopping the nine o'clock newsreel", it: "the reel", st: "your name", th: ["media", "law"] },
     "crisis-lobby": { d: "facing a lobby full of tents", it: "the lobby", st: "the tower", th: ["labour", "politics"] },
     "crisis-high-tide": { d: "running the only pumps on the coast", it: "the pumps", st: "the low streets", th: ["water", "climate"] }
@@ -456,9 +482,11 @@
     5: ["The note is yours", "Keene signed the release herself, which she has never done before. The hills house is paid for, and somebody is selling an island."],
     6: ["The island is yours", "Lang tore up the bid in front of you. The villa, the plant, the dock and the desal are yours, and the city is asking who you are."],
     7: ["The report never ran", "Sorel covered her position at a loss and left the ninety pages on the concierge desk. The nation's money wants a word, and there is an estate on the sea wall."],
-    8: ["The register is closed", "Ward read every name, and every name had a room. The wall held this year. Somebody at Lighthouse Point is building a bunker, and it has your name on the plans."]
+    8: ["The register is closed", "Ward read every name, and every name had a room. The wall held this year. Somebody at Lighthouse Point is building a bunker, and it has your name on the plans."],
+    9: ["The grid held", "The Duty Commander put the pencil down and read the log aloud. Your name is in it once."],
+    10: ["The seal held", "Vale signed in pencil. The inspection passed, her model stayed dry, and the Authority went back up the ladder."]
   };
-  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way", 5: "The note came due", 6: "Sold by the site", 7: "Page forty-seven", 8: "The names came due" };
+  var LOSS_TITLE = { 2: "The books stayed open", 3: "The line held", 4: "The floor gave way", 5: "The note came due", 6: "Sold by the site", 7: "Page forty-seven", 8: "The names came due", 9: "The map went red", 10: "The seal failed" };
   function forcedWin(state) {
     var r = rungOf(state), c = LD.meterView("collapse", r).name;
     return end(state, "win", "ladder-forced-win", "The " + c.toLowerCase() + " gave out. You still closed the door.",
@@ -817,6 +845,25 @@
     return Math.round(xp * (state.ladder.replay ? 0.5 : 1));
   });
 
+  /* ---------- Phase 4: the ending (phase4-plan §4) ----------
+     After the rung-10 boss win (non-replay), five beats on six plates. "full" (the room is crowded) when the rung-10 run signed 2+ restraint
+     deals, or 1 and took under $40M extractive; otherwise alone. Uses the run's own ledger counters, no new state. */
+  LD.endingDue = function (state, anyWin) {
+    var e = state && state.ending, L = state && state.ladder;
+    return !!(e && L && e.kind === "win" && rungOf(state) === 10 && LD.LADDER_BUILT >= 10 && (e.ladder && e.ladder.beaten) && (anyWin || !L.replay));
+  };
+  LD.endingFull = function (state) { var P = (state && state.ladder && state.ladder.pages) || {}, res = P.res | 0, ec = P.ec | 0; return res >= 2 || (res >= 1 && ec < 40); };
+  LD.endingBeats = function (state) {
+    var full = LD.endingFull(state), E = "assets/ending/ending-";
+    return [
+      { plate: E + "wheel.webp", text: ["Director Vale signs your seal in pencil. The inspection passes. Her own model stays on your table, dry, and the offer with it.", "The wheel is yours to turn."], button: "Turn the wheel" },
+      { plate: E + (full ? "silence-full" : "silence-alone") + ".webp", text: [full ? "Forty cots, one lamp. Somebody has found the soup. Nobody asks what the gate cost; they know what it opened." : "One lamp. Rooms for forty, a table for one. The ventilation sounds like the sea."] },
+      { plate: E + "door.webp", text: ["Morning comes down the shaft in a grey column. Somebody above knocks twice: all clear."] },
+      { plate: E + "morning.webp", text: ["The city is still there, which is more than the model said. Smoke thinning, masts standing, the sea wall wet to the lamps.", full ? "They climb out behind you with their blankets. You hold the hatch." : "You climb out first. There is nobody to hold the hatch."] },
+      { plate: E + "coin.webp", text: ["Last dividend: paid.", full ? "It was never in the ledger. They carry it up the ladder." : "It is quiet, and it is yours."], button: "Close the book" }
+    ];
+  };
+
   /* ---------- Meta: promotions, ladder payout, migration ---------- */
   LD.LADDER_META_V = 1;
   function ladderMeta(meta) {
@@ -834,6 +881,7 @@
   };
   /* What stands between you and the next rung. */
   LD.ladderNext = function (meta, ex) {
+    if (LD.ladderPromo(meta, ex) > 10 && LD.LADDER_BUILT >= 10) return { rung: 10, to: null, top: true, home: "", title: "Top of the ladder", coming: false, needLv: false, needWin: false, level: LD.execLevel ? LD.execLevel(meta, ex) : 1, need: "The top of the ladder. Climb again any year you like." };
     var cur = LD.ladderRung(meta, ex), lv = LD.execLevel ? LD.execLevel(meta, ex) : 1, promo = LD.ladderPromo(meta, ex), d = rungDef(cur), nx = rungDef(cur + 1);
     var out = { rung: cur, to: cur + 1, home: nx ? nx.home : "", title: d.next, coming: !!(nx && LD.rungComing(cur + 1)), needLv: lv < cur + 1, needWin: promo < cur + 1, level: lv };
     var parts = [];
@@ -994,11 +1042,11 @@
     6: { g: 2.00, scrut: [14, 18, 22, 26], intent: 9, bar: 21 },
     7: { g: 2.10, scrut: [15, 19, 23, 27], intent: 10, bar: 23 },
     8: { g: 2.10, scrut: [19, 25, 31, 36], intent: 11, bar: 25 },   /* MG-34: x1.3 (decisions.md MG-34 C): rung 8 regulars were 97% at the plan table */
-    9: { g: 2.10, scrut: [15, 18, 22, 26], intent: 12, bar: 28 },
-    10: { g: 2.10, scrut: [15, 18, 22, 26], intent: 13, bar: 30 }
+    9: { g: 2.10, scrut: [19, 25, 31, 36], intent: 12, bar: 28 },    /* Phase 4 (P4-04): equal to rung 8, never below it */
+    10: { g: 2.10, scrut: [19, 25, 31, 37], intent: 13, bar: 30 }
   };
   /* Boss bars climb 12, 18, 21, 22, 24, 27, 29, 30, 32. The Ticker's 21 has a pre-approved fallback of 22 (decisions.md #6). */
-  LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 22, keene: 22, lang: 24, sorel: 27, ward: 29 };   /* rungs 5-6: plan rev 6 §3 (MG-33) */   /* crash 21 -> 22 (MG-32 warnings fix, /workspace/lw/r4build/warnings-plan.md) */
+  LD.BOSS_BAR = { loomis: 12, rourke: 18, crash: 22, keene: 22, lang: 24, sorel: 27, ward: 29, nightdesk: 30, vale: 32 };   /* rungs 5-6: plan rev 6 §3 (MG-33) */   /* crash 21 -> 22 (MG-32 warnings fix, /workspace/lw/r4build/warnings-plan.md) */
   /* Who can be at the door on which rung (plan §C / era-match audit). travel: visits (comes to you, or you go to them), stays (always their place). */
   LD.FACE_RUNGS = { benny: [1, 2], grace: [1, 3], odell: [1, 3], dunn: [1, 3], moretti: [1, 3], mickey: [2, 3], june: [2, 3], pops: [2, 3],
     /* rung 4 pool (mg28 plan §2): Dana's porch in the Flats, Delacroix's city hall, Okafor's newsroom, Pip's Calder Mutual boardroom, Harrow's club */
@@ -1094,7 +1142,8 @@
     var rooms = rungDef(rungOf(state)).rooms, fin = {};
     ((state.ladder.credit && state.ladder.credit.loans) || []).forEach(function (l) { if ((l.left | 0) > 0 && l.room) fin[l.room] = 1; });
     var cand = rooms.filter(function (k) { return co[k] && (co[k].lv | 0) >= 2; });
-    if (kind === "water") cand = co.water && (co.water.lv | 0) >= 2 ? ["water"] : cand;   /* Ward: Water first; if it is down to Lv 1, the highest other room */
+    if (kind === "water") cand = co.water && (co.water.lv | 0) >= 2 ? ["water"] : cand;
+    if (kind === "power") cand = co.power && (co.power.lv | 0) >= 2 ? ["power"] : [];   /* the Duty Commander: Power only, never below Lv 1 */   /* Ward: Water first; if it is down to Lv 1, the highest other room */
     if (!cand.length) { out.riders.push("Nothing left to strip: every room is at Lv 1."); return; }
     cand.sort(function (a, b) {
       if (kind === "repo" && !!fin[a] !== !!fin[b]) return fin[a] ? -1 : 1;
@@ -1102,7 +1151,7 @@
     });
     var k = cand[0]; co[k].lv -= 1;
     var nm = LD.ladderRoomName(k, rungOf(state));
-    out.riders.push((kind === "repo" ? "Repossessed" : kind === "water" ? "Overtopped" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
+    out.riders.push((kind === "repo" ? "Repossessed" : kind === "power" ? "Requisitioned" : kind === "water" && rungOf(state) === 10 ? "Non-compliant" : kind === "water" ? "Overtopped" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
     if (state.log) state.log.unshift({ turn: state.turn, text: (kind === "repo" ? "Keene repossesses " : kind === "water" ? "The sea takes " : "Lang strips ") + nm + " to Lv " + co[k].lv + "." });
   };
   /* MG-36: the rider line tells the truth about THIS hand. A Room lock with no unlocked Room card in hand is a no-op, so it is not announced; a Junk
@@ -1115,7 +1164,7 @@
       if (I.junk && /^adds /i.test(x)) return !fg.junked;
       return true;
     });
-    if ((I.rider === "repo" || I.rider === "sitestrip") && fg.guard !== fg.round && hasT("Room")) parts.push("play a Room card to hold the rooms");
+    if ((I.rider === "repo" || I.rider === "sitestrip" || I.rider === "power" || (I.rider === "water" && I.at)) && fg.guard !== fg.round && hasT("Room")) parts.push("play a Room card to hold the rooms");
     return parts.join(" · ");
   };
   /* Card attacks fire every time the move lands; the Panic Room eats the first one in a fight. Junk: capped at one per fight. */
@@ -1148,7 +1197,7 @@
       }
     }
   };
-  LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75, sr_report: 0.95, sr_expose: 0.95, sr_shares: 0.95, wd_reg: 0.75, wd_over: 0.75, wd_names: 0.75 };   /* MG-34: Sorel hits x0.95, Ward x0.75 (plan rev 6 §3) */
+  LD.LADDER_BOSS_TRIM = { tic_margin: 0.75, tic_drain: 0.75, sr_report: 0.95, sr_expose: 0.95, sr_shares: 0.95, wd_reg: 0.75, wd_over: 0.75, wd_names: 0.75, nd_map: 1.45, nd_heat: 1.0, nd_all: 0.65 };   /* Phase 4: the Duty Commander front-loads the Map (dc3 kit) */   /* MG-34: Sorel hits x0.95, Ward x0.75 (plan rev 6 §3) */
   LD.rungIntent = function (state, fg, round, n, key) {
     if (state && state.ladder && fg && fg.boss && key && LD.LADDER_BOSS_TRIM[key]) { var rp = fg.ramp || 0; return Math.max(1, Math.round((n - rp) * LD.LADDER_BOSS_TRIM[key]) + rp); }
     if (!state || !state.ladder || !fg || fg.boss || fg.elite) return n;

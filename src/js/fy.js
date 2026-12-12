@@ -1016,6 +1016,10 @@
     { id: "footnote47", t: "Silent", r: "U", trophy: "sorel", icon: "\ud83d\udd0e", name: "Footnote 47", cost: 1, peek: true, draw: 1, up: { cost: 0 }, flavor: "See the next move before it lands." },
     { id: "theregister", t: "Fellow", r: "U", trophy: "ward", icon: "\ud83d\udcd2", name: "The Register", cost: 1, p: 7, peek: true, up: { p: 9 }, flavor: "You kept the names." },
     { id: "seawallbond", t: "Lawyer", r: "U", trophy: "ward", icon: "\ud83e\uddf1", name: "Sea-Wall Bond", cost: 2, d: 8, col: -1, up: { d: 10 }, flavor: "A paper wall against the sea." },
+    /* Phase 4 trophies: the Duty Commander (rung 9), Director Vale (rung 10) */
+    { id: "holdtheline", t: "Room", r: "U", trophy: "nightdesk", icon: "\ud83e\uddf1", name: "Hold the Line", cost: 1, d: 8, col: -1, up: { d: 10 }, flavor: "The grid held because you did." },
+    { id: "authorityoffer", t: "Lobbyist", r: "U", trophy: "vale", icon: "\ud83d\udcdc", name: "The Authority's Offer", cost: 2, p: 12, col: 2, up: { p: 14 }, flavor: "Her offer, turned around. It still costs the city." },
+    { id: "compliancemodel", t: "Room", r: "U", trophy: "vale", icon: "\ud83c\udfe0", name: "Compliance Model", cost: 1, d: 6, up: { d: 8 }, flavor: "Her model, dry on your table. It holds a room." },
     { id: "rexgreenmail", t: "Lobbyist", r: "U", trophy: "lang", icon: "💵", name: "Greenmail", cost: 1, p: 7, gain: 3, up: { p: 9 }, flavor: "His opener. Pressure that pays you." },
     { id: "poisonpill", t: "Lawyer", r: "U", trophy: "lang", icon: "💊", name: "Poison Pill", cost: 2, d: 8, ret: true, up: { d: 10 }, flavor: "Nobody buys you by the site." },
     { id: "circuitbreaker", t: "Shared", r: "U", trophy: "crash", icon: "⛔", name: "Circuit Breaker", cost: 1, sp: "cancelcash", up: { cost: 0 }, flavor: "A hard stop." },
@@ -1073,6 +1077,9 @@
     footnote47: "info | S+ | grey | withholding | gossip | verbal | now | control/self | single | light: Read the Footnote | walked",
     theregister: "obligation | S+ | light | peoplepleasing | reciprocity | verbal | now | control/hero | group | light: Every Name a Room | converted",
     seawallbond: "legal | S+ | grey | discipline | authority | verbal | now | control/room | single | light: Build the Wall | broken,deal",
+    holdtheline: "solidarity | S+ | light | duty | social-proof | verbal | now | control/room | group | light: Open the Gate | broken,reconciled",
+    authorityoffer: "obligation | W- | dark | coldcontrol | authority | verbal | now | aggro/hero | single | light: Refuse the Offer | bought",
+    compliancemodel: "legal | S+ | grey | discipline | authority | verbal | now | control/room | single | light: Beds for Forty | reconciled",
     rexgreenmail: "obligation | W- | dark | grudge | reciprocity | verbal | 2008 | aggro/hero | single | light: Buy Back the Block | bought",
     poisonpill: "legal | S+ | dark | stonewalling | sunk-cost | verbal | 2008 | control/self | single | light: Keep It Local | walked",
     shortfloor: "obligation | W- | dark | coldcontrol | anchoring | verbal | 2008 | aggro/hero | single | light: Buy the Floor Back | bought",
@@ -1975,7 +1982,7 @@
       if (I.rider === "claim" && fg.claimed && fg.region && state.world.regions[fg.region]) { state.world.regions[fg.region].owned = false; fg.claimed = false; out.riders.push("Outbid: you lose the claim on " + LD.REGION_NAMES[fg.region] + "."); }
       if (I.rider === "asset") { var nw = null; for (var i = f0(state).hand.length - 1; i >= 0; i--) { var ac = cardById(f0(state).hand[i].id); if (ac && !ac.liability) { nw = ac; break; } } if (nw) { removeCard(state, nw.id); out.riders.push(nw.name + " is exposed and written off."); } }
       if (I.rider === "strip") { var rooms = LD.SYSTEMS.map(function (s) { return s.id; }).sort(function (a, b) { return state.bunker[b].level - state.bunker[a].level; }); var b = state.bunker[rooms[0]]; if (LD.isHouse && LD.isHouse(state) && state.house && state.house.rooms[rooms[0]]) { var hr = state.house.rooms[rooms[0]]; if (hr.on && hr.quality === "sound") { hr.quality = "cheap"; if (LD.houseSync) LD.houseSync(state); out.riders.push("The raider cracks your " + rooms[0] + " room."); } else if (hr.on) { out.riders.push("The raider works over your " + rooms[0] + " room, already cheap."); } } else if (b.level > 0) { b.level -= 1; out.riders.push("The raider strips your " + rooms[0] + " room to Lv " + b.level + "."); } }
-      if ((I.rider === "repo" || I.rider === "sitestrip" || I.rider === "water") && LD.ladderStrip) LD.ladderStrip(state, fg, out, I.rider);
+      if ((I.rider === "repo" || I.rider === "sitestrip" || I.rider === "water" || I.rider === "power") && LD.ladderStrip) LD.ladderStrip(state, fg, out, I.rider);
       if (I.rider === "drain") { var lost = Math.round(state.cash * 0.15); state.cash -= lost; fg.leaks.cash += lost; out.riders.push("The drain takes another $" + lost + "M."); }
     }
     if (I.grow && !fg.flags.noswell) fg.swell += I.grow;

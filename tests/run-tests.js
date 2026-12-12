@@ -1510,7 +1510,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
   const rep = eraDrive(LD, { seed: "lad-rep", exec: "mara", ladder: { rung: 1, replay: true }, level: 2, smart: true, homeBuild: true, full: true });
   const apr = LD.applyRunEnd(meta, rep);
   ok(rep.ladder.replay && apr.xp.gain === Math.round(LD.runXp(Object.assign({}, rep, { ladder: Object.assign({}, rep.ladder, { replay: false }) })) / 2) && !apr.ladder.promoted, "replaying a lower rung: half XP, no promotion");
-  ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: { mara: 9 } }, "mara") === LD.LADDER_BUILT, "rungs above the built cap are capped as coming (MG-32: rung 4 open; MG-33: 5, then 6)");
+  ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: { mara: 11 } }, "mara") === LD.LADDER_BUILT, "rungs above the built cap are capped as coming (MG-32: rung 4 open; MG-33: 5, then 6)");
   ok(LD.ladderRung({ xp: { mara: 99999 }, promotions: {} }, "mara") === 1, "a high-level save is not auto-promoted");
   // collapse 100 rule
   const f1 = lrun(1, { patchEach: "if(st.turn===3&&st.phase==='bunker')st.collapse=100;" });
@@ -1663,7 +1663,7 @@ ok(LD.actionable(hh, { lensSeen: seen }).badges.includes("tab:holdings"), "Holdi
     const plain = houseRun({ seed: "rung-desk-plain" });
     LD.seatedOn(plain);
     ok(LD.seatRung(plain) === 0 && LD.seatEraSet(plain) === null && LD.seatPropsFor(plain).every((q) => q.art.indexOf("desk/") !== 0), "a plain house run keeps the late-run office desk");
-    ok(LD.seatRung({ ladder: { rung: 10 } }) === 0 && LD.seatRung({ ladder: { rung: 0 } }) === 0 && LD.seatRung({}) === 0 && LD.seatRung(null) === 0, "no rung desk outside the nine rung tables");
+    ok(LD.seatRung({ ladder: { rung: 11 } }) === 0 && LD.seatRung({ ladder: { rung: 10 } }) === 4 && LD.seatRung({ ladder: { rung: 0 } }) === 0 && LD.seatRung({}) === 0 && LD.seatRung(null) === 0, "no rung desk outside the nine rung tables");
     ok(LD.seatRung({ ladder: { rung: 4 } }) === 1 && LD.seatRung({ ladder: { rung: 6 } }) === 3 && LD.seatRung({ ladder: { rung: 7 } }) === 1 && LD.seatRung({ ladder: { rung: 9 } }) === 3, "the ladder's 2008 and Now rungs take their era's tables 1-3");
     ok(LD.SEAT_ERA[2].room === "assets/house/desk/2008-room-map.webp" && LD.SEAT_ERA[3].room === "assets/house/desk/now-room-map.webp", "the 2008 and Now era desks are untouched");
     const dir = path.join(root, "assets/house/desk/1978-rungs"), total = fs.readdirSync(dir).reduce((n, f) => n + fs.statSync(path.join(dir, f)).size, 0);

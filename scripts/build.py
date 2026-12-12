@@ -72,7 +72,7 @@ def ladder_art_manifest() -> str:
     if ld.exists():
         names += [p.stem for p in ld.glob("*.webp")]
     fd = ROOT / "assets" / "fight"
-    for pat in ("opp-loomis-*.webp", "opp-ike-*.webp", "room-books.webp", "opp-ward-*.webp", "opp-iris-*.webp", "opp-rao-*.webp", "opp-solis-*.webp"):
+    for pat in ("opp-loomis-*.webp", "opp-ike-*.webp", "room-books.webp", "opp-ward-*.webp", "opp-iris-*.webp", "opp-rao-*.webp", "opp-solis-*.webp", "opp-nightdesk-*.webp", "opp-vale-*.webp"):
         names += [p.stem for p in fd.glob(pat)]
     # MG-23 Step 1: two-layer place plates (assets/fight/away/<place>-bg.webp + -fg.webp), listed as away-<stem>
     ad = fd / "away"

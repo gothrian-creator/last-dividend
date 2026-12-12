@@ -7455,3 +7455,20 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 @media (max-width: 600px) { .cf-strip .dc { --dc-nbase: 10px; --dc-bx: 5px; } }
 @media (min-width: 700px) and (min-height: 1000px) { .cf-strip .dc { --dc-nbase: 12.5px; } }
 .cfb-cell > .dc { --dc-nbase: clamp(8.5px, calc(var(--cw) * 0.105), 14px); --dc-bx: calc(var(--cw) * 0.05); }
+
+/* Phase 4: the ending overlay (transform / opacity only) */
+.ld-ending { position: fixed; inset: 0; z-index: 9000; background: #0d0b09; opacity: 0; transition: opacity .45s ease; overflow: hidden; touch-action: manipulation; }
+.ld-ending.on { opacity: 1; }
+.ld-ending .ld-end-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; opacity: 0; transform: scale(1.04); transition: opacity .6s ease, transform 6s ease-out; }
+.ld-ending.in .ld-end-plate { opacity: 1; transform: scale(1); }
+.ld-ending .ld-end-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: linear-gradient(to top, rgba(10,8,6,.92), rgba(10,8,6,.6) 55%, rgba(10,8,6,0)); pointer-events: none; }
+.ld-ending .ld-end-text { position: absolute; left: 50%; bottom: max(38px, env(safe-area-inset-bottom)); width: min(92vw, 640px); transform: translate(-50%, 12px); opacity: 0; transition: opacity .6s ease .15s, transform .6s ease .15s; color: #f3e9d6; text-align: center; font-family: "Playfair Display", Georgia, serif; }
+.ld-ending.in .ld-end-text { opacity: 1; transform: translate(-50%, 0); }
+.ld-ending .ld-end-text p { margin: 0 0 .7em; font-size: clamp(16px, 2.3vh, 21px); line-height: 1.45; text-shadow: 0 1px 3px #000; }
+.ld-ending .ld-end-go { min-height: 54px; min-width: 220px; font-size: 18px; margin-top: 6px; }
+.ld-ending .ld-end-tap { display: inline-block; opacity: .7; font-size: 14px; letter-spacing: .06em; font-family: system-ui, sans-serif; }
+.ld-ending .ld-end-skip { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; min-height: 44px; min-width: 72px; background: rgba(0,0,0,.45); color: #f3e9d6; border: 1px solid rgba(243,233,214,.35); border-radius: 22px; font-size: 15px; }
+.ld-ending .ld-end-dots { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; pointer-events: none; }
+.ld-ending .ld-end-dots i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin: 0 4px; background: rgba(243,233,214,.3); }
+.ld-ending .ld-end-dots i.on { background: #f3e9d6; }
+.ld-end-watch { display: block; margin: 14px auto 24px; min-height: 48px; }

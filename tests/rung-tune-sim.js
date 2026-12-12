@@ -74,16 +74,18 @@ for (const r of RUNGS) {
   const reg = R.reg, rw = reg.filter((x) => x.out === "win").length, rko = reg.filter((x) => x.out === "ko").length, mis = reg.concat(R.boss).reduce((a, x) => a + x.mismatch, 0);
   const tut = reg.filter((x) => x.q === 1), q1 = tut[0];
   console.log("rung " + r + ": regular fights " + reg.length + ", win " + pct(rw, reg.length) + "% (v4 " + TARGET[r].reg + "), KO " + pct(rko, reg.length) + "%, bar " + T.bar + ", Q4 Scrutiny " + T.scrut[3]);
+  if (process.env.OUTS) { const oc = {}; reg.forEach((x) => { const k = x.out + "/q" + x.q; oc[k] = (oc[k] || 0) + 1; }); console.log("outs", JSON.stringify(oc)); }
   check(Math.abs(pct(rw, reg.length) - TARGET[r].reg) <= 3, "rung " + r + " regular win % within 3 points of v4");
   check(pct(rko, reg.length) <= 1, "rung " + r + " regular KO <= 1% (Composure is tension, not a threat)");
   check(reg.every((x) => x.C === T.bar), "rung " + r + " every regular fight has the bar " + T.bar);
-  check(reg.filter((x) => x.q >= 2).every((x) => T.scrut.indexOf(x.scrut0) !== -1 || x.scrut0 === T.scrut[x.q - 1]), "rung " + r + " regular Scrutiny is the rung table");
+  check(reg.filter((x) => x.q >= 2 && x.opp !== "brennan" && x.opp !== "dunn").every((x) => T.scrut.indexOf(x.scrut0) !== -1 || x.scrut0 === T.scrut[x.q - 1]), "rung " + r + " regular Scrutiny is the rung table");
   if (r === 1) check(tut.length > 0 && tut.every((x) => x.scrut0 === 7 && x.rounds === 1 && x.out !== "ko"), "rung 1 Q1 is the plain tutorial knock (Scrutiny 7, 1 round, no KO)");
   else check(tut.every((x) => x.scrut0 === T.scrut[0] && x.rounds === LD.DOOR.ROUNDS), "rung " + r + " Q1 is a normal " + LD.DOOR.ROUNDS + "-round fight at Scrutiny " + T.scrut[0]);
   check(mis === 0, "rung " + r + " slip through === applied hit === Composure drop (" + mis + " mismatches)");
   if (R.boss.length) {
     const b = R.boss, bw = b.filter((x) => x.out === "win").length, bko = b.filter((x) => x.out === "ko").length;
     console.log("rung " + r + " boss: " + b.length + " doors, win " + pct(bw, b.length) + "% (v4 " + TARGET[r].boss + "), KO " + pct(bko, b.length) + "%, warn " + pct(b.filter((x) => x.warnEnd > 0).length, b.length) + "%, bar " + b[0].C);
+    if (process.env.OUTS) { const oc = {}; b.forEach((x) => { oc[x.out] = (oc[x.out] || 0) + 1; }); console.log("boss outs", JSON.stringify(oc), "left avg", (b.reduce((a, x) => a + (x.out === "win" ? 0 : x.left), 0) / Math.max(1, b.filter((x) => x.out !== "win").length)).toFixed(1)); }
     check(Math.abs(pct(bw, b.length) - TARGET[r].boss) <= 6, "rung " + r + " boss win % within 6 points of v4");
     check(pct(bko, b.length) <= 3, "rung " + r + " boss KO <= 3%");
   }

@@ -130,6 +130,9 @@ Object.keys(BOSS).forEach((id) => {
 if (!LIVE4) LD.OPPONENTS.ticker_b = Object.assign({}, LD.OPPONENTS.ticker_b, { id: "ticker_b", boss: "ticker", pattern: BOSS.ticker.pattern.slice() });
 wrap("bossOpp", (o, state, id) => (BOSS[id] ? id + "_b" : o(state, id)));
 LD.INTENTS.wd_overH.rider = "simrider"; if (LD.oppMoves) { LD.oppMoves.wd_overH = LD.INTENTS.wd_overH; }
+if (process.env.WARD_PAGES) { const q = process.env.WARD_PAGES.split(",").map(Number); LD.WARD_PAGES = { per: q[0], tear: q[1], cap: q[2] || 12 }; }
+if (process.env.SOREL_PAGES) { const q = process.env.SOREL_PAGES.split(",").map(Number); LD.SOREL_PAGES = { per: q[0], tear: q[1], cap: q[2] || 24 }; }
+if (process.env.RTUNE) { const [r, q] = process.env.RTUNE.split(":"); LD.RUNG_TUNE[+r].scrut = q.split(",").map(Number); }
 function setPacket(id, S, TS) { const B = BOSS[id] || {}; LD.LADDER_PACKETS[id] = { s: S, tsk: TS }; LD.RES_BOSS[id] = Object.assign({}, LD.RES_BOSS[id], { tsk: TS }); }
 
 /* ---------- ladder overlay hooks ---------- */
@@ -482,7 +485,7 @@ const BOTS = { greedy: greedyBot, plan: planBot };
 function prepare(s0, boss, S, TS, rooms) {
   const st = clone(s0), fg = st.fy.fight;
   LD.LADDER_POWERS_OFF = !rooms;
-  fg.scrut = fg.max = S; fg.res.tsk = TS; fg.tskLeft = TS;
+  fg.scrut = fg.max = S + (LD.ladderBossPages ? LD.ladderBossPages(st, boss) : 0); fg.res.tsk = TS; fg.tskLeft = TS;
   if (!rooms) { fg.draw = fg.hand.concat(fg.draw); fg.hand = []; fg.inf = LD.DOOR.INF; for (let k = 0; k < LD.DOOR.HAND; k++) fg.hand.push(fg.draw.shift()); }
   if (boss === "ward" && CFG.wardHook && CFG.broken) {
     const v = CFG.wardVariant || "dossier"; fg.pattern = fg.pattern.slice();

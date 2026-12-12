@@ -993,7 +993,7 @@
     5: { g: 1.90, scrut: [13, 17, 21, 25], intent: 8, bar: 18 },
     6: { g: 2.00, scrut: [14, 18, 22, 26], intent: 9, bar: 21 },
     7: { g: 2.10, scrut: [15, 19, 23, 27], intent: 10, bar: 23 },
-    8: { g: 2.10, scrut: [15, 19, 23, 27], intent: 11, bar: 25 },
+    8: { g: 2.10, scrut: [19, 25, 31, 36], intent: 11, bar: 25 },   /* MG-34: x1.3 (decisions.md MG-34 C): rung 8 regulars were 97% at the plan table */
     9: { g: 2.10, scrut: [15, 18, 22, 26], intent: 12, bar: 28 },
     10: { g: 2.10, scrut: [15, 18, 22, 26], intent: 13, bar: 30 }
   };

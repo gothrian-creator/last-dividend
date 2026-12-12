@@ -24,7 +24,13 @@
     5: { plate: "home-hills-2008", w: 1280, h: 720, glass: [413, 198, 197, 183], win: "window-hills", focus: [520, 380], endFocus: [515, 360],
       spots: { air: [337, 312], water: [1025, 331], power: [737, 337], food: [850, 440] } },
     6: { plate: "home-villa-2008", w: 1280, h: 720, glass: [431, 163, 210, 232], win: "window-island", focus: [546, 368], endFocus: [541, 348],
-      spots: { air: [337, 312], water: [987, 425], power: [270, 330], food: [800, 437] } }
+      spots: { air: [337, 312], water: [987, 425], power: [270, 330], food: [800, 437] } },
+    /* rungs 7-8 (MG-34, Now): the penthouse and the sea-wall estate. Glass measured inside the frame on the 1280x720 plates (the
+       estate's glass stops above the armchair, under the steel shutters); stages centre-cropped to the glass ratio, stored at 2x */
+    7: { plate: "home-penthouse-now", w: 1280, h: 720, glass: [306, 148, 374, 271], win: "window-spires", focus: [493, 300], endFocus: [488, 280],
+      spots: { air: [1180, 400], water: [830, 470], power: [950, 270], food: [170, 470] } },
+    8: { plate: "home-estate-now", w: 1280, h: 720, glass: [309, 202, 390, 230], win: "window-seawall", focus: [504, 330], endFocus: [499, 310],
+      spots: { air: [815, 340], water: [780, 500], power: [960, 460], food: [250, 530] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
   /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */

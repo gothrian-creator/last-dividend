@@ -63,6 +63,13 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
     if (msg.type() === "error") errors.push("console " + msg.text());
   });
 
+  /* MG-34: Depart now goes exec -> Card File (Depart) -> the ladder hub (Find work) -> the desk; walk it, then wait for the desk */
+  async function departToDesk() {
+    await page.waitForFunction(() => document.querySelector("#screen-desk.on") || document.querySelector("#screen-cardfile.on #btn-cf-done") || document.querySelector("#screen-ladder.on #ld-go"));
+    if (await page.$("#screen-cardfile.on #btn-cf-done")) { await jsClick("#btn-cf-done"); await page.waitForFunction(() => document.querySelector("#screen-desk.on") || document.querySelector("#screen-ladder.on #ld-go")); }
+    if (await page.$("#screen-ladder.on #ld-go")) await jsClick("#ld-go");
+    await page.waitForSelector("#screen-desk.on");
+  }
   async function jsClick(sel) {
     return page.evaluate((s) => {
       const n = document.querySelector(s);
@@ -210,7 +217,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
   await jsClick("#btn-new");
   await page.waitForSelector("#btn-start");
   await jsClick("#btn-start");
-  await page.waitForSelector("#screen-desk.on");
+  await departToDesk();
   await sleep(400);
   const introFirst = await page.evaluate(() => {
     const ov = document.getElementById("overlay");
@@ -456,7 +463,7 @@ function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 
   // Portrait office + fight (muted penny)
   await jsClick("#btn-start");
-  await page.waitForSelector("#screen-desk.on");
+  await departToDesk();
   await sleep(400);
   if (await page.$("#fy-boss-ok")) {
     await shot("800x1280", "08c-act-intro");

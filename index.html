@@ -18374,7 +18374,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     keene: { who: "Cora Keene", role: "Hills Mortgage & Fire", art: "keene", room: "keene", place: "Her glass floor" },
     lang: { who: "Rex Lang", role: "Lang & Site", art: "rex", room: "lang", place: "A rented war room" }
   };
-  var ART_AR = { ashby: 0.575, brennan: 0.69, crowe: 0.571, hale: 0.667, okafor: 0.485, dunn: 0.526, moretti: 0.522, june: 0.575, mickey: 0.534, odell: 0.583, delacroix: 0.521, harrow: 0.52, gray: 0.52, rosa: 0.63, sorel: 0.71, ticker: 0.606, keene: 0.606, rex: 0.606, varga: 0.854, loomis: 0.854, ike: 0.854,
+  var ART_AR = { ward: 0.441, iris: 0.423, rao: 0.482, solis: 0.482, ashby: 0.575, brennan: 0.69, crowe: 0.571, hale: 0.667, okafor: 0.485, dunn: 0.526, moretti: 0.522, june: 0.575, mickey: 0.534, odell: 0.583, delacroix: 0.521, harrow: 0.52, gray: 0.52, rosa: 0.63, sorel: 0.71, ticker: 0.606, keene: 0.606, rex: 0.606, varga: 0.854, loomis: 0.854, ike: 0.854,
     "back-cassius": 0.817, "back-imani": 0.778, "back-julian": 0.817, "back-mara": 0.778, "back-reid": 0.778, "back-soren": 0.817,
     };
   var POSES = ["idle", "attack", "hit", "block", "defeated"];
@@ -18727,8 +18727,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* WP5 / WP6: which painted plate the fight sits in. Home desks per rung (rim = the desk's front edge in plate px),
      the two boss rooms as bg + fg layers, regular away places behind LD.PLACES_V5 (off until the art exists). */
   /* keyed by seat table (1978: 1-3) or era*10 + table (2008: 21-23, Now: 31-33). 21 = rung 4's corner office (glass desk far edge, measured y 617). */
-  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617, 22: 650, 23: 640 };   /* 22 / 23: rung 5 Hills study, rung 6 island HQ (MG-33) */
-  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)" };
+  var RUNG_RIM = { 1: 503, 2: 498, 3: 514, 21: 617, 22: 650, 23: 640, 31: 714, 32: 714 };   /* 31 / 32: rung 7 penthouse, rung 8 estate desks (MG-34; table back edge, plate +24) */   /* 22 / 23: rung 5 Hills study, rung 6 island HQ (MG-33) */
+  var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)", 31: "brightness(.92) sepia(.06)", 32: "brightness(.9) sepia(.06)" };
   function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
     loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
@@ -19389,7 +19389,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     /* region hit areas on the painted map (ellipses cx, cy, rx, ry) */
     regions: { na: [252, 650, 40, 28], sam: [296, 716, 22, 34], eu: [378, 640, 24, 18], af: [384, 704, 24, 32], me: [424, 666, 14, 14], sa: [452, 684, 14, 16], ea: [470, 650, 34, 22], oc: [508, 732, 24, 16] },
     /* seated visitor: each opponent's idle sprite scaled so the waist lands under the table rim (scripts/seated_assets.py). [x, y, w, h] */
-    opp: {"keene":[209.6,279.1,283.7,467.9],"rex":[187.0,279.1,283.7,467.9],"ashby":[205.3,254.1,283.4,492.9],"benny":[203.4,284.0,293.3,649.1],"brennan":[202.1,284.0,319.7,463.3],"crowe":[213.7,284.0,263.4,460.9],"dana":[191.0,284.0,303.5,671.9],"delacroix":[229.3,284.0,240.4,461.0],"dunn":[222.5,284.0,242.5,461.0],"gil":[220.2,280.5,270.0,648.8],"grace":[195.0,284.0,311.1,645.3],"gray":[228.4,284.0,240.5,462.7],"hale":[197.7,284.0,307.3,460.9],"harrow":[217.8,284.0,242.4,465.7],"honoria":[235.5,284.0,209.3,647.6],"june":[210.1,271.8,272.2,473.1],"mickey":[220.2,281.0,247.6,464.0],"mina":[190.2,284.0,311.4,483.6],"moretti":[214.6,278.1,244.3,467.9],"odell":[217.8,284.0,269.5,462.0],"okafor":[233.6,284.0,225.4,464.6],"pip":[202.5,284.0,297.4,643.0],"pops":[222.6,284.0,330.4,650.1],"rosa":[227.3,265.9,301.7,479.1],"sorel":[185.2,284.0,327.5,461.0],"theo":[203.5,284.0,284.9,651.2],"ticker":[201.5,284.0,279.5,461.0],"varga":[151.9,265.9,409.4,479.3],"loomis":[102.5,284.0,555.1,650.0],"ike":[102.5,284.0,555.1,650.0],"mina-seat":[203.1,282.6,294.4,407.9],"pops-seat":[213.1,282.6,276.7,433.4]},
+    opp: {"solis":[190.1,284.0,311.8,646.4],"rao":[196.7,284.0,310.0,643.0],"iris":[207.6,284.0,273.3,646.5],"ward":[196.7,281.7,285.9,647.6],"keene":[209.6,279.1,283.7,467.9],"rex":[187.0,279.1,283.7,467.9],"ashby":[205.3,254.1,283.4,492.9],"benny":[203.4,284.0,293.3,649.1],"brennan":[202.1,284.0,319.7,463.3],"crowe":[213.7,284.0,263.4,460.9],"dana":[191.0,284.0,303.5,671.9],"delacroix":[229.3,284.0,240.4,461.0],"dunn":[222.5,284.0,242.5,461.0],"gil":[220.2,280.5,270.0,648.8],"grace":[195.0,284.0,311.1,645.3],"gray":[228.4,284.0,240.5,462.7],"hale":[197.7,284.0,307.3,460.9],"harrow":[217.8,284.0,242.4,465.7],"honoria":[235.5,284.0,209.3,647.6],"june":[210.1,271.8,272.2,473.1],"mickey":[220.2,281.0,247.6,464.0],"mina":[190.2,284.0,311.4,483.6],"moretti":[214.6,278.1,244.3,467.9],"odell":[217.8,284.0,269.5,462.0],"okafor":[233.6,284.0,225.4,464.6],"pip":[202.5,284.0,297.4,643.0],"pops":[222.6,284.0,330.4,650.1],"rosa":[227.3,265.9,301.7,479.1],"sorel":[185.2,284.0,327.5,461.0],"theo":[203.5,284.0,284.9,651.2],"ticker":[201.5,284.0,279.5,461.0],"varga":[151.9,265.9,409.4,479.3],"loomis":[102.5,284.0,555.1,650.0],"ike":[102.5,284.0,555.1,650.0],"mina-seat":[203.1,282.6,294.4,407.9],"pops-seat":[213.1,282.6,276.7,433.4]},
     table_card: [345, 772],
     bunkerAt: [632, 1000]
   };
@@ -19471,8 +19471,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* Each visitor's head across their box: [left, right, top] as fractions of the box (measured off the idle art's alpha),
      so the Next-move column can stand clear of hair, hats and headscarves, not just the face. */
   /* chin line per visitor as a fraction of their box height (measured once off the idle art: narrowest row below the head), so props can stay clear of faces */
-  SEAT.chin = {"keene":0.133,"rex":0.116,"ashby":0.354,"benny":0.156,"brennan":0.202,"crowe":0.221,"dana":0.15,"delacroix":0.187,"dunn":0.246,"gil":0.146,"grace":0.2,"gray":0.185,"hale":0.238,"harrow":0.209,"honoria":0.182,"june":0.264,"mickey":0.215,"mina":0.167,"moretti":0.187,"odell":0.213,"okafor":0.183,"pip":0.148,"pops":0.205,"rosa":0.319,"sorel":0.219,"theo":0.129,"ticker":0.307,"varga":0.249,"mina-seat":0.232,"pops-seat":0.232};
-  SEAT.head = {"keene":[0.385,0.604,0.011],"rex":[0.49,0.66,0.011],"ashby":[0.241,0.773,0.061],"benny":[0.345,0.668,0.0],"brennan":[0.315,0.627,0.0],"crowe":[0.353,0.703,0.0],"dana":[0.364,0.684,0.0],"delacroix":[0.346,0.658,0.0],"dunn":[0.314,0.734,0.0],"gil":[0.323,0.634,0.005],"grace":[0.312,0.684,0.0],"gray":[0.352,0.663,0.0],"hale":[0.321,0.665,0.0],"harrow":[0.33,0.764,0.0],"honoria":[0.285,0.787,0.0],"june":[0.279,0.745,0.026],"mickey":[0.458,0.831,0.007],"mina":[0.291,0.615,0.003],"moretti":[0.414,0.775,0.013],"odell":[0.314,0.675,0.0],"okafor":[0.361,0.68,0.0],"pip":[0.352,0.648,0.0],"pops":[0.322,0.663,0.003],"rosa":[0.348,0.74,0.038],"sorel":[0.317,0.705,0.0],"theo":[0.345,0.716,0.0],"ticker":[0.261,0.798,0.0],"varga":[0.356,0.6,0.038],"mina-seat":[0.291,0.615,0.003],"pops-seat":[0.322,0.663,0.003]};
+  SEAT.chin = {"solis":0.138,"rao":0.138,"iris":0.14,"ward":0.124,"keene":0.133,"rex":0.116,"ashby":0.354,"benny":0.156,"brennan":0.202,"crowe":0.221,"dana":0.15,"delacroix":0.187,"dunn":0.246,"gil":0.146,"grace":0.2,"gray":0.185,"hale":0.238,"harrow":0.209,"honoria":0.182,"june":0.264,"mickey":0.215,"mina":0.167,"moretti":0.187,"odell":0.213,"okafor":0.183,"pip":0.148,"pops":0.205,"rosa":0.319,"sorel":0.219,"theo":0.129,"ticker":0.307,"varga":0.249,"mina-seat":0.232,"pops-seat":0.232};
+  SEAT.head = {"solis":[0.39,0.64,0.0],"rao":[0.352,0.641,0.0],"iris":[0.324,0.718,0.0],"ward":[0.394,0.683,0.004],"keene":[0.385,0.604,0.011],"rex":[0.49,0.66,0.011],"ashby":[0.241,0.773,0.061],"benny":[0.345,0.668,0.0],"brennan":[0.315,0.627,0.0],"crowe":[0.353,0.703,0.0],"dana":[0.364,0.684,0.0],"delacroix":[0.346,0.658,0.0],"dunn":[0.314,0.734,0.0],"gil":[0.323,0.634,0.005],"grace":[0.312,0.684,0.0],"gray":[0.352,0.663,0.0],"hale":[0.321,0.665,0.0],"harrow":[0.33,0.764,0.0],"honoria":[0.285,0.787,0.0],"june":[0.279,0.745,0.026],"mickey":[0.458,0.831,0.007],"mina":[0.291,0.615,0.003],"moretti":[0.414,0.775,0.013],"odell":[0.314,0.675,0.0],"okafor":[0.361,0.68,0.0],"pip":[0.352,0.648,0.0],"pops":[0.322,0.663,0.003],"rosa":[0.348,0.74,0.038],"sorel":[0.317,0.705,0.0],"theo":[0.345,0.716,0.0],"ticker":[0.261,0.798,0.0],"varga":[0.356,0.6,0.038],"mina-seat":[0.291,0.615,0.003],"pops-seat":[0.322,0.663,0.003]};
   /* The fight framing: the desk frame, nudged so a seated visitor's whole head (box top, plate px) stands below the name bar
      (screen y `top`). Bottom-anchored portrait plates lose their top on short tablets (a browser bar eats ~130px of an
      800x1280 tab): slide the plate down into its spare bottom first, then pull the camera back (never narrower than the plate). */
@@ -19893,10 +19893,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       3: { key: "r3", win: [300, 0, 420, 560], slots: [[262, 912, -5], [430, 916, 3], [592, 912, 6]], spots: [[250, 760], [330, 830], [480, 760]], phone: [650, 800], ps: 0.74 }
     },
     3: {
-      /* MG-34 (2026-12-12): the ladder's rung 7 penthouse and rung 8 estate desks replace Now tables 1-2 (r7/r8-home-room gens shifted +16 so
-         the lip sits at ~y996); maps at x60-540 y746-986 / x110-600 y766-1006, so the deal pins sit on the map and the phone right of it */
-      1: { key: "r1", win: [240, 0, 480, 620], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[180, 790], [400, 805], [300, 760]], phone: [630, 880], ps: 0.74 },
-      2: { key: "r2", win: [510, 60, 210, 420], slots: [[262, 920, -5], [430, 926, 3], [592, 922, 6]], spots: [[230, 830], [420, 820], [350, 930]], phone: [650, 905], ps: 0.74 },
+      /* MG-34 (2026-12-12): the ladder's rung 7 penthouse and rung 8 estate desks replace Now tables 1-2 (r7/r8-home-room gens shifted +24 so
+         the lip sits at the Now hands' ~y1004); maps at x60-540 y754-994 / x110-600 y774-1014, so the deal pins sit on the map and the phone right of it */
+      1: { key: "r1", win: [240, 0, 480, 620], slots: [[262, 918, -5], [430, 926, 3], [606, 922, 6]], spots: [[180, 798], [400, 813], [300, 768]], phone: [630, 888], ps: 0.74 },
+      2: { key: "r2", win: [510, 60, 210, 420], slots: [[262, 920, -5], [430, 926, 3], [592, 922, 6]], spots: [[230, 838], [420, 828], [350, 938]], phone: [650, 913], ps: 0.74 },
       3: { key: "r3", win: [500, 0, 220, 340], slots: [[250, 940, -5], [400, 960, 3], [592, 948, 6]], spots: [[273, 798], [361, 846], [439, 899]], phone: [620, 760], ps: 0.74 }
     }
   };
@@ -22171,7 +22171,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     5: { g: 1.90, scrut: [13, 17, 21, 25], intent: 8, bar: 18 },
     6: { g: 2.00, scrut: [14, 18, 22, 26], intent: 9, bar: 21 },
     7: { g: 2.10, scrut: [15, 19, 23, 27], intent: 10, bar: 23 },
-    8: { g: 2.10, scrut: [15, 19, 23, 27], intent: 11, bar: 25 },
+    8: { g: 2.10, scrut: [19, 25, 31, 36], intent: 11, bar: 25 },   /* MG-34: x1.3 (decisions.md MG-34 C): rung 8 regulars were 97% at the plan table */
     9: { g: 2.10, scrut: [15, 18, 22, 26], intent: 12, bar: 28 },
     10: { g: 2.10, scrut: [15, 18, 22, 26], intent: 13, bar: 30 }
   };
@@ -22339,7 +22339,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];LD.DEAL_ART_2008 = ["buy-the-bankrupt-builder", "cut-the-branch-hours", "foreclosure-lot-sale", "free-coffee-at-the-branch", "island-site-option", "quiet-the-auditor", "repackage-the-hills-mortgages", "roll-the-condo-loans", "rush-the-rezoning", "sponsor-the-harbour-regatta"];LD.DEAL_ART_NOW = [];
-LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-culdesac-bg", "away-culdesac-fg", "away-culdesac-wide", "away-diner-bg", "away-diner-fg", "away-earnings-bg", "away-earnings-fg", "away-exchange-bg", "away-exchange-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-keene-bg", "away-keene-fg", "away-keene-wide", "away-keys-bg", "away-keys-fg", "away-lang-bg", "away-lang-fg", "away-lang-wide", "away-library-bg", "away-library-fg", "away-lobby-gatehouse-bg", "away-lobby-gatehouse-fg", "away-lobby-penthouse-bg", "away-lobby-penthouse-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-policehq-bg", "away-policehq-fg", "away-policehq-wide", "away-precinct-bg", "away-precinct-fg", "away-regulator-bg", "away-regulator-fg", "away-regulator-wide", "away-seawall-bg", "away-seawall-fg", "away-sorel-bg", "away-sorel-fg", "away-sorel-wide", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "away-ward-bg", "away-ward-fg", "away-ward-wide", "bedsit-1978", "home-condo-2008", "home-flat-1978", "home-hills-2008", "home-rowhouse-1978", "home-villa-2008", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-hills-1", "window-hills-2", "window-hills-3", "window-hills-4", "window-island-1", "window-island-2", "window-island-3", "window-island-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-culdesac-bg", "away-culdesac-fg", "away-culdesac-wide", "away-diner-bg", "away-diner-fg", "away-earnings-bg", "away-earnings-fg", "away-exchange-bg", "away-exchange-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-keene-bg", "away-keene-fg", "away-keene-wide", "away-keys-bg", "away-keys-fg", "away-lang-bg", "away-lang-fg", "away-lang-wide", "away-library-bg", "away-library-fg", "away-lobby-gatehouse-bg", "away-lobby-gatehouse-fg", "away-lobby-penthouse-bg", "away-lobby-penthouse-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-policehq-bg", "away-policehq-fg", "away-policehq-wide", "away-precinct-bg", "away-precinct-fg", "away-regulator-bg", "away-regulator-fg", "away-regulator-wide", "away-seawall-bg", "away-seawall-fg", "away-sorel-bg", "away-sorel-fg", "away-sorel-wide", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "away-ward-bg", "away-ward-fg", "away-ward-wide", "bedsit-1978", "home-condo-2008", "home-estate-now", "home-flat-1978", "home-hills-2008", "home-penthouse-now", "home-rowhouse-1978", "home-villa-2008", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-iris-attack", "opp-iris-block", "opp-iris-defeated", "opp-iris-hit", "opp-iris-idle", "opp-iris-paid", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "opp-rao-attack", "opp-rao-block", "opp-rao-defeated", "opp-rao-hit", "opp-rao-idle", "opp-rao-paid", "opp-solis-attack", "opp-solis-block", "opp-solis-defeated", "opp-solis-hit", "opp-solis-idle", "opp-solis-paid", "opp-ward-attack", "opp-ward-block", "opp-ward-defeated", "opp-ward-hit", "opp-ward-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-hills-1", "window-hills-2", "window-hills-3", "window-hills-4", "window-island-1", "window-island-2", "window-island-3", "window-island-4", "window-seawall-1", "window-seawall-2", "window-seawall-3", "window-seawall-4", "window-spires-1", "window-spires-2", "window-spires-3", "window-spires-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):
@@ -22380,7 +22380,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     /* rungs 5-6 (MG-33, plan rev 6 §3): Keene 42 / Thick Skin 5, Lang 44 / 3 */
     keene: { s: 42, tsk: 5, dossier: 51 }, lang: { s: 44, tsk: 2, dossier: 51 },
     /* rungs 7-8 (MG-34, plan rev 6 §3): Sorel 46 / Thick Skin 4, Ward 48 / 5 (the approved Ward fix) */
-    sorel: { s: 46, tsk: 4, dossier: 32 }, ward: { s: 48, tsk: 5, dossier: 31 } };   /* MG-33 gate: Keene keeps the plan packet 42/5; Lang 44/3 played 43.7 live, so Thick Skin 3 -> 2 (r5build/balance-plan.md) */   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
+    sorel: { s: 34, tsk: 4, dossier: 32 }, ward: { s: 43, tsk: 5, dossier: 31 } };   /* MG-33 gate: Keene keeps the plan packet 42/5; Lang 44/3 played 43.7 live, so Thick Skin 3 -> 2 (r5build/balance-plan.md) */   /* the Ticker, rung 4 (mg28 rev 6 §3); only read on a ladder run at a built rung */
   LD.LADDER_TROPHIES = { loomis: ["cleanbooks", "bondpile"], rourke: ["picketline", "walkout"], crash: ["shortfloor", "circuitbreaker"], keene: ["pastdue", "deedoftrust"], lang: ["rexgreenmail", "poisonpill"], sorel: ["ninetypages", "footnote47"], ward: ["theregister", "seawallbond"] };
   LD.LADDER_WAIT = { boss: 0.04, div: 0.1, divCap: 0.3 };   /* Keep building: per quarter you leave the meeting waiting */
 
@@ -22485,7 +22485,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
         broken: "The report stays in the drawer. This year.", exposed: "You found my own footnote. Elegant. Annoying.", ignored: "Nobody read it. Nobody ever reads the appendix.",
         martyred: "Go on, walk out of a garage. The reel will love it.", pyrrhic: "The story's yours. Look at what it cost to tell it.", deal: "Restate page forty-seven and I'll cover.",
         reconciled: "You came down to B3 alone. Sit in the car. I'll show you the index.", walked: "Report drops at nine." } },
-    ward_b: { act: 3, boss: "ward", who: "Elise Ward", short: "Ward", role: "Chair, Sea Wall Residents' Trust", art: "ward", stand: "grace", standAr: 0.482, room: "seawall", place: "The estate's inner walk, flooded", ar: 0.5,
+    ward_b: { act: 3, boss: "ward", who: "Elise Ward", short: "Ward", role: "Chair, Sea Wall Residents' Trust", art: "ward", stand: "grace", standAr: 0.482, room: "seawall", place: "The estate's inner walk, flooded", ar: 0.441,
       pattern: ["wd_reg", "wd_over", "wd_names", "wd_over"], debate: "The register of everyone you promised a room",
       why: "Elise Ward is at the wall with the register. She says the water is already on the walk.",
       open: "I have the names. All of them.", hit: ["I'll note it beside the name.", "That's one.", "Hm. Fair."], block: ["She sees through you.", "The register doesn't move."],
@@ -22506,17 +22506,17 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
   };
   /* MG-34 new Now faces (plan §C). Until their sprites land, a stand-in sprite of the same build plays them (settleFaces). */
   var NOW_FACES = {
-    iris: { act: 3, base: "journalist", who: "Iris Bellamy", short: "Iris", role: "Calder Newsreel", art: "iris", stand: "june", standAr: 0.575, room: "journalist", place: "Your lobby glass", ar: 0.5, paid: true, venue: "lobby",
+    iris: { act: 3, base: "journalist", who: "Iris Bellamy", short: "Iris", role: "Calder Newsreel", art: "iris", stand: "june", standAr: 0.575, room: "journalist", place: "Your lobby glass", ar: 0.423, paid: true, venue: "lobby",
       pattern: ["irs_reel", "irs_door"], sig: "irs_reel", fits: ["media", "politics", "finance", "law", "climate", "land"], debate: "Who gets the nine o'clock",
       why: "Iris Bellamy is at your lobby glass with a cine camera, cranking.", open: "Smile. It's for the nine o'clock.", hit: ["Cut. Again.", "That'll play.", "Hm. Good angle."], block: ["Still rolling.", "The reel keeps it."],
       react: { money: "Paying for the reel only makes a better reel.", public: "You're talking to the public now. Smile.", law: "An injunction. Lovely. That's tomorrow's reel." },
       end: { paid: "The reel's yours. The negative isn't.", bought: "The reel's yours. The negative isn't.", converted: "I'll film the pump house instead. You'd better have built it.", broken: "Cut. You held. This time.", exposed: "You showed me the books. That's a better reel.", ignored: "Nobody watched. Someone will.", martyred: "Push the camera. The reel loves that.", pyrrhic: "You won the shot. Look at the frame.", deal: "Give me the pump house and I'll drop the lobby.", reconciled: "Come out to the glass. Say it to the camera.", crushed: "You can stop a camera. Not a city.", walked: "Nine o'clock. Tune in." } },
-    rao: { act: 3, base: "rival", who: "Nim Rao", short: "Rao", role: "Hearthmind, house-AI service", art: "rao", stand: "honoria", standAr: 0.323, room: "hub", place: "Your home", ar: 0.5, paid: true, venue: "home",
+    rao: { act: 3, base: "rival", who: "Nim Rao", short: "Rao", role: "Hearthmind, house-AI service", art: "rao", stand: "honoria", standAr: 0.323, room: "hub", place: "Your home", ar: 0.482, paid: true, venue: "home",
       pattern: ["rao_sub", "rao_tos"], sig: "rao_tos", fits: ["finance", "power", "law", "water", "food"], debate: "Who owns the house that runs your house",
       why: "Nim Rao is here to service the house AI. She brought the contract.", open: "Routine service. And a small change to the terms.", hit: ["Noted in the log.", "The valve flickered. Fine.", "Hm."], block: ["Clause eleven.", "The house agrees with me."],
       react: { money: "Paying early doesn't change the terms.", public: "The house doesn't read the paper.", law: "Read clause eleven. Slowly. Good." },
       end: { paid: "Renewed. The valve stays lit.", bought: "Renewed. The valve stays lit.", converted: "You read the terms. Nobody reads the terms. Work for me.", broken: "Fine. Manual mode. Enjoy the stairs.", exposed: "You found the data clause. Hm.", ignored: "Nobody reads the terms. That's the point.", martyred: "Pull the valve, then. The house will remember.", pyrrhic: "You own the house again. It's very quiet.", deal: "Drop clause eleven and I'll waive the month.", reconciled: "You came down to the cabinet yourself. Sit. I'll show you the logs.", crushed: "The house will miss me. You'll see.", walked: "Your subscription renews at midnight." } },
-    solis: { act: 3, base: "regulator", who: "Capt. Wren Solis", short: "Solis", role: "Coast Patrol", art: "solis", stand: "gray", standAr: 0.52, room: "seawall", place: "Your gatehouse", ar: 0.5, paid: true, venue: "lobby",
+    solis: { act: 3, base: "regulator", who: "Capt. Wren Solis", short: "Solis", role: "Coast Patrol", art: "solis", stand: "gray", standAr: 0.52, room: "seawall", place: "Your gatehouse", ar: 0.482, paid: true, venue: "lobby",
       pattern: ["sol_fee", "sol_dock"], sig: "sol_dock", fits: ["water", "climate", "law", "land", "relief", "power"], debate: "Who patrols the coast, and for whom",
       why: "Captain Solis of the Coast Patrol is at your gatehouse with a signal lamp and a logbook.", open: "Routine patrol. Your dock is in my log.", hit: ["Logged.", "Noted, sir.", "Hm. Fair."], block: ["The lamp sees that.", "Patrol rules."],
       react: { money: "The patrol doesn't take tips. Officially.", public: "The coast already knows who lands at night.", law: "Permits. Good. I'll log them." },
@@ -22602,12 +22602,33 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     if (!state || !state.ladder || !fg || !fg.boss || fg.lb || !LD.LADDER_PACKETS[fg.boss]) return;
     var P = LD.LADDER_PACKETS[fg.boss], L = state.ladder, w = LD.ladderWaited(state);
     fg.lb = { s: P.s, waited: w };
-    fg.scrut = fg.max = Math.round(P.s * (1 + LD.LADDER_WAIT.boss * w));
+    fg.scrut = fg.max = Math.round(P.s * (1 + LD.LADDER_WAIT.boss * w)) + LD.ladderBossPages(state, fg.boss);
     var R = JSON.parse(JSON.stringify(LD.RES_BOSS[fg.boss])); R.kind = "boss"; R.r = R.r || [];
     if (P.tsk != null) R.tsk = P.tsk;   /* MG-33: the packet's Thick Skin is the one that counts (the Ticker's 4 lived only here, so he fought with 0 before) */
     fg.res = R; fg.tskLeft = R.tsk | 0;
     if (L) { L.met = (L.met | 0) + 1; L.waitedAtFight = w; }
   });
+  /* MG-34 Sorel's report (rung 7 deal-gate fix, decisions.md MG-34 B): every $PER M an extractive deal paid you this rung is a page in
+     Sorel's ninety (+1 Scrutiny at her door); every restraint deal you signed tears out TEAR pages. Counted on state.ladder.pages
+     when the deal is signed (the cash it actually paid, after perks), shown on her door card, capped. Other bosses ignore it. */
+  LD.SOREL_PAGES = { per: 4, tear: 2, cap: 24 };
+  /* the same ledger read by Ward at rung 8 (decisions.md MG-34 C): every $16M taken from the coast is a name on her register (+1), a restraint deal crosses one off */
+  LD.WARD_PAGES = { per: 16, tear: 1, cap: 12 };
+  wrap("selectDeal", function (o, state, id, cid) {
+    var before = state ? state.cash : 0, r = o(state, id, cid);
+    if (r && r.ok && r.state && r.state.ladder) {
+      var d = LD.dealById ? LD.dealById(id) : null, t = (d && d.tags) || [], L = r.state.ladder, P = L.pages = { ec: (L.pages && L.pages.ec) | 0, res: (L.pages && L.pages.res) | 0 };
+      if (t.indexOf("extractive") >= 0) P.ec += Math.max(0, r.state.cash - before);
+      if (t.indexOf("restraint") >= 0) P.res += 1;
+    }
+    return r;
+  });
+  LD.ladderBossPages = function (state, id) {
+    var C = id === "sorel" ? LD.SOREL_PAGES : id === "ward" ? LD.WARD_PAGES : null;
+    if (!C || !state || !state.ladder || !state.ladder.pages) return 0;
+    var P = state.ladder.pages;
+    return Math.max(0, Math.min(C.cap, Math.floor(P.ec / C.per) - C.tear * P.res));
+  };
   LD.ladderNoSettle = function (state) { var fg = state && state.fy && state.fy.fight; return !!(state && state.ladder && fg && fg.boss && LD.LADDER_PACKETS[fg.boss]); };
   /* Settle is off against the boss (plan §7). */
   wrap("fightSettle", function (o, state) {
@@ -22619,12 +22640,12 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     var info = o(state, q);
     if (!info || !state || !state.ladder || !LD.LADDER_PACKETS[info.id]) return info;
     var P = LD.LADDER_PACKETS[info.id], O = LD.oppById(LD.bossOpp(state, info.id)), w = LD.ladderWaited(state, info.q);
-    var s = Math.round(P.s * (1 + LD.LADDER_WAIT.boss * w));
-    info.scrutiny = s; info.tsk = P.tsk; info.rounds = LD.DOOR.BOSS_ROUNDS;
+    var pg = LD.ladderBossPages(state, info.id), s = Math.round(P.s * (1 + LD.LADDER_WAIT.boss * w)) + pg;
+    info.scrutiny = s; info.pages = pg; info.tsk = P.tsk; info.rounds = LD.DOOR.BOSS_ROUNDS;
     info.pre = O ? O.why : "";
     info.who = O ? O.who : info.name;
     info.afterJob = !!(q == null ? state.turn : q) >= LD.LADDER_QUARTERS && !(state.ladder.gate && state.ladder.gate.q === (q == null ? state.turn : q) && (q == null ? state.turn : q) < LD.LADDER_QUARTERS);
-    info.demand = (info.afterJob ? "After this quarter's job, a card fight in " : "A card fight in ") + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " +
+    info.demand = (info.afterJob ? "After this quarter's job, a card fight in " : "A card fight in ") + (O ? O.place.toLowerCase().replace(/^the /, "the ") : "their room") + ": Scrutiny " + s + ", Thick Skin " + P.tsk + " a round, 3 rounds. " + (info.id === "sorel" ? (pg ? "Her report has " + pg + " pages on your deals this year (+" + pg + " Scrutiny). " : "Her report has nothing on your deals this year. ") : info.id === "ward" ? (pg ? "Her register has " + pg + " new names from your deals this year (+" + pg + " Scrutiny). " : "Her register has no new names from you this year. ") : "") +
       O.pattern.slice(0, 3).map(function (k) { return LD.INTENTS[k].label; }).join(", then ") + ".";
     if (LD.ladderSigLines) { var sg = LD.ladderSigLines(state); if (sg.length) info.demand += " Your house: " + sg.join("; ") + "."; }
     info.beat = "Win: the promotion, and " + LD.LADDER_TROPHIES[info.id].map(function (id) { var c = LD.cardDef(id); return c ? c.name : id; }).join(" and ") + " for the Card File";
@@ -22720,7 +22741,13 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     5: { plate: "home-hills-2008", w: 1280, h: 720, glass: [413, 198, 197, 183], win: "window-hills", focus: [520, 380], endFocus: [515, 360],
       spots: { air: [337, 312], water: [1025, 331], power: [737, 337], food: [850, 440] } },
     6: { plate: "home-villa-2008", w: 1280, h: 720, glass: [431, 163, 210, 232], win: "window-island", focus: [546, 368], endFocus: [541, 348],
-      spots: { air: [337, 312], water: [987, 425], power: [270, 330], food: [800, 437] } }
+      spots: { air: [337, 312], water: [987, 425], power: [270, 330], food: [800, 437] } },
+    /* rungs 7-8 (MG-34, Now): the penthouse and the sea-wall estate. Glass measured inside the frame on the 1280x720 plates (the
+       estate's glass stops above the armchair, under the steel shutters); stages centre-cropped to the glass ratio, stored at 2x */
+    7: { plate: "home-penthouse-now", w: 1280, h: 720, glass: [306, 148, 374, 271], win: "window-spires", focus: [493, 300], endFocus: [488, 280],
+      spots: { air: [1180, 400], water: [830, 470], power: [950, 270], food: [170, 470] } },
+    8: { plate: "home-estate-now", w: 1280, h: 720, glass: [309, 202, 390, 230], win: "window-seawall", focus: [504, 330], endFocus: [499, 310],
+      spots: { air: [815, 340], water: [780, 500], power: [960, 460], food: [250, 530] } }
   };
   function have(name) { return (LD.LADDER_ART_FILES || []).indexOf(name) !== -1; }
   /* The home art for a rung, falling back to the bedsit while a rung's plate is missing. */

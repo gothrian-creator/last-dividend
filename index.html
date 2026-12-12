@@ -7285,6 +7285,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 /* painted plates: the rung desk, or a boss room as bg + fg; the visitor is clipped at the desk's front edge (data-rim) */
 #door.sd-fight .sd-v3 .sd-oclip { position: absolute; left: 0; top: 0; width: 720px; overflow: hidden; pointer-events: none; }
 #door.sd-fight .sd-v3 .sd-rimshade { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: linear-gradient(to bottom, rgba(24, 12, 4, 0), rgba(24, 12, 4, 0.42)); }
+/* MG-36: in landscape the plate is a strip inside a wide; the rim shade fades out at the plate's sides so it doesn't end in a hard dark box (W >= 1.2 H, same as LD.seatLandscape) */
+@media (min-aspect-ratio: 6/5) {
+  #door.sd-fight .sd-v3 .sd-rimshade { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 16%, #000 84%, transparent 100%); }
+}
 #door.sd-fight .sd-v3 .sd-pfg { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; pointer-events: none; }
 #door.sd-fight .sd-v3.has-plate .sd-rig > img.sd-room { visibility: visible; }
 /* 1 HUD strip, one row, 56px (64px from 501px) */
@@ -7349,7 +7353,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 #door.sd-fight .sd-v3 .sd-plaque { width: 100%; min-height: 68px; display: flex; align-items: center; gap: 8px; border-width: 13px 20px; border-image-width: 13px 20px; padding: 0; }
 #door.sd-fight .sd-v3 .sd-who { flex: 1 1 0; min-width: 0; display: block; }
 #door.sd-fight .sd-v3 .sd-who b { display: block; font-size: calc(15px * var(--pk)); letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#door.sd-fight .sd-v3 .sd-who em { display: block; font-size: calc(10.5px * var(--pk)); letter-spacing: 0.06em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0.85; margin-top: 1px; }
+#door.sd-fight .sd-v3 .sd-who em { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: calc(10.5px * var(--pk)); line-height: 1.15; letter-spacing: 0.06em; overflow: hidden; opacity: 0.85; margin-top: 1px; }   /* MG-36: a long role ("Chair, Sea Wall Residents' Trust") wraps to a second line instead of ending in an ellipsis */
 #door.sd-fight .sd-v3 .mk-rh { flex: none; align-self: center; display: flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; padding: 0 6px 0 8px; border: 0; border-left: 1.5px solid rgba(90, 31, 20, 0.45); background: none; color: #5a1f14; cursor: pointer; font: inherit; -webkit-tap-highlight-color: transparent; }
 #door.sd-fight .sd-v3 .mk-rh .ic { display: none; grid-template-columns: repeat(3, 18px); gap: 2px; }
 #door.sd-fight .sd-v3 .mk-rh .ic i { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: #6d7775; border: 1.5px solid #f1dba0; box-shadow: 0 0 0 1px #1f2e2f; color: #fbeedc; }
@@ -11924,7 +11928,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var through = Math.max(0, n - fg.block);
     if (through && !fg.hits && trait(state, "humour")) { var hm = Math.min(2, through); through -= hm; notes.push("laughed off −" + hm); }
     if (through >= 2 && !fg.hits && LD.ladderDoor && LD.ladderDoor(state, fg)) { var hdr = Math.floor(through / 2); through -= hdr; notes.push("Hardened Door −" + hdr); }
-    return { k: it.k, label: it.label, meter: meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? ((fg.flags.norider || (fg.dis | 0) > 0) ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : (I.cashTax && LD.ladderCounsel && LD.ladderCounsel(state) ? "Offshore Counsel waives the $" + I.cashTax + "M levy" : I.rtext), oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax && !(LD.ladderCounsel && LD.ladderCounsel(state)) ? I.cashTax : 0 };
+    return { k: it.k, label: it.label, meter: meter, n: n, block: fg.block, through: through, notes: notes, rider: noR ? null : I.rider, at: I.at, rtext: noR ? (I.rider ? ((fg.flags.norider || (fg.dis | 0) > 0) ? "rider can't trigger this round" : "rider buried by a friend") : I.rtext) : (I.cashTax && LD.ladderCounsel && LD.ladderCounsel(state) ? "Offshore Counsel waives the $" + I.cashTax + "M levy" : (I.lockRoom || I.junk || I.rider === "repo" || I.rider === "sitestrip") && LD.ladderRiderText ? LD.ladderRiderText(state, fg, I, I.rtext) : I.rtext), oath: !!I.oath, say: I.say || "", halfDeny: !!I.halfDeny, cashTax: I.cashTax && !(LD.ladderCounsel && LD.ladderCounsel(state)) ? I.cashTax : 0 };
   }
   /* The Glance / You've Played This Before: what they'll do next round. */
   LD.fightPeek = function (state) {
@@ -12131,7 +12135,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var R = fg && fg.res; if (!R) return [];
     var out = [];
     if (R.im) out.push({ k: "im", key: R.im, ico: "⛔", label: "Immune: " + resLabel(R.im), short: "×0", text: "Immune to " + resLabel(R.im) + ": " + resWhat(R.im) + " deal no Pressure here." });
-    (R.r || []).forEach(function (k) { out.push(k === "d" ? { k: "res", key: k, ico: "🛡", label: "Sees through you", short: "D ×0.5", text: "Sees through you: your Deniability blocks half (rounded up)." } :
+    (R.r || []).forEach(function (k) { out.push(k === "d" ? { k: "res", key: k, ico: "🛡", label: "Sees through you", short: "D ×0.5", text: "Sees through you: your Deniability gives half the Guard (rounded up)." } :
       { k: "res", key: k, ico: "🛡", label: "Resists " + resLabel(k), short: "×0.5", text: "Resists " + resLabel(k) + ": " + resWhat(k) + " deal half Pressure (rounded up)." }); });
     if (R.ry) out.push({ k: "ry", key: R.ryk || null, ico: "👁", label: R.ryk ? "Read you: " + resLabel(R.ryk) : "Reads you", short: R.ryk ? "×0.5" : "round 2+",
       text: R.ryk ? "They read you: this round they resist " + resLabel(R.ryk) + ", the family you played most last round. " + resWhat(R.ryk) + " deal half Pressure." : "From round 2 they resist the pressure family you played most the round before. Mix it up." });
@@ -12334,7 +12338,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   };
   function applyThrough(state, fg, it) {
     var out = { meter: it.meter, n: it.through, text: "", riders: [] };
-    if (!it.through) { out.text = it.label + ": blocked."; return out; }
+    if (!it.through) { out.text = it.label + ": guarded."; return out; }
     var M = LD.DOOR.METER, t = it.through;
     if (fg.flags.defer) {
       t = Math.max(1, Math.round(t / 2));
@@ -17263,9 +17267,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var rgd = state.ladder && LD.rungDef && LD.rungOf ? LD.rungDef(LD.rungOf(state)) : null;   /* MG-33: a ladder run's goal is its rung's */
     h += '<div class="target"><span>◎</span><b>Goal</b> ' + (rgd && rgd.goal ? esc(rgd.goal) + "." : (LD.isHouse && LD.isHouse(state) ? "All 4 rooms on and holding" : "All 4 bunker systems at Lv 2+") + ", then seal (from Q" + LD.MIN_EVAC_TURN + ").") + "</div>";
     if (LD.fyDossier) h += LD.fyDossier(state);
-    var md = LD.mandateById(state.mandate);
+    var lad = !!(state.ladder && rgd);   /* MG-36: a ladder run pays in its own terms (applyRunEnd in ladder.js): no Board mandate, no credit-rating exit multiplier */
+    var md = lad ? null : LD.mandateById(state.mandate);
     if (md) h += '<div class="target mandate"><span>◈</span><b>Board mandate</b> ' + esc(md.text) + " · +" + LD.MANDATE_BONUS + " ◈ on a win</div>";
-    h += '<div class="dz-stat"><span>Credit rating</span><b>' + esc(LD.ratingName(state.rating)) + " · exit ×" + LD.ratingMultiplier(state.rating).toFixed(1) + " ◈</b></div>";
+    if (!lad) h += '<div class="dz-stat"><span>Credit rating</span><b>' + esc(LD.ratingName(state.rating)) + " · exit ×" + LD.ratingMultiplier(state.rating).toFixed(1) + " ◈</b></div>";
     if (state.perks && state.perks.length) {
       var slots = LD.perkSlots({ owned: ["slot:2"] }, state.rating);
       h += '<div class="dz-stat"><span>Perquisites</span><b>' + state.perks.slice(0, slots).map(function (id) { return (LD.perkById(id) || {}).name; }).join(", ") + "</b></div>";
@@ -18161,7 +18166,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     var f = state.fy; if (!f) return "";
     var q = nextBossQ(state), info = q ? LD.bossInfo(state, q) : null;
     var AE = LD.ACTS[actShown(state) - 1];
-    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + AE.roman + " · " + esc(AE.name) + " · " + esc(AE.year) + "</b> Q" + state.turn + " of " + f.rules.finalQ;
+    var h = '<div class="target fy-target"><span>⚑</span><b>Act ' + AE.roman + " · " + esc(AE.name) + " · " + esc(AE.year) + "</b> · Q" + state.turn + " of " + f.rules.finalQ;
     if (info) h += '<button class="fy-bosslink" data-boss-q="' + q + '">' + IA(info, "boss") + " " + esc(info.name) + " · Q" + q + " ▸</button>";
     return h + "</div>";
   }
@@ -18549,7 +18554,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       h += '<div class="df-intent fb-intent m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite">' +
         '<div class="di-main"><span class="df-k">Next:</span> <span class="di-say">' + esc(F.short) + " will <b>" + esc(it.label) + "</b>" + (F.opp && F.opp.sig === it.k ? '<i class="di-sig" title="Signature move">★</i>' : "") + "</span></div>" +
         '<div class="di-chips"><span class="di-chip di-hit m-' + it.meter + '"><span class="di-ico" aria-hidden="true">' + ico + "</span>" + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
-        '<span class="di-chip di-math">Blk <b>' + it.block + "</b> · <b>" + thr + "</b> through</span>" +
+        '<span class="di-chip di-math">' + esc(LD.TERM.block) + ' <b>' + it.block + "</b> · <b>" + thr + "</b> through</span>" +
         (it.rtext ? '<span class="di-chip di-rider' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
         (it.notes.length ? '<span class="di-chip di-notes">' + esc(it.notes.join(" · ")) + "</span>" : "") +
         (pk ? '<span class="di-chip di-peek">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</div></div>";
@@ -18580,7 +18585,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       h += '<span class="df-piles fb-piles">Draw ' + fg.draw.length + " · Disc " + fg.disc.length + "</span>";
       var sc = LD.fightSettleCost(state), noSet = LD.ladderNoSettle && LD.ladderNoSettle(state);
       h += '<div class="df-actions"><button class="btn df-settle" id="df-settle"' + (noSet || state.cash < sc ? " disabled" : "") + '><b>Settle $' + sc + "M</b><small>" + (noSet ? "No settling here" : state.cash < sc ? "Not enough cash" : "Pay it off now") + "</small></button>" +
-        '<button class="btn btn-coral df-end" id="df-end"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits for " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last round" : "") + "</small></button></div></div>";
+        '<button class="btn btn-coral df-end" id="df-end"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits for " + it.through : "Fully guarded") : "") + (fg.round >= fg.rounds ? " · last round" : "") + "</small></button></div></div>";
       h += '<div class="df-hand" role="group" aria-label="Your hand">';
       fg.hand.forEach(function (u) {
         var ci = LD.fightCardInfo(state, u); if (!ci) return;
@@ -18649,7 +18654,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       h += '<div class="df-intent sd-intent sd-folder m-' + it.meter + (thr ? "" : " blocked") + '" id="df-intent" aria-live="polite"><span class="sd-sr">' + esc(F.short) + " will " + esc(it.label) + ". </span>" +
         '<span class="sd-fl-in"><span class="sd-stamp-l">' + esc(it.label) + (F.opp && F.opp.sig === it.k ? ' <i title="Signature move">★</i>' : "") + "</span>" +
         '<span class="sd-stamp-n m-' + it.meter + '">' + it.n + " → " + esc(METER_NAME[it.meter] || it.meter) + (it.meter === "collapse" ? " ×½" : "") + "</span>" +
-        '<span class="sd-fl-type">Block ' + it.block + " · <b>" + thr + "</b> through</span>" +
+        '<span class="sd-fl-type">' + esc(LD.TERM.block) + ' ' + it.block + " · <b>" + thr + "</b> through</span>" +
         (it.rtext ? '<span class="sd-stamp-r' + (it.rider && it.at && thr >= it.at ? " live" : "") + '">' + esc(it.rtext) + "</span>" : "") +
         (it.notes.length ? '<span class="sd-fl-type">' + esc(it.notes.join(" · ")) + "</span>" : "") +
         (pk ? '<span class="sd-fl-type">Then: ' + esc(pk.label) + " " + pk.n + "</span>" : "") + "</span></div>";
@@ -18679,7 +18684,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
         '<span class="sd-mid"><span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button></span>" +
-        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-img" aria-hidden="true"></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+        '<button type="button" class="sd-bellbtn df-end" id="df-end"><span class="bl-img" aria-hidden="true"></span><span class="bl-card"><b>End round</b><small>' + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully guarded") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
       h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
@@ -18716,10 +18721,35 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     mick_vig: "Cash cards cost +$2M", mick_fire: "Rattles the room", lm_miss: "Rattles the room", ik_down: "The mills walk out",
     ik_picket: "Hits the street ×1.5", ik_general: "Hits the street ×1.5"
   };
+  /* MG-36: one voice for every rider on the slip, rungs 1-8 and the shared intents. LD.RIDER above is the hand-written table; every other intent's
+     rtext is shortened by these rules (first clause only, "signature" marker dropped), so no slip shows a clipped sentence, "Signature" or a bare "x1.5". */
+  var RIDER_RULES = [
+    [/^(\d\+|any) through: (?:a |an )?(\w+) curse$/i, function (m) { return cap(m[1]) + " through: " + m[2]; }],
+    [/^(\d\+|any) through: (?:a |an )?(Subpoena|Leak)$/i, function (m) { return cap(m[1]) + " through: " + m[2]; }],
+    [/^(\d\+) through: you lose the claim$/i, function (m) { return m[1] + " through: lose the claim"; }],
+    [/^(\d\+) through: (?:you lose your newest|lose newest) Asset$/i, function (m) { return m[1] + " through: lose an Asset"; }],
+    [/^(\d\+) through: a (?:bunker )?room loses a level/i, function (m) { return m[1] + " through: room −1 level"; }],
+    [/^(\d\+) through: a site loses a level/i, function (m) { return m[1] + " through: site −1 level"; }],
+    [/^any through: lose (\d+)% of your cash$/i, function (m) { return "Any through: −" + m[1] + "% cash"; }],
+    [/^grows \+(\d)(?: each time(?: it lands)?)?$/i, function (m) { return "Grows +" + m[1] + " each time"; }],
+    [/^your cash cards cost \+(\$\d+M)(?: this round)?$/i, function (m) { return "Cash cards cost +" + m[1]; }],
+    [/^your cards cost \+(\d◆)(?: this round)?$/i, function (m) { return "Your cards cost +" + m[1]; }],
+    [/^\+(\d) for every paid card you've played$/i, function (m) { return "+" + m[1] + " per paid card"; }],
+    [/^they win back (\d) Scrutiny$/i, function (m) { return "Wins back " + m[1] + " Scrutiny"; }],
+    [/^your Deniability is halved this round$/i, function () { return "Halves your Deniability"; }],
+    [/^−(\d) for every Lobbyist card you play/i, function (m) { return "−" + m[1] + " per Lobbyist card"; }],
+    [/^Heat \+1 per 4, unrest half$/i, function () { return "Leaks to the press"; }],
+    [/^×1\.5$/, function () { return "Hits the street ×1.5"; }]
+  ];
+  function cap(t) { return String(t).charAt(0).toUpperCase() + String(t).slice(1); }
   LD.riderFor = function (it) {
     if (!it || !it.rtext) return "";
     var r = LD.RIDER[it.k]; if (r) return r;
-    var t = String(it.rtext).split(" · ")[0]; t = t.charAt(0).toUpperCase() + t.slice(1);
+    var segs = String(it.rtext).split(" · ").filter(function (x) { return x && x.toLowerCase() !== "signature"; });
+    if (!segs.length) return "Signature move";
+    var seg = segs[0].trim(), i, m;
+    for (i = 0; i < RIDER_RULES.length; i++) { m = RIDER_RULES[i][0].exec(seg); if (m) return RIDER_RULES[i][1](m); }
+    var t = cap(seg);
     return t.length <= 26 ? t : t.slice(0, 25).replace(/\s+\S*$/, "") + "…";
   };
   /* WP9: the way out names the venue. Home / lobby: the visitor leaves your room. Away: you leave theirs. */
@@ -18731,8 +18761,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   var RUNG_TONE = { 1: "brightness(.92) sepia(.12)", 2: "brightness(.92) sepia(.1)", 3: "brightness(.9) saturate(.93) sepia(.08)", 21: "brightness(.92) sepia(.06)", 22: "brightness(.92) sepia(.08)", 23: "brightness(.92) saturate(.95)", 31: "brightness(.92) sepia(.06)", 32: "brightness(.9) sepia(.06)" };
   function rimKey(RS) { return RS.era > 1 ? RS.era * 10 + RS.rung : RS.rung; }
   LD.BOSS_PLATE = {
-    loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books" },
-    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate" },
+    /* MG-36: Loomis and Ike get a same-image wide (plate pixels at x0 640, mirrored-and-blurred flanks) instead of the old room-books / room-steelgate cover, which met the plate in a hard vertical edge at 1280x800 */
+    loomis: { bg: "assets/fight/away/loomis-bg.webp", fg: "assets/fight/away/loomis-fg.webp", rim: 560, tone: "brightness(.8) sepia(.2) contrast(1.05)", cover: "books", wide: "loomis" },
+    rourke: { bg: "assets/fight/away/ike-bg.webp", fg: "assets/fight/away/ike-fg.webp", rim: 560, tone: "sepia(.16) brightness(.96) saturate(.92)", cover: "steelgate", wide: "ike" },
     keene: { bg: "assets/fight/away/keene-bg.webp", fg: "assets/fight/away/keene-fg.webp", rim: 560, tone: "", wide: "keene" },   /* Keene's glass floor (rung 5): the window sill is the rim; the 16:9 painting is plate and wide at once (scale 1.5625, ox -640, rim src y 590) */
     sorel: { bg: "assets/fight/away/sorel-bg.webp", fg: "assets/fight/away/sorel-fg.webp", rim: 560, tone: "", wide: "sorel" },   /* MG-34: Sorel in garage B3 (rung 7) */
     ward: { bg: "assets/fight/away/ward-bg.webp", fg: "assets/fight/away/ward-fg.webp", rim: 560, tone: "", wide: "ward" },   /* MG-34: Ward on the estate's flooded inner walk (rung 8) */
@@ -18741,9 +18772,10 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   };
   /* Regular away places (PLACES_V5): Pops and Ike share the steelgate plate. A face whose file is not in LD.AWAY_ART has no plate yet. */
   LD.AWAY = {
-    dunn: { place: "precinct", surface: "desk" }, mickey: { place: "alley", surface: "crate" }, moretti: { place: "tenement", surface: "crate" },
-    june: { place: "diner", surface: "counter" }, benny: { place: "grocery", surface: "counter" }, grace: { place: "library", surface: "counter" },
-    odell: { place: "stoop", surface: "steps" }, pops: { place: "steelgate", surface: "trestle", plate: "ike" },
+    /* the 1978 places (MG-36): wide:1 = a same-image wide (plate at x0 640, blurred mirrored flanks), so the landscape flanks continue the place instead of the hub desk */
+    dunn: { place: "precinct", surface: "desk", wide: 1 }, mickey: { place: "alley", surface: "crate", wide: 1 }, moretti: { place: "tenement", surface: "crate", wide: 1 },
+    june: { place: "diner", surface: "counter", wide: 1 }, benny: { place: "grocery", surface: "counter", wide: 1 }, grace: { place: "library", surface: "counter", wide: 1 },
+    odell: { place: "stoop", surface: "steps", wide: 1 }, pops: { place: "steelgate", surface: "trestle", plate: "ike", wide: 1 },
     /* rung 4 (2008, MG-32): each place is one 16:9 painting fitted at scale 1.5625, so its 2000x1280 wide is the same image (no seam) */
     dana: { place: "flats", surface: "rail", wide: 1 }, delacroix: { place: "cityhall", surface: "desk", wide: 1 }, okafor: { place: "newsroom", surface: "desk", wide: 1 },
     pip: { place: "mutual", surface: "table", wide: 1 }, harrow: { place: "club", surface: "table", wide: 1 },
@@ -18775,7 +18807,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (!RUNG_RIM[rimKey(RS)]) return null;   /* a rung desk without a measured rim (Now) is not built yet; boss plates (above) work in any era */
     /* MG-34: the Now lobby plates (rung 7 penthouse lobby glass, rung 8 estate gatehouse): the visitor stands behind the desk, the desk is the rim */
     var lob = venue === "lobby" && state && state.ladder ? LD.LOBBY_PLATE[LD.rungOf ? LD.rungOf(state) : state.ladder.rung] : null;
-    if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: 560, tone: "", hands: hands, away: true, wide: null, key: lob };
+    if (lob && LD.awayArtHas(lob)) return { room: "assets/fight/away/" + lob + "-bg.webp", fg: "assets/fight/away/" + lob + "-fg.webp", rim: 560, tone: "", hands: hands, away: true, wide: wideOf(lob), key: lob };
     if (venue === "away") {
       if (!LD.PLACES_V5) return null;
       var P = LD.awayPlateFor(fg.opp);
@@ -18783,6 +18815,23 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       return { room: P.bg, fg: P.fg, rim: P.rim, tone: P.tone, hands: hands, away: true, wide: P.wide, key: fg.opp };
     }
     return { room: RS.room, fg: null, rim: RUNG_RIM[rimKey(RS)], tone: RUNG_TONE[rimKey(RS)], hands: hands, away: false, key: "r" + rimKey(RS) };
+  };
+  /* MG-36: every image the seated fight paints on its first frame (room / foreground plates, the landscape wide, the hands, the visitor's poses), so ui.js
+     can decode them before the door opens. A face or plate with no art simply contributes nothing. */
+  LD.fightPlateUrls = function (state) {
+    var fg = state && state.fy && state.fy.fight, out = [];
+    if (!fg || !LD.fightPlate || !LD.seatOppHtml) return out;
+    var F = LD.fightFace(fg), P = LD.fightPlate(state, fg);
+    if (P) {
+      out.push(P.room, P.fg, P.wide || null, P.hands && P.hands.src);
+      if (!P.wide && !P.away) { var ES = LD.seatEraSet && LD.seatEraSet(state); out.push(((ES && ES.roomWide) || (LD.SEAT && LD.SEAT.roomWide) || {}).src); }
+      if (P.cover) out.push("assets/fight/room-" + P.cover + ".webp");
+    } else {
+      out.push(seatAwayRoom(state, fg, F) || null);
+    }
+    var html = LD.seatOppHtml(F.art, "idle", POSES.concat(F.paid ? ["paid"] : [])), re = /src="([^"]+)"/g, m;
+    while ((m = re.exec(html))) out.push(m[1]);
+    return out.filter(function (u, i) { return u && out.indexOf(u) === i; });
   };
   function v3Rig(state, fg, F, base, card, P) {
     var b = P.hands && P.hands.box, hd = P.hands ? '<img class="sd-hands sd-hands-dip" id="sc-you" src="' + P.hands.src + '" alt="" draggable="false" style="left:' + b[0] + "px;top:" + b[1] + "px;width:" + b[2] + "px;height:" + b[3] + 'px">' : "";
@@ -18887,8 +18936,8 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
         '<span class="sd-inf" aria-label="Influence ' + fg.inf + " of " + LD.DOOR.INF + '">';
       for (var i = 0; i < Math.max(fg.inf, LD.DOOR.INF); i++) h += '<i class="' + (i < fg.inf ? "on" : "") + '"></i>';
       h += "<b>" + fg.inf + "/" + LD.DOOR.INF + '</b></span><button type="button" class="sd-pile" id="df-deck" aria-label="Draw pile, ' + pileN + ' cards left. Open the deck list"><img src="assets/ui/card-back.webp" alt="" draggable="false"><em>' + pileN + "</em></button>" +
-        '<button type="button" class="sd-bellbtn df-end' + (ui.endArmed ? " armed" : "") + '" id="df-end" aria-label="' + esc(ui.endArmed ? "This ends the round and knocks you out. Tap again to end it" : "End round" + (it ? (it.through ? ". " + it.label + " hits " + it.through : ". Fully blocked") : "") + (fg.round >= fg.rounds ? ", last round" : "")) + '">' + V3_BELL +
-        '<span class="mk-tx"><b>' + (ui.endArmed ? "KO · tap again" : "End round") + "</b><small>" + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully blocked") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
+        '<button type="button" class="sd-bellbtn df-end' + (ui.endArmed ? " armed" : "") + '" id="df-end" aria-label="' + esc(ui.endArmed ? "This ends the round and knocks you out. Tap again to end it" : "End round" + (it ? (it.through ? ". " + it.label + " hits " + it.through : ". Fully guarded") : "") + (fg.round >= fg.rounds ? ", last round" : "")) + '">' + V3_BELL +
+        '<span class="mk-tx"><b>' + (ui.endArmed ? "KO · tap again" : "End round") + "</b><small>" + (it ? (it.through ? esc(it.label) + " hits " + it.through : "Fully guarded") : "") + (fg.round >= fg.rounds ? " · last" : "") + "</small></span></button></div>";
       h += plaqueH;
       h += '<div class="df-hand sd-fhand" role="group" aria-label="Your hand" style="--n:' + Math.max(1, fg.hand.length) + '">';
       fg.hand.forEach(function (u, k) {
@@ -19002,7 +19051,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
       '<li><span class="fy-ico">🎭</span><div><b>How you win matters</b><span>The pressure that did most of the work picks the ending: Debt buys them, Legal breaks them, Shame with the room on your side exposes them. Win with the room against you and you make a martyr.</span></div></li>' +
       (T ? '<li><span class="fy-ico">🪞</span><div><b>' + esc(T.good.name) + " · " + esc(T.bad.name) + "</b><span>" + esc(T.good.text) + " " + esc(T.bad.text) + "</span></div></li>" : "") +
       '<li><span class="fy-ico">🎯</span><div><b>Win: Scrutiny to 0</b><span>Pressure cards lower Scrutiny. Hit 0 and they leave. Each encounter pays a bonus.</span></div></li>' +
-      '<li><span class="fy-ico">🛡️</span><div><b>Block the intent</b><span>The badge shows what lands when you end the round, and on which meter. Deniability blocks it point for point.</span></div></li>' +
+      '<li><span class="fy-ico">🛡️</span><div><b>Guard against the intent</b><span>The badge shows what lands when you end the round, and on which meter. Deniability builds your Guard, which cancels it point for point.</span></div></li>' +
       '<li><span class="fy-ico">◆</span><div><b>3 Influence a round</b><span>Cards cost ◆ (some cost cash). 5 cards a round. Unplayed cards go to the discard.</span></div></li>' +
       settleHelp(state) + compHelp(state) +
       '<li><span class="fy-ico">🃏</span><div><b>Then a reward</b><span>Pick a card, shred one, or skip for cash. Fixers bring their own cards. Curses clog your hand until shredded.</span></div></li></ul></div>';
@@ -22159,7 +22208,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   LD.COMP_ON = true;            /* Composure: engine + bar + KO warning ship together (never the engine alone) */
   LD.PLACES_V5 = true;          /* regular away fights in their own painted place: all seven plates shipped (LD.awayMissingPlates) */
   LD.AWAY_BOSS_PLATES = true;   /* the two 1978 bosses' rooms (bg + fg cut-out): painted, so live */
-  LD.TERM = { block: "Block" }; /* the combat stat's name (the Block -> Guard rename is deferred: change it here) */
+  LD.TERM = { block: "Guard" }; /* the combat stat's name (internal ids stay "block"); the rung-2 collapse meter keeps "Block" (decisions #18) */
   LD.RUNG_INTENT_BASE = 4;      /* today's regular intent base for the 1978 rungs */
   LD.RUNG_TUNE = {
     1: { g: 1.00, scrut: [7, 9, 11, 13], intent: 4, bar: 9 },
@@ -22283,6 +22332,19 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     out.riders.push((kind === "repo" ? "Repossessed" : kind === "water" ? "Overtopped" : "Sold off") + ": " + nm + " drops to Lv " + co[k].lv + ".");
     if (state.log) state.log.unshift({ turn: state.turn, text: (kind === "repo" ? "Keene repossesses " : kind === "water" ? "The sea takes " : "Lang strips ") + nm + " to Lv " + co[k].lv + "." });
   };
+  /* MG-36: the rider line tells the truth about THIS hand. A Room lock with no unlocked Room card in hand is a no-op, so it is not announced; a Junk
+     that already fired this fight (capped at one) is not announced again; a strip names its guard (a Room card played this round) while one is playable. */
+  LD.ladderRiderText = function (state, fg, I, rt) {
+    if (!rt || !fg || !state || !state.ladder) return rt;
+    var hasT = function (t) { return fg.hand.some(function (u) { var d = LD.deckCard(state, u), cd = d && LD.cardDef(d.id); return cd && cd.t === t && !(fg.locked && fg.locked[u]); }); };
+    var parts = String(rt).split(" · ").filter(function (x) {
+      if (I.lockRoom && /^locks a Room card/i.test(x)) return hasT("Room");
+      if (I.junk && /^adds /i.test(x)) return !fg.junked;
+      return true;
+    });
+    if ((I.rider === "repo" || I.rider === "sitestrip") && fg.guard !== fg.round && hasT("Room")) parts.push("play a Room card to hold the rooms");
+    return parts.join(" · ");
+  };
   /* Card attacks fire every time the move lands; the Panic Room eats the first one in a fight. Junk: capped at one per fight. */
   LD.ladderCardAttack = function (state, fg, I, hit) {
     hit.riders = hit.riders || [];
@@ -22339,7 +22401,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 })(typeof globalThis !== "undefined" ? globalThis : this);
 
 LD.DEAL_ART_1978 = ["a-soft-word", "night-shift", "quiet-the-rent-man", "rush-the-sign-off", "skim-the-sublets", "stand-a-round", "the-neighbours-furniture", "the-numbers-book", "the-overflow-contract", "the-stair-light"];LD.DEAL_ART_2008 = ["buy-the-bankrupt-builder", "cut-the-branch-hours", "foreclosure-lot-sale", "free-coffee-at-the-branch", "island-site-option", "quiet-the-auditor", "repackage-the-hills-mortgages", "roll-the-condo-loans", "rush-the-rezoning", "sponsor-the-harbour-regatta"];LD.DEAL_ART_NOW = [];
-LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-culdesac-bg", "away-culdesac-fg", "away-culdesac-wide", "away-diner-bg", "away-diner-fg", "away-earnings-bg", "away-earnings-fg", "away-exchange-bg", "away-exchange-fg", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-ike-bg", "away-ike-fg", "away-keene-bg", "away-keene-fg", "away-keene-wide", "away-keys-bg", "away-keys-fg", "away-lang-bg", "away-lang-fg", "away-lang-wide", "away-library-bg", "away-library-fg", "away-lobby-gatehouse-bg", "away-lobby-gatehouse-fg", "away-lobby-penthouse-bg", "away-lobby-penthouse-fg", "away-loomis-bg", "away-loomis-fg", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-policehq-bg", "away-policehq-fg", "away-policehq-wide", "away-precinct-bg", "away-precinct-fg", "away-regulator-bg", "away-regulator-fg", "away-regulator-wide", "away-seawall-bg", "away-seawall-fg", "away-sorel-bg", "away-sorel-fg", "away-sorel-wide", "away-stoop-bg", "away-stoop-fg", "away-tenement-bg", "away-tenement-fg", "away-ward-bg", "away-ward-fg", "away-ward-wide", "bedsit-1978", "home-condo-2008", "home-estate-now", "home-flat-1978", "home-hills-2008", "home-penthouse-now", "home-rowhouse-1978", "home-villa-2008", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-iris-attack", "opp-iris-block", "opp-iris-defeated", "opp-iris-hit", "opp-iris-idle", "opp-iris-paid", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "opp-rao-attack", "opp-rao-block", "opp-rao-defeated", "opp-rao-hit", "opp-rao-idle", "opp-rao-paid", "opp-solis-attack", "opp-solis-block", "opp-solis-defeated", "opp-solis-hit", "opp-solis-idle", "opp-solis-paid", "opp-ward-attack", "opp-ward-block", "opp-ward-defeated", "opp-ward-hit", "opp-ward-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-hills-1", "window-hills-2", "window-hills-3", "window-hills-4", "window-island-1", "window-island-2", "window-island-3", "window-island-4", "window-seawall-1", "window-seawall-2", "window-seawall-3", "window-seawall-4", "window-spires-1", "window-spires-2", "window-spires-3", "window-spires-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
+LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "away-cityhall-bg", "away-cityhall-fg", "away-cityhall-wide", "away-club-bg", "away-club-fg", "away-club-wide", "away-crash-bg", "away-crash-fg", "away-crash-wide", "away-culdesac-bg", "away-culdesac-fg", "away-culdesac-wide", "away-diner-bg", "away-diner-fg", "away-diner-wide", "away-earnings-bg", "away-earnings-fg", "away-earnings-wide", "away-exchange-bg", "away-exchange-fg", "away-exchange-wide", "away-flats-bg", "away-flats-fg", "away-flats-wide", "away-grocery-bg", "away-grocery-fg", "away-grocery-wide", "away-ike-bg", "away-ike-fg", "away-ike-wide", "away-keene-bg", "away-keene-fg", "away-keene-wide", "away-keys-bg", "away-keys-fg", "away-keys-wide", "away-lang-bg", "away-lang-fg", "away-lang-wide", "away-library-bg", "away-library-fg", "away-library-wide", "away-lobby-gatehouse-bg", "away-lobby-gatehouse-fg", "away-lobby-gatehouse-wide", "away-lobby-penthouse-bg", "away-lobby-penthouse-fg", "away-lobby-penthouse-wide", "away-loomis-bg", "away-loomis-fg", "away-loomis-wide", "away-mutual-bg", "away-mutual-fg", "away-mutual-wide", "away-newsroom-bg", "away-newsroom-fg", "away-newsroom-wide", "away-policehq-bg", "away-policehq-fg", "away-policehq-wide", "away-precinct-bg", "away-precinct-fg", "away-precinct-wide", "away-regulator-bg", "away-regulator-fg", "away-regulator-wide", "away-seawall-bg", "away-seawall-fg", "away-seawall-wide", "away-sorel-bg", "away-sorel-fg", "away-sorel-wide", "away-stoop-bg", "away-stoop-fg", "away-stoop-wide", "away-tenement-bg", "away-tenement-fg", "away-tenement-wide", "away-ward-bg", "away-ward-fg", "away-ward-wide", "bedsit-1978", "home-condo-2008", "home-estate-now", "home-flat-1978", "home-hills-2008", "home-penthouse-now", "home-rowhouse-1978", "home-villa-2008", "map-1978", "moving-day-1978", "opp-ike-attack", "opp-ike-block", "opp-ike-defeated", "opp-ike-hit", "opp-ike-idle", "opp-iris-attack", "opp-iris-block", "opp-iris-defeated", "opp-iris-hit", "opp-iris-idle", "opp-iris-paid", "opp-loomis-attack", "opp-loomis-block", "opp-loomis-defeated", "opp-loomis-hit", "opp-loomis-idle", "opp-rao-attack", "opp-rao-block", "opp-rao-defeated", "opp-rao-hit", "opp-rao-idle", "opp-rao-paid", "opp-solis-attack", "opp-solis-block", "opp-solis-defeated", "opp-solis-hit", "opp-solis-idle", "opp-solis-paid", "opp-ward-attack", "opp-ward-block", "opp-ward-defeated", "opp-ward-hit", "opp-ward-idle", "room-books", "window-docks-1", "window-docks-2", "window-docks-3", "window-docks-4", "window-flats-1", "window-flats-2", "window-flats-3", "window-flats-4", "window-hills-1", "window-hills-2", "window-hills-3", "window-hills-4", "window-island-1", "window-island-2", "window-island-3", "window-island-4", "window-seawall-1", "window-seawall-2", "window-seawall-3", "window-seawall-4", "window-spires-1", "window-spires-2", "window-spires-3", "window-spires-4", "window-steel-1", "window-steel-2", "window-steel-3", "window-steel-4", "window-street-1", "window-street-2", "window-street-3", "window-street-4"];</script><script>/* Life ladder, 1978 bosses and the home's fight powers (2026-12-06).
    Ned Loomis (rung 2) and Ike Rourke (rung 3), per /workspace/lw/mg23/bosses.md §2-3, built only from existing fight
    mechanics (Thick Skin, Resist / Weak / Immune, bribeUp, ramp, protest, ×1.5). The home's rooms are the
    house powers of house-powers.md, layer E (the same layer as Assets and traits):
@@ -27156,7 +27218,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     var hitPose = dS > 0 ? "hit" : dB > 0 ? "block" : null;
     var react = function () {
       if (hitPose === "hit") { scPose("hit", 440, "shake"); scBurst("−" + dS + " Scrutiny!", "pow", opp); }
-      else if (hitPose === "block") { scPose("block", 440, "brace"); scBurst("Block +" + dB, "shield", you || opp); }
+      else if (hitPose === "block") { scPose("block", 440, "brace"); scBurst(LD.TERM.block + " +" + dB, "shield", you || opp); }
     };
     if (LD.O4 && LD.O4.fightPose) LD.O4.fightPose(hitPose === "block" ? "watch" : "snap", 650);
     if (you) { you.classList.remove("flick"); void you.offsetWidth; you.classList.add("flick"); }
@@ -27196,7 +27258,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     if (LD.O4 && LD.O4.fightPose) setTimeout(function () { LD.O4.fightPose(n ? "panic" : "nervous", 800); }, reduced() ? 0 : 200);
     setTimeout(function () {
       if (you) { you.classList.remove("recoil"); void you.offsetWidth; if (n) you.classList.add("recoil"); }
-      scBurst(n ? "Hit " + n : "Blocked!", n ? "ouch" : "shield", you || "#sc-opp");
+      scBurst(n ? "Hit " + n : "Guarded!", n ? "ouch" : "shield", you || "#sc-opp");
     }, reduced() ? 0 : 200);
   }
   /* ---------- Travel plate: the trip to an away fight. A painted plate per era (cab / launch / lift) fades in and
@@ -27267,8 +27329,32 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     var fg = state && state.fy && state.fy.fight;
     return !!(fg && !fg.done && !fg.played && (fg.round | 0) <= 1 && !fg.trip && FI.key !== LD.fightIntroKey(state));
   }
+  /* MG-36: decode the fight's plates (room, foreground, wide, hands, visitor poses) before the door opens, so none of them pops in. The decoded
+     images stay referenced here (oldest dropped past 48). A failed decode, or a slow device, falls through silently after the cap. */
+  var PLATE_PRE = { map: {}, order: [] };
+  function decodePlates(urls, cap) {
+    var ps = [];
+    (urls || []).forEach(function (u) {
+      var im = PLATE_PRE.map[u];
+      if (!im) {
+        im = new Image(); im.decoding = "async"; im.src = u;
+        im.ldDone = false;
+        im.ldP = (im.decode ? im.decode() : Promise.resolve()).then(function () { im.ldDone = true; }, function () { im.ldDone = true; });
+        PLATE_PRE.map[u] = im; PLATE_PRE.order.push(u);
+        if (PLATE_PRE.order.length > 48) delete PLATE_PRE.map[PLATE_PRE.order.shift()];
+      }
+      if (!im.ldDone) ps.push(im.ldP);
+    });
+    if (!ps.length) return null;
+    return Promise.race([Promise.all(ps), new Promise(function (r) { setTimeout(r, cap || 450); })]);
+  }
+  function fightPlatesPre(cap) {
+    try { return LD.fightPlateUrls ? decodePlates(LD.fightPlateUrls(state), cap) : null; } catch (e) { return null; }
+  }
+  LD.decodePlates = decodePlates;
   function startFight() {
     if (FI.on) return;
+    var pre = fightPlatesPre(450);
     var want = false; try { want = fightIntroWanted(); } catch (e) { want = false; }
     if (want && !reduced() && screen === "desk" && LD.seatedOn && LD.seatedOn(state) && TRAVEL_SEATED) {
       /* seated desk: the visitor always sits across your table, but an away fight still starts with the trip */
@@ -27279,7 +27365,11 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
         return;
       }
     }
-    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) { if (want) rememberIntro(); openFight(); return; }
+    if (!want || reduced() || screen !== "desk" || (LD.seatedOn && LD.seatedOn(state))) {
+      if (want) rememberIntro();
+      if (pre) { FI.on = true; pre.then(function () { FI.on = false; if (state && state.fy && state.fy.fight) openFight(); }); return; }
+      openFight(); return;
+    }
     try {
       FI.on = true;
       var go = function () { FI.on = false; rememberIntro(); DF.settle = true; openFight(); };
@@ -27414,7 +27504,19 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     DF.deal = true;
     paintFight(null, true);
     SFX.play("knock", Math.max(1, LD.doorLevel(state)));
-    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") { var pm = pennyMeta().penny; pennyTip(!pm.tips.fight || !$("door").querySelector(".cm-a") ? "fight" : "comp"); } }, 700);
+    if (!state.fy.fight.done) setTimeout(function () { if (doorOpen() && PN.mode !== "tour") { var pm = pennyMeta().penny; if (!pm.tips.fight) pennyTip("fight"); else compTipTry(3); } }, 700);
+  }
+  /* MG-36: the Composure tip shows once, when the bar is on screen and nothing else is asking for attention: not during the door entrance, not over
+     another Penny prompt, the round resolving, the threat slip, the talk sheet or an open deck / inspect / reward overlay. It waits for the "fight" tip
+     (that one goes first and hands over when it closes) and retries a few times while the room is busy. */
+  function compTipTry(tries) {
+    var fg = state && state.fy && state.fy.fight;
+    if (!fg || fg.done || !fg.comp || !doorOpen()) return;
+    var pm = pennyMeta().penny; if (pm.tipsOff || pm.tips.comp || !pm.tips.fight) return;
+    var busy = FI.on || PN.on || PN.mode || DF.busy || DF.landing || (DF.rz != null) || DF.rzAll || DF.slipOpen || DF.talkOpen || DF.cap || (state.fy.fight.rp | 0) > 0 ||
+      !!document.querySelector("#overlay.on, #door .sd-slip-scrim, .pn-box:not([hidden])");
+    if (busy || !$("door").querySelector(".cm-a")) { if (tries > 0) setTimeout(function () { compTipTry(tries - 1); }, 900); return; }
+    pennyTip("comp");
   }
   function paintFight(flashU, enter) {
     if (state && state.fy && state.fy.fight && state.fy.fight.done && PN.mode === "tip") pennyCloseTip();
@@ -27485,10 +27587,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     if (res.gal) dfFloat("Gallery " + (res.gal > 0 ? "+" : "−") + Math.abs(res.gal), res.gal > 0 ? "good" : "bad", ".df-gal", 200);
     scPlayAnim(cardHtml, cardRect, dS, dB);
     if (dS > 0) dfFloat("−" + dS + " Scrutiny", "good big", ".df-scrut");
-    if (dB > 0) dfFloat("Block +" + dB, "good", "#df-intent");
+    if (dB > 0) dfFloat(LD.TERM.block + " +" + dB, "good", "#df-intent");
     if (state.cash !== prev.cash) dfFloat((state.cash > prev.cash ? "+$" : "−$") + Math.abs(state.cash - prev.cash) + "M", state.cash > prev.cash ? "cash" : "cost", ".df-meters", 120);
     var msgs = (res.fx || []).map(function (x) { return x.text; }).filter(Boolean);
-    dfLog(ci.o.name + (dS > 0 ? " · Scrutiny −" + dS : "") + (dB > 0 ? " · block +" + dB : "") + (msgs.length ? " · " + msgs.join(" ") : ""));
+    dfLog(ci.o.name + (dS > 0 ? " · Scrutiny −" + dS : "") + (dB > 0 ? " · " + LD.TERM.block.toLowerCase() + " +" + dB : "") + (msgs.length ? " · " + msgs.join(" ") : ""));
     pennyEmit("fight-card");
     if (fg.done) fightOver();
   }
@@ -27524,7 +27626,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
       if (state.unrest !== prev.unrest) d.push("Unrest " + signed(state.unrest - prev.unrest));
       if (state.collapse !== prev.collapse) d.push("Collapse " + signed(state.collapse - prev.collapse));
       d.forEach(function (t, i) { dfFloat(t, "bad", ".df-meters", i * 160); });
-      if (!d.length && !res.hit.n) dfFloat("Blocked!", "good big", ".df-stage");
+      if (!d.length && !res.hit.n) dfFloat("Guarded!", "good big", ".df-stage");
       if (res.rumour) dfFloat("The rumour lands: Scrutiny −" + res.rumour, "good big", ".df-scrut", 300);
       if (state.fy.fight.done) fightOver();
     }, reduced() ? 60 : 420);
@@ -28150,7 +28252,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
       target: function () { return pennyCard("p") || pq("#door .df-hand"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); } },
     { id: "intent", n: 3, face: "smug", next: true, back: "door",
-      text: function () { return pq("#door .cm-a") ? "The red slip is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends, and what gets through hits your <b>Composure</b> (the bar under your hand). <b>Deniability</b> (No Comment) blocks it point for point. Tap <b>+</b> for the details." : "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) blocks it point for point. The <b>Gallery</b> shows who the room is with."; },
+      text: function () { return pq("#door .cm-a") ? "The red slip is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends, and what gets through hits your <b>Composure</b> (the bar under your hand). <b>Deniability</b> (No Comment) adds <b>Guard</b>, which cancels it point for point. Tap <b>+</b> for the details." : "The red badge is their <b>intent</b>: what hits your cash, unrest or collapse when the round ends. <b>Deniability</b> (No Comment) adds <b>Guard</b>, which cancels it point for point. The <b>Gallery</b> shows who the room is with."; },
       skip: function () { return !fightLive(); },
       target: function () { return pq("#df-intent"); } },
     { id: "win", n: 3, face: "excited", on: "fight-done", label: "Play for me ▸",
@@ -28293,7 +28395,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
       target: function () { return pq("#dossier .dz") || pq("#dossier"); } },
     dividends: { face: "excited", text: function () { return "Payday! Every run pays <b>Dividends ◈</b>, itemised in your Shareholder Letter. Spend them in the <b>Summit Lounge</b>: new executives, perks, deal packs and very tasteful cosmetics."; },
       target: function () { return pq("#screen-end .letter") || pq("#screen-boardroom .lg-bal"); } },
-    fight: { face: "worried", text: function () { return "Someone's at the <b>door</b>! Every deal brings one. <b>Pressure</b> cards lower their Scrutiny (0 = you win), <b>Deniability</b> blocks the red intent. 3 ◆ a round. Losing still signs the deal, just with damage."; },
+    fight: { face: "worried", text: function () { return "Someone's at the <b>door</b>! Every deal brings one. <b>Pressure</b> cards lower their Scrutiny (0 = you win), <b>Deniability</b> adds <b>Guard</b> against the red intent. 3 ◆ a round. Losing still signs the deal, just with damage."; },
       target: function () { return pq("#door .df-stage"); } },
     /* MG-23: shown once, on the first fight after the door tip; the bar is explained before it can matter */
     comp: { face: "smug", text: function () { return "<b>Composure</b>: how much of their anger you can take. Hits land at the end of a round. At 0 you're knocked out and the fight is lost, so watch the red ghost on the bar."; },
@@ -28643,6 +28745,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     }
   }
   function pennyStop() {
+    var tipWas = PN.mode === "tip" ? PN.tipKey : null;
+    PN.tipKey = null;
+    if (tipWas === "fight") setTimeout(function () { compTipTry(3); }, 500);   /* the Composure tip follows the fight tip, never on top of it */
     PN.on = false;
     PN.mode = null;
     PN.cur = null;
@@ -28673,7 +28778,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-cityhall-bg", "aw
     if (!t || !pvis(t)) return;
     pennySave(function (p) { p.tips[key] = true; });
     PN.on = true;
-    PN.mode = "tip";
+    PN.mode = "tip"; PN.tipKey = key;
     clearInterval(PN.loop);
     PN.loop = setInterval(pennyTickLoop, 180);
     pennyShowStep({ id: "tip-" + key, face: tip.face, text: tip.text, target: tip.target, n: 0 });

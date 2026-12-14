@@ -21609,10 +21609,10 @@ LD.DEV_VER = "0c31ce10";</script>
   /* ---------- The rungs ---------- */
   LD.LADDER = [null,
     { n: 1, era: 1, year: "1978", who: "Single, unemployed", home: "Bedsit over the laundromat", homeShort: "bedsit", district: "Millside", job: "Payphone and the classifieds",
-      rooms: ["water", "air"], maxLv: 1, power: 0, boss: null, goal: "Set up the Kitchen table and the Bed by Q4",
+      rooms: ["water", "air"], maxLv: 1, power: 0, boss: null, goal: "Set up the Table and the Bed by Q4",
       next: "Shared flat \u00b7 Clerk in the typing pool", nextNeed: "the bedsit goal" },
     { n: 2, era: 1, year: "1978", who: "Clerk in the typing pool", home: "Shared flat", homeShort: "shared flat", district: "Market & flats", job: "A desk in the typing pool",
-      rooms: ["water", "air", "power"], maxLv: 1, power: 0, boss: "loomis", bossName: "Ned Loomis", goal: "Table, Bed and Typewriter, then the comptroller",
+      rooms: ["water", "air", "power"], maxLv: 1, power: 0, boss: "loomis", bossName: "Ned Loomis", goal: "Table, Bed and Desk, then the comptroller",
       next: "Row house \u00b7 your own small firm", nextNeed: "Ned Loomis" },
     { n: 3, era: 1, year: "1978", who: "Married, your own small firm", home: "Row house", homeShort: "row house", district: "Harbour Row", job: "Your name on the glass door",
       rooms: ["water", "air", "power", "food"], maxLv: 2, power: 1, start: { power: 1, water: 1 }, boss: "rourke", bossName: "Ike Rourke", goal: "All four rooms, then the strike at the gate",
@@ -21648,14 +21648,14 @@ LD.DEV_VER = "0c31ce10";</script>
 
   /* ---------- Rooms of the home, on the era-1 company slots ---------- */
   LD.LADDER_ROOMS = {
-    water: { name: "Kitchen table", short: "Table", tag: "Cash", from: 1, cost: [8, 14], fx: function (lv) { return "+" + LD.$m(3 * lv) + " a quarter"; } },
+    water: { name: "Table", short: "Table", tag: "Cash", from: 1, cost: [8, 14], fx: function (lv) { return "+" + LD.$m(3 * lv) + " a quarter"; } },
     air: { name: "Bed", short: "Bed", tag: "Stamina", from: 1, cost: [12, 20], fx: function (lv, r) { return LD.meterView("unrest", r).name + " \u2212" + lv + " a quarter"; } },
-    power: { name: "Typewriter", short: "Desk", tag: "Deals", from: 2, cost: [10, 18], fx: function (lv) { return "+" + LD.$m(2 * lv) + " on every deal"; } },
+    power: { name: "Desk", short: "Desk", tag: "Deals", from: 2, cost: [10, 18], fx: function (lv) { return "+" + LD.$m(2 * lv) + " on every deal"; } },
     food: { name: "Pantry", short: "Pantry", tag: "Stores", from: 3, cost: [10, 16], fx: function (lv, r) { return LD.meterView("collapse", r).name + " \u2212" + lv + " a quarter"; } }
   };
   LD.LADDER_ROOM_ORDER = ["water", "air", "power", "food"];
   /* The same four rooms, named for the era's home (2008: the condo). */
-  LD.LADDER_ROOM_NAMES = { 2: { water: ["Kitchen", "Kitchen"], air: ["Bedroom", "Bed"], power: ["Home office", "Desk"], food: ["Pantry", "Pantry"] },
+  LD.LADDER_ROOM_NAMES = { 2: { water: ["Kitchen", "Kitchen"], air: ["Bed", "Bed"], power: ["Desk", "Desk"], food: ["Pantry", "Pantry"] },
     3: { water: ["Water room", "Water"], air: ["Sky garden", "Garden"], power: ["Power room", "Power"], food: ["Stores", "Stores"] } };
   LD.ladderRoomName = function (k, rung, short) {
     var e = rungDef(rung || 1).era, N = LD.LADDER_ROOM_NAMES[e] && LD.LADDER_ROOM_NAMES[e][k], R = LD.LADDER_ROOMS[k];
@@ -21937,8 +21937,22 @@ LD.DEV_VER = "0c31ce10";</script>
     if (co && d.start) Object.keys(d.start).forEach(function (k) { co[k].lv = d.start[k]; });   /* the row house comes with a kitchen, and the firm has its typewriter */
     return state;
   };
+  /* A room can never sit above its cap for this home (the 2008 Desk tops out at Lv 2, though the rung max is 3).
+     Buying already refuses past the cap; this catches states that arrive above it (dev menu "built to its limit", old saves). */
+  LD.ladderClampRooms = function (state) {
+    var co = company(state); if (!state || !state.ladder || !co) return state;
+    var r = rungOf(state), d = rungDef(r);
+    LD.LADDER_ROOM_ORDER.forEach(function (k) {
+      var s = co[k]; if (!s) return;
+      var cap = (k === "power" && r >= 4 && r <= 6) ? Math.min(2, d.maxLv) : d.maxLv;
+      if ((s.lv | 0) > cap) s.lv = cap;
+      if ((s.build | 0) > cap) s.build = cap;
+    });
+    return state;
+  };
   LD.ladderMigrateRun = function (state) {
     if (!state || !state.ladder) return state;
+    LD.ladderClampRooms(state);
     var L = state.ladder;
     if (!L.v) L.v = 1;
     if (L.forced === undefined) L.forced = null;
@@ -22100,7 +22114,7 @@ LD.DEV_VER = "0c31ce10";</script>
      ladderCreditCollect(state, { atDoor: true }) and a same-quarter loan is collected. */
   LD.LADDER_CREDIT = { line: { 4: 20, 5: 40, 6: 60 }, rate: 0.1, parts: 3, missUnrest: 8, collapse: 2, minShare: 0.5, doorDue: true };
   LD.LADDER_CREDIT_DOOR_WARN = "Loan payment due when you open the boss door";
-  LD.LADDER_CREDIT_NO_POWER3 = "The Home office tops out at Lv 2 in 2008. No loan for it.";
+  LD.LADDER_CREDIT_NO_POWER3 = "The Desk tops out at Lv 2 in 2008. No loan for it.";
   LD.LADDER_CREDIT_L3 = "Lv 3 is built on credit: borrow at least half of it.";
   function creditRung(state) { return state && state.ladder ? (state.ladder.rung | 0) : 0; }
   LD.ladderCreditOn = function (state) { var r = creditRung(state); return r >= 4 && r <= 6; };
@@ -22320,7 +22334,7 @@ LD.DEV_VER = "0c31ce10";</script>
       else if (state.ladder.gateQ === LD.LADDER_QUARTERS) log(state, "The home is ready. " + dd.bossName + " will see you after this quarter's job.");
     }
     if (r >= 7) { var up = 0; LD.LADDER_ROOM_ORDER.forEach(function (k) { if ((co[k].lv | 0) >= 2) up++; }); if (up) { state.cash = Math.max(0, state.cash - up); log(state, "Upkeep on " + up + " room" + (up === 1 ? "" : "s") + " at Lv 2+: \u2212" + LD.fmtMoney(up, r) + "."); } }   /* MG-34: Now upkeep, 1 a quarter per room at Lv 2+ (the plan sim's rule) */
-    if (co.water.lv) { state.cash += 3 * co.water.lv; log(state, "Kitchen table: +$" + 3 * co.water.lv + "M."); }
+    if (co.water.lv) { state.cash += 3 * co.water.lv; log(state, "Table: +$" + 3 * co.water.lv + "M."); }
     if (co.air.lv) { state.unrest = clamp(state.unrest - co.air.lv, 0, LD.MAX_UNREST); log(state, "A night's sleep: Unrest \u2212" + co.air.lv + "."); }
     if (co.food.lv && r >= 3) { state.collapse = clamp(state.collapse - co.food.lv, 0, LD.MAX_COLLAPSE); log(state, "The pantry feeds the street: Collapse \u2212" + co.food.lv + "."); }
     if (LD.ladderCreditCon) LD.ladderCreditCon(state);
@@ -23015,9 +23029,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   LD.ladderPowerLines = function (state) {
     var P = LD.ladderPowers(state); if (!P) return [];
     var out = [];
-    if (P.pres) out.push({ room: "power", text: "Typewriter: Pressure +" + P.pres + " on each Pressure card" });
+    if (P.pres) out.push({ room: "power", text: "Desk: Pressure +" + P.pres + " on each Pressure card" });
     if (P.deny) out.push({ room: "air", text: "Bed: Deniability +" + P.deny + " on each Deniability card" });
-    if (P.cash) out.push({ room: "water", text: "Kitchen table: cash cards cost " + P.cash + " less" });
+    if (P.cash) out.push({ room: "water", text: "Table: cash cards cost " + P.cash + " less" });
     if (P.draw) out.push({ room: "food", text: "Pantry: round 1, draw +1" + (P.inf ? " and +1\u25c6" : "") });
     if (P.door) out.push({ room: "door", text: "Hardened Door: the first hit that gets through is halved" });
     return out;
@@ -23772,6 +23786,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var street = LD.eraHomeStreetStage(collapse);
     var night = E === "2008" && street === 4;
     var W = o.w || 412, H = o.h || 915, land = W / Math.max(1, H) >= 1.05;
+    if (run && LD.ladderClampRooms) LD.ladderClampRooms(st);
     var rooms = LD.ladderRooms(run ? st : { ladder: { rung: rung }, house: null });
     var sel = o.sel && ROOMS[E][o.sel] ? o.sel : null;
     var infos = {}; ORDER.forEach(function (k) { infos[k] = roomInfo(st, run, rung, k, rooms); });
@@ -23799,7 +23814,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
 
   function popup(k, infos, st, run, rung, E, house, rooms) {
     var info = infos[k], r = info.r, lv = info.lv, name = r.name;
-    var meta = info.st === "locked" ? "Locked \u00b7 opens at rung " + r.from : "Level " + lv + " of " + info.eraTop;
+    var meta = info.st === "locked" ? "Locked \u00b7 opens at rung " + r.from : "Level " + Math.min(lv, info.eraTop) + " of " + info.eraTop;
     var need = r.need && info.st !== "maxed" && lv < 1;
     var h = '<div class="eh-pop on" id="eh-pop"><div class="ld-panel ld-sheet eh-sheet" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">';
     h += '<div class="eh-hd"><button type="button" class="eh-navb" id="eh-prev" aria-label="Previous room">\u2039</button><div class="eh-hdt"><h3>' + esc(name) + '</h3><span class="eh-meta">' + esc(meta) + "</span>" + (need ? '<span class="eh-need">Needed this year</span>' : "") +

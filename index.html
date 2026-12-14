@@ -7570,6 +7570,21 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 .ld-hub.eh.eh-sel .ld-col-b { z-index: 10; }
 .ld-hub.eh.land .eh-pop { left: auto; right: 12px; width: min(380px, calc((100% - var(--ld-pw, 450px)) / 2 - 20px)); margin: 0; bottom: auto; top: 50%; transform: translateY(-50%); }
 @media (max-width: 380px) { .ld-hub.eh .eh-need { font-size: 10.5px; padding: 3px 6px; } .ld-hub.eh .eh-meta { font-size: 12px; } .ld-hub.eh .eh-sheet h3 { font-size: 20px; } .ld-hub.eh .eh-row { grid-template-columns: 82px 1fr; } }
+/* short screens: compact popup (footer on one line, tighter rows) when the room chips would not fit above it */
+.ld-hub.eh .eh-pop.compact .eh-sheet { padding: 6px 12px 8px; }
+.ld-hub.eh .eh-pop.compact .eh-hd { padding-bottom: 2px; }
+.ld-hub.eh .eh-pop.compact .eh-body { margin-top: 4px; }
+.ld-hub.eh .eh-pop.compact .eh-row { padding: 3px 0; }
+.ld-hub.eh .eh-pop.compact .eh-build { margin-top: 6px; }
+.ld-hub.eh .eh-pop.compact .eh-fl { display: none; }
+.ld-hub.eh .eh-pop.compact .eh-foot { margin-top: 5px; padding-top: 4px; flex-direction: row; flex-wrap: wrap; gap: 1px 10px; font-size: 12px; }
+/* tight compact: only when the re-packed chip rows would still run under the header. The footer summary is hidden and the
+   status line moves beside the Build button, so the popup gets shorter and the chip rows fit below the header. */
+.ld-hub.eh .eh-pop.compact.tight .eh-foot { display: none; }
+.ld-hub.eh .eh-pop.compact.tight .eh-sheet { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.ld-hub.eh .eh-pop.compact.tight .eh-hd, .ld-hub.eh .eh-pop.compact.tight .eh-body, .ld-hub.eh .eh-pop.compact.tight .eh-borrow { grid-column: 1 / -1; }
+.ld-hub.eh .eh-pop.compact.tight .eh-build { grid-column: 1; width: auto; min-width: 120px; padding: 0 14px; margin-top: 6px; }
+.ld-hub.eh .eh-pop.compact.tight .eh-stat { grid-column: 2; margin: 6px 0 0; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .ld-hub.eh .eh-hot.hint .pulse { animation: none; } }
 </style>
   <script>
@@ -23823,7 +23838,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var eraTopAll = rung <= 3 ? 2 : 3, atTop = 0, built = 0, goalRooms = LD.rungDef(rung).rooms;
     LD.LADDER_ROOM_ORDER.forEach(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; if (rr && rr.lv >= topLv(q, rung) && topLv(q, rung) > 0) atTop++; if (rr && rr.lv >= 1) built++; });
     var goalDone = goalRooms.filter(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; return rr && rr.lv >= 1; }).length;
-    h += '<div class="eh-foot"><div><b>House</b> stage s' + house + " of s4</div><div><b>" + (rung <= 3 ? "Leave 1978" : "Leave 2008") + "</b> every room at its top level \u00b7 " + atTop + " of 4</div>" +
+    h += '<div class="eh-foot"><div><b>House</b> <span class="eh-fl">stage </span>s' + house + " of s4</div><div><b>" + (rung <= 3 ? "Leave 1978" : "Leave 2008") + "</b> <span class=\"eh-fl\">every room at its top level \u00b7 </span>" + atTop + " of 4</div>" +
       "<div><b>This year</b> " + goalDone + " of " + goalRooms.length + " rooms built</div></div>";
     return h + "</div></div>";
   }
@@ -23905,6 +23920,57 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
       placed.push({ l: x, r: x + cw, t: y, b: y + ch });
     });
+    /* popup open on a short portrait screen: if a chip ends up under the popup, compact the popup and
+       re-pack the visible chips in rows in the band between the header and the popup. */
+    if (popEl && !land) {
+      popEl.classList.remove("compact"); popEl.classList.remove("tight");
+      var popTop = function () { return popEl.getBoundingClientRect().top - hr.top; };
+      var covers = function () { var pt = popTop(); return placed.some(function (q) { return q.b > pt - 2; }); };
+      if (covers()) {
+        popEl.classList.add("compact");
+        var pt2 = popTop(), bandBot = pt2 - 6;
+        var vis = [];
+        Array.prototype.forEach.call(chips, function (el) { if (!el.classList.contains("gone")) vis.push(el); });
+        vis.sort(function (a, b2) { return (+a.style.top.slice(0, -2)) - (+b2.style.top.slice(0, -2)) || (+a.style.left.slice(0, -2)) - (+b2.style.left.slice(0, -2)); });
+        /* rows follow the chips' own horizontal order, packed as evenly as possible */
+        var byX = vis.slice().sort(function (a, b2) { return (+a.style.left.slice(0, -2)) + a.offsetWidth / 2 - ((+b2.style.left.slice(0, -2)) + b2.offsetWidth / 2); });
+        var rows = [], per = Math.ceil(byX.length / Math.max(1, Math.ceil(byX.length / 2)));
+        for (var ri0 = 0; ri0 < byX.length; ri0 += per) rows.push({ items: byX.slice(ri0, ri0 + per) });
+        var rowH = 48, gap = 4;
+        var need = rows.length * rowH + (rows.length - 1) * gap;
+        var yStart = bandBot - need;   /* bottom row sits just above the popup */
+        /* still under the header (tall popup, e.g. Bed on rung 2 at 360x800): tighten the popup and measure again */
+        if (yStart < top - 0.5) {
+          popEl.classList.add("tight");
+          pt2 = popTop(); bandBot = pt2 - 6;
+          yStart = bandBot - need;
+        }
+        /* never place a chip row under the header */
+        if (yStart < top) yStart = top;
+        rows.forEach(function (row, ri) {
+          var total = 0;
+          row.items.forEach(function (el, i) { total += el.offsetWidth + (i ? 8 : 0); });
+          var cx = 0; row.items.forEach(function (el) { cx += (+el.style.left.slice(0, -2)) + el.offsetWidth / 2; }); cx /= row.items.length;
+          var x = clamp(cx - total / 2, 4, Math.max(4, W - 4 - total));
+          row.items.sort(function (a, b2) { return (+a.style.left.slice(0, -2)) - (+b2.style.left.slice(0, -2)); });
+          row.items.forEach(function (el) {
+            el.style.left = Math.round(x) + "px"; el.style.top = Math.round(yStart + ri * (rowH + gap)) + "px";
+            x += el.offsetWidth + 8;
+          });
+        });
+        placed = [];
+        vis.forEach(function (el) { var l = +el.style.left.slice(0, -2), t = +el.style.top.slice(0, -2); placed.push({ l: l, r: l + el.offsetWidth, t: t, b: t + (el.offsetHeight || 48) }); });
+        hub.setAttribute("data-repack", "1");
+        if (yStart < top - 0.5) hub.setAttribute("data-repack", "nofit");
+      } else hub.removeAttribute("data-repack");
+    }
+    /* landscape: the popup is centred in the right column; a tall one (rungs 1-2) would start above the header's
+       bottom edge, so push it down to just below the header (still clear of the bottom controls). */
+    if (popEl && land) {
+      popEl.style.top = ""; popEl.style.transform = "";
+      var lpTop = popEl.getBoundingClientRect().top - hr.top;
+      if (lpTop < top) { popEl.style.top = Math.round(top) + "px"; popEl.style.transform = "none"; }
+    }
     /* first-time hint: keep it clear of the room chips (the plate can pan up under it) */
     var hintEl = hub.querySelector("#eh-hint");
     if (hintEl) {

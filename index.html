@@ -7488,6 +7488,89 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
 /* Phase 4 boss props: on the table beside the Duty Commander (the harbour map) and Director Vale (her drier model); static, under the hands and cards */
 .sd-rig .sd-prop { position: absolute; pointer-events: none; object-fit: contain; filter: drop-shadow(0 6px 5px rgba(0, 0, 0, .42)); user-select: none; -webkit-user-drag: none; }
+/* Era homes, Mara 1978 / 2008 (cutaway house + street, room chips rev2 C, room popup) */
+.ld-hub.eh .eh-world { width: 720px; height: 1280px; transform-origin: 0 0; overflow: hidden; }
+.ld-hub.eh .eh-lay { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; display: block; user-select: none; -webkit-user-drag: none; }
+.ld-hub.eh .eh-hot { position: absolute; top: 0; bottom: 0; right: 0; width: 200px; min-width: 48px; background: transparent; border: 0; padding: 0; z-index: 4; }
+.ld-hub.eh .eh-hot .pulse { position: absolute; left: 6px; right: 6px; top: 40%; height: 110px; border-radius: 14px; border: 2px solid rgba(214, 160, 72, 0.9); opacity: 0; pointer-events: none; }
+.ld-hub.eh .eh-hot.hint .pulse { animation: eh-pulse 1.6s ease-out 3; }
+@keyframes eh-pulse { 0% { opacity: 0; transform: scale(0.85); } 35% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.15); } }
+.ld-hub.eh .eh-hint { position: absolute; z-index: 15; right: 8px; top: 44%; transform: translate(8px, 0); max-width: 170px; padding: 7px 10px; border-radius: 10px; background: #161210; border: 1.5px solid rgba(214, 160, 72, 0.85); color: var(--ld-bone); font: 600 13px/1.25 var(--font-sans); text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; }
+.ld-hub.eh .eh-hint.on { opacity: 1; transform: translate(0, 0); }
+.ld-hub.eh .eh-caption { position: absolute; left: 50%; transform: translate(-50%, 10px); bottom: 190px; width: min(520px, calc(100% - 24px)); padding: 10px 16px 12px; background: #161210; border: 1.5px solid rgba(214, 160, 72, 0.75); border-radius: 12px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; z-index: 13; }
+.ld-hub.eh .eh-caption.on { opacity: 1; transform: translate(-50%, 0); }
+.ld-hub.eh .eh-caption h2 { font: 700 clamp(17px, 4.6vw, 24px)/1.15 var(--font-serif); color: var(--ld-bone); margin: 0; }
+.ld-hub.eh .eh-caption p { margin: 4px 0 0; color: var(--ld-ochre); font-size: clamp(13px, 3.4vw, 15px); line-height: 1.3; }
+.ld-hub.eh.land .eh-caption { bottom: 24px; left: 50%; }
+/* chips */
+.ld-hub.eh .eh-chips { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+.ld-hub.eh .ld-chip { pointer-events: auto; position: absolute; left: 0; top: 0; z-index: 3; height: 48px; min-width: 48px; padding: 0; border: 0; border-radius: 0; background: none; display: flex; align-items: center; white-space: nowrap; }
+.ld-hub.eh .ld-chip.gone { opacity: 0; pointer-events: none; }
+.ld-hub.eh .ld-chip .face { position: relative; display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 4px; border-radius: 17px; border: 1.5px solid rgba(214, 160, 72, 0.75); background: rgba(22, 18, 16, 0.9); box-shadow: 0 3px 9px rgba(0, 0, 0, 0.5); transition: transform 0.12s ease-out; }
+.ld-hub.eh .ld-chip:active .face { transform: scale(0.97); }
+.ld-hub.eh .ld-chip .ic { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ld-ochre); color: #161210; display: grid; place-items: center; }
+.ld-hub.eh .ld-chip .ic svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ld-hub.eh .ld-chip .tx { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; }
+.ld-hub.eh .ld-chip .tx b { display: flex; align-items: center; gap: 5px; font: 700 13px/1.1 var(--font-sans); color: var(--ld-bone); }
+.ld-hub.eh .ld-chip .tx small { display: flex; align-items: center; gap: 4px; font: 600 11.5px/1.1 var(--font-sans); color: var(--ld-ochre); }
+.ld-hub.eh .ld-chip .g { display: inline-grid; place-items: center; font-style: normal; color: var(--ld-ochre); }
+.ld-hub.eh .ld-chip .g svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.ld-hub.eh .ld-chip .g.dim { color: var(--ld-dim); }
+.ld-hub.eh .ld-chip .g.up { width: 13px; height: 13px; border-radius: 50%; background: var(--ld-ochre); color: #161210; }
+.ld-hub.eh .ld-chip .g.up svg { width: 9px; height: 9px; }
+.ld-hub.eh .ld-lv.mini { display: inline-flex; gap: 2px; margin-top: 1px; }
+.ld-hub.eh .ld-lv.mini i { width: 11px; height: 3px; border: 0; border-radius: 1.5px; background: rgba(236, 224, 196, 0.28); }
+.ld-hub.eh .ld-lv.mini i.on { background: var(--ld-ochre); }
+.ld-hub.eh .ld-lv.mini i.soon { background: rgba(214, 160, 72, 0.55); }
+.ld-hub.eh .ld-chip.maxed .g { color: #b9c98a; }
+.ld-hub.eh .ld-chip.maxed .face { border-color: rgba(185, 201, 138, 0.8); }
+.ld-hub.eh .ld-chip.maxed .ic { background: #b9c98a; }
+.ld-hub.eh .ld-chip.maxed .tx small { color: #b9c98a; }
+.ld-hub.eh .ld-chip.maxed .ld-lv.mini i.on { background: #b9c98a; }
+.ld-hub.eh .ld-chip.locked .face { border-color: rgba(143, 133, 114, 0.7); }
+.ld-hub.eh .ld-chip.locked .ic { background: #6d6455; }
+.ld-hub.eh .ld-chip.locked .tx b { color: #b9ae98; }
+.ld-hub.eh .ld-chip.locked .tx small { color: var(--ld-dim); }
+.ld-hub.eh .ld-chip.locked .g { color: var(--ld-dim); }
+.ld-hub.eh .ld-chip.sel .face { background: var(--ld-ochre); border-color: var(--ld-ochre); }
+.ld-hub.eh .ld-chip.sel .tx b, .ld-hub.eh .ld-chip.sel .tx small, .ld-hub.eh .ld-chip.sel .g { color: #161210; }
+.ld-hub.eh .ld-chip.sel .ic { background: #161210; color: var(--ld-ochre); }
+.ld-hub.eh .ld-chip.sel .g.up { background: #161210; color: var(--ld-ochre); }
+.ld-hub.eh .ld-chip.sel .ld-lv.mini i { background: rgba(22, 18, 16, 0.3); }
+.ld-hub.eh .ld-chip.sel .ld-lv.mini i.on { background: #161210; }
+/* popup */
+.ld-hub.eh .eh-scrim { position: absolute; inset: 0; z-index: 11; background: rgba(8, 6, 5, 0.42); }
+.ld-hub.eh .eh-pop { position: absolute; z-index: 14; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 540px; margin: 0 auto; }
+.ld-hub.eh .eh-sheet { position: relative; padding: 10px 12px; background: #161210; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); }
+.ld-hub.eh .eh-hd { display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 0 0 6px; margin: 0 -6px; }
+.ld-hub.eh .eh-hdt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; justify-content: center; text-align: center; }
+.ld-hub.eh .eh-sheet h3 { margin: 0; font: 700 21px/1.15 var(--font-serif); color: var(--ld-bone); }
+.ld-hub.eh .eh-meta { font: 600 13px/1 var(--font-sans); color: var(--ld-dim); white-space: nowrap; }
+.ld-hub.eh .eh-need { display: inline-block; font: 700 11px/1 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; color: #161210; background: var(--ld-ochre); border-radius: 10px; padding: 4px 7px 3px; }
+.ld-hub.eh .eh-navb { flex: none; width: 48px; height: 48px; min-width: 48px; border-radius: 10px; border: 1.5px solid rgba(214, 160, 72, 0.7); background: #221b15; color: var(--ld-bone); font-size: 30px; line-height: 1; padding: 0 0 4px; }
+.ld-hub.eh .eh-navb:active { transform: scale(0.94); }
+.ld-hub.eh .eh-x { position: static; flex: none; width: 48px; height: 48px; border-radius: 10px; border: 1.5px solid rgba(214, 160, 72, 0.45); background: none; color: var(--ld-bone); font-size: 24px; line-height: 1; }
+.ld-hub.eh .eh-body { display: flex; gap: 10px; margin-top: 8px; }
+.ld-hub.eh .eh-ledger { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ld-hub.eh .eh-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: baseline; padding: 5px 0; border-bottom: 1px solid rgba(214, 160, 72, 0.22); }
+.ld-hub.eh .eh-row:first-child { padding-top: 0; }
+.ld-hub.eh .eh-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.ld-hub.eh .eh-lab { color: var(--ld-ochre); font: 700 11px/1.2 var(--font-sans); letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
+.ld-hub.eh .eh-row .v { font: 600 14px/1.25 var(--font-sans); color: var(--ld-dim); }
+.ld-hub.eh .eh-row .v b { color: var(--ld-bone); font-weight: 700; }
+.ld-hub.eh .eh-row .v i { font-style: normal; color: var(--ld-ochre); padding: 0 2px; }
+.ld-hub.eh .eh-build { width: 100%; min-height: 48px; margin-top: 9px; display: flex; align-items: center; justify-content: center; }
+.ld-hub.eh .eh-build.done { background: transparent; border: 1.5px solid #b9c98a; color: #b9c98a; opacity: 1; }
+.ld-hub.eh .eh-borrow { width: 100%; min-height: 48px; margin-top: 7px; }
+.ld-hub.eh .eh-stat { margin: 5px 0 0; font-size: 12.5px; line-height: 1.3; color: var(--ld-dim); }
+.ld-hub.eh .eh-stat b { color: var(--ld-bone); }
+.ld-hub.eh .eh-foot { margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(214, 160, 72, 0.28); display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.3; color: var(--ld-dim); }
+.ld-hub.eh .eh-foot b { color: var(--ld-bone); }
+/* while a popup is open the bottom column keeps its actions but the popup sits above them */
+.ld-hub.eh.eh-sel .ld-col-b { z-index: 10; }
+.ld-hub.eh.land .eh-pop { left: auto; right: 12px; width: min(380px, calc((100% - var(--ld-pw, 450px)) / 2 - 20px)); margin: 0; bottom: auto; top: 50%; transform: translateY(-50%); }
+@media (max-width: 380px) { .ld-hub.eh .eh-need { font-size: 10.5px; padding: 3px 6px; } .ld-hub.eh .eh-meta { font-size: 12px; } .ld-hub.eh .eh-sheet h3 { font-size: 20px; } .ld-hub.eh .eh-row { grid-template-columns: 82px 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ld-hub.eh .eh-hot.hint .pulse { animation: none; } }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -23496,6 +23579,368 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
 
   if (typeof module !== "undefined" && module.exports) module.exports = LD;
 })(typeof globalThis !== "undefined" ? globalThis : this);
+</script><script>/* Era homes, Mara (2026-12-14): the cutaway era-home screen for Mara's 1978 home (Harbour Row, rungs 1-3) and
+   2008 home (The Pump House, rungs 4-6). Street plate + house layer from /workspace/lw/era-homes, room chips and the room popup
+   from the approved slider mockup (room info rev2, indicator C). Built on the existing hub: the header, meters, actions, rung
+   picker, tabs, build / borrow buttons and their ids are the live hub's own markup, so every existing binding keeps working.
+   House stage = the run's landed upgrades on this rung, scaled 0-4 (plan v4 s4a: landed builds only, builds in progress do not count).
+   Street stage = LD.ladderStage(Collapse), the live window-stage rule. No sliders. Touch-first; motion is opacity/transform only. */
+(function (root) {
+  "use strict";
+  var LD = root.LD = root.LD || {};
+  if (typeof document === "undefined" || !LD.renderLadderHome) return;
+  var DIR = "assets/house/erahome/";
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  var BEATS = {
+    "1978": [null,
+      { n: "Stage 1 \u00b7 Working street", t: "The mill still smokes and the quay is busy." },
+      { n: "Stage 2 \u00b7 Condemnation notices", t: "The chimney is cold, bins are left out, notices are going up." },
+      { n: "Stage 3 \u00b7 Condemned", t: "Shutters and boards are up, bin bags pile by the railings." },
+      { n: "Stage 4 \u00b7 Condemned, demolition", t: "The crane is in, the phone box is boarded, rubble on the setts." }],
+    "2008": [null,
+      { n: "Stage 1 \u00b7 Working canal", t: "Cranes turn far off and the towpath is tidy." },
+      { n: "Stage 2 \u00b7 Condemned", t: "The mill's windows are boarded and trolleys rot in the canal. The street has been written off." },
+      { n: "Stage 3 \u00b7 Condemned", t: "Padlocks and tape on the far terrace, the cranes have stopped." },
+      { n: "Stage 4 \u00b7 Burning", t: "The far bank is dark and burning, orange on the water." }]
+  };
+  var HOME_NAME = { "1978": "Harbour Row", "2008": "The Pump House" };
+  var STREET_X = { "1978": 560, "2008": 515 };
+  /* chip anchors in plate px (720x1280), from the approved mockup; "from" = first house stage at which the room exists in the art */
+  var ROOMS = {
+    "1978": {
+      air:   { from: 0, at: { 0: [320, 600], 1: [320, 600], 2: [320, 610], 3: [320, 610], 4: [320, 610] } },
+      water: { from: 0, at: { 0: [185, 895], 1: [185, 890], 2: [185, 890], 3: [190, 915], 4: [190, 925] } },
+      power: { from: 2, at: { 2: [340, 830], 3: [340, 845], 4: [370, 850] } },
+      food:  { from: 3, at: { 3: [350, 1110], 4: [350, 1110] } } },
+    "2008": {
+      air:   { from: 0, at: { 0: [330, 775], 1: [320, 795], 2: [320, 795], 3: [320, 795], 4: [300, 585] } },
+      water: { from: 0, at: { 0: [145, 930], 1: [145, 945], 2: [145, 925], 3: [145, 930], 4: [145, 930] } },
+      power: { from: 0, at: { 0: [405, 1005], 1: [405, 1000], 2: [405, 1010], 3: [405, 1010], 4: [405, 1010] } },
+      food:  { from: 2, at: { 2: [280, 1205], 3: [280, 1205], 4: [290, 1205] } } }
+  };
+  var ORDER = ["air", "power", "water", "food"];
+  var ICON = {
+    water: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M14.6 9.4c-.6-.9-4.2-1.1-4.2.9 0 2.2 4.2 1.3 4.2 3.5 0 2-3.7 1.9-4.6.6"/></svg>',
+    air: '<svg viewBox="0 0 24 24"><path d="M3 18V8M3 14h18v4M21 14v-2.5a2.5 2.5 0 0 0-2.5-2.5H11v5"/><circle cx="7" cy="11.5" r="1.6"/></svg>',
+    power: '<svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="8" rx="1.5"/><path d="M7 11V6h10v5M8 15h.01M12 15h.01M16 15h.01"/></svg>',
+    food: '<svg viewBox="0 0 24 24"><path d="M8 5h8v3H8zM7 8h10v11H7zM7 12.5h10"/></svg>'
+  };
+  var CHK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>', UP = '<svg viewBox="0 0 24 24"><path d="M12 19V6M6 11.5L12 5.5l6 6"/></svg>',
+      LOCK = '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
+      CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
+
+  function eraKey(rung) { return rung <= 3 ? "1978" : rung <= 6 ? "2008" : null; }
+  LD.eraHomeActive = function (o) {
+    o = o || {};
+    var st = o.state, run = o.mode === "run" && st;
+    var rung = run ? LD.rungOf(st) : (o.rung || 1);
+    var ex = run ? (st.executiveId || "mara") : (o.exec || "mara");
+    return ex === "mara" && !!eraKey(rung);
+  };
+
+  /* ---------- state -> stages ---------- */
+  function co(state) { return state && state.house && state.house.era ? state.house.era.company : null; }
+  function startLv(rung) {
+    var d = LD.rungDef(rung), s = { water: 0, air: 0, power: d.power ? d.power : 0, food: 0 };
+    if (d.start) Object.keys(d.start).forEach(function (k) { s[k] = d.start[k]; });
+    return s;
+  }
+  function topLv(k, rung) {
+    var d = LD.rungDef(rung), R = LD.LADDER_ROOMS[k];
+    if (R.from > rung) return 0;
+    if (k === "power" && rung >= 4 && rung <= 6) return Math.min(2, d.maxLv);   /* the Home office tops out at Lv 2 in 2008 */
+    return d.maxLv;
+  }
+  LD.eraHomeHouseStage = function (state, rung) {
+    var c = co(state); if (!c) return 0;
+    var s0 = startLv(rung), done = 0, total = 0;
+    LD.LADDER_ROOM_ORDER.forEach(function (k) {
+      var top = topLv(k, rung), st = Math.min(s0[k] || 0, top);
+      total += Math.max(0, top - st);
+      done += clamp((c[k] ? c[k].lv | 0 : 0) - st, 0, Math.max(0, top - st));
+    });
+    if (!total || !done) return 0;
+    if (done >= total) return 4;
+    /* any landed progress shows at least s1 (2008 has 9 levels to buy, so plain rounding would stay at s0 after the first) */
+    return clamp(Math.round(4 * done / total), 1, 3);
+  };
+  LD.eraHomeStreetStage = function (collapse) { return LD.ladderStage(collapse); };
+
+  /* ---------- room facts from the live data ---------- */
+  function meterName(kind, rung) { return LD.meterView(kind, rung).name; }
+  function fxNow(k, lv, rung) {
+    if (k === "water") return "+" + LD.fmtMoney(3 * lv, rung) + " a quarter";
+    if (k === "air") return meterName("unrest", rung) + " \u2212" + lv + " a quarter";
+    if (k === "power") return "+" + LD.fmtMoney(2 * lv, rung) + " on every deal";
+    return meterName("collapse", rung) + " \u2212" + (rung >= 3 ? lv : 0) + " a quarter";
+  }
+  function fxShort(k, lv, rung) {
+    if (k === "water") return "+" + LD.fmtMoney(3 * lv, rung) + " a quarter";
+    if (k === "air") return meterName("unrest", rung) + " \u2212" + lv + " a quarter";
+    if (k === "power") return "+" + LD.fmtMoney(2 * lv, rung) + " a deal";
+    return meterName("collapse", rung) + " \u2212" + (rung >= 3 ? lv : 0) + " a quarter";
+  }
+  function doorAt(k, lv, rung) {
+    if (lv <= 0) return "nothing yet";
+    if (k === "power") return "Pressure +" + Math.min(lv, 3) + " on each Pressure card";
+    if (k === "air") return "Deniability +" + lv + " on each Deniability card";
+    if (k === "water") return "cash cards cost " + lv + " less";
+    if (rung < 3) return "nothing yet";
+    return "round 1, draw +1" + (lv >= 2 ? " and +1\u25c6" : "");
+  }
+  function pips(lv, n, soon) {
+    var h = '<span class="ld-lv mini" aria-hidden="true">';
+    for (var i = 1; i <= n; i++) h += '<i class="' + (i <= lv ? "on" : (soon && i === lv + 1 ? "soon" : "")) + '"></i>';
+    return h + "</span>";
+  }
+
+  /* ---------- markup helpers: pull the live hub's columns, drop its sheet and name pills ---------- */
+  function sliceDiv(html, start) {
+    var re = /<div\b|<\/div>/g, depth = 0, m; re.lastIndex = start;
+    while ((m = re.exec(html))) { if (m[0] === "</div>") { depth--; if (!depth) return html.slice(start, m.index + 6); } else depth++; }
+    return html.slice(start);
+  }
+  function columns(base) {
+    var ia = base.indexOf('<div class="ld-col ld-col-a">'), ib = base.indexOf('<div class="ld-col ld-col-b">');
+    if (ia < 0 || ib < 0) return null;
+    var a = sliceDiv(base, ia), b = sliceDiv(base, ib);
+    var is = b.indexOf('<div class="ld-panel ld-sheet"');
+    if (is >= 0) b = b.slice(0, is) + b.slice(is + sliceDiv(b, is).length);
+    return { a: a, b: b };
+  }
+
+  function roomInfo(state, run, rung, k, rooms) {
+    var r = rooms.filter(function (x) { return x.id === k; })[0];
+    var lv = r.lv, top = topLv(k, rung), eraTop = rung <= 3 ? 2 : (k === "power" ? 2 : 3);
+    var info = { id: k, r: r, lv: lv, top: top, eraTop: eraTop, st: "idle", why: null, cost: null, next: Math.min(top || 1, Math.max(lv, r.build) + 1) };
+    if (!r.open) { info.st = "locked"; return info; }
+    if (r.build) { info.st = "building"; }
+    if (lv >= eraTop || (lv >= top && top >= eraTop)) { info.st = "maxed"; return info; }
+    if (lv >= top) { info.st = "capped"; return info; }
+    if (run) {
+      info.why = LD.eraCanUpgrade(state, k);
+      info.cost = LD.eraUpgradeCost(state, k);
+      if (info.st !== "building" && !info.why) info.st = "ready";
+    }
+    return info;
+  }
+
+  function chipHTML(info, rung) {
+    var k = info.id, r = info.r, mk = "", fx;
+    if (info.st === "locked") fx = "Opens at rung " + r.from;
+    else if (info.lv > 0) fx = fxShort(k, info.lv, rung);
+    else fx = "Not built";
+    if (info.st === "ready") mk = '<em class="g up">' + UP + "</em>";
+    else if (info.st === "maxed") mk = '<em class="g">' + CHK + "</em>";
+    else if (info.st === "locked") mk = '<em class="g">' + LOCK + "</em>";
+    else if (info.st === "building") mk = '<em class="g dim">' + CLOCK + "</em>";
+    var n = Math.max(1, info.eraTop);
+    return '<span class="face"><span class="ic">' + ICON[k] + '</span><span class="tx"><b>' + esc(r.short) + "</b><small><span>" + esc(fx) + "</span>" + mk + "</small>" +
+      (info.st === "locked" ? "" : pips(info.lv, n, info.st === "building")) + "</span></span>";
+  }
+
+  var orig = LD.renderLadderHome;
+  LD.renderLadderHome = function (o) {
+    var base = orig.apply(this, arguments);
+    try { if (LD.eraHomeActive(o)) { var h = render(o, base); if (h) return h; } } catch (e) { if (root.console) console.warn("era home fallback", e); }
+    return base;
+  };
+
+  function render(o, base) {
+    o = o || {};
+    var cols = columns(base); if (!cols) return null;
+    var st = o.state, run = o.mode === "run" && st, rung = run ? LD.rungOf(st) : (o.rung || 1), E = eraKey(rung);
+    var collapse = run ? st.collapse : (o.collapse != null ? o.collapse | 0 : 20);
+    var house = run ? LD.eraHomeHouseStage(st, rung) : 0;
+    var street = LD.eraHomeStreetStage(collapse);
+    var night = E === "2008" && street === 4;
+    var W = o.w || 412, H = o.h || 915, land = W / Math.max(1, H) >= 1.05;
+    var rooms = LD.ladderRooms(run ? st : { ladder: { rung: rung }, house: null });
+    var sel = o.sel && ROOMS[E][o.sel] ? o.sel : null;
+    var infos = {}; ORDER.forEach(function (k) { infos[k] = roomInfo(st, run, rung, k, rooms); });
+    var streetSrc = DIR + "plate-" + E + "-s" + street + ".webp";
+    var houseSrc = DIR + "house-" + E + "-s" + house + (night ? "-night" : "") + ".webp";
+    var h = '<div class="ld-hub eh ld-raw' + (land ? " land" : "") + (run ? " is-run" : " is-pre") + (sel ? " eh-sel" : "") + '" id="ld-hub" data-eh="' + E + '" data-house="' + house + '" data-street="' + street + '" data-stage="' + street + '" data-prev="' + street + '" data-night="' + (night ? 1 : 0) + '" data-streetx="' + STREET_X[E] + '">';
+    if (land) h += '<div class="ld-backdrop" style="background-image:url(' + streetSrc + ')"></div>';
+    h += '<div class="ld-world eh-world" id="eh-world"><img class="eh-lay" src="' + streetSrc + '" alt="" draggable="false"><img class="eh-lay" src="' + houseSrc + '" alt="" draggable="false">';
+    h += '<button type="button" class="eh-hot" id="eh-hot" aria-label="Street: show its stage"><span class="pulse"></span></button></div>';
+    h += '<div class="eh-hint" id="eh-hint" aria-hidden="true">Tap the street<br>to see its stage</div>';
+    h += '<div class="eh-chips" id="eh-chips">';
+    ORDER.forEach(function (k) {
+      var R = ROOMS[E][k], shown = house >= R.from, at = R.at[house] || R.at[R.from] || [300, 700];
+      h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (shown ? "" : " gone") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" aria-expanded="' + (sel === k) + '"' + (shown ? "" : ' tabindex="-1" aria-hidden="true"') + ">" + chipHTML(infos[k], rung) + "</button>";
+    });
+    h += "</div>";
+    h += '<div class="eh-caption" id="eh-caption" role="status"><h2></h2><p></p></div>';
+    h += cols.a;
+    if (sel) h += '<div class="eh-scrim on" id="eh-scrim"></div>' + popup(sel, infos, st, run, rung, E, house, rooms);
+    h += cols.b;
+    /* header home line: the era home's own name */
+    h = h.replace(esc(LD.rungDef(rung).home + " \u00b7 " + LD.rungDef(rung).district), esc(E === "1978" ? "Harbour Row \u00b7 1978 home" : "The Pump House \u00b7 2008 home"));
+    return h + "</div>";
+  }
+
+  function popup(k, infos, st, run, rung, E, house, rooms) {
+    var info = infos[k], r = info.r, lv = info.lv, name = r.name;
+    var meta = info.st === "locked" ? "Locked \u00b7 opens at rung " + r.from : "Level " + lv + " of " + info.eraTop;
+    var need = r.need && info.st !== "maxed" && lv < 1;
+    var h = '<div class="eh-pop on" id="eh-pop"><div class="ld-panel ld-sheet eh-sheet" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">';
+    h += '<div class="eh-hd"><button type="button" class="eh-navb" id="eh-prev" aria-label="Previous room">\u2039</button><div class="eh-hdt"><h3>' + esc(name) + '</h3><span class="eh-meta">' + esc(meta) + "</span>" + (need ? '<span class="eh-need">Needed this year</span>' : "") +
+      '</div><button type="button" class="eh-navb" id="eh-next" aria-label="Next room">\u203a</button><button type="button" class="ld-x eh-x" id="ld-sheet-x" aria-label="Close">\u00d7</button></div>';
+    function row(lab, v) { return '<div class="eh-row"><span class="eh-lab">' + lab + '</span><span class="v">' + v + "</span></div>"; }
+    var nx = info.next, arrow = ' <i>\u2192</i> ';
+    if (info.st === "locked") {
+      h += '<div class="eh-body"><div class="eh-ledger">' + row("Once built", "<b>" + esc(fxNow(k, 1, Math.max(rung, r.from))) + "</b>") + row("At the door", "<b>" + esc(doorAt(k, 1, Math.max(rung, r.from))) + "</b>") + "</div></div>";
+      h += '<button type="button" class="ld-btn eh-build" aria-disabled="true">Opens at rung ' + r.from + "</button>";
+    } else if (info.st === "maxed") {
+      h += '<div class="eh-body"><div class="eh-ledger">' + row("Each quarter", "<b>" + esc(fxNow(k, lv, rung)) + "</b>") + row("At the door", "<b>" + esc(doorAt(k, lv, rung)) + "</b>") + "</div></div>";
+      h += '<button type="button" class="ld-btn eh-build done" aria-disabled="true">\u2713 Done for this home</button>';
+    } else {
+      var rows = row("Each quarter", (lv ? esc(fxNow(k, lv, rung).replace(/ (a quarter|on every deal)$/, "")) : "nothing") + arrow + "<b>" + esc(fxNow(k, nx, rung)) + "</b>");
+      rows += row("At the door", esc(doorAt(k, lv, rung)) + arrow + "<b>" + esc(doorAt(k, nx, rung)) + "</b>");
+      h += '<div class="eh-body"><div class="eh-ledger">' + rows + "</div></div>";
+      if (!run) {
+        h += '<p class="eh-stat">You set up the home during a run, one job a quarter.</p>';
+      } else {
+        var cost = info.cost != null ? info.cost : LD.eraUpgradeCost(st, k);
+        var lab = info.st === "building" ? "Being done" : "Build Lv " + nx + (cost != null ? " \u00b7 " + esc(LD.fmtMoney(cost, rung)) : "");
+        var why = info.why;
+        h += '<button type="button" class="ld-btn go eh-build hv-era-up" id="ld-build" data-room="' + k + '"' + (why ? ' data-why="' + esc(why) + '" aria-disabled="true"' : "") + ">" + lab + "</button>";
+        var bn = LD.ladderBorrowNeed ? LD.ladderBorrowNeed(st, k) : null;
+        if (bn && why && info.st !== "building") h += '<button type="button" class="ld-btn eh-borrow" id="ld-borrow" data-room="' + k + '">Build Lv ' + bn.lv + " on credit \u00b7 borrow " + esc(LD.fmtMoney(bn.need, rung)) + "</button>" +
+          '<p class="eh-stat">' + LD.LADDER_CREDIT.parts + " parts, " + Math.round(100 * LD.LADDER_CREDIT.rate) + "% interest. Due at the boss door. Miss one and the room is repossessed.</p>";
+        var line = "";
+        if (info.st === "building") line = "Ready at the close of Q" + st.turn + ".";
+        else if (why && cost != null) line = esc(why);
+        else line = "Cash <b>" + esc(LD.fmtMoney(st.cash, rung)) + "</b>";
+        if (info.st === "capped") line = "Lv " + (lv + 1) + " opens at the next home.";
+        h += '<p class="eh-stat">' + line + "</p>";
+      }
+    }
+    /* footer: house stage, era requirement (live: top level of this era), rung goal progress */
+    var eraTopAll = rung <= 3 ? 2 : 3, atTop = 0, built = 0, goalRooms = LD.rungDef(rung).rooms;
+    LD.LADDER_ROOM_ORDER.forEach(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; if (rr && rr.lv >= topLv(q, rung) && topLv(q, rung) > 0) atTop++; if (rr && rr.lv >= 1) built++; });
+    var goalDone = goalRooms.filter(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; return rr && rr.lv >= 1; }).length;
+    h += '<div class="eh-foot"><div><b>House</b> stage s' + house + " of s4</div><div><b>" + (rung <= 3 ? "Leave 1978" : "Leave 2008") + "</b> every room at its top level \u00b7 " + atTop + " of 4</div>" +
+      "<div><b>This year</b> " + goalDone + " of " + goalRooms.length + " rooms built</div></div>";
+    return h + "</div></div>";
+  }
+
+  /* ---------- behaviour: layout, chips, street tap, popup arrows ---------- */
+  var capT = null, hintT = null;
+  function ehCaption(hub) {
+    if (hub.querySelector("#eh-pop")) return;
+    var c = hub.querySelector("#eh-caption"); if (!c) return;
+    var b = BEATS[hub.getAttribute("data-eh")][+hub.getAttribute("data-street")] || ["", ""];
+    c.querySelector("h2").textContent = b.n; c.querySelector("p").textContent = b.t;
+    c.classList.add("on"); clearTimeout(capT); capT = setTimeout(function () { c.classList.remove("on"); }, 3800);
+    hideHint(hub);
+  }
+  function hideHint(hub) { var hi = hub.querySelector("#eh-hint"), hot = hub.querySelector("#eh-hot"); if (hi) hi.classList.remove("on"); if (hot) hot.classList.remove("hint"); }
+  function firstHint(hub) {
+    var seen = false; try { seen = localStorage.getItem("ld-street-hint") === "1"; } catch (e) {}
+    if (seen) return;
+    try { localStorage.setItem("ld-street-hint", "1"); } catch (e) {}
+    setTimeout(function () { if (!hub.isConnected) return; var hot = hub.querySelector("#eh-hot"), hi = hub.querySelector("#eh-hint"); if (hot) hot.classList.add("hint"); if (hi) hi.classList.add("on"); }, 600);
+    clearTimeout(hintT); hintT = setTimeout(function () { hideHint(hub); }, 6000);
+  }
+  LD.eraHomeLayout = function (hub) {
+    if (!hub || !hub.classList.contains("eh")) return;
+    var W = hub.clientWidth || window.innerWidth, H = hub.clientHeight || window.innerHeight;
+    var land = hub.classList.contains("land");
+    var s = Math.min(W / 720, H / 1280);
+    if (!land && W / H < 0.75) s = H / 1280;
+    var ox = (W - 720 * s) / 2, oy = (H - 1280 * s) / 2;
+    if (land) { var pw = Math.max(380, Math.min(560, W - 800)); ox = (W - 720 * s) / 2; }
+    var w = hub.querySelector("#eh-world");
+    w.style.transform = "translate(" + ox.toFixed(1) + "px," + oy.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+    var sx = +hub.getAttribute("data-streetx");
+    var plateW = Math.max(48 / s, 720 - sx + 40);
+    hub.querySelector("#eh-hot").style.width = plateW + "px";
+    var hz = W - (ox + 720 * s) + plateW * s;
+    var hiEl = hub.querySelector("#eh-hint");
+    var caH = hub.querySelector(".ld-col-a"); if (caH) hiEl.style.top = Math.round(caH.getBoundingClientRect().bottom - hub.getBoundingClientRect().top + 8) + "px"; hiEl.style.right = Math.max(8, Math.min(W - 180, hz + 6)) + "px";
+    /* chips: anchor from the mockup, kept on screen and out of the header / bottom controls */
+    var hr = hub.getBoundingClientRect();
+    var cb0 = hub.querySelector(".ld-col-b"), pop = hub.querySelector("#eh-pop");
+    if (cb0 && !land) {
+      var colTop = cb0.getBoundingClientRect().top - hr.top;
+      if (pop) pop.style.bottom = Math.round(H - colTop + 8) + "px";
+      var cap = hub.querySelector("#eh-caption"); if (cap) cap.style.bottom = Math.round(H - colTop + 10) + "px";
+    }
+    var top = 8, bot = H - 8;
+    var ca = hub.querySelector(".ld-col-a"), cb = hub.querySelector(".ld-col-b");
+    if (ca) top = ca.getBoundingClientRect().bottom - hr.top + 6;
+    if (!land && cb) bot = cb.getBoundingClientRect().top - hr.top - 6;
+    var chips = hub.querySelectorAll("#eh-chips .ld-chip");
+    /* Pan the plate up (transform only) just enough that the lowest visible chip clears the bottom controls / popup. */
+    var popEl = hub.querySelector("#eh-pop");
+    var limit = bot;
+    if (popEl && !land) limit = Math.min(limit, popEl.getBoundingClientRect().top - hr.top - 6);
+    var lowest = -1e9;
+    Array.prototype.forEach.call(chips, function (el) { if (el.classList.contains("gone")) return; lowest = Math.max(lowest, oy + (+el.getAttribute("data-py")) * s + (el.offsetHeight || 44) / 2); });
+    var shift = Math.max(0, lowest - limit);
+    if (shift > 0) {
+      oy -= shift;
+      w.style.transform = "translate(" + ox.toFixed(1) + "px," + oy.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+    }
+    hub.setAttribute("data-shift", Math.round(shift));
+    var placed = [];
+    Array.prototype.forEach.call(chips, function (el) {
+      if (el.classList.contains("gone")) return;
+      var px = +el.getAttribute("data-px"), py = +el.getAttribute("data-py"), cw = el.offsetWidth, ch = el.offsetHeight || 44;
+      var x = ox + px * s - cw / 2, y = oy + py * s - ch / 2;
+      x = clamp(x, 4, W - 4 - cw);
+      y = clamp(y, top, Math.max(top, bot - ch));
+      /* nudge off chips already placed */
+      for (var guard = 0; guard < 6; guard++) {
+        var hit = null;
+        placed.forEach(function (q) { if (x < q.r + 4 && x + cw > q.l - 4 && y < q.b + 4 && y + ch > q.t - 4) hit = q; });
+        if (!hit) break;
+        var down = hit.b + 4, up = hit.t - 4 - ch;
+        if (down + ch <= bot) y = down; else if (up >= top) y = up; else x = clamp(hit.r + 4, 4, W - 4 - cw);
+      }
+      el.style.left = Math.round(x) + "px"; el.style.top = Math.round(y) + "px";
+      placed.push({ l: x, r: x + cw, t: y, b: y + ch });
+    });
+    /* first-time hint: keep it clear of the room chips (the plate can pan up under it) */
+    var hintEl = hub.querySelector("#eh-hint");
+    if (hintEl) {
+      var hx0 = hintEl.offsetLeft, hy0 = hintEl.offsetTop, hw = hintEl.offsetWidth, hh2 = hintEl.offsetHeight;
+      var hits = function (yy) { return placed.some(function (q) { return hx0 < q.r + 4 && hx0 + hw > q.l - 4 && yy < q.b + 4 && yy + hh2 > q.t - 4; }); };
+      var hy = hy0;
+      for (var g2 = 0; g2 < 8 && hits(hy); g2++) {
+        var nb = hy;
+        placed.forEach(function (q) { if (hx0 < q.r + 4 && hx0 + hw > q.l - 4 && hy < q.b + 4 && hy + hh2 > q.t - 4) nb = Math.max(nb, q.b + 6); });
+        hy = nb;
+      }
+      hintEl.style.top = Math.round(hy) + "px";
+    }
+  };
+  LD.eraHomeBind = function (host, run) {
+    var hub = host.querySelector("#ld-hub.eh"); if (!hub) return;
+    LD.eraHomeLayout(hub);
+    firstHint(hub);
+    var hot = hub.querySelector("#eh-hot"); if (hot) hot.addEventListener("click", function () { ehCaption(hub); });
+    var repaint = function () { run ? LD.__ehPaintHub && LD.__ehPaintHub() : LD.__ehPaintHome && LD.__ehPaintHome(); };
+    var sc = hub.querySelector("#eh-scrim");
+    if (sc) sc.addEventListener("click", function () { var x = hub.querySelector("#ld-sheet-x"); if (x) x.click(); });
+    function step(d) {
+      var vis = Array.prototype.filter.call(hub.querySelectorAll("#eh-chips .ld-chip"), function (c) { return !c.classList.contains("gone"); });
+      if (!vis.length) return;
+      var i = vis.map(function (c) { return c.classList.contains("sel"); }).indexOf(true);
+      var t = vis[(i + d + vis.length) % vis.length];
+      t.click();
+    }
+    var pv = hub.querySelector("#eh-prev"), nx = hub.querySelector("#eh-next");
+    if (pv) pv.addEventListener("click", function (e) { e.stopPropagation(); step(-1); });
+    if (nx) nx.addEventListener("click", function (e) { e.stopPropagation(); step(1); });
+    /* a chip hidden by the house-stage rule must not open from anywhere */
+  };
+  LD.eraHomeBeats = BEATS;
+})(typeof globalThis !== "undefined" ? globalThis : this);
 </script><script>
 /* Last Dividend — B3 touch-first UI. No hover-only actions. */
 (function () {
@@ -24351,11 +24796,13 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     if (+hub.getAttribute("data-prev") !== st && !reduced()) requestAnimationFrame(function () { requestAnimationFrame(go); }); else go();
     LH.lastStage = st;
   }
+  LD.__ehPaintHome = function () { paintLadderHome(); };
   function paintLadderHome() {
     var el = ladderScreen(), meta = loadMeta();
     el.innerHTML = LD.renderLadderHome({ mode: "pre", meta: meta, exec: selectedExec, rung: LH.rung, sel: LH.sel, w: vw(), h: vh(), lastStage: LH.lastStage, collapse: LH.devCollapse });
     crossfadeWindow(el);
     bindLadderCommon(el, false);
+    if (LD.eraHomeBind) LD.eraHomeBind(el, false);
     var go = $("ld-go");
     if (go) go.addEventListener("click", function () {
       tick();
@@ -24388,12 +24835,14 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var sb = $("house-peek"); if (sb) sb.hidden = true;
     paintLadderHub();
   }
+  LD.__ehPaintHub = function () { paintLadderHub(); };
   function paintLadderHub() {
     var root = $("house-root"); if (!root || !state) return;
     root.hidden = false; root.classList.add("is-open", "ld-host");
     root.innerHTML = LD.renderLadderHome({ mode: "run", state: state, meta: loadMeta(), sel: LH.sel, w: vw(), h: vh(), lastStage: LH.lastStage, canEnd: houseCanEndQ() });
     crossfadeWindow(root);
     bindLadderCommon(root, true);
+    if (LD.eraHomeBind) LD.eraHomeBind(root, true);
     var dk = $("ld-desk"); if (dk) dk.addEventListener("click", function () { tick(); closeLadderHub(); });
     var eq = $("ld-endq"); if (eq) eq.addEventListener("click", function () { tick(); closeLadderHub(true); endQuarter(); });
     var gt = $("ld-gate-take");

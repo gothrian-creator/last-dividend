@@ -1643,10 +1643,11 @@ body.cos-stamp-neonsign .bk-stamp text { fill: #ff6ad5; }
 /* ---- Penny · Onboarding ---- */
 .penny { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
 .penny[hidden] { display: none; }
-.penny .pn-blk { position: fixed; background: rgba(2, 14, 11, 0.62); pointer-events: auto; transition: none; }
-.penny.is-tip .pn-blk { background: rgba(2, 14, 11, 0.45); }
-.penny .pn-hole { position: fixed; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 2px #f3d27a, 0 0 22px 6px rgba(243, 210, 122, 0.55), inset 0 0 18px rgba(243, 210, 122, 0.25); animation: pnHole 1.6s ease-in-out infinite; }
-@keyframes pnHole { 50% { box-shadow: 0 0 0 3px #fff0c0, 0 0 34px 10px rgba(243, 210, 122, 0.7), inset 0 0 22px rgba(243, 210, 122, 0.35); } }
+.penny .pn-blk { position: fixed; background: rgba(2, 14, 11, 0.4); pointer-events: auto; transition: none; }
+.penny.is-tip .pn-blk { background: rgba(2, 14, 11, 0.28); }
+/* the ring sits outside the target: no wash over the thing it points at (2026-12-15) */
+.penny .pn-hole { position: fixed; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 2px #f3d27a, 0 0 22px 6px rgba(243, 210, 122, 0.55); animation: pnHole 1.6s ease-in-out infinite; }
+@keyframes pnHole { 50% { box-shadow: 0 0 0 3px #fff0c0, 0 0 34px 10px rgba(243, 210, 122, 0.7); } }
 .penny .pn-arrow { position: fixed; width: 60px; height: 70px; pointer-events: none; animation: pnBob 0.9s ease-in-out infinite; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5)) drop-shadow(0 0 10px rgba(243,210,122,0.6)); }
 .penny .pn-arrow svg { width: 100%; height: 100%; }
 .penny .pn-arrow path { fill: #e9bd52; stroke: #fff2c4; stroke-width: 2.5; stroke-linejoin: round; }
@@ -3306,6 +3307,7 @@ body:has(#screen-title.on) .shell { padding: 0 !important; width: 100% !importan
 .jy-brochure-page .tutorial-copy { background: var(--jy-paper); background-image: var(--jy-grain); color: var(--jy-ink); border: 2.5px solid var(--jy-ink); border-radius: 4px; padding: 20px 22px; box-shadow: var(--jy-shadow); }
 .jy-brochure-page .tutorial-copy h2 { color: var(--jy-ink) !important; text-shadow: none; }
 .jy-brochure-page .tutorial-copy .kicker { color: var(--jy-terra-deep) !important; }
+.jy-brochure-page .tutorial-copy .kicker.bro-k { white-space: nowrap; letter-spacing: 0.12em; }
 .jy-brochure-page .tutorial-copy p { color: var(--jy-ink) !important; }
 .jy-brochure-page .dots i { background: rgba(31, 46, 47, 0.25); } .jy-brochure-page .dots i.on { background: var(--jy-terra); }
 /* journey polish pass 1 */
@@ -3398,6 +3400,34 @@ body:has(#screen-title.on) .shell { padding: 0 !important; width: 100% !importan
   .jy-stop.e1 { top: calc(var(--py) - 5%); }
   .jy-stub { min-height: 50px; padding: 5px 8px; }
   .jy-ticket { min-height: 70px; }
+}
+/* Title fit and readable print (2026-12-15): every stop stays inside the screen (the summit sign was cut off at the right
+   on phones), era names and ticket print are 12px or more, and on the narrowest phones the menu is compact enough that
+   the 1978 stop shows above the ticket and "Begin the Climb" and "Summit Lounge" stay on one line each. */
+.jy-stop { --hw: 52px; left: clamp(calc(50% - 50cqw + var(--hw)), var(--px), calc(50% + 50cqw - var(--hw))); }
+.jy-stop.summit { --hw: 64px; }
+.jy.land .jy-stop { left: clamp(var(--hw), var(--lx), calc(100cqw - var(--hw))); }
+.jy-badge i { font-size: 12px; letter-spacing: 0.06em; line-height: 1.05; max-width: 64px; }
+.jy-stop.summit .jy-badge i { max-width: none; }
+.jy-ticket small { font-size: 12px; letter-spacing: 0.12em; }
+.jy-ticket .tk-stub small { font-size: 12px; letter-spacing: 0.06em; }
+.jy-stub b { white-space: nowrap; }
+@container (min-width: 521px) { .jy:not(.land) .jy-stubs { grid-template-columns: 1.3fr 1fr 1fr 1fr; } }
+@container (max-width: 520px) {
+  .jy-stop { width: 76px; height: 76px; --hw: 46px; }
+  .jy-badge i { font-size: 12px; max-width: 58px; letter-spacing: 0.03em; }
+  .jy-stop.summit { width: 108px; height: 50px; --hw: 62px; }
+}
+@container (max-width: 400px) {
+  .jy-rail { width: calc(100cqw - 20px); gap: 8px; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .jy-ticket { min-height: 62px; }
+  .jy-ticket .tk-main { padding: 6px 10px 6px 22px; }
+  .jy-ticket b { font-size: 21px; letter-spacing: 0.03em; white-space: nowrap; }
+  .jy-ticket .tk-stub { width: 70px; padding-right: 6px; }
+  .jy-stubs { gap: 6px; }
+  .jy-stub { min-height: 46px; padding: 4px 7px; gap: 6px; }
+  .jy-stub .st-ico, .jy-stub svg { width: 24px; height: 24px; }
+  .jy-stub b { letter-spacing: 0.02em; white-space: nowrap; }
 }
 @media (max-width: 520px) {
 
@@ -5308,7 +5338,7 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 .sd-nets { grid-area: nets; display: flex; gap: 5px; justify-content: flex-end; }
 .sd-net { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid var(--gold); background: #ece2d0; display: grid; place-items: center; cursor: pointer; position: relative; }
 .sd-net::before { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--nc, #488a4c); }
-.sd-net::after { content: ""; position: absolute; inset: -9px; }
+.sd-net::after { content: ""; position: absolute; inset: -10px; } /* 44px touch target around the 26px icon (border-box) */
 .sd-net.g1 { --nc: #c48c30; } .sd-net.g2 { --nc: #a0342a; }
 .sd-net .sd-ic { position: relative; width: 14px; height: 14px; stroke: #f4ecdc; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .sd-net.sel { box-shadow: 0 0 0 2px var(--teal); }
@@ -6213,9 +6243,10 @@ body:has(#screen-desk.on .desk.sd) { overflow: hidden; overscroll-behavior: none
 @keyframes sdHit { 0% { transform: scale(1); } 40% { transform: scale(1.16); } 100% { transform: scale(1); } }
 /* the cause line, under the map rim */
 .sd-fcap { position: absolute; z-index: 30; margin: 0; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 7px; padding: 5px 11px; max-width: calc(100% - 20px); white-space: nowrap;
-  font: 700 12px var(--font-mono, "Courier Prime", monospace); color: #f4e6c8; background: rgba(24, 16, 10, 0.86); box-shadow: 0 0 0 1px rgba(214, 168, 76, 0.55); border-radius: 2px; pointer-events: none; opacity: 0; }
-.sd-fcap b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .sd-fcap i { font-style: normal; color: #d6a84c; } .sd-fcap span { color: #ff9a7a; }
-.sd-fcap.cash span, .sd-fcap.good span { color: #9fe0c2; }
+  font: 700 13px var(--font-mono, "Courier Prime", monospace); color: #22170c; background: #f4e8cc; box-shadow: 0 0 0 1.5px #3a2a18, 0 4px 10px rgba(20, 10, 4, 0.45); border-radius: 2px; pointer-events: none; opacity: 0; }
+/* a paper slip, dark ink: readable on the dark wall and under Penny's dim (it was cream text on a dark chip) */
+.sd-fcap b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; } .sd-fcap i { font-style: normal; color: #8f3b27; } .sd-fcap span { color: #a3261b; }
+.sd-fcap.cash span, .sd-fcap.good span { color: #1c5c60; }
 .sd-fcap.show { animation: sdFcap 1.2s ease 1 forwards; }
 @keyframes sdFcap { 0% { opacity: 0; transform: translate(-50%, calc(-100% + 6px)); } 15%, 80% { opacity: 1; transform: translate(-50%, -100%); } 100% { opacity: 0; transform: translate(-50%, -100%); } }
 /* Now: a cracked jewel stays while the public network is down */
@@ -7663,6 +7694,13 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 .ld-hub.eh .ld-chip.sel .g.up { background: #161210; color: var(--ld-ochre); }
 .ld-hub.eh .ld-chip.sel .ld-lv.mini i { background: rgba(22, 18, 16, 0.3); }
 .ld-hub.eh .ld-chip.sel .ld-lv.mini i.on { background: #161210; }
+/* phones (portrait): compact one-line chips (name + state glyph) so they fit on a wall beside the furniture; the tapped
+   chip's bubble carries the cost and effect. The 48px button stays the touch target. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .ld-hub.eh.is-run .ld-chip .tx { flex-direction: row; align-items: center; gap: 5px; }
+  .ld-hub.eh.is-run .ld-chip .tx small > span, .ld-hub.eh.is-run .ld-chip .tx .ld-lv { display: none; }
+  .ld-hub.eh.is-run .ld-chip .face { height: 32px; padding-right: 9px; }
+}
 /* popup */
 .ld-hub.eh .eh-scrim { position: absolute; inset: 0; z-index: 11; background: rgba(8, 6, 5, 0.42); }
 .ld-hub.eh .eh-pop { position: absolute; z-index: 14; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); max-width: 540px; margin: 0 auto; }
@@ -7770,6 +7808,57 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   .ld-hub.eh.is-run .eh-pop .eh-sheet, .ld-hub.eh.is-run .eh-ptr { -webkit-backdrop-filter: blur(6px) saturate(0.9); backdrop-filter: blur(6px) saturate(0.9); }
 }
 @media (prefers-reduced-motion: reduce) { .ld-hub.eh.is-run .ld-acts .eh-ico { transition: none; } }
+
+/* ---------- Touch targets: every control reaches 44x44 (2026-12-15) ----------
+   Small-looking controls keep their look and get a transparent padded hit area. */
+.sd-menu { position: relative; }
+.sd-menu::after { left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.cx-arrow::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 46px); height: max(100%, 48px); transform: translate(-50%, -50%); }
+.cx-step { position: relative; z-index: 1; }
+.cx-step::after { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 46px); height: max(100%, 48px); transform: translate(-50%, -50%); }
+.cx-tag::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: max(100%, 44px); transform: translateX(-50%); }
+.penny .pn-skip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 46px; transform: translateY(-50%); }
+.penny .pn-next, .pk-slip .ps-sign, .skip-btn { min-height: 46px !important; }
+.cx-dots { gap: 0; position: relative; z-index: 2; }
+.cx-dot { width: 44px !important; height: 44px !important; margin: -7px 0; }
+.cx-seed input, .cx-roll { height: 44px !important; }
+.cx-pip { position: relative; }
+.cx-pip::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(100% + 6px); height: 46px; transform: translate(-50%, -50%); } /* 11 rating pips share the row: each takes its full column (gaps included) and 46px of height; the 44px ◂ ▸ steppers do the same job */
+.sd-nets { gap: 18px !important; }
+.sd-nets .sd-net { flex: none; }
+@media (max-width: 600px) {
+  .cx-roll { min-width: 52px; }
+  .ld-rungs { flex-wrap: wrap; }
+  .ld-rung { flex: 1 0 calc(20% - 6px); min-width: 44px; }
+}
+/* ---------- Phone readability floor (2026-12-15) ----------
+   Small labels are at least 12px on phones (they were 7-11px: HUD, deal tags, slip, fight labels, card type, reward,
+   home, report, exec board). Purely decorative print that repeats a label beside it is hidden instead of shrunk. */
+@media (max-width: 600px) {
+  #screen-exec .inner-head .kicker, .cx-page .cx-firm, .cx-tag b, .cx-kit-i b, .cx-tag .cx-price, #btn-roll, .cx-stub, .cx-stub small, #btn-back { font-size: 12px !important; }
+  .cx-stamp small, .cx-stamp em { display: none !important; }
+  .desk.sd .sd-stk b, .desk.sd .sd-cash small, .desk.sd .sd-mv small, .desk.sd .sd-q small, #btn-portfolio small, #house-peek small, #btn-phone .sd-incoming { font-size: 12px !important; }
+  .pk-slip .ps-k, .pk-slip .ps-r i, .pk-slip .ps-fine, .pk-slip .ps-sign i { font-size: 12px !important; }
+  .sd-btxt .sd-sr, .mk-sl span, .mk-tx b, .mk-tx small, #door .sd-who em, .cm-a .lab, .cm-a .num i, #door .num i { font-size: 12px !important; }
+  #door .rw-head small, #door .fy-txt em, #door .fy-txt .fy-eff, #door .fy-txt { font-size: 12px !important; }
+  .ld-hub .ld-chip span, .ld-hub .ld-cash small, .ld-hub .eh-lbl { font-size: 12px !important; }
+  #overlay .rep-stamp b { font-size: 12px !important; }
+  .ld-end .ld-end-m small, #overlay .kicker, .bro .kicker, .bro-k { font-size: 12px !important; }
+  /* fight-hand cards: the type band names the pressure only (the faction shows in the card's colour), rarity hidden */
+  .sd-fhand .dc .dc-type { font-size: 12px !important; letter-spacing: 0.04em !important; white-space: nowrap !important; overflow: hidden !important; }
+  .sd-fhand .dc, .sd-fan .dc, #door.fb-mode .fb-dock .df-hand .dc, .cf-strip .dc { --dc-nbase: 12px !important; }
+  .cfb-cell > .dc { --dc-nbase: clamp(12px, calc(var(--cw) * 0.105), 14px) !important; }
+  .dc .dc-type, .dc .dc-rar { font-size: 12px !important; }
+  .dc .dc-txt { font-size: 12px !important; line-height: 1.22 !important; }
+  .dc .dc-ret, .dc .dc-cost em { font-size: 12px !important; }
+  .dc .dc-type:has(.dc-pres) { font-size: 0 !important; line-height: 0 !important; }
+  .dc .dc-type:has(.dc-pres) > :not(.dc-pres) { display: none !important; }
+  .dc .dc-type .dc-pres { font-size: 12px !important; line-height: 1.3 !important; letter-spacing: 0.04em; }
+  .sd-fhand .dc .dc-type:has(.dc-pres) { font-size: 0 !important; line-height: 0 !important; }
+  .sd-fhand .dc .dc-type:has(.dc-pres) > :not(.dc-pres) { display: none !important; }
+  .sd-fhand .dc .dc-type .dc-pres { font-size: 12px !important; line-height: 1.3 !important; letter-spacing: 0.04em; }
+  .sd-fhand .dc .dc-txt { font-size: 12px !important; line-height: 1.22 !important; }
+}
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -8524,6 +8613,21 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   ];
 
   LD.TUTORIAL_SHOP = LD.TUTORIAL;
+  /* The rulebook for ladder runs (every new run since the life ladder), 2026-12-15. Written from the rules in code:
+     LD.LADDER, LD.ladderMaybeEnd / ladderYearEnd, the door fight, LD.meterView. The two sets below are kept for the
+     ?classic / ?fullyear QA hatches. */
+  LD.TUTORIAL_LADDER = [
+    { title: "One deal a quarter",
+      body: "A rung is one year of four quarters. Each quarter three deals sit on your desk, one on each prop. Tap one to read its slip: what it pays now, what it costs later, and who it sends to your door. Sign one. The money arrives now. The bill arrives later, and the street remembers." },
+    { title: "Someone at the door",
+      body: "Every deal sends someone round: a landlord, a beat cop, a neighbour with a petition. That's a card fight. Cards cost Influence, three a round. Pressure wears down their Scrutiny, and at zero you win the room. Their red slip is what lands on you when the round ends; Guard cancels it point for point. Win or lose, the deal still signs. Wins pay in cards, and sometimes an Asset for the wall." },
+    { title: "One job at home",
+      body: "After the deal, go home and do one room job: the Table, the Bed, the Desk or the Pantry, whichever this home has open. Every room helps you at the door, and this year's rooms are your goal. Rooms a home can't take yet say which rung opens them." },
+    { title: "Two numbers that end you",
+      body: "Every rung has its own two threats. In the bedsit it's the Landlord, his patience with you, and the Street, your street going under. Landlord at 100: you're locked out. Street at 100 ends the year early. If your rooms aren't done, the year is lost. If they are, it's settled on the spot: straight into the meeting, with no second try, or straight up a rung where there's no meeting." },
+    { title: "Climbing the ladder",
+      body: "Meet the year's goal by Q4 and you move up a rung: a better home, a better job, a bigger tab. From the shared flat up, the goal ends in a meeting with someone who'd rather you didn't. Take it early or keep building; you get two tries a year. Lose the year and it's the same home, another year. You also need the executive level for the next rung. Ten rungs run from a bedsit in 1978 to a bunker on the point." }
+  ];
   /* The rulebook for the house desk (the default game since the flip). ui.js picks the set by the run's ruleset. */
   LD.TUTORIAL_HOUSE = [
     {
@@ -10034,7 +10138,7 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
   /* Each tier adds one modifier on top of every tier before it. */
   /* Fiscal Year ladder: every tier adds a rule (cumulative). Engine-side rules live in LD.fyRules. */
   LD.RATINGS = [
-    { id: "AAA", text: "The Fiscal Year: 3 acts, 3 boss quarters, seal from Q9", apply: function () {} },
+    { id: "AAA", text: "The standard climb: no extra rules", apply: function () {} },
     { id: "AA+", text: "Guidance raised: bosses hit 6% harder (15% at D)", apply: function () {} },
     { id: "AA", text: "Activist money: 1 in 4 card rewards carries a curse rider", apply: function () {} },
     { id: "A", text: "Tight credit: bunker works +8%", apply: function (m) { m.upgradeMult *= 1.08; } },
@@ -15864,6 +15968,13 @@ LD.DEV_VER = "0c31ce10";</script>
 
   /* ---------- Outcomes: labels and how a face reads each one ---------- */
   LD.OUT_LABEL = { bought: "BOUGHT", converted: "CONVERTED", broken: "BROKEN", exposed: "EXPOSED", ignored: "IGNORED", martyred: "MARTYRED", pyrrhic: "PYRRHIC", deal: "SETTLED", walked: "THEY WALKED", reconciled: "RECONCILED", ko: "KNOCKED OUT" };
+  /* One voice for a win (2026-12-15): the result title repeats the stamp's word, and the reward header uses the same
+     stamp (it used to say CRUSHED under a BROKEN stamp and a "You won the room" title). */
+  LD.WIN_TITLE = { broken: "Room won. They're broken.", bought: "Room won. They're bought.", converted: "Room won. Their people are yours.",
+    exposed: "Room won. They're exposed.", ignored: "Room won. They've ceased to exist.", martyred: "Room won. They're a martyr now.",
+    pyrrhic: "Room won. Just about.", crushed: "Room won. They're crushed.", paid: "Room won. They're paid off.", reconciled: "Room won. They're family now." };
+  LD.winTitle = function (out, how) { return (out && LD.WIN_TITLE[out]) || (how && LD.WIN_TITLE[how]) || "Room won."; };
+  LD.stampLabel = function (out, how) { return (out && LD.OUT_LABEL[out]) || (how && LD.HOW_LABEL && LD.HOW_LABEL[how]) || ""; };
   LD.OUT_NOTE = {
     bought: "You won it with money and favours. They'll do as they're told, and never forgive it.",
     converted: "You took their people. They'll work for you now, quietly.",
@@ -16383,7 +16494,8 @@ LD.DEV_VER = "0c31ce10";</script>
     html += '<button type="button" class="jy-stub" id="btn-history"><span class="st-ico" aria-hidden="true">' + passportIco() + '</span><span class="st-t"><b>Passport</b><em>' + (meta.finished ? meta.finished + " stamp" + (meta.finished === 1 ? "" : "s") : "Past climbs") + "</em></span></button>";
     html += '<button type="button" class="jy-stub" id="btn-prosp"><span class="st-ico" aria-hidden="true">' + guideIco() + '</span><span class="st-t"><b>Guidebook</b><em>The collection</em></span></button>';
     html += "</div></nav>";
-    html += '<p class="jy-foot">Browser demo' + (meta.finished ? " · " + meta.finished + " climb" + (meta.finished === 1 ? "" : "s") + " · " + (meta.wins | 0) + " evacuated" : "") + "</p>";
+    /* no "Browser demo" footer on a paid build (2026-12-15); returning players still see their tally */
+    if (meta.finished) html += '<p class="jy-foot">' + meta.finished + " climb" + (meta.finished === 1 ? "" : "s") + " · " + (meta.wins | 0) + " evacuated</p>";
     if (LD.devHouseVisible && LD.devHouseVisible()) html += '<label class="jy-dev-house"><input type="checkbox" id="dev-house"' + (LD.HOUSE_RULES ? " checked" : "") + "> Dev: house rules</label>";
     html += "</div>";
     return html;
@@ -16399,7 +16511,7 @@ LD.DEV_VER = "0c31ce10";</script>
     var p = pages[pageIndex] || pages[0];
     var html = '<div class="page inner tutorial-page jy-brochure-page"><div class="page-inner">';
     html += '<div class="tutorial-copy">';
-    html += '<div class="inner-head"><div class="kicker">Travel brochure · page ' + (pageIndex + 1) + " of " + pages.length + '</div><h2>' + escapeHtml(p.title) + "</h2></div>";
+    html += '<div class="inner-head"><div class="kicker bro-k">Travel brochure · ' + (pageIndex + 1) + " of " + pages.length + '</div><h2>' + escapeHtml(p.title) + "</h2></div>";
     html += "<p>" + escapeHtml(p.body) + "</p>";
     html += '<div class="dots" aria-hidden="true">';
     for (var i = 0; i < pages.length; i++) html += "<i class='" + (i === pageIndex ? "on" : "") + "'></i>";
@@ -17765,7 +17877,8 @@ LD.DEV_VER = "0c31ce10";</script>
     h += "<header>Quarterly report<span>Q" + q + " closed</span></header>";
     h += '<div class="rep-stamps">';
     [["Cash", prev.cash, next.cash, "cash", true], ["Unrest", prev.unrest, next.unrest, "unrest", false], ["Collapse", prev.collapse, next.collapse, "collapse", false]].forEach(function (x, i) {
-      var d = x[2] - x[1], lab = d === 0 ? "±0" : (d > 0 ? "+" + d : String(d));
+      /* cash in money like every other cash line (it printed the raw points, "CASH −1" beside "Fixer retainers: −$10") */
+      var d = x[2] - x[1], lab = d === 0 ? "±0" : x[3] === "cash" ? (d > 0 ? "+" : "") + money(d) : (d > 0 ? "+" + d : String(d));
       h += '<span class="rep-stamp st-' + x[3] + (d === 0 ? " flat" : (x[4] ? d >= 0 : d <= 0) ? " good" : " bad") + '" style="--si:' + i + '"><b>' + x[0] + "</b><em>" + lab + "</em></span>";
     });
     h += "</div><ul class=\"rep-lines\">";
@@ -18709,6 +18822,8 @@ LD.DEV_VER = "0c31ce10";</script>
      a single word is wider than the space left (then down to HARD). Runs on render (MutationObserver, before paint),
      when the card resizes, and when fonts finish loading. Layout reads only (offset sizes, scrollWidth/Height), no animation. */
   var NM_FLOOR = 9, NM_HARD = 6, NM_STEP = 0.25, nmCache = {};
+  /* phones: card names are never under 12px (the readability floor) unless nothing fits at all */
+  var nmFloor = function () { return window.innerWidth <= 600 ? 12 : NM_FLOOR; };
   /* [squeeze, long words may break] in the order they are tried: whole words first, then a slight condense, then word breaks, then a stronger condense */
   var NM_TIERS = [[1, false], [0.9, false], [0.9, true], [0.8, true]];
   /* where a long word may break (soft hyphens), used only when a name will not fit at the floor size with whole words */
@@ -18746,7 +18861,7 @@ LD.DEV_VER = "0c31ce10";</script>
       /* The row reaches the diamond's lower point and is never shorter than the lines the name needs: three tight lines at the floor size in the fight hand
          (where the art is the point), two lines elsewhere, where the diamond's tip may dip a few px into the corner of the art, as it always has. */
       var inHand = card.parentElement && card.parentElement.classList.contains("sd-fhand");
-      row = Math.max(inHand ? Math.ceil(NM_FLOOR * 3.12 + 4) : Math.ceil(base * 2.08 + 4), Math.ceil(ex.bottom + 1 - nm.offsetTop - (inHand ? 0 : 6)));
+      row = Math.max(inHand ? Math.ceil(nmFloor() * 3.12 + 4) : Math.ceil(base * 2.08 + 4), Math.ceil(ex.bottom + 1 - nm.offsetTop - (inHand ? 0 : 6)));
     } else { nlV = 6; row = Math.ceil(base * 2.08 + 4); }
     /* the right-hand space: the default, or in a fanned hand the strip the next card covers (+ a little for the tilt) */
     var nrV = parseFloat(getComputedStyle(nm).borderRightWidth) || 6;
@@ -18762,7 +18877,7 @@ LD.DEV_VER = "0c31ce10";</script>
     var fits = function () { return nm.scrollHeight <= nm.clientHeight + 0.5 && nm.scrollWidth <= nm.clientWidth + 0.5; };
     var key = text + "|" + Math.round(wide * 4) + "|" + nlV + "|" + nrV + "|" + row + "|" + base, hit = nmCache[key];
     if (hit === undefined) {
-      var floor = Math.min(NM_FLOOR, base), t, fs, ok = false;
+      var floor = Math.min(nmFloor(), base), t, fs, ok = false;
       /* the first tier that fits at some size >= floor wins; the largest such size */
       for (t = 0; t < NM_TIERS.length && !ok; t++)
         for (fs = base; fs >= floor - 1e-6 && !ok; fs -= NM_STEP) { apply(fs, NM_TIERS[t][0], NM_TIERS[t][1]); ok = fits(); if (ok) hit = { fs: fs, sx: NM_TIERS[t][0], hy: NM_TIERS[t][1] }; }
@@ -19022,7 +19137,7 @@ LD.DEV_VER = "0c31ce10";</script>
       var out2 = d.out, aside = LD.execAside ? LD.execAside(state) : null;
       var stampT = (out2 && LD.OUT_LABEL && LD.OUT_LABEL[out2]) || LD.HOW_LABEL[how2] || (d.win ? "Deal closed" : d.settled ? "Settled" : "They got through");
       var endLine = '<div class="sc-ending h-' + (how2 || (d.win ? "crushed" : d.settled ? "paid" : "walked")) + (out2 ? " o-" + out2 : "") + '"><i class="sc-end-stamp sc-stamp ' + (how2 || "lost") + (out2 ? " o-" + out2 : "") + '">' + esc(stampT) + "</i></div>";
-      var title = (d.win ? "You won the room" : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? " · They'll remember this" : "");
+      var title = (d.win ? LD.winTitle(out2, how2) : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? (d.win ? " They'll remember this." : " · They'll remember this") : "");
       var sub = O2 && out2 && LD.OUT_NOTE && LD.OUT_NOTE[out2] ? LD.OUT_NOTE[out2] : how2 === "walked" && O2 ? F.short + " walks out with what they came for." : "";
       var notes = d.win ? (d.notes.length ? d.notes : ["The deal closes."]) : d.settled ? ["No bonus, no more damage."].concat(d.notes) : ["The deal still signs."].concat(d.notes);
       h += '<div class="df-result fb-out ' + (d.win ? "win" : d.settled ? "settled" : "lost") + '" role="status">' + endLine +
@@ -19119,7 +19234,7 @@ LD.DEV_VER = "0c31ce10";</script>
       if (L.cash) bits.push("−$" + L.cash + "M"); if (L.unrest) bits.push("unrest +" + L.unrest); if (L.collapse) bits.push("collapse +" + L.collapse); if (L.heat) bits.push("Heat +" + L.heat);
       var O2 = F.opp, remember = O2 && !O2.boss && O2.act < 3 && how !== "walked", aside = LD.execAside ? LD.execAside(state) : null;
       var stampT = (out && LD.OUT_LABEL && LD.OUT_LABEL[out]) || LD.HOW_LABEL[how] || (d.win ? "Deal closed" : d.settled ? "Settled" : "They got through");
-      var title = (d.win ? "You won the room" : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? " · They'll remember this" : "");
+      var title = (d.win ? LD.winTitle(out, how) : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? (d.win ? " They'll remember this." : " · They'll remember this") : "");
       var sub = O2 && out && LD.OUT_NOTE && LD.OUT_NOTE[out] ? LD.OUT_NOTE[out] : how === "walked" && O2 ? F.short + " walks out with what they came for." : "";
       var notes = d.win ? (d.notes.length ? d.notes : ["The deal closes."]) : d.settled ? ["No bonus, no more damage."].concat(d.notes) : ["The deal still signs."].concat(d.notes);
       h += '<div class="df-result sd-result ' + (d.win ? "win" : d.settled ? "settled" : "lost") + '" role="status"><i class="sd-stamp h-' + (how || "lost") + (out ? " o-" + out : "") + '">' + esc(stampT) + "</i>" +
@@ -19379,7 +19494,7 @@ LD.DEV_VER = "0c31ce10";</script>
       if (L.cash) bits.push("−$" + L.cash + "M"); if (L.unrest) bits.push("unrest +" + L.unrest); if (L.collapse) bits.push("collapse +" + L.collapse); if (L.heat) bits.push("Heat +" + L.heat);
       var O2 = F.opp, remember = O2 && !O2.boss && O2.act < 3 && how !== "walked", aside = LD.execAside ? LD.execAside(state) : null;
       var stampT = ko ? LD.OUT_LABEL.ko : (out && LD.OUT_LABEL && LD.OUT_LABEL[out]) || LD.HOW_LABEL[how] || (d.win ? "Deal closed" : d.settled ? "Settled" : "They got through");
-      var title = ko ? (venue === "away" ? "You were shown out" : "They rattled you") : (d.win ? "You won the room" : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? " · They'll remember this" : "");
+      var title = ko ? (venue === "away" ? "You were shown out" : "They rattled you") : (d.win ? LD.winTitle(out, how) : d.settled ? "Settled for $" + d.cost + "M" : "They got through") + (remember ? (d.win ? " They'll remember this." : " · They'll remember this") : "");
       var sub = ko ? (venue === "away" ? (F.place ? "At " + F.place.replace(/^The /, "the ") + ", " + F.who + " has the room." : F.who + " has the room.") + " You blinked first." : "Composure gone. " + F.short + " walks out with what they came for.")
         : O2 && out && LD.OUT_NOTE && LD.OUT_NOTE[out] ? LD.OUT_NOTE[out] : how === "walked" && O2 ? F.short + " walks out with what they came for." : "";
       var notes = d.win ? (d.notes.length ? d.notes : ["The deal closes."]) : d.settled ? ["No bonus, no more damage."].concat(d.notes) : ["The deal still signs."].concat(d.notes);
@@ -19418,7 +19533,8 @@ LD.DEV_VER = "0c31ce10";</script>
     ui = ui || {};
     var f = state.fy, r = f.reward; if (!r) return "";
     var lf = r.from || {}, E = LD.ENCOUNTERS[lf.enc] || { name: "The door" }, LO = lf.opp && LD.oppById ? LD.oppById(lf.opp) : null;
-    var head = '<header class="rw-head"><small>' + (lf.how && LD.HOW_LABEL[lf.how] ? LD.HOW_LABEL[lf.how].charAt(0) + LD.HOW_LABEL[lf.how].slice(1).toLowerCase() + " · " : lf.win ? "Won · " : lf.settled ? "Settled · " : "Lost · ") + esc(LO ? LO.who : E.name) + " · Q" + (lf.q || state.turn) + "</small>";
+    var stampW = LD.stampLabel ? LD.stampLabel(lf.out, lf.how) : (lf.how && LD.HOW_LABEL[lf.how]) || "";
+    var head = '<header class="rw-head"><small>' + (stampW ? stampW.charAt(0) + stampW.slice(1).toLowerCase() + " · " : lf.win ? "Won · " : lf.settled ? "Settled · " : "Lost · ") + esc(LO ? LO.who : E.name) + " · Q" + (lf.q || state.turn) + "</small>";
     var h = '<div class="rw-in">';
     if (!r.itemDone && r.item) {
       var it = LD.itemById(r.item), full = f.drawer.length >= f.dcap;
@@ -23742,7 +23858,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
      Pure geometry: used by the tour in ui.js. Prefers flipping the card to the top or the bottom
      of the screen; if both overlap the hole, slides it just above or below, then into a side column.
      Never a one-off pixel nudge. */
-  LD.pennyBoxSlot = function (vw, vh, hole, box, reserved) {
+  LD.pennyBoxSlot = function (vw, vh, hole, box, reserved, protect) {
     vw = vw | 0; vh = vh | 0;
     var phone = vw <= 720, mx = phone ? 8 : 12, mt = phone ? 24 : 14, mb = 10, gap = 8;
     var W = Math.max(160, (box && box.w) || Math.min(860, vw - mx * 2)), H = Math.max(80, (box && box.h) || 200);
@@ -23756,7 +23872,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     function make(l, t, w, h, atTop, side, prefer) {
       if (w < 140 || h < 60) return null;
       if (l < mx - 1 || t < mt - 1 || l + w > vw - mx + 1 || t + h > vh - mb + 1) return null;
-      return { l: l, t: t, r: l + w, b: t + h, w: w, h: h, atTop: !!atTop, side: side, prefer: prefer || 0 };
+      /* Penny's face hangs outside the card on phones (below it at the top, above it at the bottom): score it too. */
+      var fo = box && (atTop ? box.faceT : box.faceB), face = fo ? { l: l + fo.dx, t: t + fo.dy, r: l + fo.dx + fo.w, b: t + fo.dy + fo.h } : null;
+      return { l: l, t: t, r: l + w, b: t + h, w: w, h: h, atTop: !!atTop, side: side, prefer: prefer || 0, face: face };
     }
     var cands = [
       make(mx, mt, fullW, H, true, "top", 3),
@@ -23764,27 +23882,37 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       hole ? make(mx, hole.t - gap - H, fullW, H, true, "above", 2) : null,
       hole ? make(mx, hole.b + gap, fullWb, Hb, false, "below", 2) : null
     ];
-    if (hole) {
-      var sideMin = 160, leftRoom = hole.l - mx - gap, rightRoom = vw - mx - hole.r - gap;
+    /* Side slots only off phones: a narrow card reflows its text taller than the measured height and runs off screen. */
+    if (hole && !phone) {
+      var sideMin = 300,   /* narrower columns reflow to one word a line */ leftRoom = hole.l - mx - gap, rightRoom = vw - mx - hole.r - gap;
       if (leftRoom >= sideMin) {
-        var lw = Math.min(fullW, leftRoom);
-        cands.push(make(mx, mt, lw, H, true, "left", 1));
-        cands.push(make(mx, Math.max(mt, Math.min(hole.t, vh - mb - H)), lw, H, hole.t > vh / 2, "left", 1));
+        var lw = Math.min(fullW, leftRoom), lh = Math.ceil(H * fullW / lw);   /* narrower = taller text */
+        cands.push(make(mx, mt, lw, lh, true, "left", 1));
+        cands.push(make(mx, Math.max(mt, Math.min(hole.t, vh - mb - lh)), lw, lh, hole.t > vh / 2, "left", 1));
       }
       if (rightRoom >= sideMin) {
-        var rw = Math.min(fullW, rightRoom);
-        cands.push(make(hole.r + gap, mt, rw, H, true, "right", 1));
-        cands.push(make(hole.r + gap, Math.max(mt, Math.min(hole.t, vh - mb - H)), rw, H, hole.t > vh / 2, "right", 1));
+        var rw = Math.min(fullW, rightRoom), rh = Math.ceil(H * fullW / rw);
+        cands.push(make(hole.r + gap, mt, rw, rh, true, "right", 1));
+        cands.push(make(hole.r + gap, Math.max(mt, Math.min(hole.t, vh - mb - rh)), rw, rh, hole.t > vh / 2, "right", 1));
       }
+    }
+    /* Free-space scan (2026-12-15): full-width slots every 12px down the screen, both face layouts, so the card can
+       sit in whatever band is free (e.g. over the table between the opponent's face and the hand). */
+    for (var y = mt; y + Math.min(H, Hb) <= vh - mb; y += 12) {
+      cands.push(make(mx, y, fullW, H, true, "scan", 0));
+      cands.push(make(mx, y, fullWb, Hb, false, "scan", 0));
     }
     var mid = hole ? (hole.t + hole.b) / 2 : vh;
     var wantTop = mid > vh * 0.45;
     var best = null, bestScore = -1e15;
     cands.forEach(function (c) {
       if (!c) return;
-      var ov = area(c, hole), resOv = 0;
-      (reserved || []).forEach(function (r) { resOv += area(c, r); });
-      var score = -ov * 100000 - resOv + c.prefer * 50 + (c.atTop === wantTop ? 20 : 0);
+      /* hole (what she points at): never; protected (the opponent's face, the intent slip, the reward title, the deal
+         slip): hard; reserved controls: soft. The face counts like the card. */
+      var ov = area(c, hole) + (c.face ? area(c.face, hole) * 0.5 : 0), resOv = 0, prOv = 0;
+      (reserved || []).forEach(function (r) { resOv += area(c, r) + (c.face ? area(c.face, r) * 0.5 : 0); });
+      (protect || []).forEach(function (r) { prOv += area(c, r) + (c.face ? area(c.face, r) : 0); });
+      var score = -ov * 100000 - prOv * 400 - resOv + c.prefer * 50 + (c.atTop === wantTop ? 20 : 0);
       if (score > bestScore) { bestScore = score; best = c; }
     });
     return best || make(mx, mt, fullW, Math.min(H, vh - mt - mb), true, "top", 0);
@@ -23843,6 +23971,12 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         water: { from: 0, at: { 0: [185, 895], 1: [185, 890], 2: [185, 890], 3: [190, 915], 4: [190, 925] } },
         power: { from: 2, at: { 2: [340, 830], 3: [340, 845], 4: [370, 850] } },
         food:  { from: 3, at: { 3: [350, 1110], 4: [350, 1110] } } },
+      /* phones (portrait, <= 600px): the compact chips sit on walls, stairs and floor beside the furniture, never on it */
+      phoneAt: {
+        air:   { 0: [190, 442], 1: [190, 442], 2: [190, 442], 3: [190, 442], 4: [190, 442] },
+        water: { 0: [165, 737], 1: [165, 737], 2: [165, 737], 3: [165, 737], 4: [165, 737] },
+        power: { 0: [272, 952], 1: [272, 952], 2: [272, 952], 3: [272, 952], 4: [272, 952] },
+        food:  { 0: [380, 1100], 1: [380, 1100], 2: [380, 1100], 3: [380, 1100], 4: [380, 1100] } },
       eraTop: { water: 2, air: 2, power: 2, food: 2 }, roomCap: {}, leaveLabel: "Leave 1978",
       ambient: [
         { type: "clouds", drift: 52, dur: 16 },
@@ -23897,6 +24031,11 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         water: { from: 0, at: { 0: [145, 930], 1: [145, 945], 2: [145, 925], 3: [145, 930], 4: [145, 930] } },
         power: { from: 0, at: { 0: [405, 1005], 1: [405, 1000], 2: [405, 1010], 3: [405, 1010], 4: [405, 1010] } },
         food:  { from: 2, at: { 2: [280, 1205], 3: [280, 1205], 4: [290, 1205] } } },
+      phoneAt: {
+        air:   { 0: [310, 845], 1: [310, 848], 2: [310, 848], 3: [310, 848], 4: [300, 655] },
+        water: { 0: [150, 1076], 1: [150, 1076], 2: [150, 1076], 3: [150, 1076], 4: [150, 1100] },
+        power: { 0: [335, 1076], 1: [335, 1076], 2: [335, 1076], 3: [335, 1076], 4: [310, 1062] },
+        food:  { 0: [395, 1165], 1: [395, 1165], 2: [395, 1165], 3: [395, 1165], 4: [430, 1165] } },
       eraTop: { water: 3, air: 3, power: 2, food: 3 }, roomCap: { power: 2 }, leaveLabel: "Leave 2008",
       ambient: [
         /* Only loops that do not depend on the Pump House building, which is about to be redrawn.
@@ -24091,9 +24230,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     ORDER.forEach(function (k) {
       var R = ROOMS[k]; if (!R) return;
       var shown = house >= R.from, at = R.at[house] || R.at[R.from] || [300, 700];
+      var pat = (cfg.phoneAt && cfg.phoneAt[k] && cfg.phoneAt[k][house]) || at;
       /* in a run every room has a chip: a room not drawn in the art yet gets a dashed "Not built" (or locked) chip */
       var hide = !shown && !run, undrawn = !shown && run;
-      h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (hide ? " gone" : "") + (undrawn ? " eh-undrawn" : "") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" aria-expanded="' + (sel === k) + '"' + (hide ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + chipHTML(infos[k], rung) + "</button>";
+      h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (hide ? " gone" : "") + (undrawn ? " eh-undrawn" : "") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" data-ppx="' + pat[0] + '" data-ppy="' + pat[1] + '" aria-expanded="' + (sel === k) + '"' + (hide ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + chipHTML(infos[k], rung) + "</button>";
     });
     h += "</div>";
     h += '<div class="eh-caption" id="eh-caption" role="status"><h2></h2><p></p></div>';
@@ -24148,7 +24288,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var eraTopAll = rung <= 3 ? 2 : 3, atTop = 0, built = 0, goalRooms = LD.rungDef(rung).rooms;
     LD.LADDER_ROOM_ORDER.forEach(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; if (rr && rr.lv >= topLv(q, rung, cfg) && topLv(q, rung, cfg) > 0) atTop++; if (rr && rr.lv >= 1) built++; });
     var goalDone = goalRooms.filter(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; return rr && rr.lv >= 1; }).length;
-    h += '<div class="eh-foot"><div><b>House</b> <span class="eh-fl">stage </span>s' + house + " of s4</div><div><b>" + esc(cfg.leaveLabel || "") + "</b> <span class=\"eh-fl\">every room at its top level \u00b7 </span>" + atTop + " of 4</div>" +
+    /* (the internal "House stage s0 of s4" line is gone, 2026-12-15: the picture itself shows the stage) */
+    h += '<div class="eh-foot"><div><b>' + esc(cfg.leaveLabel || "") + "</b> <span class=\"eh-fl\">every room at its top level \u00b7 </span>" + atTop + " of 4</div>" +
       "<div><b>This year</b> " + goalDone + " of " + goalRooms.length + " rooms built</div></div>";
     return h + "</div></div>";
   }
@@ -24292,7 +24433,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var limit = bot;
     if (popEl && !land) limit = Math.min(limit, popEl.getBoundingClientRect().top - hr.top - 6);
     var lowest = -1e9;
-    Array.prototype.forEach.call(chips, function (el) { if (el.classList.contains("gone")) return; lowest = Math.max(lowest, oy + (+el.getAttribute("data-py")) * s + (el.offsetHeight || 44) / 2); });
+    Array.prototype.forEach.call(chips, function (el) { if (el.classList.contains("gone")) return; var phy = W <= 600 && !land && el.hasAttribute("data-ppy") ? "data-ppy" : "data-py"; lowest = Math.max(lowest, oy + (+el.getAttribute(phy)) * s + (el.offsetHeight || 44) / 2); });
     var shift = Math.max(0, lowest - limit);
     if (shift > 0) {
       oy -= shift;
@@ -24302,7 +24443,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var placed = [];
     Array.prototype.forEach.call(chips, function (el) {
       if (el.classList.contains("gone")) return;
-      var px = +el.getAttribute("data-px"), py = +el.getAttribute("data-py"), cw = el.offsetWidth, ch = el.offsetHeight || 44;
+      var ph = W <= 600 && !land && el.hasAttribute("data-ppx");
+      var px = +el.getAttribute(ph ? "data-ppx" : "data-px"), py = +el.getAttribute(ph ? "data-ppy" : "data-py"), cw = el.offsetWidth, ch = el.offsetHeight || 44;
       var x = ox + px * s - cw / 2, y = oy + py * s - ch / 2;
       x = clamp(x, 4, W - 4 - cw);
       y = clamp(y, top, Math.max(top, bot - ch));
@@ -25166,7 +25308,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   }
 
   function renderTutorial() {
-    LD.TUTORIAL = (state && !state.ended ? LD.isHouse(state) : LD.HOUSE_RULES) ? LD.TUTORIAL_HOUSE : LD.TUTORIAL_SHOP;
+    var ladderRules = state && !state.ended ? !!state.ladder : !!(LD.ladderOn && LD.ladderOn());
+    LD.TUTORIAL = ladderRules && LD.TUTORIAL_LADDER ? LD.TUTORIAL_LADDER : (state && !state.ended ? LD.isHouse(state) : LD.HOUSE_RULES) ? LD.TUTORIAL_HOUSE : LD.TUTORIAL_SHOP;
     $("screen-tutorial").innerHTML = LD.renderTutorial(tutorialPage);
     function finish() {
       var meta = loadMeta();
@@ -25310,6 +25453,17 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     Array.prototype.forEach.call(document.querySelectorAll(".cx-pip"), function (btn) {
       btn.addEventListener("click", function () { tick(); selectedRating = +btn.getAttribute("data-rating"); renderExecSide(); });
     });
+    /* the tags are clipped to a luggage-tag shape, so a tap in the 3px gap between two tags goes to the nearer one (touch target = the full column) */
+    var tagRow = document.querySelector(".cx-tags");
+    if (tagRow && !tagRow._gapTap) {
+      tagRow._gapTap = true;
+      tagRow.addEventListener("click", function (e) {
+        if (e.target !== tagRow) return;
+        var best = null, bd = 1e9;
+        Array.prototype.forEach.call(tagRow.querySelectorAll(".cx-tag"), function (t) { var r = t.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2)); if (d < bd) { bd = d; best = t; } });
+        if (best && bd < 30) best.click();
+      });
+    }
     Array.prototype.forEach.call(document.querySelectorAll(".cx-tag"), function (btn) {
       btn.addEventListener("click", function () {
         tick(); var id = btn.getAttribute("data-perk-tag"), m = loadMeta();
@@ -25334,6 +25488,15 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     $("btn-start").addEventListener("click", function () {
       if (!LD.isExecutiveUnlocked(selectedExec, loadMeta())) return;
       tick(); var si2 = $("seed-input"); if (si2) seedDraft = si2.value.trim();
+      /* First visit (no climb finished or saved yet): Depart goes straight into the run with the starter deck. The Card
+         File (deck builder) is a detour a new player can't use yet; it stays on the title, on this board (Deck ✎) and on
+         the home's pre-run screen from the second climb on. */
+      var m0 = loadMeta();
+      if (LD.ladderOn && LD.ladderOn() && !(m0.history && m0.history.length) && !(m0.finished | 0) && !(m0.midRun && !m0.midRun.ended)) {
+        var ex0 = LD.execById(selectedExec), r0 = LD.ladderRung(m0, selectedExec);
+        jyDepart({ label: "Admit one \u00b7 " + ex0.name, stamp: "Departed", era: 1, sub: "Port Calder \u00b7 Rung " + r0 }, function () { startRun({ rung: r0 }); });
+        return;
+      }
       goCardFile("depart", selectedExec);
     });
     $("btn-back").addEventListener("click", function () { tick(); show("title"); renderTitle(); });
@@ -27689,6 +27852,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   function feltToken(text, from, sel, cls) {
     var d = feltDesk(); if (!d) return;
     var t = feltHud(sel);
+    /* start clear of the cause line (it sits above seat y 596): on small phones the two used to print on top of each other */
+    var capY = feltPt(380, 596)[1];
+    if (from[1] < capY + 30 && from[1] > capY - 60) from = [from[0], capY + 30];
     var k = document.createElement("span");
     k.className = "sd-token " + (cls || "bad");
     k.setAttribute("aria-hidden", "true");
@@ -27704,9 +27870,12 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var c = d.querySelector(".sd-fcap");
     if (!c) { c = document.createElement("p"); c.className = "sd-fcap"; c.setAttribute("role", "status"); d.appendChild(c); }
     var xy = feltPt(380, 596);
-    c.style.left = Math.round(xy[0]) + "px"; c.style.top = Math.round(xy[1]) + "px";
+    c.style.top = Math.round(xy[1]) + "px";
     c.className = "sd-fcap " + (cls || "bad");
     c.innerHTML = "<b>" + LD.escapeHtml(cause) + "</b><i aria-hidden=\"true\">\u2192</i><span>" + LD.escapeHtml(effect) + "</span>";
+    /* keep the whole line on screen: the seat point sits right of centre, so on a 360 phone a long cause ran off the left edge */
+    var dw = d.clientWidth || window.innerWidth, cw = c.offsetWidth || 0, half = cw / 2 + 8;
+    c.style.left = Math.round(cw && dw > cw + 16 ? Math.max(half, Math.min(dw - half, xy[0])) : dw / 2) + "px";
     c.classList.remove("show"); void c.offsetWidth; c.classList.add("show");
   }
   function feltClear() {
@@ -29270,11 +29439,17 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     f.actIntro = 0;
     persistRun();
     var q = [4, 8, f.rules.finalQ][act - 1];
-    showBossCard(q, function () {
+    var then = function () {
       if (PN.pendingOffer) { PN.pendingOffer = false; pennyStart({ offer: true }); }
-      else if (act === 1) pennyTip("boss");
+      else if (act === 1 && !state.ladder) pennyTip("boss");
       fyNext(500);
-    });
+    };
+    /* Ladder runs (every new run since the life ladder) have no fixed Q4/Q8/Q12 boss: a rung's meeting only exists once
+       its goal is met, so the old act-intro boss card (from the retired twelve-quarter year) rendered empty, a bare
+       "Understood" panel on the player's first action. No boss to introduce: skip the card. The boss tip is about the
+       old Q4/Q8 bosses, so ladder runs skip it too (the tour's last step names the rung's meeting). */
+    if (!LD.bossInfo(state, q)) { then(); return; }
+    showBossCard(q, then);
   }
   function showBossConfirm() {
     var info = LD.bossInfo(state, state.turn);
@@ -29662,7 +29837,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   function fightLive() { return !!(state && state.fy && state.fy.fight && !state.fy.fight.done); }
   var TOUR = [
     { id: "era", n: 1, face: "wink", next: true,
-      text: function () { var E = pennyEra(); return "Welcome to Port Calder, <b>" + (E ? E.year + ", " + E.name : "1978") + "</b> ✦ Your climb runs 12 quarters through three eras: <b>1978</b>, <b>2008</b> and <b>today</b>. Each quarter you sign <b>one deal</b> and place <b>one bunker order</b>."; },
+      text: function () { var E = pennyEra(); return "Welcome to Port Calder, <b>" + (E ? E.year + ", " + E.name : "1978") + "</b>. Your climb runs 12 quarters through three eras: <b>1978</b>, <b>2008</b> and <b>today</b>. Each quarter you sign <b>one deal</b> and place <b>one bunker order</b>."; },
       skip: function () { return state.phase !== "deal"; },
       target: function () { return pq("#rail-wrap"); } },
     { id: "pin", n: 2, face: "excited", on: "pin", label: "Pick one for me ▸",
@@ -29676,7 +29851,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       lost: function () { return !sel.deal; },
       target: function () { return pq("#dossier .deal-dz") || pq("#dossier"); }, glow: ".desk .pv-plate, .desk .pv-outline" },
     { id: "sign", n: 2, face: "excited", on: "signed", back: "pin", label: "Sign it for me ▸",
-      text: "Love it. Pure synergy! <b>Sign the deal</b>. One signature per quarter, so make it count ♡",
+      text: "Love it. Pure synergy! <b>Sign the deal</b>. One signature per quarter, so make it count.",
       skip: function () { return state.phase !== "deal"; },
       lost: function () { return !sel.deal; },
       target: function () { return pq("#btn-sign:not([disabled])") || pq("#dossier .dz-choice:not([disabled])"); },
@@ -29697,7 +29872,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       target: function () { return pennyCard("p") || pq("#df-end"); },
       act: function () { var c = pennyCard("p") || pennyCard(); if (c) clickEl(c); else clickEl(pq("#df-end")); } },
     { id: "close", n: 3, face: "wink", on: "reward-open", label: "Close it ▸",
-      text: "Done! How you won stamps their portrait, and they remember it later. <b>Close the door</b> for your reward ✧",
+      text: "Done! How you won stamps their portrait, and they remember it later. <b>Close the door</b> for your reward.",
       skip: function () { return !(state.fy && state.fy.fight); },
       target: function () { return pq("#df-close"); },
       act: function () { clickEl(pq("#df-close")); } },
@@ -29713,7 +29888,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       target: function () { return pq("#bunker-card"); },
       act: function () { clickEl(pq("#bunker-card")); } },
     { id: "room", n: 5, face: "excited", on: "room", back: "bunker", label: "Pick for me ▸",
-      text: "Four rooms: <b>Air, Water, Power, Food</b>. The doors only close for you once all four work. Tap a room ✧",
+      text: "Four rooms: <b>Air, Water, Power, Food</b>. The doors only close for you once all four work. Tap a room.",
       skip: function () { return state.bunkerActedThisTurn || (bk.focus && isRoom(bk.focus) && bunkerOpen()); },
       lost: function () { return !bunkerOpen(); },
       target: function () { return pennyRoom(); },
@@ -29748,7 +29923,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       target: function () { return pq("#overlay.report-mode #ov-ok"); },
       act: function () { clickEl(pq("#ov-ok")); } },
     { id: "goal", n: 8, face: "excited", next: true, last: true,
-      text: function () { return "The goal: all <b>4 rooms at Lv 2+</b>, then <b>seal the bunker from Q" + LD.MIN_EVAC_TURN + "</b>, before Collapse or Unrest hit 100. Bosses knock at Q4 and Q8. Between climbs, spend your Dividends ◈ in the <b>Summit Lounge</b>. Go get 'em, Executive! ✦"; },
+      text: function () { return "The goal: all <b>4 rooms at Lv 2+</b>, then <b>seal the bunker from Q" + LD.MIN_EVAC_TURN + "</b>, before Collapse or Unrest hit 100. Bosses knock at Q4 and Q8. Between climbs, spend your Dividends ◈ in the <b>Summit Lounge</b>. Go get 'em, Executive!"; },
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
       target: function () { return pq("#bunker-card"); } }
   ];
@@ -29769,7 +29944,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   }
   var TOUR_HOUSE = [
     { id: "era", n: 1, face: "wink", next: true,
-      text: function () { var E = pennyEra(); return "Welcome to Port Calder, <b>" + (E ? E.year + ", " + E.name : "1978") + "</b> ✦ Your climb runs 12 quarters through three eras, each with its own goal: build the <b>company</b> in 1978, buy the <b>island</b> in 2008, then seal the <b>bunker</b> today. Each quarter you sign <b>one deal</b> from the props on your desk."; },
+      text: function () { var E = pennyEra(); return "Welcome to Port Calder, <b>" + (E ? E.year + ", " + E.name : "1978") + "</b>. Your climb runs 12 quarters through three eras, each with its own goal: build the <b>company</b> in 1978, buy the <b>island</b> in 2008, then seal the <b>bunker</b> today. Each quarter you sign <b>one deal</b> from the props on your desk."; },
       skip: function () { return state.phase !== "deal"; },
       target: function () { return pq(".desk.sd .sd-hud"); } },
     { id: "pin", n: 2, face: "excited", on: "pin", label: "Pick one for me ▸",
@@ -29778,10 +29953,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       target: function () { return pennyProp(); },
       act: function () { var t = pennyProp(); if (t) selectDealPin(t.getAttribute("data-deal")); } },
     { id: "sign", n: 2, face: "excited", on: "signed", back: "pin", label: "Sign it for me ▸",
-      text: "The slip says what lands <b>now</b>, what it costs <b>later</b>, and who comes to your <b>door</b>. Love it. Pure synergy! <b>Sign</b> it ♡",
+      text: "The slip says what lands <b>now</b>, what it costs <b>later</b>, and who comes to your <b>door</b>. Love it. Pure synergy! Tap <b>Sign</b> at the bottom.",
       skip: function () { return state.phase !== "deal"; },
       lost: function () { return !pq("#sd-peek #btn-sign"); },
-      target: function () { return pq("#sd-peek #btn-sign"); },
+      target: function () { return pennyUnion("#sd-peek .pk-slip, #sd-peek #btn-sign") || pq("#sd-peek #btn-sign"); },
       act: function () { clickEl(pq("#sd-peek #btn-sign")); } },
     tourStep("door"), tourStep("intent"), tourStep("win"), tourStep("close"), tourStep("reward"),
     { id: "bunker", n: 5, face: "wink", next: true,
@@ -29801,22 +29976,30 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     (function () { var r = tourStep("report"); if (!r) return null; var c = {}; for (var k in r) c[k] = r[k];
       c.skip = function () { return !reportOpen() && state.turn > PN.startTurn; }; return c; })(),
     { id: "goal", n: 8, face: "excited", next: true, last: true,
-      text: function () { return "The goals: all four <b>facilities</b> running by Q4, the <b>island</b> built by Q8, and both feed the bunker. In the end, get all four rooms <b>on</b> and holding, then <b>seal the doors from Q" + LD.MIN_EVAC_TURN + "</b>, before Collapse or Unrest hit 100. Bosses knock at Q4 and Q8. Between climbs, spend your Dividends ◈ in the <b>Summit Lounge</b>. Go get 'em, Executive! ✦"; },
+      text: function () { return "The goals: all four <b>facilities</b> running by Q4, the <b>island</b> built by Q8, and both feed the bunker. In the end, get all four rooms <b>on</b> and holding, then <b>seal the doors from Q" + LD.MIN_EVAC_TURN + "</b>, before Collapse or Unrest hit 100. Bosses knock at Q4 and Q8. Between climbs, spend your Dividends ◈ in the <b>Summit Lounge</b>. Go get 'em, Executive!"; },
       wait: function () { return !!pq("#overlay.on") || doorOpen(); },
       target: function () { return pq("#house-peek"); } }
   ].filter(Boolean);
   /* Ladder runs (every new run): one year of four quarters at one rung, the home hub instead of the holdings board,
      its End Q button, and the rung's goal and boss. */
   var LADDER_TOUR = {
-    era: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "Welcome to Port Calder, <b>1978</b> \u2726 You're on rung <b>" + LD.rungOf(state) + "</b>: " + LD.escapeHtml(d.who.toLowerCase()) + ". A rung is one year, <b>" + LD.LADDER_QUARTERS + " quarters</b>. Each quarter you sign <b>one deal</b> from the props on your desk and do <b>one job</b> at home. In Q" + LD.LADDER_QUARTERS + " the job finishes before the meeting."; } },
-    bunker: { text: "Back at the desk. Tap <b>Home</b> to see where you live. One <b>room job</b> a quarter: every room helps you at the door, and this year's rooms are your goal.",
-      target: function () { return pq("#house-root .ld-tabs") || pq("#house-peek"); } },
-    office: { target: function () { return pq("#house-root .ld-meters") || pq(".desk.sd .sd-hud"); } },
-    rail: { text: "Your <b>Deck</b> lives in the <b>Case</b> on the desk, with your Assets and items. When the <b>Phone</b> rings, take the call: old friends offer a <b>Favour</b>.",
-      target: function () { return pq("#house-root #ld-desk") || pennyUnion("#btn-portfolio, #btn-phone"); } },
+    /* 2026-12-15: each step points at what it talks about (the quarter counter, the home's rooms, its meters) */
+    era: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "Welcome to Port Calder, <b>1978</b>. You're on rung <b>" + LD.rungOf(state) + "</b>: " + LD.escapeHtml(d.who.toLowerCase()) + ". A rung is one year: this counter, <b>Q" + state.turn + " of " + LD.LADDER_QUARTERS + "</b>. Each quarter you sign <b>one deal</b> from the props on your desk and do <b>one job</b> at home. In Q" + LD.LADDER_QUARTERS + " the job finishes before the meeting."; },
+      target: function () { return pq(".desk.sd .sd-hud .sd-q") || pq(".desk.sd .sd-hud"); } },
+    bunker: { text: function () { return pvis(pq("#house-root .eh-chips .ld-chip")) ? "This is <b>home</b>. One <b>room job</b> a quarter: tap a room to see what it costs and what it does for you. Every room helps you at the door, and this year's rooms are your goal." : "Back at the desk. Tap <b>Home</b> to see where you live. One <b>room job</b> a quarter: every room helps you at the door, and this year's rooms are your goal."; },
+      target: function () { return pennyUnion("#house-root .eh-chips .ld-chip:not(.gone)") || pq("#house-root .ld-tabs") || pq("#house-peek"); } },
+    office: { text: function () {
+        var r = LD.rungOf(state), u = LD.meterView("unrest", r), c = LD.meterView("collapse", r);
+        return "Your three numbers sit up top. <b>Cash</b> pays for everything. <b>" + LD.escapeHtml(u.name) + "</b>: " + LD.escapeHtml(u.what.toLowerCase()) + ". The higher it climbs, the worse; at 100, " + LD.escapeHtml((u.loseTitle || "you're out").toLowerCase()) + ". <b>" + LD.escapeHtml(c.name) + "</b>: " + LD.escapeHtml(c.what.toLowerCase()) + ". At 100 the year ends, and only a finished home gets you the meeting.";
+      },
+      target: function () { return pq("#house-root .eh-meters") || pq("#house-root .ld-meters") || pq(".desk.sd .sd-hud .sd-meters") || pq(".desk.sd .sd-hud"); } },
+    rail: { text: function () { return pvis(pq("#house-root #ld-desk")) ? "The <b>desk</b> is one tap away. Your <b>Deck</b> lives in the <b>Case</b> there, with your Assets and items. When the <b>Phone</b> rings, take the call: old friends offer a <b>Favour</b>." : "Your <b>Deck</b> lives in the <b>Case</b> on the desk, with your Assets and items. When the <b>Phone</b> rings, take the call: old friends offer a <b>Favour</b>."; },
+      target: function () { var d = pq("#house-root #ld-desk"); return (pvis(d) ? d : null) || pennyUnion("#btn-portfolio, #btn-phone"); } },
+    react: { text: "Here it comes: the quarter closes. Money in, money out, and the street reacts. Watch the numbers fly to the top, or tap <b>Next</b>.",
+      skip: function () { return reportOpen() || (!closing && state.turn > PN.startTurn); } },
     endq: { text: "Ready? Press <b>End Q</b> and watch the street react to your genius.",
       target: function () { return pq("#house-root #ld-endq") || pq("#btn-endq"); }, act: function () { clickEl(pq("#house-root #ld-endq") || pq("#btn-endq")); } },
-    goal: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "This year: <b>" + LD.escapeHtml(d.goal) + "</b>. " + (d.boss ? "Finish the rooms and <b>" + LD.escapeHtml(d.bossName) + "</b> asks for a meeting: take it, or keep building — you still get the Q" + LD.LADDER_QUARTERS + " job, then the meeting. Win it to move up a rung." : "Do it and you move up a rung: a new home, new work.") + " Between climbs, spend your Dividends \u25c8 in the <b>Summit Lounge</b>. Go get 'em! \u2726"; },
+    goal: { text: function () { var d = LD.rungDef(LD.rungOf(state)); return "This year: <b>" + LD.escapeHtml(d.goal) + "</b>. " + (d.boss ? "Finish the rooms and <b>" + LD.escapeHtml(d.bossName) + "</b> asks for a meeting: take it, or keep building — you still get the Q" + LD.LADDER_QUARTERS + " job, then the meeting. Win it to move up a rung." : "Do it and you move up a rung: a new home, new work.") + " Between climbs, spend your Dividends \u25c8 in the <b>Summit Lounge</b>. Go get 'em!"; },
       target: function () { return pq("#house-root .ld-next") || pq("#house-peek"); } }
   };
   var TOUR_LADDER = TOUR_HOUSE.map(function (st) { var o = LADDER_TOUR[st.id]; if (!o) return st; var c = {}; for (var k in st) c[k] = st[k]; for (var k2 in o) c[k2] = o[k2]; return c; });
@@ -29846,7 +30029,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       target: function () { return pq("#house-root .hv-ecard") || pq("#house-root .hv-screen"); } },
     era3: { face: "smug", text: function () { return "Now it's the <b>bunker</b>. Your island set the rooms' start, and Offshore's leftovers are in the stores. Get all four rooms on and holding, then seal from <b>Q" + LD.MIN_EVAC_TURN + "</b>."; },
       target: function () { return pq("#house-root .hv-ebar") || pq("#house-root .hv-band") || pq("#house-root .hv-screen"); } },
-    ratings: { face: "smug", text: function () { return "<b>Credit ratings</b>: win at a rating to unlock the next one, from AAA all the way down to D. Every tier adds a new rule, and exits there pay a lot more. No pressure ♡"; },
+    ratings: { face: "smug", text: function () { return "<b>Credit ratings</b>: win at a rating to unlock the next one, from AAA all the way down to D. Every tier adds a new rule, and exits there pay a lot more. No pressure."; },
       target: function () { return pq("#screen-exec .rating-row"); } }
   };
 
@@ -29927,14 +30110,15 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     alt.hidden = true;
     if (PN.mode === "tip") { next.textContent = "Got it ✓"; skip.textContent = "Mute tips"; }
     else if (step.offer) { next.textContent = "Yes, show me ▸"; skip.textContent = "Skip tutorial"; }
-    else if (step.last) { next.textContent = "Let's go! ✦"; skip.textContent = "Skip tutorial"; }
+    else if (step.last) { next.textContent = "Let's go ▸"; skip.textContent = "Skip tutorial"; }
     else { next.textContent = step.label || (step.act ? "Do it for me ▸" : "Next ▸"); skip.textContent = "Skip tutorial"; }
     if (step.scrollTo && isPhone()) { var st = pq(step.scrollTo); if (st) try { st.scrollIntoView({ block: "start" }); } catch (e) {} }
-    next.hidden = !!step.passive;
+    next.hidden = false;   /* every step has a way on, including the passive one shown while the quarter closes */
     el.classList.toggle("is-tip", PN.mode === "tip");
     el.classList.toggle("is-passive", !!step.passive);
     el.classList.toggle("is-action", !!step.act);
-    pennyType(typeof step.text === "function" ? step.text() : step.text);
+    PN.lastText = typeof step.text === "function" ? step.text() : step.text;
+    pennyType(PN.lastText);
     el.hidden = false;
     pennyPlace();
     var box = el.querySelector(".pn-box");
@@ -29959,6 +30143,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       var full = !step.passive;
       blks[0].style.cssText = full ? "left:0;top:0;width:100vw;height:" + ((window.visualViewport && visualViewport.height) || window.innerHeight) + "px;" : "display:none";
       for (var i = 1; i < 4; i++) blks[i].style.cssText = "display:none";
+      /* the passive step talks over the quarter close: keep the top (the meters the numbers fly to) clear */
+      if (step.passive) { el.classList.remove("box-top"); box.style.left = ""; box.style.width = ""; box.style.top = ""; box.style.bottom = ""; box.style.transform = ""; box.style.right = ""; return; }
       el.classList.add("box-top");
       pennyAvoidControls(box);
       return;
@@ -29985,10 +30171,22 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
        a soft preference only: they must not pull the card back over the thing it points at. */
     box.style.left = ""; box.style.right = ""; box.style.top = ""; box.style.bottom = ""; box.style.width = ""; box.style.transform = "";
     box.classList.remove("pn-narrow");
+    var face = box.querySelector(".pn-face");
+    function faceOff(br) { if (!face) return null; var f = face.getBoundingClientRect(); if (!f.width || !f.height) return null; return { dx: f.left - br.left, dy: f.top - br.top, w: f.width, h: f.height }; }
     el.classList.add("box-top");
-    var brTop = box.getBoundingClientRect();
+    var brTop = box.getBoundingClientRect(), faceT = faceOff(brTop);
     el.classList.remove("box-top");
-    var brBot = box.getBoundingClientRect();
+    var brBot = box.getBoundingClientRect(), faceB = faceOff(brBot);
+    /* What Penny must never sit on (2026-12-15): the person at the door (head and shoulders), their intent slip and
+       speech, the name bar, the fight result and the reward title, and an open deal slip. */
+    var protect = [];
+    Array.prototype.forEach.call(document.querySelectorAll("#df-intent, #sc-bubble, #door .sd-who, #door .rw-head, #door .fb-out-t, #door .sc-ending, #sd-peek .pk-slip, #door .df-opp, #door .df-intent"), function (n) {
+      if (!pvis(n) || n === t || (t && t.nodeType === 1 && n.contains(t))) return;
+      var q = n.getBoundingClientRect();
+      protect.push({ l: q.left, t: q.top, r: q.right, b: q.bottom });
+    });
+    var opp = pq("#sc-opp");
+    if (opp && pvis(opp) && opp !== t) { var oq = opp.getBoundingClientRect(); protect.push({ l: oq.left, t: oq.top, r: oq.right, b: oq.top + oq.height * 0.4 }); }
     var reserved = [];
     Array.prototype.forEach.call(document.querySelectorAll("#btn-endq, #door .df-hand, #door .sd-hand, #door .df-actions, #df-end, #df-settle, #df-close, #door .rw-foot, #overlay .btn-row, #rail-wrap, .desk .ticker"), function (n) {
       if (!pvis(n)) return;
@@ -29997,8 +30195,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     });
     var slot = (LD.pennyBoxSlot || function () { return null; })(vw, vh, { l: L, t: T, r: R, b: B }, {
       w: brTop.width || 400, h: brTop.height || 200,
-      wBottom: brBot.width || brTop.width || 400, hBottom: brBot.height || brTop.height || 200
-    }, reserved);
+      wBottom: brBot.width || brTop.width || 400, hBottom: brBot.height || brTop.height || 200,
+      faceT: faceT, faceB: faceB
+    }, reserved, protect);
     if (slot) {
       el.classList.toggle("box-top", slot.atTop);
       box.style.transform = "none";
@@ -30021,6 +30220,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     arrow.style.left = Math.max(4, Math.min(vw - 60, cx - 30)) + "px";
     arrow.style.top = Math.max(4, Math.min(vh - 74, ay)) + "px";
     arrow.classList.toggle("up", up);
+    /* never on a title or the person at the door (e.g. "Your first trophy" sits just above the cards): the ring alone shows the target */
+    var ar = { l: Math.max(4, Math.min(vw - 60, cx - 30)) + 8, t: Math.max(4, Math.min(vh - 74, ay)) + 6 };
+    ar.r = ar.l + 44; ar.b = ar.t + 58;
+    if (protect.some(function (q) { return Math.min(ar.r, q.r) - Math.max(ar.l, q.l) > 2 && Math.min(ar.b, q.b) - Math.max(ar.t, q.t) > 2; })) arrow.style.display = "none";
   }
   /* Last resort: if the dialogue still sits on the thing it points at, slide it into the free band
      just below (or above) the target, between the target and the nearest control. */
@@ -30121,7 +30324,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       if (step.skip && step.skip()) { pennyAdvance(); return; }
       if (step.lost && step.lost() && step.back) { pennyGoto(step.back); return; }
     }
-    var waiting = step.wait && step.wait();
+    /* never over the quarter-close beats (they read the numbers flying to the meters); the passive step is the exception */
+    var waiting = (step.wait && step.wait()) || (closing && PN.mode === "tour" && !step.passive);
     var t = step.target ? step.target() : null;
     var hide = waiting || (step.target && !step.passive && !(t && pvis(t)) && !step.offer);
     if (hide) {
@@ -30129,6 +30333,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       return;
     }
     if (PN.el.hidden) { PN.el.hidden = false; PN.scrolled = false; }
+    /* a step whose words depend on where you are (desk or home) re-reads them when that changes */
+    if (typeof step.text === "function" && PN.mode === "tour") { var tx = step.text(); if (PN.lastText != null && tx !== PN.lastText) pennyType(tx); PN.lastText = tx; }
     pennyPlace();
   }
 
@@ -30146,7 +30352,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     renderDesk();
     if (opts.offer) {
       PN.idx = -1;
-      pennyShowStep({ offer: true, face: "wink", n: 0, text: "Hi! I'm <b>Penny</b>, from Onboarding ✦ Want a quick guided first quarter? Eight short steps, zero liability! Skip it and I'll stay quiet ♡", target: null });
+      pennyShowStep({ offer: true, face: "wink", n: 0, text: "Hi! I'm <b>Penny</b>, from Onboarding. Want a quick guided first quarter? Eight short steps, zero liability! Skip it and I'll stay quiet.", target: null });
       return;
     }
     PN.idx = -1;
@@ -30171,7 +30377,6 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     if (step.offer) { pennyAdvance(); return; }
     if (step.last) { pennyDone(); return; }
     if (step.act) { step.act(); return; }
-    if (step.passive) return;
     pennyAdvance();
   }
   function pennyEmit(ev) {
@@ -30262,8 +30467,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       : "<div class='bro'><div class='bro-head'><div class='kicker'>Port Calder Tourist Board</div><h2>See the climb</h2><p>A pocket guide to profiting from the end of the world.</p></div>" +
         "<div class='bro-folds'>" +
         "<section class='bro-p'><img src='" + assetUrlP("penny-wink") + "' alt=''><h3>Guided tour</h3><p>Penny walks you through a real first quarter in 1978, one tap at a time.</p></section>" +
-        "<section class='bro-p'><div class='bro-ico'>" + "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2z' class='i-fill'/><path d='M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2zM12 5v20M20 7v20' class='i-line'/></svg>" + "</div><h3>The rulebook</h3><p>Deals, door fights, the bunker and the board, page by page.</p></section>" +
-        "<section class='bro-p bro-pack'><h3>What to pack</h3><ul><li><b>One deal a quarter</b> " + (LD.HOUSE_RULES ? "on your desk" : "on the map") + ".</li><li><b>Fights at the door:</b> Pressure to 0.</li><li><b>Climb the eras:</b> 1978, 2008, Today.</li><li><b>Seal the bunker</b> before the doors close.</li></ul></section>" +
+        "<section class='bro-p'><div class='bro-ico'>" + "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2z' class='i-fill'/><path d='M4 7l8-2 8 2 8-2v20l-8 2-8-2-8 2zM12 5v20M20 7v20' class='i-line'/></svg>" + "</div><h3>The rulebook</h3><p>" + (LD.ladderOn && LD.ladderOn() ? "Deals, door fights, home and the ladder, page by page." : "Deals, door fights, the bunker and the board, page by page.") + "</p></section>" +
+        "<section class='bro-p bro-pack'><h3>What to pack</h3><ul>" + (LD.ladderOn && LD.ladderOn()
+          ? "<li><b>One deal a quarter</b> on your desk.</li><li><b>Fights at the door:</b> Pressure to 0.</li><li><b>One room job</b> at home a quarter.</li><li><b>Climb the ladder:</b> a bedsit in 1978 to a bunker on the point.</li>"
+          : "<li><b>One deal a quarter</b> " + (LD.HOUSE_RULES ? "on your desk" : "on the map") + ".</li><li><b>Fights at the door:</b> Pressure to 0.</li><li><b>Climb the eras:</b> 1978, 2008, Today.</li><li><b>Seal the bunker</b> before the doors close.</li>") + "</ul></section>" +
         "</div>" + warn + "</div>";
     showOverlay(inRun ? "How to play" : "", body,
       '<button class="btn btn-coral" id="ht-penny">' + (inRun ? "Replay Penny's tour" : "Take the guided tour") + '</button><button class="btn" id="ht-rules">Read the rulebook</button><button class="btn btn-ghost" id="ht-close">' + (inRun ? "Back" : "Fold it up") + "</button>",
@@ -30349,17 +30556,28 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   /* How much a hand box at (x, y) would cover things other than its target: other controls count 3, readable text 2. */
   function hlCost(n, x, y, W, H) {
     var cost = 0, seen = [];
+    /* the target's own label words (e.g. the phone's INCOMING tag, which sits above the phone and lets taps through): never sit on them */
+    Array.prototype.forEach.call(n.querySelectorAll("b, small, em, span, i"), function (l) {
+      if (!/\S/.test(l.textContent || "") || l.children.length > 2) return;
+      var lr = l.getBoundingClientRect(); if (!lr.width || lr.width * lr.height > 30000) return;
+      var ix = Math.min(lr.right, x + W) - Math.max(lr.left, x), iy = Math.min(lr.bottom, y + H) - Math.max(lr.top, y);
+      if (ix > 4 && iy > 4) cost += 4;
+    });
     for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) {
       var px = x + W * (0.18 + 0.32 * i), py = y + H * (0.18 + 0.32 * j);
       if (px < 0 || py < 0 || px > window.innerWidth || py > window.innerHeight) { cost += 4; continue; }
       var e = document.elementFromPoint(px, py);
-      if (!e || e === n || n.contains(e) || seen.indexOf(e) !== -1) continue;
+      if (!e || e === n || seen.indexOf(e) !== -1) continue;
       seen.push(e);
+      /* the target's own label (e.g. the phone's INCOMING tag): the hand should point at it, not sit on its words */
+      if (n.contains(e)) { if (/\S/.test(e.textContent || "") && e.getBoundingClientRect().width * e.getBoundingClientRect().height < 30000) cost += 2; continue; }
       if (e.closest && e.closest("button, a, input, select, .dc, .pin, [role=button], [data-up], [data-room], .rs")) cost += 3;
       else {
         var txt = false;
         for (var k = 0; k < e.childNodes.length; k++) { var c = e.childNodes[k]; if (c.nodeType === 3 && /\S/.test(c.nodeValue)) { txt = true; break; } }
-        if (txt) cost += 2;
+        /* a small label whose text sits in child spans (e.g. "Board Scrutiny ▲0 · no bonus") is text too: the hand used to sit on it */
+        if (!txt) { var er = e.getBoundingClientRect(); if (er.width * er.height < 30000 && /\S/.test(e.textContent || "")) txt = true; }
+        if (txt) cost += 3;
       }
     }
     return cost;

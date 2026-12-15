@@ -7650,6 +7650,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 .ld-hub.eh .eh-hot { position: absolute; top: 0; bottom: 0; right: 0; width: 200px; min-width: 48px; background: transparent; border: 0; padding: 0; z-index: 4; }
 .ld-hub.eh .eh-hot .pulse { position: absolute; left: 6px; right: 6px; top: 40%; height: 110px; border-radius: 14px; border: 2px solid rgba(214, 160, 72, 0.9); opacity: 0; pointer-events: none; }
 .ld-hub.eh .eh-hot.hint .pulse { animation: eh-pulse 1.6s ease-out 3; }
+/* 2026-12-15: the pulsing outline sat as a gold rectangle around the street lamp (looked like a broken light frame);
+   the first-visit hint is now only the "Tap the street to see its stage" label. */
+.ld-hub.eh .eh-hot .pulse { display: none; }
 @keyframes eh-pulse { 0% { opacity: 0; transform: scale(0.85); } 35% { opacity: 0.9; } 100% { opacity: 0; transform: scale(1.15); } }
 .ld-hub.eh .eh-hint { position: absolute; z-index: 15; right: 8px; top: 44%; transform: translate(8px, 0); max-width: 170px; padding: 7px 10px; border-radius: 10px; background: #161210; border: 1.5px solid rgba(214, 160, 72, 0.85); color: var(--ld-bone); font: 600 13px/1.25 var(--font-sans); text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s; }
 .ld-hub.eh .eh-hint.on { opacity: 1; transform: translate(0, 0); }
@@ -7697,9 +7700,9 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 /* phones (portrait): compact one-line chips (name + state glyph) so they fit on a wall beside the furniture; the tapped
    chip's bubble carries the cost and effect. The 48px button stays the touch target. */
 @media (max-width: 600px) and (orientation: portrait) {
-  .ld-hub.eh.is-run .ld-chip .tx { flex-direction: row; align-items: center; gap: 5px; }
-  .ld-hub.eh.is-run .ld-chip .tx small > span, .ld-hub.eh.is-run .ld-chip .tx .ld-lv { display: none; }
-  .ld-hub.eh.is-run .ld-chip .face { height: 32px; padding-right: 9px; }
+  .ld-hub.eh .ld-chip .tx { flex-direction: row; align-items: center; gap: 5px; }
+  .ld-hub.eh .ld-chip .tx small > span, .ld-hub.eh .ld-chip .tx .ld-lv { display: none; }
+  .ld-hub.eh .ld-chip .face { height: 32px; padding-right: 9px; }
 }
 /* popup */
 .ld-hub.eh .eh-scrim { position: absolute; inset: 0; z-index: 11; background: rgba(8, 6, 5, 0.42); }
@@ -7749,65 +7752,106 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 .ld-hub.eh .eh-pop.compact.tight .eh-build { grid-column: 1; width: auto; min-width: 120px; padding: 0 14px; margin-top: 6px; }
 .ld-hub.eh .eh-pop.compact.tight .eh-stat { grid-column: 2; margin: 6px 0 0; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .ld-hub.eh .eh-hot.hint .pulse { animation: none; } }
-/* ---- run screen, declutter (2026-12-15): slim top bar, no room strip, dashed chips for rooms not drawn yet,
+/* ---- run screen AND pre-run home, declutter (run: a20bfbb; pre-run: 2026-12-15): slim top bar, no room strip, dashed chips for rooms not drawn yet,
    room bubble anchored to its chip (70% tint + 6px blur, plain tint where backdrop-filter is missing), floating icon buttons.
-   Only .is-run; the pre-run home (before "Find work") keeps the older layout. ---- */
-.ld-hub.eh.is-run .ld-head, .ld-hub.eh.is-run .ld-next:not(.is-forced), .ld-hub.eh.is-run .ld-meters { display: none; }
-.ld-hub.eh.is-run .eh-top { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 3px; padding: 5px 12px 6px; }
-.ld-hub.eh.is-run .eh-when { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; line-height: 1.05; }
-.ld-hub.eh.is-run .eh-when b { font: 700 12px/1.1 var(--font-sans); letter-spacing: 0.08em; color: var(--ld-ochre); white-space: nowrap; }
-.ld-hub.eh.is-run .eh-when span { font: 700 12px/1.2 var(--font-sans); color: var(--ld-bone); white-space: nowrap; }
-.ld-hub.eh.is-run .eh-cash { grid-column: 2; grid-row: 1; justify-self: end; display: flex; align-items: baseline; gap: 6px; }
-.ld-hub.eh.is-run .eh-cash small { display: inline; color: var(--ld-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
-.ld-hub.eh.is-run .eh-cash b { font: 700 18px/1.1 var(--font-serif); color: var(--ld-bone); white-space: nowrap; }
-.ld-hub.eh.is-run .eh-meters { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
-.ld-hub.eh.is-run .eh-meters .ld-meter small { display: none; }
+   Applies to .is-run and .is-pre. ---- */
+.ld-hub.eh .ld-head, .ld-hub.eh.is-run .ld-next:not(.is-forced), .ld-hub.eh .ld-meters { display: none; }
+.ld-hub.eh .eh-top { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 3px; padding: 5px 12px 6px; }
+.ld-hub.eh .eh-when { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; line-height: 1.05; }
+.ld-hub.eh .eh-when b { font: 700 12px/1.1 var(--font-sans); letter-spacing: 0.08em; color: var(--ld-ochre); white-space: nowrap; }
+.ld-hub.eh .eh-when span { font: 700 12px/1.2 var(--font-sans); color: var(--ld-bone); white-space: nowrap; }
+.ld-hub.eh .eh-cash { grid-column: 2; grid-row: 1; justify-self: end; display: flex; align-items: baseline; gap: 6px; }
+.ld-hub.eh .eh-cash small { display: inline; color: var(--ld-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+.ld-hub.eh .eh-cash b { font: 700 18px/1.1 var(--font-serif); color: var(--ld-bone); white-space: nowrap; }
+.ld-hub.eh .eh-meters { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.ld-hub.eh .eh-meters .ld-meter small { display: none; }
 /* dashed chips for rooms that are not drawn in the art yet */
-.ld-hub.eh.is-run .ld-chip.eh-undrawn .face { border-style: dashed; border-color: rgba(214, 160, 72, 0.85); background: rgba(22, 18, 16, 0.78); }
-.ld-hub.eh.is-run .ld-chip.eh-undrawn .ic { background: rgba(214, 160, 72, 0.28); color: var(--ld-ochre); box-shadow: inset 0 0 0 1.5px rgba(214, 160, 72, 0.8); }
-.ld-hub.eh.is-run .ld-chip.eh-undrawn.locked .face { border-color: rgba(170, 160, 140, 0.7); }
-.ld-hub.eh.is-run .ld-chip.eh-undrawn.locked .ic { background: rgba(109, 100, 85, 0.35); color: #b9ae98; box-shadow: inset 0 0 0 1.5px rgba(170, 160, 140, 0.7); }
-.ld-hub.eh.is-run .ld-chip.eh-undrawn.sel .face { border-style: solid; background: var(--ld-ochre); }
-.ld-hub.eh.is-run .ld-chip.eh-undrawn.sel .ic { background: #161210; color: var(--ld-ochre); box-shadow: none; }
+.ld-hub.eh .ld-chip.eh-undrawn .face { border-style: dashed; border-color: rgba(214, 160, 72, 0.85); background: rgba(22, 18, 16, 0.78); }
+.ld-hub.eh .ld-chip.eh-undrawn .ic { background: rgba(214, 160, 72, 0.28); color: var(--ld-ochre); box-shadow: inset 0 0 0 1.5px rgba(214, 160, 72, 0.8); }
+.ld-hub.eh .ld-chip.eh-undrawn.locked .face { border-color: rgba(170, 160, 140, 0.7); }
+.ld-hub.eh .ld-chip.eh-undrawn.locked .ic { background: rgba(109, 100, 85, 0.35); color: #b9ae98; box-shadow: inset 0 0 0 1.5px rgba(170, 160, 140, 0.7); }
+.ld-hub.eh .ld-chip.eh-undrawn.sel .face { border-style: solid; background: var(--ld-ochre); }
+.ld-hub.eh .ld-chip.eh-undrawn.sel .ic { background: #161210; color: var(--ld-ochre); box-shadow: none; }
 /* floating icon buttons */
-.ld-hub.eh.is-run .ld-col-b { pointer-events: none; align-items: center; }
-.ld-hub.eh.is-run.land .ld-col-b { align-items: flex-end; }
-.ld-hub.eh.is-run .ld-acts { pointer-events: auto; display: flex; flex-wrap: nowrap; align-items: flex-end; justify-content: center; gap: 18px; padding: 6px 12px 4px; }
-.ld-hub.eh.is-run.land .ld-acts { gap: 12px; }
-.ld-hub.eh.is-run .ld-acts .ld-btn { flex: none; order: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: auto; min-width: 64px; height: auto; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
-.ld-hub.eh.is-run .ld-acts .eh-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgba(22, 18, 16, 0.9); border: 1.5px solid rgba(214, 160, 72, 0.8); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(22, 18, 16, 0.9), inset 0 0 0 4px rgba(214, 160, 72, 0.35); color: var(--ld-bone); transition: transform 0.12s ease-out; }
-.ld-hub.eh.is-run .ld-acts .eh-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ld-hub.eh.is-run .ld-acts .eh-lbl { font: 700 11.5px/1.1 var(--font-sans); color: var(--ld-bone); letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
-.ld-hub.eh.is-run .ld-acts .ld-btn.go .eh-ico { width: 64px; height: 64px; background: var(--ld-ox); border: 2px solid rgba(236, 224, 196, 0.55); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 3px var(--ld-ox), inset 0 0 0 4.5px rgba(236, 224, 196, 0.35); }
-.ld-hub.eh.is-run .ld-acts .ld-btn.go .eh-ico svg { width: 32px; height: 32px; }
-.ld-hub.eh.is-run .ld-acts .ld-btn.go .eh-lbl { color: #f1d9a6; font-size: 12.5px; }
-.ld-hub.eh.is-run .ld-acts .ld-btn:active .eh-ico { transform: scale(0.95); }
+.ld-hub.eh .ld-col-b { pointer-events: none; align-items: center; }
+.ld-hub.eh.land .ld-col-b { align-items: flex-end; }
+.ld-hub.eh .ld-acts { pointer-events: auto; display: flex; flex-wrap: nowrap; align-items: flex-end; justify-content: center; gap: 18px; padding: 6px 12px 4px; }
+.ld-hub.eh.land .ld-acts { gap: 12px; }
+.ld-hub.eh .ld-acts .ld-btn { flex: none; order: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: auto; min-width: 64px; height: auto; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
+.ld-hub.eh .ld-acts .eh-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgba(22, 18, 16, 0.9); border: 1.5px solid rgba(214, 160, 72, 0.8); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(22, 18, 16, 0.9), inset 0 0 0 4px rgba(214, 160, 72, 0.35); color: var(--ld-bone); transition: transform 0.12s ease-out; }
+.ld-hub.eh .ld-acts .eh-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ld-hub.eh .ld-acts .eh-lbl { font: 700 11.5px/1.1 var(--font-sans); color: var(--ld-bone); letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.ld-hub.eh .ld-acts .ld-btn.go .eh-ico { width: 64px; height: 64px; background: var(--ld-ox); border: 2px solid rgba(236, 224, 196, 0.55); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 3px var(--ld-ox), inset 0 0 0 4.5px rgba(236, 224, 196, 0.35); }
+.ld-hub.eh .ld-acts .ld-btn.go .eh-ico svg { width: 32px; height: 32px; }
+.ld-hub.eh .ld-acts .ld-btn.go .eh-lbl { color: #f1d9a6; font-size: 12.5px; }
+.ld-hub.eh .ld-acts .ld-btn:active .eh-ico { transform: scale(0.95); }
 /* room bubble */
-.ld-hub.eh.is-run .eh-scrim { background: rgba(8, 6, 5, 0.18); }
-.ld-hub.eh.is-run .eh-pop, .ld-hub.eh.is-run.land .eh-pop { position: absolute; z-index: 16; left: 0; right: auto; bottom: auto; top: 0; width: 252px; max-width: none; margin: 0; transform: none; }
-.ld-hub.eh.is-run .eh-pop .eh-sheet { padding: 8px 10px 10px; border-radius: 14px; background: rgba(22, 18, 16, 0.7); }
-.ld-hub.eh.is-run .eh-pop .eh-hd { margin: 0; padding: 0 0 4px; gap: 6px; min-height: 44px; }
-.ld-hub.eh.is-run .eh-pop .eh-hdt { justify-content: flex-start; text-align: left; align-items: center; gap: 2px 6px; padding-left: 2px; }
-.ld-hub.eh.is-run .eh-pop h3 { font-size: 20px; }
-.ld-hub.eh.is-run .eh-pop .eh-x { width: 44px; height: 44px; margin: -4px -6px -4px 0; background: rgba(22, 18, 16, 0.55); }
-.ld-hub.eh.is-run .eh-pop .eh-need { font-size: 9.5px; padding: 3px 6px 2px; }
-.ld-hub.eh.is-run .eh-pop .eh-body { margin-top: 2px; }
-.ld-hub.eh.is-run .eh-pop .eh-row { grid-template-columns: 1fr; padding: 3px 0; }
-.ld-hub.eh.is-run .eh-pop .eh-row .v { font-size: 13.5px; color: #d9cdb2; }
-.ld-hub.eh.is-run .eh-pop .eh-row.door .v::before { content: "At the door: "; color: var(--ld-ochre); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
-.ld-hub.eh.is-run .eh-pop .eh-build { width: 100%; min-height: 44px; margin-top: 8px; font-size: 15px; background: var(--ld-ox); }
-.ld-hub.eh.is-run .eh-pop .eh-borrow { width: 100%; min-height: 44px; }
-.ld-hub.eh.is-run .eh-pop .eh-stat { font-size: 12.5px; }
-.ld-hub.eh.is-run .eh-pop .eh-done { text-align: center; color: #b9c98a; font-weight: 700; font-size: 14px; margin: 6px 0 0; }
-.ld-hub.eh.is-run .eh-pop .eh-build.eh-capped, .ld-hub.eh.is-run .eh-pop .eh-build.eh-locked { background: rgba(22, 18, 16, 0.88); border: 1.5px solid rgba(214, 160, 72, 0.55); box-shadow: none; color: var(--ld-ochre); font: 700 14px/1.1 var(--font-sans); }
-.ld-hub.eh.is-run .eh-pop h3, .ld-hub.eh.is-run .eh-pop .eh-meta, .ld-hub.eh.is-run .eh-pop .eh-row .v, .ld-hub.eh.is-run .eh-pop .eh-row .v b, .ld-hub.eh.is-run .eh-pop .eh-done, .ld-hub.eh.is-run .eh-pop .eh-stat, .ld-hub.eh.is-run .eh-pop .eh-x { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
-.ld-hub.eh.is-run .eh-ptr { position: absolute; width: 14px; height: 14px; background: rgba(22, 18, 16, 0.7); transform: rotate(45deg); z-index: 2; }
-.ld-hub.eh.is-run .eh-ptr.below { border-left: 1.5px solid rgba(214, 160, 72, 0.7); border-top: 1.5px solid rgba(214, 160, 72, 0.7); top: -8px; }
-.ld-hub.eh.is-run .eh-ptr.above { border-right: 1.5px solid rgba(214, 160, 72, 0.7); border-bottom: 1.5px solid rgba(214, 160, 72, 0.7); bottom: -8px; }
+.ld-hub.eh .eh-scrim { background: rgba(8, 6, 5, 0.18); }
+.ld-hub.eh .eh-pop, .ld-hub.eh.land .eh-pop { position: absolute; z-index: 16; left: 0; right: auto; bottom: auto; top: 0; width: 252px; max-width: none; margin: 0; transform: none; }
+.ld-hub.eh .eh-pop .eh-sheet { padding: 8px 10px 10px; border-radius: 14px; background: rgba(22, 18, 16, 0.7); }
+.ld-hub.eh .eh-pop .eh-hd { margin: 0; padding: 0 0 4px; gap: 6px; min-height: 44px; }
+.ld-hub.eh .eh-pop .eh-hdt { justify-content: flex-start; text-align: left; align-items: center; gap: 2px 6px; padding-left: 2px; }
+.ld-hub.eh .eh-pop h3 { font-size: 20px; }
+.ld-hub.eh .eh-pop .eh-x { width: 44px; height: 44px; margin: -4px -6px -4px 0; background: rgba(22, 18, 16, 0.55); }
+.ld-hub.eh .eh-pop .eh-need { font-size: 9.5px; padding: 3px 6px 2px; }
+.ld-hub.eh .eh-pop .eh-body { margin-top: 2px; }
+.ld-hub.eh .eh-pop .eh-row { grid-template-columns: 1fr; padding: 3px 0; }
+.ld-hub.eh .eh-pop .eh-row .v { font-size: 13.5px; color: #d9cdb2; }
+.ld-hub.eh .eh-pop .eh-row.door .v::before { content: "At the door: "; color: var(--ld-ochre); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.ld-hub.eh .eh-pop .eh-build { width: 100%; min-height: 44px; margin-top: 8px; font-size: 15px; background: var(--ld-ox); }
+.ld-hub.eh .eh-pop .eh-borrow { width: 100%; min-height: 44px; }
+.ld-hub.eh .eh-pop .eh-stat { font-size: 12.5px; }
+.ld-hub.eh .eh-pop .eh-done { text-align: center; color: #b9c98a; font-weight: 700; font-size: 14px; margin: 6px 0 0; }
+.ld-hub.eh .eh-pop .eh-build.eh-capped, .ld-hub.eh .eh-pop .eh-build.eh-locked { background: rgba(22, 18, 16, 0.88); border: 1.5px solid rgba(214, 160, 72, 0.55); box-shadow: none; color: var(--ld-ochre); font: 700 14px/1.1 var(--font-sans); }
+.ld-hub.eh .eh-pop h3, .ld-hub.eh .eh-pop .eh-meta, .ld-hub.eh .eh-pop .eh-row .v, .ld-hub.eh .eh-pop .eh-row .v b, .ld-hub.eh .eh-pop .eh-done, .ld-hub.eh .eh-pop .eh-stat, .ld-hub.eh .eh-pop .eh-x { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.ld-hub.eh .eh-ptr { position: absolute; width: 14px; height: 14px; background: rgba(22, 18, 16, 0.7); transform: rotate(45deg); z-index: 2; }
+.ld-hub.eh .eh-ptr.below { border-left: 1.5px solid rgba(214, 160, 72, 0.7); border-top: 1.5px solid rgba(214, 160, 72, 0.7); top: -8px; }
+.ld-hub.eh .eh-ptr.above { border-right: 1.5px solid rgba(214, 160, 72, 0.7); border-bottom: 1.5px solid rgba(214, 160, 72, 0.7); bottom: -8px; }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ld-hub.eh.is-run .eh-pop .eh-sheet, .ld-hub.eh.is-run .eh-ptr { -webkit-backdrop-filter: blur(6px) saturate(0.9); backdrop-filter: blur(6px) saturate(0.9); }
+  .ld-hub.eh .eh-pop .eh-sheet, .ld-hub.eh .eh-ptr { -webkit-backdrop-filter: blur(6px) saturate(0.9); backdrop-filter: blur(6px) saturate(0.9); }
 }
-@media (prefers-reduced-motion: reduce) { .ld-hub.eh.is-run .ld-acts .eh-ico { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ld-hub.eh .ld-acts .eh-ico { transition: none; } }
+
+/* ---- pre-run home additions (2026-12-15, from the approved v6 mockup) ---- */
+.ld-hub.eh.is-pre .ld-col-a { gap: 6px; }
+.ld-hub.eh.is-pre .ld-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; padding: 5px 12px 6px; margin: 0; }
+.ld-hub.eh.is-pre .ld-next b { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.ld-hub.eh.is-pre .ld-next span { font: 700 13px/1.2 var(--font-sans); color: var(--ld-bone); }
+.ld-hub.eh.is-pre .ld-next p { margin: 0; font-size: 12.5px; line-height: 1.25; }
+/* rung picker: compact number strip with names (wide screens) */
+.ld-hub.eh.is-pre .ld-rungs { gap: 5px; padding: 0; background: none; }
+.ld-hub.eh.is-pre .ld-rung { position: relative; min-height: 44px; padding: 3px 2px; border-radius: 10px; background: rgba(22,18,16,.78); }
+.ld-hub.eh.is-pre .ld-rung b { font-size: 15px; }
+.ld-hub.eh.is-pre .ld-rung small { display: none; }
+.ld-hub.eh.is-pre .ld-rung .rung-name { display: block; font: 600 12px/1.1 var(--font-sans); color: var(--ld-dim); white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+.ld-hub.eh.is-pre .ld-rung.on .rung-name { color: #3a2a14; }
+.ld-hub.eh.is-pre .ld-rung.on { background: var(--ld-ochre); }
+.ld-hub.eh.is-pre .ld-rung[disabled] { opacity: .6; }
+.ld-hub.eh.is-pre .ld-rung .ld-lock { right: 3px; top: 3px; width: 10px; height: 10px; }
+.ld-hub.eh.is-pre .ld-rung.soon b { font-size: 12px; }
+/* narrow: tap-to-open control */
+.ld-hub.eh.is-pre .eh-pick { display: none; }
+.ld-hub.eh.is-pre.narrow .ld-rungs { display: none; }
+.ld-hub.eh.is-pre.narrow .ld-rungs.eh-open { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; position: absolute; left: 8px; right: 8px; z-index: 20; padding: 8px; border-radius: 14px; background: rgba(22,18,16,.94); border: 1.5px solid rgba(214,160,72,.7); box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.ld-hub.eh.is-pre.narrow .ld-rungs.eh-open .ld-rung small { display: block; font-size: 12px; }
+.ld-hub.eh.is-pre.narrow .ld-rungs.eh-open .rung-name { display: none; }
+.ld-hub.eh.is-pre.narrow .ld-rungs.eh-open .ld-rung { min-height: 48px; }
+.ld-hub.eh.is-pre.narrow .eh-pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 4px 12px; border-radius: 12px; border: 1.5px solid rgba(214,160,72,.6); background: rgba(22,18,16,.8); color: var(--ld-bone); }
+.ld-hub.eh.is-pre .eh-pick .l { display: flex; align-items: baseline; gap: 7px; min-width: 0; }
+.ld-hub.eh.is-pre .eh-pick .l b { font: 700 12px/1 var(--font-sans); letter-spacing: .08em; color: var(--ld-ochre); text-transform: uppercase; white-space: nowrap; }
+.ld-hub.eh.is-pre .eh-pick .l span { font: 700 14px/1.1 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ld-hub.eh.is-pre .eh-pick .r { font: 700 12px/1 var(--font-sans); color: var(--ld-ochre); white-space: nowrap; }
+/* hero pill "Find work" */
+.ld-hub.eh.is-pre .ld-acts .ld-btn.go { flex-direction: row; align-items: center; min-width: 0; }
+.ld-hub.eh.is-pre .ld-acts .eh-pill { display: flex; align-items: center; gap: 8px; height: 56px; padding: 0 20px 0 16px; border-radius: 28px; background: var(--ld-ox); border: 2px solid rgba(236,224,196,.55); box-shadow: 0 5px 14px rgba(0,0,0,.6), inset 0 0 0 3px var(--ld-ox), inset 0 0 0 4.5px rgba(236,224,196,.3); color: #f6e6c2; font: 700 16px/1 var(--font-sans); white-space: nowrap; transition: transform .12s ease-out; }
+.ld-hub.eh.is-pre .ld-acts .eh-pill svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ld-hub.eh.is-pre .ld-acts .ld-btn.go:active .eh-pill { transform: scale(.96); }
+.ld-hub.eh.is-pre .ld-acts { align-items: center; gap: 16px; }
+.ld-hub.eh .ld-chip .tx small { font-size: 12px; }
+.ld-hub.eh .eh-cash small { font-size: 12px; }
+.ld-hub.eh.is-pre .eh-pop .eh-stat { margin-top: 7px; font-size: 12px; color: #d9cdb2; }
+.ld-hub.eh .ld-acts .eh-lbl { font-size: 12px; }
+
 
 /* ---------- Touch targets: every control reaches 44x44 (2026-12-15) ----------
    Small-looking controls keep their look and get a transparent padded hit area. */
@@ -23663,7 +23707,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var chipX = Math.round(clamp(wc[0] - chipW / 2, 12, F.w - chipW - 12)), chipBox = { l: chipX, r: chipX + chipW, t: wc[1], b: wc[1] + 54 }, placedSpots = [chipBox];
     var rooms = LD.ladderRooms(run ? st : { ladder: { rung: rung }, house: null });
     rooms.forEach(function (r) {
-      if (!r.open || !SPOTS[r.id] || o.sel) return;
+      if (!r.open || !SPOTS[r.id]) return;
       var p = at(F, SPOTS[r.id][0], SPOTS[r.id][1]), tw = LD.ldTextW(r.name, 15, 700) + 30;
       var x = clamp(p[0] - tw / 2, 10, F.w - tw - 10), y = p[1] - 22;
       if (F.land && (x < F.mx || x + tw > F.mx + F.mw)) x = clamp(x, F.mx + 6, F.mx + F.mw - tw - 6);
@@ -23741,13 +23785,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       h += '<button type="button" class="ld-btn go" id="ld-go">Find work \u00b7 Start run</button>';
     }
     h += "</div>";
-    h += '<nav class="ld-tabs" aria-label="Rooms">';
-    rooms.forEach(function (r) {
-      var box = "";
-      if (r.open) { box = '<span class="ld-lv">'; for (var k = 0; k < Math.max(1, r.max); k++) box += "<i" + (k < r.lv ? ' class="on"' : k < r.build ? ' class="soon"' : "") + "></i>"; box += "</span>"; }
-      h += '<button type="button" class="ld-tab' + (r.open ? "" : " locked") + (o.sel === r.id ? " on" : "") + '" data-room="' + r.id + '"><b>' + esc(r.short) + "</b><small>" + (r.open ? esc(r.tag) : "Locked \u00b7 Rung " + r.from) + "</small>" + (r.open ? box : lockSvg()) + "</button>";
-    });
-    h += "</nav></div>";
+    /* no bottom room strip (2026-12-15): every room is reached through its chip / name pill in the picture */
+    h += '</div>';
     return h + "</div>";
   };
 
@@ -23985,8 +24024,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         { type: "smoke", sprite: "day", puffs: [[52, 214, 50, 0, 13, 0, .42, 16, -110, 45, .45, 1.5], [58, 218, 46, 1, 15, -5, .38, 24, -104, -50, .45, 1.6], [48, 216, 44, 2, 14, -9.5, .36, 12, -100, 40, .45, 1.5]] },
         /* distant mill chimney: smokes while the street is still working (stage 1) */
         { type: "smoke", sprite: "day", street: [1], puffs: [[384, 222, 60, 1, 13, -2, .46, 22, -120, 45, .45, 1.5], [390, 226, 54, 0, 15, -7, .42, 30, -112, -50, .45, 1.6], [380, 224, 56, 2, 14, -11, .40, 18, -116, 40, .45, 1.5]] },
-        /* street lamp */
-        { type: "lamp", x: 476, y: 578, w: 120, h: 120, lo: .10, hi: .42, dur: 4.1 },
+        /* street lamp glow removed 2026-12-15: it drew a rectangular halo frame around the lamp arm, and the lamp is unlit by day */
         /* room lights: the old soft room glows were removed 2026-12-15 (several sat on bare walls or stairs,
            e.g. the flickering glow on the left bathroom wall at house stages 3-4). The bulb halos below sit on the lamps. */
         /* ---- per-room interior life (2026-12-15). Positions are plate px on the art of each house stage. ---- */
@@ -24046,14 +24084,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         /* distant mill chimney */
         { type: "smoke", sprite: "day", tod: "day", street: [1, 2], puffs: [[624, 292, 64, 0, 13, 0, .46, 26, -130, 50, .45, 1.5], [630, 296, 58, 1, 15, -5, .42, 34, -120, -40, .45, 1.6], [620, 294, 60, 2, 14, -9.5, .40, 18, -126, 35, .4, 1.5]] },
         { type: "smoke", sprite: "night", tod: "night", puffs: [[545, 290, 90, 0, 9, 0, .45, -50, -230, 40, .4, 1.6], [558, 308, 84, 1, 11, -2.2, .41, -80, -220, -35, .4, 1.7], [539, 299, 88, 2, 10, -4.4, .45, -30, -240, 30, .4, 1.6], [552, 317, 80, 3, 12, -6.6, .37, -66, -210, -45, .4, 1.7], [548, 303, 85, 1, 9.5, -8.1, .42, -44, -236, 50, .4, 1.6]] },
-        /* street lamp on the towpath */
-        { type: "lamp", tod: "day", x: 556, y: 566, w: 120, h: 120, lo: .08, hi: .36, dur: 4.1 },
-        { type: "lamp", tod: "night", x: 560, y: 604, w: 130, h: 130, lo: .12, hi: .46, dur: 4.1 },
-        /* canal shimmer */
-        { type: "water", x: 560, y: 860, w: 160, h: 420, mask: "amb-water-2008.webp", streak: [.75, .55], rip: [.40, .28], refl: true },
-        /* the burning mill front across the canal (street stage 4 = night) */
-        { type: "fire", tod: "night", layers: [["amb-fire-glow-0.webp", 590, 520, 130, 380], ["amb-fire-glow-1.webp", 584, 530, 136, 370], ["amb-fire-glow-2.webp", 576, 590, 144, 320]] },
-        { type: "embers", tod: "night", n: 30, seed: 99, zones: [[596, 640, 40, 150, .45], [660, 560, 50, 220, .35], [610, 420, 90, 140, .20]] }
+        /* 2008 light, glow and water effects removed 2026-12-15: the canal shimmer drew white smeared streaks,
+           the night lamp glow showed a rectangular frame, and the night fire / ember layers left floating orange blobs.
+           Only sky life stays (clouds, birds, smoke). */
       ] }
   ];
   LD.eraHomeConfig = function (exec, rung) {
@@ -24231,16 +24264,17 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       var R = ROOMS[k]; if (!R) return;
       var shown = house >= R.from, at = R.at[house] || R.at[R.from] || [300, 700];
       var pat = (cfg.phoneAt && cfg.phoneAt[k] && cfg.phoneAt[k][house]) || at;
-      /* in a run every room has a chip: a room not drawn in the art yet gets a dashed "Not built" (or locked) chip */
-      var hide = !shown && !run, undrawn = !shown && run;
+      /* every room has a chip (pre-run and run): a room not drawn in the art yet gets a dashed "Not built" (or locked) chip */
+      var hide = false, undrawn = !shown;
       h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (hide ? " gone" : "") + (undrawn ? " eh-undrawn" : "") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" data-ppx="' + pat[0] + '" data-ppy="' + pat[1] + '" aria-expanded="' + (sel === k) + '"' + (hide ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + chipHTML(infos[k], rung) + "</button>";
     });
     h += "</div>";
     h += '<div class="eh-caption" id="eh-caption" role="status"><h2></h2><p></p></div>';
     var colA = cols.a, colB = cols.b;
-    if (run) { colA = topBar(colA, st, rung, cfg); colB = iconActions(colB); }
+    colA = run ? topBar(colA, st, rung, cfg) : preTopBar(colA, rung, cfg);
+    colB = iconActions(colB, !run);
     h += colA;
-    if (sel) h += '<div class="eh-scrim on" id="eh-scrim"></div>' + (run ? bubble(sel, infos, st, run, rung, cfg) : popup(sel, infos, st, run, rung, cfg, house, rooms));
+    if (sel) h += '<div class="eh-scrim on" id="eh-scrim"></div>' + bubble(sel, infos, st, run, rung, cfg);
     h += colB;
     /* header home line: the era home's own name */
     h = h.replace(esc(LD.rungDef(rung).home + " \u00b7 " + LD.rungDef(rung).district), esc(cfg.name + " \u00b7 " + cfg.year + " home"));
@@ -24310,20 +24344,50 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var ia = a.indexOf('<div class="ld-col ld-col-a">');
     return a.slice(0, ia) + '<div class="ld-col ld-col-a">' + bar + a.slice(ia + '<div class="ld-col ld-col-a">'.length);
   }
+  /* ---------- pre-run screen (declutter, 2026-12-15): same slim top bar as the run screen, a slim rung strip ---------- */
+  function preTopBar(a, rung, cfg) {
+    var i = a.indexOf('<div class="ld-panel ld-meters">'); if (i < 0) return a;
+    var meters = sliceDiv(a, i);
+    var ic = meters.indexOf('<div class="ld-cash">'); if (ic < 0) return a;
+    var cash = sliceDiv(meters, ic);
+    var rest = meters.slice('<div class="ld-panel ld-meters">'.length, meters.length - 6).replace(cash, "");
+    var bar = '<div class="ld-panel eh-top" id="eh-top"><div class="eh-when"><b>' + esc(cfg.year) + "</b><span>Rung " + rung + ' of 10</span></div>' +
+      cash.replace('class="ld-cash"', 'class="ld-cash eh-cash"') + '<div class="eh-meters">' + rest + "</div></div>";
+    var ia = a.indexOf('<div class="ld-col ld-col-a">');
+    a = a.slice(0, ia) + '<div class="ld-col ld-col-a">' + bar + a.slice(ia + '<div class="ld-col ld-col-a">'.length);
+    var ih = a.indexOf('<header class="ld-panel ld-head">');
+    if (ih >= 0) { var eh = a.indexOf("</header>", ih); if (eh >= 0) a = a.slice(0, ih) + a.slice(eh + 9); }
+    /* rung strip: names under the numbers on wide screens; on narrow screens it folds behind a "Rung N · name / Change" button */
+    var ir = a.indexOf('<div class="ld-rungs"');
+    if (ir >= 0) {
+      var rg = sliceDiv(a, ir), label = "";
+      rg = rg.replace(/<button type="button" class="ld-rung([^"]*)"([^>]*)><b>([^<]*)<\/b><small>([^<]*)<\/small>/g, function (all, cls, attrs, n, name) {
+        if ((" " + cls + " ").indexOf(" on ") >= 0) label = n + " \u00b7 " + name;
+        return all + '<span class="rung-name">' + (/soon/.test(cls) ? "coming" : name) + "</span>";
+      });
+      var pick = '<button type="button" class="eh-pick" id="eh-pick" aria-expanded="false" aria-controls="eh-rungs"><span class="l"><b>Rung</b><span>' + esc(label) + '</span></span><span class="r">Change \u25be</span></button>';
+      rg = rg.replace('<div class="ld-rungs"', '<div class="ld-rungs" id="eh-rungs"');
+      a = a.slice(0, ir) + pick + rg + a.slice(ir + sliceDiv(a, ir).length);
+    }
+    return a;
+  }
   /* floating icon buttons: inline SVG plus a small label, keeping each button's id, classes and binding */
   var ACT_SVG = {
     map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/><circle cx="12" cy="11" r="1.6"/></svg>',
     desk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5h17v3h-17z"/><path d="M5.5 12.5v7M18.5 12.5v7"/><path d="M14 12.5v4h4.5v-4"/><path d="M8 9.5V6.5h4v3"/></svg>',
+    seats: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c0-3.3 2.5-5.5 5.5-5.5s5.5 2.2 5.5 5.5"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M16 13.6c2.2.5 3.9 2.4 3.9 5.4"/></svg>',
+    "case": '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M4 12h16"/></svg>',
     end: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5v3.2c0 2.6 4 3.6 4 5.3s-4 2.7-4 5.3v3.2"/><path d="M16 3.5v3.2c0 2.6-4 3.6-4 5.3s4 2.7 4 5.3v3.2"/><path d="M9.6 18.2h4.8" stroke-width="2.4"/></svg>'
   };
-  function iconActions(b) {
+  function iconActions(b, pre) {
     /* no bottom room strip in a run: every room is reached through its chip in the house */
     var it = b.indexOf('<nav class="ld-tabs"');
     if (it >= 0) { var ie = b.indexOf("</nav>", it); if (ie >= 0) b = b.slice(0, it) + b.slice(ie + 6); }
     return b.replace(/<button type="button" class="ld-btn[^"]*" id="(ld-[a-z]+)"([^>]*)>([^<]*)<\/button>/g, function (all, id, attrs, label) {
       if (all.indexOf(" hv-era-up") >= 0 || all.indexOf("ld-borrow") >= 0) return all;
-      var ico = id === "ld-map" ? ACT_SVG.map : id === "ld-endq" ? ACT_SVG.end : ACT_SVG.desk;
       var lab = label.replace(/^\u2039\s*/, "");
+      if (id === "ld-go") return all.slice(0, all.indexOf(">") + 1).replace("<button ", '<button aria-label="Find work \u00b7 Start run" ') + '<span class="eh-pill">' + ACT_SVG.case + '<span>Find work</span></span></button>';
+      var ico = id === "ld-map" ? ACT_SVG.map : id === "ld-endq" ? ACT_SVG.end : id === "ld-seats" ? ACT_SVG.seats : ACT_SVG.desk;
       return all.slice(0, all.indexOf(">") + 1).replace("<button ", '<button aria-label="' + esc(lab) + '" ') + '<span class="eh-ico">' + ico + '</span><span class="eh-lbl">' + esc(lab) + "</span></button>";
     });
   }
@@ -24355,7 +24419,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       var rows = row(step(lv ? fxNow(k, lv, rung).replace(/ (a quarter|on every deal)$/, "") : "", fxNow(k, nx, rung)));
       rows += row(step(doorAt(k, lv, rung), doorAt(k, nx, rung)), true);
       h += '<div class="eh-body"><div class="eh-ledger">' + rows + "</div></div>";
-      if (info.st === "capped") {
+      if (!run) {
+        /* pre-run: nothing can be built before the run starts */
+      } else if (info.st === "capped") {
         /* this rung's max is below the next level of the home: say so instead of offering a Build button */
         h += '<button type="button" class="ld-btn eh-build eh-capped" aria-disabled="true">Lv ' + (lv + 1) + " opens at the next home</button>";
       } else {
@@ -24370,6 +24436,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         else if (why && cost != null) h += '<p class="eh-stat">' + esc(why) + "</p>";
       }
     }
+    if (!run && info.st !== "locked") h += '<p class="eh-stat">You set up the home during a run, one job a quarter.</p>';
     return h + "</div></div>";
   }
 
@@ -24393,7 +24460,9 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   }
   LD.eraHomeLayout = function (hub) {
     if (!hub || !hub.classList.contains("eh")) return;
-    var runUI = hub.classList.contains("is-run");
+    /* pre-run: narrow screens (and landscape) fold the rung strip behind the "Rung N · Change" button */
+    if (hub.classList.contains("is-pre")) hub.classList.toggle("narrow", hub.clientWidth < 700 || hub.classList.contains("land"));
+    var runUI = true; /* pre-run uses the same anchored bubble since 2026-12-15 */
     /* run screen: lay the house out as if no bubble were open (the bubble floats over the art), so detach it first */
     var bub = runUI ? hub.querySelector("#eh-pop") : null, bubPar = bub && bub.parentNode, bubNext = bub && bub.nextSibling;
     if (bub) bubPar.removeChild(bub);
@@ -24554,10 +24623,31 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     ptr.style.left = Math.round(Math.max(14, Math.min(bw - 28, cx - x - 7))) + "px";
     hub.setAttribute("data-bubble", side + " " + Math.round(x) + "," + Math.round(y) + " " + bw + "x" + bh);
   }
+  /* pre-run rung picker on narrow screens */
+  var pickOpen = false;
+  function placeRungPick(hub) {
+    var rungs = hub.querySelector("#eh-rungs"), btn = hub.querySelector("#eh-pick"); if (!rungs || !btn) return;
+    var narrow = hub.classList.contains("narrow"), open = narrow && pickOpen;
+    rungs.classList.toggle("eh-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.querySelector(".r").textContent = open ? "Close \u25b4" : "Change \u25be";
+    if (open) rungs.style.top = Math.round(btn.getBoundingClientRect().bottom - hub.getBoundingClientRect().top + 6) + "px";
+  }
+  function bindRungPick(hub) {
+    var btn = hub.querySelector("#eh-pick"); if (!btn) return;
+    pickOpen = false; placeRungPick(hub);
+    btn.addEventListener("click", function (e) { e.stopPropagation(); pickOpen = !pickOpen; placeRungPick(hub); });
+    hub.addEventListener("click", function (e) {
+      if (!pickOpen || !hub.classList.contains("narrow")) return;
+      if (e.target.closest && (e.target.closest("#eh-rungs") || e.target.closest("#eh-pick"))) return;
+      pickOpen = false; placeRungPick(hub);
+    }, true);
+  }
   LD.eraHomeBind = function (host, run) {
     var hub = host.querySelector("#ld-hub.eh"); if (!hub) return;
     LD.eraHomeLayout(hub);
     firstHint(hub);
+    bindRungPick(hub);
     if (hub.querySelector('.eh-amb')) { ambSync(); ambWatch(); }
     var hot = hub.querySelector("#eh-hot"); if (hot) hot.addEventListener("click", function () { ehCaption(hub); });
     var repaint = function () { run ? LD.__ehPaintHub && LD.__ehPaintHub() : LD.__ehPaintHome && LD.__ehPaintHome(); };

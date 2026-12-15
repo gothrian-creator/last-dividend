@@ -23853,18 +23853,8 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         { type: "smoke", sprite: "day", street: [1], puffs: [[384, 222, 60, 1, 13, -2, .46, 22, -120, 45, .45, 1.5], [390, 226, 54, 0, 15, -7, .42, 30, -112, -50, .45, 1.6], [380, 224, 56, 2, 14, -11, .40, 18, -116, 40, .45, 1.5]] },
         /* street lamp */
         { type: "lamp", x: 476, y: 578, w: 120, h: 120, lo: .10, hi: .42, dur: 4.1 },
-        /* room lights, per house stage (positions follow the furniture drawn at that stage) */
-        { type: "glow", house: [2], x: 278, y: 535, w: 120, h: 100, dur: 6.3, delay: -1.0, lo: .04, hi: .34 },
-        { type: "glow", house: [2], x: 180, y: 742, w: 80, h: 70, dur: 7.1, delay: -3.0, lo: .04, hi: .32 },
-        { type: "glow", house: [2], x: 312, y: 846, w: 80, h: 70, dur: 8.2, delay: -2.0, lo: .04, hi: .32 },
-        { type: "glow", house: [3, 4], x: 276, y: 596, w: 110, h: 90, dur: 6.3, delay: -1.0, lo: .05, hi: .40 },
-        { type: "glow", house: [3, 4], x: 283, y: 802, w: 100, h: 90, dur: 7.4, delay: -3.4, lo: .05, hi: .40 },
-        { type: "glow", house: [3, 4], x: 92, y: 578, w: 110, h: 90, dur: 7.1, delay: -2.0, lo: .05, hi: .40, flick: true },
-        { type: "glow", house: [3, 4], x: 386, y: 1070, w: 110, h: 90, dur: 8.2, delay: -1.1, lo: .04, hi: .36 },
-        { type: "glow", house: [3, 4], x: 338, y: 556, w: 70, h: 70, dur: 5.6, delay: 0, lo: .04, hi: .36 },
-        { type: "glow", house: [4], x: 432, y: 505, w: 80, h: 80, dur: 6.8, delay: -4.2, lo: .04, hi: .38 },
-        { type: "glow", house: [4], x: 180, y: 962, w: 120, h: 90, dur: 7.8, delay: -2.2, lo: .04, hi: .38, flick: true },
-        { type: "glow", house: [4], x: 318, y: 862, w: 90, h: 80, dur: 9.0, delay: -5.0, lo: .04, hi: .34 },
+        /* room lights: the old soft room glows were removed 2026-12-15 (several sat on bare walls or stairs,
+           e.g. the flickering glow on the left bathroom wall at house stages 3-4). The bulb halos below sit on the lamps. */
         /* ---- per-room interior life (2026-12-15). Positions are plate px on the art of each house stage. ---- */
         /* lamps: gentle irregular flicker of a warm halo on the bulb itself (opacity .75-1 with an occasional quick dip) */
         { type: "bulb", house: [1], x: 283, y: 428, w: 40, delay: -1.0 },   /* bedroom bare bulb */

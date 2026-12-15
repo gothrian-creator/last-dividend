@@ -35,6 +35,40 @@ Add one entry per home:
 - [ ] Every loop is switched off under `prefers-reduced-motion: reduce`.
 - [ ] Loops must not cover chips or make text hard to read.
 
+How it works: add an `ambient: [ ... ]` list to the home's `LD.ERA_HOMES` entry. Each entry is one layer,
+placed in plate px (720x1280) of that home's art, so it scales and crops with the picture. The sprites live in
+`assets/house/erahome/ambient/`. The layer sits behind the chips and bubbles and never catches taps.
+
+Fields every layer can have:
+- `tod`: `"day"` or `"night"` (leave out for both). Night only happens in homes with `night: true`, at street stage 4.
+- `street: [..]`: street stages where the layer shows. `house: [..]`: house stages where it shows. Leave out for all stages.
+  Use `house` to tie an interior effect to the stages where its room is drawn.
+
+Exterior / street types:
+- `clouds`: drifting sky. Needs a sky sprite `amb-sky-<year>-s<street>.webp` per street stage (or `src`). `drift`, `dur`.
+- `birds`: `items: [{ x, y, dx, dy, dur, delay }]`, day only.
+- `smoke`: `sprite: "day" | "night"`, `puffs: [[x, y, size, spriteIndex, dur, delay, peak, dx, dy, rot, g0, g1], ...]`.
+- `lamp`: street lamp flicker, `x, y, w, h, lo, hi, dur`.
+- `glow`: slow warm room-light breathing seen from outside, `x, y, w, h, dur, delay, lo, hi`, optional `flick: true`.
+- `water`: shimmer inside `mask` (alpha mask webp), `x, y, w, h`, `rip: [a, b]`, `streak: [a, b]`, `refl` (fire reflection at night).
+- `fire`: `layers: [[sprite, x, y, w, h], ...]`. `embers`: `n, seed, zones: [[x, y, w, h, share], ...]`.
+
+Per-room interior types (used by the 1978 home; add them to a new home the same way):
+- `bulb`: gentle irregular flicker of a warm halo centred on a lamp or bulb. `x, y` = bulb centre, `w` = halo size,
+  `dur`, `delay`. `st` = halo strength by day (default .42), `stn` = at night (default .8). The halo's own opacity
+  stays about .75-1 with an occasional quick dip.
+- `steam`: soft cooking wisps, `puffs` in the same format as `smoke`.
+- `pot`: faint warm glow under a pot, `x, y, w, h`.
+- `breeze`: soft light and shadow swaying over a curtain, as if a window is open. `x, y, w, h, dur, delay`.
+- `dust`: dust motes drifting in a light beam, `x, y, w, h` = area, `n` = count, `seed`, optional `size`, `sizeVar`.
+
+Checklist for interior loops:
+- [ ] Put each effect on the thing drawn in that stage's art (a bulb halo on the bulb, steam on the stove), and check it
+      in a screenshot at every house stage, day and night.
+- [ ] Only show a room's loop from the stage where that room is drawn (`rooms.<id>.from`).
+- [ ] Check where the room chips sit: a chip can cover a lamp, so pick a spot that stays visible.
+- [ ] Remember phone portrait crops the plate to about x 72-648; effects near the plate edges are off screen there.
+
 ## 5. Puppet animations (the character at the desk)
 - [ ] Walk: the character's walk in/out and travel frames.
 - [ ] Action hands: rest, dip/sign, pen hand for this character.

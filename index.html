@@ -7491,6 +7491,131 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 /* Era homes, Mara 1978 / 2008 (cutaway house + street, room chips rev2 C, room popup) */
 .ld-hub.eh .eh-world { width: 720px; height: 1280px; transform-origin: 0 0; overflow: hidden; }
 .ld-hub.eh .eh-lay { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; display: block; user-select: none; -webkit-user-drag: none; }
+
+/* Era home ambient loops (2026-12-15): data-driven from LD.ERA_HOMES[].ambient. Layers live inside #eh-world in plate px
+   (720x1280), so they follow the art's scale and crop. Transform and opacity only; never catch taps. */
+.ld-hub.eh .eh-amb { position: absolute; left: 0; top: 0; width: 720px; height: 1280px; pointer-events: none; z-index: 2; overflow: hidden; }
+.ld-hub.eh .eh-amb > *, .ld-hub.eh .eh-amb div, .ld-hub.eh .eh-amb img { position: absolute; display: block; pointer-events: none; }
+.ld-hub.eh .eh-amb img { user-select: none; -webkit-user-drag: none; }
+.eh-amb .sky { left: -70px; top: 0; animation: eh-amb-cloud 16s ease-in-out infinite; }
+@keyframes eh-amb-cloud { 0% { transform: translate3d(0,0,0); } 50% { transform: translate3d(var(--drift,52px),0,0); } 100% { transform: translate3d(0,0,0); } }
+.eh-amb .wgw { mix-blend-mode: screen; }
+.eh-amb .wg { left: 0; top: 0; width: 100%; height: 100%; animation: eh-amb-breathe 6s ease-in-out infinite; }
+@keyframes eh-amb-breathe { 0%,100% { opacity: var(--lo,.08); } 50% { opacity: var(--hi,.5); } }
+.eh-amb .wg.flk { animation: eh-amb-breathe 6s ease-in-out infinite, eh-amb-flickw 7.3s linear infinite; }
+@keyframes eh-amb-flickw { 0%,100% { opacity: 1; } 61% { opacity: 1; } 62.5% { opacity: .35; } 64% { opacity: .9; } 65.5% { opacity: .25; } 67.5% { opacity: 1; } 84% { opacity: 1; } 85% { opacity: .5; } 86.5% { opacity: 1; } }
+.eh-amb .lamp { mix-blend-mode: screen; animation: eh-amb-lamp 4.1s linear infinite; }
+@keyframes eh-amb-lamp { 0% { opacity: .30; } 6% { opacity: .44; } 11% { opacity: .20; } 14% { opacity: .48; } 22% { opacity: .32; } 27% { opacity: .10; } 30% { opacity: .42; } 39% { opacity: .28; } 43% { opacity: .48; } 52% { opacity: .24; } 58% { opacity: .40; } 61% { opacity: .12; } 66% { opacity: .46; } 75% { opacity: .30; } 81% { opacity: .46; } 86% { opacity: .20; } 93% { opacity: .40; } 100% { opacity: .30; } }
+.eh-amb .sm { opacity: 0; animation: eh-amb-rise linear infinite; }
+.eh-amb .smr { left: 0; top: 0; width: 100%; height: 100%; animation: eh-amb-spin linear infinite; }
+.eh-amb .sm img { left: 0; top: 0; width: 100%; height: 100%; }
+@keyframes eh-amb-spin { from { transform: rotate(0deg); } to { transform: rotate(var(--rot,40deg)); } }
+@keyframes eh-amb-rise { 0% { transform: translate3d(0,0,0) scale(var(--g0,.45)); opacity: 0; }
+  14% { opacity: var(--peak,.5); }
+  55% { transform: translate3d(calc(var(--dx,20px) * .5), calc(var(--dy,-120px) * .55), 0) scale(calc((var(--g0,.45) + var(--g1,1.5)) * .5)); opacity: calc(var(--peak,.5) * .75); }
+  100% { transform: translate3d(var(--dx,20px), var(--dy,-120px), 0) scale(var(--g1,1.5)); opacity: 0; } }
+.eh-amb .water { overflow: hidden; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-source-type: alpha; mask-mode: alpha; }
+.eh-amb .streaks { top: 0; left: 0; width: 480px; height: 230px; }
+.eh-amb .sa { animation: eh-amb-driftA 9s linear infinite; }
+.eh-amb .sb { animation: eh-amb-driftB 14s linear infinite; top: 4px; }
+@keyframes eh-amb-driftA { from { transform: translate3d(0,0,0); } to { transform: translate3d(-160px,0,0); } }
+@keyframes eh-amb-driftB { from { transform: translate3d(-160px,0,0); } to { transform: translate3d(0,0,0); } }
+.eh-amb .rip { left: 0; top: -130px; width: 480px; height: 360px; }
+.eh-amb .ripA { animation: eh-amb-ripA 7s linear infinite; }
+.eh-amb .ripB { animation: eh-amb-ripB 11s linear infinite; }
+@keyframes eh-amb-ripA { from { transform: translate3d(0,0,0); } to { transform: translate3d(-160px,120px,0); } }
+@keyframes eh-amb-ripB { from { transform: translate3d(-160px,120px,0); } to { transform: translate3d(0,0,0); } }
+.eh-amb .wpulse { left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: screen; animation: eh-amb-refl 2.3s ease-in-out infinite;
+  background: radial-gradient(ellipse at 55% 35%, rgba(255,140,50,.9), rgba(255,110,30,.45) 55%, rgba(255,90,20,0) 80%); }
+@keyframes eh-amb-refl { 0%,100% { opacity: .10; } 23% { opacity: .30; } 41% { opacity: .16; } 64% { opacity: .36; } 82% { opacity: .20; } }
+.eh-amb .fgl { mix-blend-mode: plus-lighter; transform-origin: 50% 100%; }
+.eh-amb .fgw { left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: plus-lighter; }
+.eh-amb .ember { opacity: 0; animation: eh-amb-ember linear infinite; }
+.eh-amb .ember i { left: 0; top: 0; width: 100%; height: 100%; animation: eh-amb-wob ease-in-out infinite alternate; }
+.eh-amb .ember img { left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: screen; }
+@keyframes eh-amb-ember { 0% { transform: translate3d(0,0,0) scale(.6); opacity: 0; } 7% { opacity: 1; } 50% { opacity: .85; } 80% { opacity: .45; }
+  100% { transform: translate3d(var(--dx,0px), var(--dy,-200px), 0) scale(.35); opacity: 0; } }
+@keyframes eh-amb-wob { from { transform: translate3d(calc(var(--wb,6) * -1px),0,0); } to { transform: translate3d(calc(var(--wb,6) * 1px),0,0); } }
+.eh-amb .bird { left: 0; top: 0; width: 34px; height: 14px; opacity: 0; animation: eh-amb-fly linear infinite; }
+.eh-amb .bird .flap { left: 0; top: 0; width: 100%; height: 100%; }
+.eh-amb .bird img { left: 0; top: 0; width: 100%; height: 100%; }
+.eh-amb .bird .bu { animation: eh-amb-flap .42s steps(1,end) infinite; }
+.eh-amb .bird .bd { animation: eh-amb-flap2 .42s steps(1,end) infinite; }
+.eh-amb .bird.ltr .flap { transform: scaleX(-1); }
+@keyframes eh-amb-flap { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes eh-amb-flap2 { 0% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes eh-amb-fly { 0% { transform: translate3d(0,0,0); opacity: 0; } 4% { opacity: .8; }
+  50% { transform: translate3d(calc(var(--bx,600) * .5px), calc(var(--by,0) * .5px - 12px), 0); opacity: .8; }
+  92% { opacity: .75; } 100% { transform: translate3d(calc(var(--bx,600) * 1px), calc(var(--by,0) * 1px), 0); opacity: 0; } }
+/* per-room interior life (1978), 2026-12-15. Plate px, transform + opacity only. */
+.eh-amb .bulbw { mix-blend-mode: screen; opacity: var(--st,.42); }
+.eh-amb[data-night="1"] .bulbw { opacity: var(--stn,.8); }
+.eh-amb .bulb { left: 0; top: 0; width: 100%; height: 100%; animation: eh-amb-bulb 8.6s linear infinite; }
+@keyframes eh-amb-bulb {
+  0% { opacity: .94; } 7% { opacity: 1; } 15% { opacity: .88; } 22% { opacity: .96; } 31% { opacity: .84; }
+  38% { opacity: .97; } 46% { opacity: .9; } 52% { opacity: 1; } 58% { opacity: .86; }
+  61.2% { opacity: .86; } 62.0% { opacity: .5; } 62.9% { opacity: .9; } 63.6% { opacity: .66; } 64.6% { opacity: .98; }
+  72% { opacity: .9; } 80% { opacity: 1; } 87% { opacity: .82; } 93% { opacity: .95; } 100% { opacity: .94; } }
+.eh-amb .sm.steam img { filter: none; }
+.eh-amb .potg { mix-blend-mode: screen; }
+.eh-amb .potg img { left: 0; top: 0; width: 100%; height: 100%; animation: eh-amb-pot 3.7s ease-in-out infinite; }
+@keyframes eh-amb-pot { 0%,100% { opacity: .18; } 40% { opacity: .42; } 62% { opacity: .26; } 80% { opacity: .38; } }
+.eh-amb .brz { overflow: hidden; }
+.eh-amb .brz img { left: 0; top: 0; width: 100%; height: 100%; transform-origin: 50% 0; }
+.eh-amb .brz .bl { mix-blend-mode: screen; animation: eh-amb-brzL 6.4s ease-in-out infinite; }
+.eh-amb .brz .bs { animation: eh-amb-brzS 8.2s ease-in-out infinite; }
+@keyframes eh-amb-brzL { 0%,100% { transform: translate3d(-7px,0,0) skewX(-4deg); opacity: .22; }
+  35% { transform: translate3d(5px,0,0) skewX(3deg); opacity: .55; }
+  55% { transform: translate3d(8px,0,0) skewX(5deg); opacity: .42; }
+  78% { transform: translate3d(-2px,0,0) skewX(-1deg); opacity: .6; } }
+@keyframes eh-amb-brzS { 0%,100% { transform: translate3d(9px,0,0) skewX(5deg); opacity: .18; }
+  40% { transform: translate3d(-6px,0,0) skewX(-4deg); opacity: .42; }
+  70% { transform: translate3d(-9px,0,0) skewX(-5deg); opacity: .3; } }
+.eh-amb .dust { opacity: 0; animation: eh-amb-dust ease-in-out infinite; }
+.eh-amb .dust img { left: 0; top: 0; width: 100%; height: 100%; mix-blend-mode: screen; }
+@keyframes eh-amb-dust { 0% { transform: translate3d(0,0,0); opacity: 0; }
+  20% { opacity: var(--pk,.6); }
+  50% { transform: translate3d(var(--dx,8px), var(--dy,-30px), 0); opacity: calc(var(--pk,.6) * .8); }
+  80% { opacity: calc(var(--pk,.6) * .5); }
+  100% { transform: translate3d(calc(var(--dx,8px) * 1.6), calc(var(--dy,-30px) * 2), 0); opacity: 0; } }
+/* paused: tab hidden, or the house is covered by another screen */
+.ld-hub.eh .eh-amb.paused, .ld-hub.eh .eh-amb.paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ld-hub.eh .eh-amb, .ld-hub.eh .eh-amb * { animation: none !important; }
+  .ld-hub.eh .eh-amb .sm, .ld-hub.eh .eh-amb .ember, .ld-hub.eh .eh-amb .bird { opacity: 0 !important; }
+  .ld-hub.eh .eh-amb .wg { opacity: var(--mid,.3) !important; }
+  .ld-hub.eh .eh-amb .fgw { opacity: var(--mid,.5) !important; }
+  .ld-hub.eh .eh-amb .wpulse { opacity: .2 !important; }
+  .ld-hub.eh .eh-amb .lamp { opacity: .3 !important; }
+  .ld-hub.eh .eh-amb .dust { opacity: 0 !important; }
+  .ld-hub.eh .eh-amb .bulb { opacity: .92 !important; }
+  .ld-hub.eh .eh-amb .potg img { opacity: .3 !important; }
+  .ld-hub.eh .eh-amb .brz .bl { opacity: .35 !important; transform: none !important; }
+  .ld-hub.eh .eh-amb .brz .bs { opacity: .25 !important; transform: none !important; }
+}
+@keyframes eh-amb-fo0{0.00%{opacity:0.661}2.08%{opacity:0.740}4.17%{opacity:0.686}6.25%{opacity:0.623}8.33%{opacity:0.493}10.42%{opacity:0.463}12.50%{opacity:0.569}14.58%{opacity:0.308}16.67%{opacity:0.158}18.75%{opacity:0.328}20.83%{opacity:0.269}22.92%{opacity:0.337}25.00%{opacity:0.411}27.08%{opacity:0.655}29.17%{opacity:0.622}31.25%{opacity:0.384}33.33%{opacity:0.186}35.42%{opacity:0.375}37.50%{opacity:0.748}39.58%{opacity:0.575}41.67%{opacity:0.746}43.75%{opacity:0.602}45.83%{opacity:0.477}47.92%{opacity:0.376}50.00%{opacity:0.324}52.08%{opacity:0.419}54.17%{opacity:0.313}56.25%{opacity:0.327}58.33%{opacity:0.100}60.42%{opacity:0.299}62.50%{opacity:0.271}64.58%{opacity:0.572}66.67%{opacity:0.950}68.75%{opacity:0.714}70.83%{opacity:0.542}72.92%{opacity:0.385}75.00%{opacity:0.508}77.08%{opacity:0.388}79.17%{opacity:0.408}81.25%{opacity:0.429}83.33%{opacity:0.581}85.42%{opacity:0.565}87.50%{opacity:0.220}89.58%{opacity:0.361}91.67%{opacity:0.380}93.75%{opacity:0.265}95.83%{opacity:0.228}97.92%{opacity:0.321}100.00%{opacity:0.661}}
+@keyframes eh-amb-fo1{0.00%{opacity:0.445}2.08%{opacity:0.441}4.17%{opacity:0.492}6.25%{opacity:0.471}8.33%{opacity:0.381}10.42%{opacity:0.194}12.50%{opacity:0.346}14.58%{opacity:0.604}16.67%{opacity:0.486}18.75%{opacity:0.456}20.83%{opacity:0.339}22.92%{opacity:0.193}25.00%{opacity:0.318}27.08%{opacity:0.645}29.17%{opacity:0.850}31.25%{opacity:0.790}33.33%{opacity:0.814}35.42%{opacity:0.534}37.50%{opacity:0.485}39.58%{opacity:0.213}41.67%{opacity:0.215}43.75%{opacity:0.548}45.83%{opacity:0.358}47.92%{opacity:0.196}50.00%{opacity:0.159}52.08%{opacity:0.566}54.17%{opacity:0.582}56.25%{opacity:0.673}58.33%{opacity:0.578}60.42%{opacity:0.496}62.50%{opacity:0.564}64.58%{opacity:0.262}66.67%{opacity:0.564}68.75%{opacity:0.669}70.83%{opacity:0.726}72.92%{opacity:0.611}75.00%{opacity:0.536}77.08%{opacity:0.326}79.17%{opacity:0.150}81.25%{opacity:0.352}83.33%{opacity:0.217}85.42%{opacity:0.321}87.50%{opacity:0.263}89.58%{opacity:0.498}91.67%{opacity:0.816}93.75%{opacity:0.688}95.83%{opacity:0.551}97.92%{opacity:0.625}100.00%{opacity:0.445}}
+@keyframes eh-amb-fo2{0.00%{opacity:0.526}2.08%{opacity:0.289}4.17%{opacity:0.513}6.25%{opacity:0.490}8.33%{opacity:0.265}10.42%{opacity:0.217}12.50%{opacity:0.151}14.58%{opacity:0.394}16.67%{opacity:0.423}18.75%{opacity:0.509}20.83%{opacity:0.664}22.92%{opacity:0.700}25.00%{opacity:0.533}27.08%{opacity:0.470}29.17%{opacity:0.510}31.25%{opacity:0.404}33.33%{opacity:0.481}35.42%{opacity:0.521}37.50%{opacity:0.439}39.58%{opacity:0.457}41.67%{opacity:0.442}43.75%{opacity:0.460}45.83%{opacity:0.402}47.92%{opacity:0.120}50.00%{opacity:0.191}52.08%{opacity:0.445}54.17%{opacity:0.571}56.25%{opacity:0.505}58.33%{opacity:0.642}60.42%{opacity:0.684}62.50%{opacity:0.552}64.58%{opacity:0.550}66.67%{opacity:0.434}68.75%{opacity:0.659}70.83%{opacity:0.484}72.92%{opacity:0.243}75.00%{opacity:0.176}77.08%{opacity:0.229}79.17%{opacity:0.381}81.25%{opacity:0.495}83.33%{opacity:0.711}85.42%{opacity:0.417}87.50%{opacity:0.412}89.58%{opacity:0.322}91.67%{opacity:0.392}93.75%{opacity:0.551}95.83%{opacity:0.526}97.92%{opacity:0.750}100.00%{opacity:0.526}}
+@keyframes eh-amb-fl0{0.00%{transform:translate3d(0,-0.59px,0) scale(0.995,1.127) skewX(-2.68deg)}2.08%{transform:translate3d(0,-1.41px,0) scale(1.000,1.130) skewX(-1.67deg)}4.17%{transform:translate3d(0,-2.29px,0) scale(0.999,1.119) skewX(-0.55deg)}6.25%{transform:translate3d(0,-2.91px,0) scale(0.994,1.107) skewX(-0.18deg)}8.33%{transform:translate3d(0,-3.16px,0) scale(0.989,1.095) skewX(-0.21deg)}10.42%{transform:translate3d(0,-3.16px,0) scale(0.986,1.083) skewX(0.20deg)}12.50%{transform:translate3d(0,-3.07px,0) scale(0.987,1.079) skewX(1.06deg)}14.58%{transform:translate3d(0,-3.00px,0) scale(0.987,1.090) skewX(1.61deg)}16.67%{transform:translate3d(0,-2.94px,0) scale(0.986,1.102) skewX(1.56deg)}18.75%{transform:translate3d(0,-2.84px,0) scale(0.987,1.096) skewX(1.41deg)}20.83%{transform:translate3d(0,-2.75px,0) scale(0.990,1.072) skewX(1.44deg)}22.92%{transform:translate3d(0,-2.84px,0) scale(0.994,1.047) skewX(1.24deg)}25.00%{transform:translate3d(0,-3.27px,0) scale(0.995,1.034) skewX(0.73deg)}27.08%{transform:translate3d(0,-4.05px,0) scale(0.990,1.024) skewX(0.66deg)}29.17%{transform:translate3d(0,-4.92px,0) scale(0.981,1.009) skewX(1.65deg)}31.25%{transform:translate3d(0,-5.46px,0) scale(0.973,1.000) skewX(3.02deg)}33.33%{transform:translate3d(0,-5.34px,0) scale(0.970,1.009) skewX(3.50deg)}35.42%{transform:translate3d(0,-4.52px,0) scale(0.971,1.032) skewX(2.85deg)}37.50%{transform:translate3d(0,-3.32px,0) scale(0.972,1.055) skewX(1.97deg)}39.58%{transform:translate3d(0,-2.25px,0) scale(0.974,1.075) skewX(1.55deg)}41.67%{transform:translate3d(0,-1.70px,0) scale(0.978,1.097) skewX(1.42deg)}43.75%{transform:translate3d(0,-1.70px,0) scale(0.985,1.114) skewX(1.31deg)}45.83%{transform:translate3d(0,-1.98px,0) scale(0.993,1.111) skewX(1.54deg)}47.92%{transform:translate3d(0,-2.09px,0) scale(0.997,1.086) skewX(2.26deg)}50.00%{transform:translate3d(0,-1.78px,0) scale(0.996,1.059) skewX(2.74deg)}52.08%{transform:translate3d(0,-1.10px,0) scale(0.991,1.054) skewX(2.19deg)}54.17%{transform:translate3d(0,-0.38px,0) scale(0.988,1.069) skewX(0.97deg)}56.25%{transform:translate3d(0,-0.00px,0) scale(0.988,1.086) skewX(0.18deg)}58.33%{transform:translate3d(0,-0.16px,0) scale(0.990,1.098) skewX(0.12deg)}60.42%{transform:translate3d(0,-0.81px,0) scale(0.991,1.107) skewX(0.01deg)}62.50%{transform:translate3d(0,-1.73px,0) scale(0.990,1.109) skewX(-0.70deg)}64.58%{transform:translate3d(0,-2.71px,0) scale(0.989,1.094) skewX(-1.49deg)}66.67%{transform:translate3d(0,-3.65px,0) scale(0.991,1.066) skewX(-1.71deg)}68.75%{transform:translate3d(0,-4.55px,0) scale(0.994,1.046) skewX(-1.54deg)}70.83%{transform:translate3d(0,-5.36px,0) scale(0.993,1.047) skewX(-1.50deg)}72.92%{transform:translate3d(0,-5.92px,0) scale(0.989,1.058) skewX(-1.47deg)}75.00%{transform:translate3d(0,-6.00px,0) scale(0.983,1.062) skewX(-1.07deg)}77.08%{transform:translate3d(0,-5.48px,0) scale(0.980,1.060) skewX(-0.66deg)}79.17%{transform:translate3d(0,-4.49px,0) scale(0.981,1.064) skewX(-1.12deg)}81.25%{transform:translate3d(0,-3.38px,0) scale(0.982,1.072) skewX(-2.45deg)}83.33%{transform:translate3d(0,-2.60px,0) scale(0.980,1.071) skewX(-3.50deg)}85.42%{transform:translate3d(0,-2.38px,0) scale(0.977,1.056) skewX(-3.35deg)}87.50%{transform:translate3d(0,-2.61px,0) scale(0.974,1.038) skewX(-2.45deg)}89.58%{transform:translate3d(0,-2.91px,0) scale(0.974,1.027) skewX(-1.78deg)}91.67%{transform:translate3d(0,-2.86px,0) scale(0.978,1.019) skewX(-1.56deg)}93.75%{transform:translate3d(0,-2.27px,0) scale(0.981,1.013) skewX(-1.43deg)}95.83%{transform:translate3d(0,-1.34px,0) scale(0.982,1.020) skewX(-1.43deg)}97.92%{transform:translate3d(0,-0.53px,0) scale(0.984,1.052) skewX(-1.94deg)}100.00%{transform:translate3d(0,-0.59px,0) scale(0.995,1.127) skewX(-2.68deg)}}
+@keyframes eh-amb-fl1{0.00%{transform:translate3d(0,-3.85px,0) scale(1.000,1.009) skewX(-0.31deg)}2.08%{transform:translate3d(0,-4.39px,0) scale(0.999,1.020) skewX(-1.18deg)}4.17%{transform:translate3d(0,-4.80px,0) scale(0.996,1.032) skewX(-1.88deg)}6.25%{transform:translate3d(0,-4.70px,0) scale(0.990,1.042) skewX(-2.49deg)}8.33%{transform:translate3d(0,-3.94px,0) scale(0.987,1.056) skewX(-2.80deg)}10.42%{transform:translate3d(0,-2.70px,0) scale(0.988,1.067) skewX(-2.52deg)}12.50%{transform:translate3d(0,-1.40px,0) scale(0.989,1.062) skewX(-1.88deg)}14.58%{transform:translate3d(0,-0.43px,0) scale(0.989,1.039) skewX(-1.48deg)}16.67%{transform:translate3d(0,-0.00px,0) scale(0.985,1.019) skewX(-1.50deg)}18.75%{transform:translate3d(0,-0.04px,0) scale(0.982,1.018) skewX(-1.45deg)}20.83%{transform:translate3d(0,-0.36px,0) scale(0.982,1.032) skewX(-0.90deg)}22.92%{transform:translate3d(0,-0.76px,0) scale(0.983,1.049) skewX(-0.13deg)}25.00%{transform:translate3d(0,-1.19px,0) scale(0.985,1.063) skewX(0.37deg)}27.08%{transform:translate3d(0,-1.68px,0) scale(0.984,1.075) skewX(0.55deg)}29.17%{transform:translate3d(0,-2.23px,0) scale(0.982,1.082) skewX(0.74deg)}31.25%{transform:translate3d(0,-2.75px,0) scale(0.982,1.074) skewX(0.97deg)}33.33%{transform:translate3d(0,-3.11px,0) scale(0.985,1.054) skewX(0.96deg)}35.42%{transform:translate3d(0,-3.20px,0) scale(0.987,1.035) skewX(0.69deg)}37.50%{transform:translate3d(0,-3.11px,0) scale(0.987,1.027) skewX(0.53deg)}39.58%{transform:translate3d(0,-3.03px,0) scale(0.984,1.023) skewX(0.59deg)}41.67%{transform:translate3d(0,-3.20px,0) scale(0.983,1.012) skewX(0.47deg)}43.75%{transform:translate3d(0,-3.67px,0) scale(0.986,1.000) skewX(-0.14deg)}45.83%{transform:translate3d(0,-4.24px,0) scale(0.991,1.000) skewX(-0.80deg)}47.92%{transform:translate3d(0,-4.56px,0) scale(0.997,1.011) skewX(-0.82deg)}50.00%{transform:translate3d(0,-4.36px,0) scale(0.999,1.019) skewX(-0.10deg)}52.08%{transform:translate3d(0,-3.62px,0) scale(1.000,1.018) skewX(0.83deg)}54.17%{transform:translate3d(0,-2.64px,0) scale(1.000,1.015) skewX(1.61deg)}56.25%{transform:translate3d(0,-1.86px,0) scale(1.000,1.016) skewX(2.27deg)}58.33%{transform:translate3d(0,-1.60px,0) scale(0.998,1.016) skewX(2.77deg)}60.42%{transform:translate3d(0,-1.89px,0) scale(0.992,1.015) skewX(2.80deg)}62.50%{transform:translate3d(0,-2.46px,0) scale(0.984,1.024) skewX(2.27deg)}64.58%{transform:translate3d(0,-2.91px,0) scale(0.978,1.051) skewX(1.68deg)}66.67%{transform:translate3d(0,-2.99px,0) scale(0.978,1.085) skewX(1.52deg)}68.75%{transform:translate3d(0,-2.66px,0) scale(0.982,1.104) skewX(1.58deg)}70.83%{transform:translate3d(0,-2.12px,0) scale(0.985,1.100) skewX(1.30deg)}72.92%{transform:translate3d(0,-1.59px,0) scale(0.987,1.084) skewX(0.57deg)}75.00%{transform:translate3d(0,-1.21px,0) scale(0.987,1.066) skewX(-0.11deg)}77.08%{transform:translate3d(0,-0.98px,0) scale(0.987,1.047) skewX(-0.42deg)}79.17%{transform:translate3d(0,-0.87px,0) scale(0.988,1.028) skewX(-0.57deg)}81.25%{transform:translate3d(0,-0.87px,0) scale(0.987,1.016) skewX(-0.81deg)}83.33%{transform:translate3d(0,-1.08px,0) scale(0.982,1.020) skewX(-0.95deg)}85.42%{transform:translate3d(0,-1.59px,0) scale(0.977,1.028) skewX(-0.77deg)}87.50%{transform:translate3d(0,-2.38px,0) scale(0.976,1.029) skewX(-0.51deg)}89.58%{transform:translate3d(0,-3.23px,0) scale(0.980,1.021) skewX(-0.49deg)}91.67%{transform:translate3d(0,-3.86px,0) scale(0.987,1.018) skewX(-0.53deg)}93.75%{transform:translate3d(0,-4.07px,0) scale(0.992,1.024) skewX(-0.16deg)}95.83%{transform:translate3d(0,-3.90px,0) scale(0.995,1.025) skewX(0.57deg)}97.92%{transform:translate3d(0,-3.61px,0) scale(0.997,1.017) skewX(0.98deg)}100.00%{transform:translate3d(0,-3.85px,0) scale(1.000,1.009) skewX(-0.31deg)}}
+@keyframes eh-amb-fl2{0.00%{transform:translate3d(0,-1.21px,0) scale(0.981,1.021) skewX(-0.70deg)}2.08%{transform:translate3d(0,-0.36px,0) scale(0.983,1.013) skewX(-0.61deg)}4.17%{transform:translate3d(0,-0.00px,0) scale(0.985,1.022) skewX(-0.37deg)}6.25%{transform:translate3d(0,-0.27px,0) scale(0.987,1.045) skewX(-0.34deg)}8.33%{transform:translate3d(0,-1.01px,0) scale(0.992,1.065) skewX(-0.78deg)}10.42%{transform:translate3d(0,-1.87px,0) scale(0.997,1.073) skewX(-1.23deg)}12.50%{transform:translate3d(0,-2.51px,0) scale(1.000,1.076) skewX(-1.07deg)}14.58%{transform:translate3d(0,-2.78px,0) scale(0.999,1.080) skewX(-0.36deg)}16.67%{transform:translate3d(0,-2.74px,0) scale(0.994,1.081) skewX(0.22deg)}18.75%{transform:translate3d(0,-2.61px,0) scale(0.990,1.076) skewX(0.23deg)}20.83%{transform:translate3d(0,-2.57px,0) scale(0.987,1.074) skewX(-0.10deg)}22.92%{transform:translate3d(0,-2.66px,0) scale(0.987,1.082) skewX(-0.47deg)}25.00%{transform:translate3d(0,-2.82px,0) scale(0.987,1.091) skewX(-0.97deg)}27.08%{transform:translate3d(0,-2.96px,0) scale(0.986,1.083) skewX(-1.71deg)}29.17%{transform:translate3d(0,-3.06px,0) scale(0.986,1.057) skewX(-2.34deg)}31.25%{transform:translate3d(0,-3.17px,0) scale(0.988,1.032) skewX(-2.45deg)}33.33%{transform:translate3d(0,-3.36px,0) scale(0.991,1.019) skewX(-2.24deg)}35.42%{transform:translate3d(0,-3.58px,0) scale(0.991,1.012) skewX(-2.18deg)}37.50%{transform:translate3d(0,-3.69px,0) scale(0.989,1.004) skewX(-2.27deg)}39.58%{transform:translate3d(0,-3.54px,0) scale(0.984,1.000) skewX(-1.95deg)}41.67%{transform:translate3d(0,-3.12px,0) scale(0.980,1.006) skewX(-1.03deg)}43.75%{transform:translate3d(0,-2.56px,0) scale(0.979,1.017) skewX(-0.01deg)}45.83%{transform:translate3d(0,-2.14px,0) scale(0.980,1.022) skewX(0.54deg)}47.92%{transform:translate3d(0,-2.08px,0) scale(0.981,1.025) skewX(0.64deg)}50.00%{transform:translate3d(0,-2.37px,0) scale(0.982,1.039) skewX(0.68deg)}52.08%{transform:translate3d(0,-2.77px,0) scale(0.983,1.061) skewX(0.68deg)}54.17%{transform:translate3d(0,-2.95px,0) scale(0.987,1.076) skewX(0.48deg)}56.25%{transform:translate3d(0,-2.65px,0) scale(0.991,1.073) skewX(0.29deg)}58.33%{transform:translate3d(0,-1.92px,0) scale(0.993,1.063) skewX(0.51deg)}60.42%{transform:translate3d(0,-1.05px,0) scale(0.993,1.061) skewX(1.04deg)}62.50%{transform:translate3d(0,-0.40px,0) scale(0.992,1.067) skewX(1.24deg)}64.58%{transform:translate3d(0,-0.24px,0) scale(0.991,1.071) skewX(0.73deg)}66.67%{transform:translate3d(0,-0.57px,0) scale(0.993,1.071) skewX(-0.00deg)}68.75%{transform:translate3d(0,-1.22px,0) scale(0.995,1.073) skewX(-0.30deg)}70.83%{transform:translate3d(0,-1.93px,0) scale(0.994,1.075) skewX(-0.09deg)}72.92%{transform:translate3d(0,-2.55px,0) scale(0.991,1.065) skewX(0.27deg)}75.00%{transform:translate3d(0,-3.04px,0) scale(0.989,1.044) skewX(0.68deg)}77.08%{transform:translate3d(0,-3.46px,0) scale(0.987,1.030) skewX(1.31deg)}79.17%{transform:translate3d(0,-3.84px,0) scale(0.987,1.034) skewX(2.06deg)}81.25%{transform:translate3d(0,-4.12px,0) scale(0.987,1.048) skewX(2.45deg)}83.33%{transform:translate3d(0,-4.20px,0) scale(0.986,1.053) skewX(2.34deg)}85.42%{transform:translate3d(0,-4.05px,0) scale(0.984,1.049) skewX(2.16deg)}87.50%{transform:translate3d(0,-3.77px,0) scale(0.984,1.045) skewX(2.23deg)}89.58%{transform:translate3d(0,-3.51px,0) scale(0.987,1.045) skewX(2.18deg)}91.67%{transform:translate3d(0,-3.41px,0) scale(0.988,1.039) skewX(1.54deg)}93.75%{transform:translate3d(0,-3.42px,0) scale(0.987,1.029) skewX(0.47deg)}95.83%{transform:translate3d(0,-3.35px,0) scale(0.983,1.023) skewX(-0.35deg)}97.92%{transform:translate3d(0,-2.96px,0) scale(0.980,1.026) skewX(-0.63deg)}100.00%{transform:translate3d(0,-1.21px,0) scale(0.981,1.021) skewX(-0.70deg)}}
+@keyframes eh-amb-fs0{0.00%{opacity:0.667}4.17%{opacity:0.602}8.33%{opacity:0.550}12.50%{opacity:0.624}16.67%{opacity:0.757}20.83%{opacity:0.795}25.00%{opacity:0.760}29.17%{opacity:0.760}33.33%{opacity:0.793}37.50%{opacity:0.828}41.67%{opacity:0.894}45.83%{opacity:0.964}50.00%{opacity:0.982}54.17%{opacity:0.985}58.33%{opacity:1.000}62.50%{opacity:0.925}66.67%{opacity:0.737}70.83%{opacity:0.600}75.00%{opacity:0.607}79.17%{opacity:0.661}83.33%{opacity:0.693}87.50%{opacity:0.729}91.67%{opacity:0.748}95.83%{opacity:0.718}100.00%{opacity:0.667}}
+@keyframes eh-amb-fs1{0.00%{opacity:0.840}4.17%{opacity:0.817}8.33%{opacity:0.895}12.50%{opacity:1.000}16.67%{opacity:0.988}20.83%{opacity:0.911}25.00%{opacity:0.908}29.17%{opacity:0.925}33.33%{opacity:0.850}37.50%{opacity:0.741}41.67%{opacity:0.679}45.83%{opacity:0.638}50.00%{opacity:0.613}54.17%{opacity:0.628}58.33%{opacity:0.614}62.50%{opacity:0.550}66.67%{opacity:0.568}70.83%{opacity:0.715}75.00%{opacity:0.833}79.17%{opacity:0.848}83.33%{opacity:0.872}87.50%{opacity:0.941}91.67%{opacity:0.960}95.83%{opacity:0.924}100.00%{opacity:0.840}}
+@keyframes eh-amb-fs2{0.00%{opacity:0.747}4.17%{opacity:0.670}8.33%{opacity:0.704}12.50%{opacity:0.731}16.67%{opacity:0.703}20.83%{opacity:0.699}25.00%{opacity:0.720}29.17%{opacity:0.700}33.33%{opacity:0.653}37.50%{opacity:0.609}41.67%{opacity:0.553}45.83%{opacity:0.550}50.00%{opacity:0.691}54.17%{opacity:0.885}58.33%{opacity:0.969}62.50%{opacity:0.971}66.67%{opacity:0.994}70.83%{opacity:1.000}75.00%{opacity:0.933}79.17%{opacity:0.858}83.33%{opacity:0.826}87.50%{opacity:0.816}91.67%{opacity:0.840}95.83%{opacity:0.895}100.00%{opacity:0.747}}
+@keyframes eh-amb-spillf{0.00%{opacity:0.341}2.08%{opacity:0.432}4.17%{opacity:0.356}6.25%{opacity:0.256}8.33%{opacity:0.120}10.42%{opacity:0.217}12.50%{opacity:0.218}14.58%{opacity:0.301}16.67%{opacity:0.554}18.75%{opacity:0.700}20.83%{opacity:0.506}22.92%{opacity:0.347}25.00%{opacity:0.349}27.08%{opacity:0.338}29.17%{opacity:0.381}31.25%{opacity:0.216}33.33%{opacity:0.155}35.42%{opacity:0.150}37.50%{opacity:0.150}39.58%{opacity:0.220}41.67%{opacity:0.401}43.75%{opacity:0.435}45.83%{opacity:0.407}47.92%{opacity:0.461}50.00%{opacity:0.301}52.08%{opacity:0.277}54.17%{opacity:0.346}56.25%{opacity:0.470}58.33%{opacity:0.488}60.42%{opacity:0.407}62.50%{opacity:0.327}64.58%{opacity:0.403}66.67%{opacity:0.369}68.75%{opacity:0.080}70.83%{opacity:0.081}72.92%{opacity:0.145}75.00%{opacity:0.225}77.08%{opacity:0.284}79.17%{opacity:0.386}81.25%{opacity:0.468}83.33%{opacity:0.525}85.42%{opacity:0.445}87.50%{opacity:0.370}89.58%{opacity:0.483}91.67%{opacity:0.399}93.75%{opacity:0.365}95.83%{opacity:0.287}97.92%{opacity:0.159}100.00%{opacity:0.341}}
+@keyframes eh-amb-spills{0.00%{opacity:0.600}4.17%{opacity:0.644}8.33%{opacity:0.751}12.50%{opacity:0.854}16.67%{opacity:0.901}20.83%{opacity:0.902}25.00%{opacity:0.901}29.17%{opacity:0.914}33.33%{opacity:0.925}37.50%{opacity:0.923}41.67%{opacity:0.927}45.83%{opacity:0.960}50.00%{opacity:1.000}54.17%{opacity:0.999}58.33%{opacity:0.940}62.50%{opacity:0.867}66.67%{opacity:0.839}70.83%{opacity:0.865}75.00%{opacity:0.900}79.17%{opacity:0.900}83.33%{opacity:0.867}87.50%{opacity:0.826}91.67%{opacity:0.780}95.83%{opacity:0.714}100.00%{opacity:0.600}}
+.eh-amb .g0{animation:eh-amb-fo0 .62s linear infinite}
+.eh-amb .g1{animation:eh-amb-fo1 .47s linear infinite}
+.eh-amb .g2{animation:eh-amb-fo2 .83s linear infinite}
+.eh-amb .f0{animation:eh-amb-fl0 1.9s ease-in-out infinite}
+.eh-amb .f1{animation:eh-amb-fl1 2.6s ease-in-out infinite;animation-delay:-.7s}
+.eh-amb .f2{animation:eh-amb-fl2 3.3s ease-in-out infinite;animation-delay:-1.3s}
+.eh-amb .fs0{animation:eh-amb-fs0 3.1s ease-in-out infinite}
+.eh-amb .fs1{animation:eh-amb-fs1 4.3s ease-in-out infinite;animation-delay:-1.5s}
+.eh-amb .fs2{animation:eh-amb-fs2 5.7s ease-in-out infinite;animation-delay:-2.2s}
+.eh-amb .spillw{left:0;top:0;width:720px;height:1280px;animation:eh-amb-spills 4.3s ease-in-out infinite}
+.eh-amb .spill{animation:eh-amb-spillf 1.3s linear infinite}
+
 .ld-hub.eh .eh-hot { position: absolute; top: 0; bottom: 0; right: 0; width: 200px; min-width: 48px; background: transparent; border: 0; padding: 0; z-index: 4; }
 .ld-hub.eh .eh-hot .pulse { position: absolute; left: 6px; right: 6px; top: 40%; height: 110px; border-radius: 14px; border: 2px solid rgba(214, 160, 72, 0.9); opacity: 0; pointer-events: none; }
 .ld-hub.eh .eh-hot.hint .pulse { animation: eh-pulse 1.6s ease-out 3; }
@@ -23718,7 +23843,58 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         water: { from: 0, at: { 0: [185, 895], 1: [185, 890], 2: [185, 890], 3: [190, 915], 4: [190, 925] } },
         power: { from: 2, at: { 2: [340, 830], 3: [340, 845], 4: [370, 850] } },
         food:  { from: 3, at: { 3: [350, 1110], 4: [350, 1110] } } },
-      eraTop: { water: 2, air: 2, power: 2, food: 2 }, roomCap: {}, leaveLabel: "Leave 1978" },
+      eraTop: { water: 2, air: 2, power: 2, food: 2 }, roomCap: {}, leaveLabel: "Leave 1978",
+      ambient: [
+        { type: "clouds", drift: 52, dur: 16 },
+        { type: "birds", tod: "day", items: [{ x: 760, y: 70, dx: -860, dy: 30, dur: 26, delay: 0 }, { x: -60, y: 120, dx: 840, dy: -25, dur: 26, delay: -13 }] },
+        /* house chimney pots (left roof) */
+        { type: "smoke", sprite: "day", puffs: [[52, 214, 50, 0, 13, 0, .42, 16, -110, 45, .45, 1.5], [58, 218, 46, 1, 15, -5, .38, 24, -104, -50, .45, 1.6], [48, 216, 44, 2, 14, -9.5, .36, 12, -100, 40, .45, 1.5]] },
+        /* distant mill chimney: smokes while the street is still working (stage 1) */
+        { type: "smoke", sprite: "day", street: [1], puffs: [[384, 222, 60, 1, 13, -2, .46, 22, -120, 45, .45, 1.5], [390, 226, 54, 0, 15, -7, .42, 30, -112, -50, .45, 1.6], [380, 224, 56, 2, 14, -11, .40, 18, -116, 40, .45, 1.5]] },
+        /* street lamp */
+        { type: "lamp", x: 476, y: 578, w: 120, h: 120, lo: .10, hi: .42, dur: 4.1 },
+        /* room lights, per house stage (positions follow the furniture drawn at that stage) */
+        { type: "glow", house: [2], x: 278, y: 535, w: 120, h: 100, dur: 6.3, delay: -1.0, lo: .04, hi: .34 },
+        { type: "glow", house: [2], x: 180, y: 742, w: 80, h: 70, dur: 7.1, delay: -3.0, lo: .04, hi: .32 },
+        { type: "glow", house: [2], x: 312, y: 846, w: 80, h: 70, dur: 8.2, delay: -2.0, lo: .04, hi: .32 },
+        { type: "glow", house: [3, 4], x: 276, y: 596, w: 110, h: 90, dur: 6.3, delay: -1.0, lo: .05, hi: .40 },
+        { type: "glow", house: [3, 4], x: 283, y: 802, w: 100, h: 90, dur: 7.4, delay: -3.4, lo: .05, hi: .40 },
+        { type: "glow", house: [3, 4], x: 92, y: 578, w: 110, h: 90, dur: 7.1, delay: -2.0, lo: .05, hi: .40, flick: true },
+        { type: "glow", house: [3, 4], x: 386, y: 1070, w: 110, h: 90, dur: 8.2, delay: -1.1, lo: .04, hi: .36 },
+        { type: "glow", house: [3, 4], x: 338, y: 556, w: 70, h: 70, dur: 5.6, delay: 0, lo: .04, hi: .36 },
+        { type: "glow", house: [4], x: 432, y: 505, w: 80, h: 80, dur: 6.8, delay: -4.2, lo: .04, hi: .38 },
+        { type: "glow", house: [4], x: 180, y: 962, w: 120, h: 90, dur: 7.8, delay: -2.2, lo: .04, hi: .38, flick: true },
+        { type: "glow", house: [4], x: 318, y: 862, w: 90, h: 80, dur: 9.0, delay: -5.0, lo: .04, hi: .34 },
+        /* ---- per-room interior life (2026-12-15). Positions are plate px on the art of each house stage. ---- */
+        /* lamps: gentle irregular flicker of a warm halo on the bulb itself (opacity .75-1 with an occasional quick dip) */
+        { type: "bulb", house: [1], x: 283, y: 428, w: 40, delay: -1.0 },   /* bedroom bare bulb */
+        { type: "bulb", house: [2], x: 283, y: 424, w: 40, delay: -1.0 },
+        { type: "bulb", house: [3, 4], x: 283, y: 429, w: 44, delay: -1.0 },
+        { type: "bulb", house: [3, 4], x: 432, y: 547, w: 38, delay: -4.3 }, /* bedroom bedside lamp */
+        { type: "bulb", house: [1], x: 178, y: 748, w: 38, delay: -2.6 },   /* kitchen ceiling bulb */
+        { type: "bulb", house: [2], x: 176, y: 744, w: 38, delay: -2.6 },
+        { type: "bulb", house: [3, 4], x: 90, y: 737, w: 42, delay: -2.6 },  /* kitchen pendant */
+        { type: "bulb", house: [2], x: 301, y: 833, w: 30, delay: -5.1 },   /* desk lamp */
+        { type: "bulb", house: [3], x: 312, y: 834, w: 30, delay: -5.1 },
+        { type: "bulb", house: [4], x: 314, y: 818, w: 30, delay: -5.1 },
+        { type: "bulb", house: [3], x: 332, y: 1046, w: 40, delay: -3.3 },  /* pantry hanging lamp */
+        { type: "bulb", house: [4], x: 344, y: 1042, w: 40, delay: -3.3 },
+        /* kitchen: cooking steam off the stove / pot, and a faint warm glow under it (no stove drawn at stage 0) */
+        { type: "steam", house: [1, 2], puffs: [[30, 878, 18, 0, 5.5, 0, .42, 6, -46, 30, .5, 1.5], [34, 880, 16, 1, 6.5, -2.4, .36, -5, -42, -35, .5, 1.6], [28, 879, 15, 2, 6.0, -4.1, .34, 3, -50, 40, .5, 1.5]] },
+        { type: "pot", house: [1, 2], x: 42, y: 893, w: 40, h: 18 },
+        { type: "steam", house: [3, 4], puffs: [[36, 846, 20, 0, 5.5, 0, .44, 6, -50, 30, .5, 1.5], [40, 848, 17, 1, 6.5, -2.4, .38, -5, -46, -35, .5, 1.6], [34, 847, 16, 2, 6.0, -4.1, .36, 3, -54, 40, .5, 1.5]] },
+        { type: "pot", house: [3, 4], x: 47, y: 862, w: 44, h: 18 },
+        /* bedroom: breeze through the window, a soft light and shadow sway over the curtain */
+        { type: "breeze", house: [0, 1, 2], x: 384, y: 432, w: 66, h: 160 },
+        { type: "breeze", house: [3, 4], x: 396, y: 440, w: 76, h: 165, delay: -1.5 },
+        /* pantry: dust motes drifting in the light under the hanging lamp */
+        /* desk: dust motes drifting in the desk lamp's light (the desk chip sits right over the lamp, so the motes sit just below it) */
+        { type: "dust", house: [2], x: 292, y: 872, w: 60, h: 36, n: 6, seed: 5 },
+        { type: "dust", house: [3], x: 300, y: 886, w: 60, h: 36, n: 6, seed: 5 },
+        { type: "dust", house: [4], x: 300, y: 886, w: 70, h: 40, n: 6, seed: 5 },
+        { type: "dust", house: [3], x: 312, y: 1052, w: 44, h: 40, n: 7, seed: 11 },
+        { type: "dust", house: [4], x: 324, y: 1048, w: 44, h: 40, n: 7, seed: 11 },
+      ] },
     { id: "mara-2008", exec: "mara", rungs: [4, 6], year: "2008", name: "The Pump House",
       dir: "assets/house/erahome/", plate: "plate-2008-s", house: "house-2008-s", night: true, streetX: 515,
       beats: [null,
@@ -23731,7 +23907,25 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         water: { from: 0, at: { 0: [145, 930], 1: [145, 945], 2: [145, 925], 3: [145, 930], 4: [145, 930] } },
         power: { from: 0, at: { 0: [405, 1005], 1: [405, 1000], 2: [405, 1010], 3: [405, 1010], 4: [405, 1010] } },
         food:  { from: 2, at: { 2: [280, 1205], 3: [280, 1205], 4: [290, 1205] } } },
-      eraTop: { water: 3, air: 3, power: 2, food: 3 }, roomCap: { power: 2 }, leaveLabel: "Leave 2008" }
+      eraTop: { water: 3, air: 3, power: 2, food: 3 }, roomCap: { power: 2 }, leaveLabel: "Leave 2008",
+      ambient: [
+        /* Only loops that do not depend on the Pump House building, which is about to be redrawn.
+           Interior / window glows are deliberately left out until the new art is in; add them then as
+           { type: "glow", house: [...], x, y, w, h, ... } entries, the same way as the 1978 home. */
+        { type: "clouds", drift: 52, dur: 16 },
+        { type: "birds", tod: "day", items: [{ x: 760, y: 80, dx: -860, dy: 30, dur: 26, delay: 0 }, { x: -60, y: 130, dx: 840, dy: -25, dur: 26, delay: -13 }] },
+        /* distant mill chimney */
+        { type: "smoke", sprite: "day", tod: "day", street: [1, 2], puffs: [[624, 292, 64, 0, 13, 0, .46, 26, -130, 50, .45, 1.5], [630, 296, 58, 1, 15, -5, .42, 34, -120, -40, .45, 1.6], [620, 294, 60, 2, 14, -9.5, .40, 18, -126, 35, .4, 1.5]] },
+        { type: "smoke", sprite: "night", tod: "night", puffs: [[545, 290, 90, 0, 9, 0, .45, -50, -230, 40, .4, 1.6], [558, 308, 84, 1, 11, -2.2, .41, -80, -220, -35, .4, 1.7], [539, 299, 88, 2, 10, -4.4, .45, -30, -240, 30, .4, 1.6], [552, 317, 80, 3, 12, -6.6, .37, -66, -210, -45, .4, 1.7], [548, 303, 85, 1, 9.5, -8.1, .42, -44, -236, 50, .4, 1.6]] },
+        /* street lamp on the towpath */
+        { type: "lamp", tod: "day", x: 556, y: 566, w: 120, h: 120, lo: .08, hi: .36, dur: 4.1 },
+        { type: "lamp", tod: "night", x: 560, y: 604, w: 130, h: 130, lo: .12, hi: .46, dur: 4.1 },
+        /* canal shimmer */
+        { type: "water", x: 560, y: 860, w: 160, h: 420, mask: "amb-water-2008.webp", streak: [.75, .55], rip: [.40, .28], refl: true },
+        /* the burning mill front across the canal (street stage 4 = night) */
+        { type: "fire", tod: "night", layers: [["amb-fire-glow-0.webp", 590, 520, 130, 380], ["amb-fire-glow-1.webp", 584, 530, 136, 370], ["amb-fire-glow-2.webp", 576, 590, 144, 320]] },
+        { type: "embers", tod: "night", n: 30, seed: 99, zones: [[596, 640, 40, 150, .45], [660, 560, 50, 220, .35], [610, 420, 90, 140, .20]] }
+      ] }
   ];
   LD.eraHomeConfig = function (exec, rung) {
     var list = LD.ERA_HOMES || [];
@@ -23900,6 +24094,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var h = '<div class="ld-hub eh ld-raw' + (land ? " land" : "") + (run ? " is-run" : " is-pre") + (sel ? " eh-sel" : "") + '" id="ld-hub" data-eh="' + E + '" data-house="' + house + '" data-street="' + street + '" data-stage="' + street + '" data-prev="' + street + '" data-night="' + (night ? 1 : 0) + '" data-streetx="' + cfg.streetX + '">';
     if (land) h += '<div class="ld-backdrop" style="background-image:url(' + streetSrc + ')"></div>';
     h += '<div class="ld-world eh-world" id="eh-world"><img class="eh-lay" src="' + streetSrc + '" alt="" draggable="false"><img class="eh-lay" src="' + houseSrc + '" alt="" draggable="false">';
+    h += ambientHTML(cfg, night, street, house);
     h += '<button type="button" class="eh-hot" id="eh-hot" aria-label="Street: show its stage"><span class="pulse"></span></button></div>';
     h += '<div class="eh-hint" id="eh-hint" aria-hidden="true">Tap the street<br>to see its stage</div>';
     h += '<div class="eh-chips" id="eh-chips">';
@@ -24231,6 +24426,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var hub = host.querySelector("#ld-hub.eh"); if (!hub) return;
     LD.eraHomeLayout(hub);
     firstHint(hub);
+    if (hub.querySelector('.eh-amb')) { ambSync(); ambWatch(); }
     var hot = hub.querySelector("#eh-hot"); if (hot) hot.addEventListener("click", function () { ehCaption(hub); });
     var repaint = function () { run ? LD.__ehPaintHub && LD.__ehPaintHub() : LD.__ehPaintHome && LD.__ehPaintHome(); };
     var sc = hub.querySelector("#eh-scrim");
@@ -24247,6 +24443,145 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     if (nx) nx.addEventListener("click", function (e) { e.stopPropagation(); step(1); });
     /* a chip hidden by the house-stage rule must not open from anywhere */
   };
+
+  /* ---------- ambient loops (data-driven per home) ----------
+     Each home's "ambient" list describes layers in plate px (720x1280). Layer fields common to all:
+       type    clouds | birds | smoke | glow | lamp | water | fire | embers | bulb | steam | pot | breeze | dust
+       tod     "day" | "night" | omitted = both
+       street  [stages] of the street where the layer shows (omitted = all)
+       house   [stages] of the house where the layer shows (omitted = all)
+     See docs/NEW-CHARACTER-HOME.md, section 4. */
+  function ambOn(L, night, street, house) {
+    if (L.tod === "day" && night) return false;
+    if (L.tod === "night" && !night) return false;
+    if (L.street && L.street.indexOf(street) < 0) return false;
+    if (L.house && L.house.indexOf(house) < 0) return false;
+    return true;
+  }
+  function ambRng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  function ambImg(src, cls, st) { var e = document.createElement("img"); e.className = cls || ""; e.src = src; e.alt = ""; e.draggable = false; if (st) e.setAttribute("style", st); return e; }
+  function ambDiv(cls, st) { var e = document.createElement("div"); e.className = cls || ""; if (st) e.setAttribute("style", st); return e; }
+  function ambientHTML(cfg, night, street, house) {
+    var list = cfg.ambient; if (!list || !list.length) return "";
+    var dir = (cfg.dir || DIR) + "ambient/";
+    var h = "", waterN = 0;
+    for (var i = 0; i < list.length; i++) {
+      var L = list[i]; if (!ambOn(L, night, street, house)) continue;
+      var t = L.type;
+      if (t === "clouds") {
+        var sky = L.src ? L.src : "amb-sky-" + cfg.year + "-s" + street + ".webp";
+        h += '<img class="sky" src="' + dir + sky + '" alt="" draggable="false" style="width:' + (L.w || 860) + 'px;height:' + (L.h || 252) + 'px;animation-duration:' + (L.dur || 16) + 's;--drift:' + (L.drift || 52) + 'px">';
+      } else if (t === "glow" || t === "lamp") {
+        var w = L.w, hh = L.h;
+        var st = "left:" + (L.x - w / 2) + "px;top:" + (L.y - hh / 2) + "px;width:" + w + "px;height:" + hh + "px";
+        var inner = "--lo:" + L.lo + ";--hi:" + L.hi + ";--mid:" + ((L.lo + L.hi) / 2).toFixed(3) + ";";
+        if (t === "lamp") inner += "animation-duration:" + (L.dur || 4.1) + "s;animation-delay:" + (L.delay || 0) + "s";
+        else inner += "animation-duration:" + (L.flick ? L.dur + "s,7.3s" : L.dur + "s") + ";animation-delay:" + (L.flick ? L.delay + "s," + (L.delay * 1.7).toFixed(2) + "s" : L.delay + "s");
+        h += '<div class="' + (t === "lamp" ? "wgw" : "wgw") + '" style="' + st + '">' + '<img class="' + (t === "lamp" ? "lamp" : "wg" + (L.flick ? " flk" : "")) + '" src="' + dir + (t === "lamp" ? "amb-glow-lamp.webp" : "amb-glow-warm.webp") + '" alt="" style="' + inner + '"></div>';
+      } else if (t === "smoke") {
+        var ps = L.puffs || [];
+        for (var j = 0; j < ps.length; j++) {
+          var P = ps[j];
+          h += '<div class="sm" style="left:' + P[0] + 'px;top:' + P[1] + 'px;width:' + P[2] + 'px;height:' + P[2] + 'px;animation-duration:' + P[4] + 's;animation-delay:' + P[5] + 's;--peak:' + P[6] + ';--dx:' + P[7] + 'px;--dy:' + P[8] + 'px;--g0:' + (P[10] || .45) + ';--g1:' + (P[11] || 1.5) + '">' +
+            '<div class="smr" style="animation-duration:' + (P[4] * 1.3).toFixed(2) + 's;animation-delay:' + P[5] + 's;--rot:' + P[9] + 'deg"><img src="' + dir + "amb-puff-" + (L.sprite || "day") + "-" + P[3] + '.webp" alt=""></div></div>';
+        }
+      } else if (t === "water") {
+        var tone = night ? "night" : "day";
+        var murl = dir + L.mask;
+        h += '<div class="water" style="left:' + L.x + 'px;top:' + L.y + 'px;width:' + L.w + 'px;height:' + L.h + 'px;-webkit-mask-image:url(' + murl + ');mask-image:url(' + murl + ')">' +
+          '<img class="rip ripA" src="' + dir + "amb-ripple-" + tone + '.webp" alt="" style="opacity:' + L.rip[0] + '">' +
+          '<img class="rip ripB" src="' + dir + "amb-ripple-" + tone + '.webp" alt="" style="opacity:' + L.rip[1] + '">' +
+          '<img class="streaks sa" src="' + dir + "amb-streaks2-" + tone + '-a.webp" alt="" style="opacity:' + L.streak[0] + '">' +
+          '<img class="streaks sb" src="' + dir + "amb-streaks2-" + tone + '-b.webp" alt="" style="opacity:' + L.streak[1] + '">' +
+          (night && L.refl ? '<div class="wpulse"></div>' : "") + "</div>";
+        waterN++;
+      } else if (t === "fire") {
+        var F = L.layers;
+        for (var k = 0; k < F.length; k++) {
+          var f = F[k];
+          h += '<div class="fgl f' + k + '" style="left:' + f[1] + 'px;top:' + f[2] + 'px;width:' + f[3] + 'px;height:' + f[4] + 'px">' +
+            '<div class="fgw fs' + k + '" style="--mid:.5"><img class="fgw g' + k + '" src="' + dir + f[0] + '" alt="" style="--mid:.5"></div></div>';
+        }
+      } else if (t === "embers") {
+        var R = ambRng(L.seed || 99), N = L.n || 28, Z = L.zones;
+        for (var q = 0; q < N; q++) {
+          var zr = R(), acc = 0, z = Z[Z.length - 1];
+          for (var zi = 0; zi < Z.length; zi++) { acc += Z[zi][4]; if (zr < acc) { z = Z[zi]; break; } }
+          var ex = z[0] + R() * z[2], ey = z[1] + R() * z[3];
+          var size = (L.size || 5) + R() * (L.sizeVar || 6);
+          var dur = 3.2 + R() * 3.6, del = -R() * dur;
+          var dx = (R() - .5) * 90, dy = -(180 + R() * 260), hot = R() < .4;
+          h += '<div class="ember" style="left:' + ex.toFixed(1) + 'px;top:' + ey.toFixed(1) + 'px;width:' + size.toFixed(1) + 'px;height:' + size.toFixed(1) + 'px;animation-duration:' + dur.toFixed(2) + 's;animation-delay:' + del.toFixed(2) + 's;--dx:' + dx.toFixed(1) + 'px;--dy:' + dy.toFixed(1) + 'px">' +
+            '<i style="--wb:' + (4 + R() * 6).toFixed(1) + ';animation-duration:' + (.5 + R() * .6).toFixed(2) + 's"><img src="' + dir + (hot ? "amb-ember2-hot.webp" : "amb-ember2.webp") + '" alt=""></i></div>';
+        }
+      } else if (t === "bulb") {
+        var bw = L.w || 44, bh = L.h || bw;
+        h += '<div class="bulbw" style="left:' + (L.x - bw / 2) + 'px;top:' + (L.y - bh / 2) + 'px;width:' + bw + 'px;height:' + bh + 'px;--st:' + (L.st == null ? .42 : L.st) + ';--stn:' + (L.stn == null ? .8 : L.stn) + '">' +
+          '<img class="bulb" src="' + dir + 'amb-glow-warm.webp" alt="" style="animation-duration:' + (L.dur || 8.6) + 's;animation-delay:' + (L.delay || 0) + 's"></div>';
+      } else if (t === "steam") {
+        var SP = L.puffs || [];
+        for (var sj = 0; sj < SP.length; sj++) {
+          var Q = SP[sj];
+          h += '<div class="sm steam" style="left:' + Q[0] + 'px;top:' + Q[1] + 'px;width:' + Q[2] + 'px;height:' + Q[2] + 'px;animation-duration:' + Q[4] + 's;animation-delay:' + Q[5] + 's;--peak:' + Q[6] + ';--dx:' + Q[7] + 'px;--dy:' + Q[8] + 'px;--g0:' + (Q[10] || .5) + ';--g1:' + (Q[11] || 1.6) + '">' +
+            '<div class="smr" style="animation-duration:' + (Q[4] * 1.3).toFixed(2) + 's;animation-delay:' + Q[5] + 's;--rot:' + Q[9] + 'deg"><img src="' + dir + "amb-steam-" + Q[3] + '.webp" alt=""></div></div>';
+        }
+      } else if (t === "pot") {
+        var pw = L.w || 40, ph = L.h || 24;
+        h += '<div class="potg" style="left:' + (L.x - pw / 2) + 'px;top:' + (L.y - ph / 2) + 'px;width:' + pw + 'px;height:' + ph + 'px"><img src="' + dir + 'amb-glow-lamp.webp" alt="" style="animation-delay:' + (L.delay || 0) + 's"></div>';
+      } else if (t === "breeze") {
+        h += '<div class="brz" style="left:' + L.x + 'px;top:' + L.y + 'px;width:' + L.w + 'px;height:' + L.h + 'px">' +
+          '<img class="bl" src="' + dir + 'amb-breeze-light.webp" alt="" style="animation-duration:' + (L.dur || 6.4) + 's;animation-delay:' + (L.delay || 0) + 's">' +
+          '<img class="bs" src="' + dir + 'amb-breeze-shade.webp" alt="" style="animation-delay:' + ((L.delay || 0) - 2) + 's"></div>';
+      } else if (t === "dust") {
+        var DR = ambRng(L.seed || 7), DN = L.n || 7;
+        for (var dq = 0; dq < DN; dq++) {
+          var dsz = (L.size || 4.5) + DR() * (L.sizeVar || 3.5);
+          var ddur = 7 + DR() * 6, ddel = -DR() * ddur;
+          var ddx = (DR() - .5) * 26, ddy = -(18 + DR() * 30);
+          h += '<div class="dust" style="left:' + (L.x + DR() * L.w).toFixed(1) + 'px;top:' + (L.y + DR() * L.h).toFixed(1) + 'px;width:' + dsz.toFixed(1) + 'px;height:' + dsz.toFixed(1) + 'px;animation-duration:' + ddur.toFixed(2) + 's;animation-delay:' + ddel.toFixed(2) + 's;--dx:' + ddx.toFixed(1) + 'px;--dy:' + ddy.toFixed(1) + 'px;--pk:' + (.55 + DR() * .35).toFixed(2) + '"><img src="' + dir + 'amb-dust.webp" alt=""></div>';
+        }
+      } else if (t === "birds") {
+        var B = L.items || [];
+        for (var bi = 0; bi < B.length; bi++) {
+          var b = B[bi];
+          h += '<div class="bird' + (b.dx > 0 ? " ltr" : "") + '" style="left:' + b.x + 'px;top:' + b.y + 'px;animation-duration:' + b.dur + 's;animation-delay:' + b.delay + 's;--bx:' + b.dx + ';--by:' + (b.dy || 0) + '">' +
+            '<div class="flap bu"><img src="' + dir + 'amb-bird-up.webp" alt=""></div><div class="flap bd"><img src="' + dir + 'amb-bird-down.webp" alt=""></div></div>';
+        }
+      }
+    }
+    if (!h) return "";
+    return '<div class="eh-amb" id="eh-amb" aria-hidden="true" data-street="' + street + '" data-house="' + house + '" data-night="' + (night ? 1 : 0) + '">' + h + "</div>";
+  }
+  /* pause when the tab is hidden or the house is not the screen on show */
+  function ambVisible(amb) {
+    if (document.hidden) return false;
+    var hub = amb.parentNode && amb.parentNode.parentNode; if (!hub || !hub.isConnected) return false;
+    var r = hub.getBoundingClientRect(); if (r.width < 2 || r.height < 2) return false;
+    var n = hub;
+    while (n && n !== document.body) { var cs = getComputedStyle(n); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return false; n = n.parentNode; }
+    /* covered by another screen (a card screen, a map, a dialog): probe a few points over the house */
+    var pts = [[.5, .45], [.3, .7], [.7, .3]];
+    var covered = 0;
+    for (var i = 0; i < pts.length; i++) {
+      var el = document.elementFromPoint(r.left + r.width * pts[i][0], r.top + r.height * pts[i][1]);
+      if (el && !hub.contains(el)) covered++;
+    }
+    return covered < pts.length;
+  }
+  var ambTimer = null;
+  function ambSync() {
+    var ambs = document.querySelectorAll(".eh-amb");
+    for (var i = 0; i < ambs.length; i++) ambs[i].classList.toggle("paused", !ambVisible(ambs[i]));
+  }
+  function ambWatch() {
+    if (ambTimer) return;
+    ambTimer = setInterval(function () {
+      if (!document.querySelector(".eh-amb")) { clearInterval(ambTimer); ambTimer = null; return; }
+      ambSync();
+    }, 700);
+  }
+  document.addEventListener("visibilitychange", ambSync);
+
   LD.eraHomeBeats = BEATS;
 })(typeof globalThis !== "undefined" ? globalThis : this);
 </script><script>

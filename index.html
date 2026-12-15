@@ -7586,6 +7586,65 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 .ld-hub.eh .eh-pop.compact.tight .eh-build { grid-column: 1; width: auto; min-width: 120px; padding: 0 14px; margin-top: 6px; }
 .ld-hub.eh .eh-pop.compact.tight .eh-stat { grid-column: 2; margin: 6px 0 0; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .ld-hub.eh .eh-hot.hint .pulse { animation: none; } }
+/* ---- run screen, declutter (2026-12-15): slim top bar, no room strip, dashed chips for rooms not drawn yet,
+   room bubble anchored to its chip (70% tint + 6px blur, plain tint where backdrop-filter is missing), floating icon buttons.
+   Only .is-run; the pre-run home (before "Find work") keeps the older layout. ---- */
+.ld-hub.eh.is-run .ld-head, .ld-hub.eh.is-run .ld-next:not(.is-forced), .ld-hub.eh.is-run .ld-meters { display: none; }
+.ld-hub.eh.is-run .eh-top { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 3px; padding: 5px 12px 6px; }
+.ld-hub.eh.is-run .eh-when { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; line-height: 1.05; }
+.ld-hub.eh.is-run .eh-when b { font: 700 12px/1.1 var(--font-sans); letter-spacing: 0.08em; color: var(--ld-ochre); white-space: nowrap; }
+.ld-hub.eh.is-run .eh-when span { font: 700 12px/1.2 var(--font-sans); color: var(--ld-bone); white-space: nowrap; }
+.ld-hub.eh.is-run .eh-cash { grid-column: 2; grid-row: 1; justify-self: end; display: flex; align-items: baseline; gap: 6px; }
+.ld-hub.eh.is-run .eh-cash small { display: inline; color: var(--ld-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; }
+.ld-hub.eh.is-run .eh-cash b { font: 700 18px/1.1 var(--font-serif); color: var(--ld-bone); white-space: nowrap; }
+.ld-hub.eh.is-run .eh-meters { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.ld-hub.eh.is-run .eh-meters .ld-meter small { display: none; }
+/* dashed chips for rooms that are not drawn in the art yet */
+.ld-hub.eh.is-run .ld-chip.eh-undrawn .face { border-style: dashed; border-color: rgba(214, 160, 72, 0.85); background: rgba(22, 18, 16, 0.78); }
+.ld-hub.eh.is-run .ld-chip.eh-undrawn .ic { background: rgba(214, 160, 72, 0.28); color: var(--ld-ochre); box-shadow: inset 0 0 0 1.5px rgba(214, 160, 72, 0.8); }
+.ld-hub.eh.is-run .ld-chip.eh-undrawn.locked .face { border-color: rgba(170, 160, 140, 0.7); }
+.ld-hub.eh.is-run .ld-chip.eh-undrawn.locked .ic { background: rgba(109, 100, 85, 0.35); color: #b9ae98; box-shadow: inset 0 0 0 1.5px rgba(170, 160, 140, 0.7); }
+.ld-hub.eh.is-run .ld-chip.eh-undrawn.sel .face { border-style: solid; background: var(--ld-ochre); }
+.ld-hub.eh.is-run .ld-chip.eh-undrawn.sel .ic { background: #161210; color: var(--ld-ochre); box-shadow: none; }
+/* floating icon buttons */
+.ld-hub.eh.is-run .ld-col-b { pointer-events: none; align-items: center; }
+.ld-hub.eh.is-run.land .ld-col-b { align-items: flex-end; }
+.ld-hub.eh.is-run .ld-acts { pointer-events: auto; display: flex; flex-wrap: nowrap; align-items: flex-end; justify-content: center; gap: 18px; padding: 6px 12px 4px; }
+.ld-hub.eh.is-run.land .ld-acts { gap: 12px; }
+.ld-hub.eh.is-run .ld-acts .ld-btn { flex: none; order: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; width: auto; min-width: 64px; height: auto; min-height: 44px; padding: 0; border: 0; background: none; box-shadow: none; }
+.ld-hub.eh.is-run .ld-acts .eh-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: rgba(22, 18, 16, 0.9); border: 1.5px solid rgba(214, 160, 72, 0.8); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(22, 18, 16, 0.9), inset 0 0 0 4px rgba(214, 160, 72, 0.35); color: var(--ld-bone); transition: transform 0.12s ease-out; }
+.ld-hub.eh.is-run .ld-acts .eh-ico svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ld-hub.eh.is-run .ld-acts .eh-lbl { font: 700 11.5px/1.1 var(--font-sans); color: var(--ld-bone); letter-spacing: 0.03em; white-space: nowrap; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.ld-hub.eh.is-run .ld-acts .ld-btn.go .eh-ico { width: 64px; height: 64px; background: var(--ld-ox); border: 2px solid rgba(236, 224, 196, 0.55); box-shadow: 0 5px 14px rgba(0, 0, 0, 0.6), inset 0 0 0 3px var(--ld-ox), inset 0 0 0 4.5px rgba(236, 224, 196, 0.35); }
+.ld-hub.eh.is-run .ld-acts .ld-btn.go .eh-ico svg { width: 32px; height: 32px; }
+.ld-hub.eh.is-run .ld-acts .ld-btn.go .eh-lbl { color: #f1d9a6; font-size: 12.5px; }
+.ld-hub.eh.is-run .ld-acts .ld-btn:active .eh-ico { transform: scale(0.95); }
+/* room bubble */
+.ld-hub.eh.is-run .eh-scrim { background: rgba(8, 6, 5, 0.18); }
+.ld-hub.eh.is-run .eh-pop, .ld-hub.eh.is-run.land .eh-pop { position: absolute; z-index: 16; left: 0; right: auto; bottom: auto; top: 0; width: 252px; max-width: none; margin: 0; transform: none; }
+.ld-hub.eh.is-run .eh-pop .eh-sheet { padding: 8px 10px 10px; border-radius: 14px; background: rgba(22, 18, 16, 0.7); }
+.ld-hub.eh.is-run .eh-pop .eh-hd { margin: 0; padding: 0 0 4px; gap: 6px; min-height: 44px; }
+.ld-hub.eh.is-run .eh-pop .eh-hdt { justify-content: flex-start; text-align: left; align-items: center; gap: 2px 6px; padding-left: 2px; }
+.ld-hub.eh.is-run .eh-pop h3 { font-size: 20px; }
+.ld-hub.eh.is-run .eh-pop .eh-x { width: 44px; height: 44px; margin: -4px -6px -4px 0; background: rgba(22, 18, 16, 0.55); }
+.ld-hub.eh.is-run .eh-pop .eh-need { font-size: 9.5px; padding: 3px 6px 2px; }
+.ld-hub.eh.is-run .eh-pop .eh-body { margin-top: 2px; }
+.ld-hub.eh.is-run .eh-pop .eh-row { grid-template-columns: 1fr; padding: 3px 0; }
+.ld-hub.eh.is-run .eh-pop .eh-row .v { font-size: 13.5px; color: #d9cdb2; }
+.ld-hub.eh.is-run .eh-pop .eh-row.door .v::before { content: "At the door: "; color: var(--ld-ochre); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
+.ld-hub.eh.is-run .eh-pop .eh-build { width: 100%; min-height: 44px; margin-top: 8px; font-size: 15px; background: var(--ld-ox); }
+.ld-hub.eh.is-run .eh-pop .eh-borrow { width: 100%; min-height: 44px; }
+.ld-hub.eh.is-run .eh-pop .eh-stat { font-size: 12.5px; }
+.ld-hub.eh.is-run .eh-pop .eh-done { text-align: center; color: #b9c98a; font-weight: 700; font-size: 14px; margin: 6px 0 0; }
+.ld-hub.eh.is-run .eh-pop .eh-build.eh-capped, .ld-hub.eh.is-run .eh-pop .eh-build.eh-locked { background: rgba(22, 18, 16, 0.88); border: 1.5px solid rgba(214, 160, 72, 0.55); box-shadow: none; color: var(--ld-ochre); font: 700 14px/1.1 var(--font-sans); }
+.ld-hub.eh.is-run .eh-pop h3, .ld-hub.eh.is-run .eh-pop .eh-meta, .ld-hub.eh.is-run .eh-pop .eh-row .v, .ld-hub.eh.is-run .eh-pop .eh-row .v b, .ld-hub.eh.is-run .eh-pop .eh-done, .ld-hub.eh.is-run .eh-pop .eh-stat, .ld-hub.eh.is-run .eh-pop .eh-x { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.ld-hub.eh.is-run .eh-ptr { position: absolute; width: 14px; height: 14px; background: rgba(22, 18, 16, 0.7); transform: rotate(45deg); z-index: 2; }
+.ld-hub.eh.is-run .eh-ptr.below { border-left: 1.5px solid rgba(214, 160, 72, 0.7); border-top: 1.5px solid rgba(214, 160, 72, 0.7); top: -8px; }
+.ld-hub.eh.is-run .eh-ptr.above { border-right: 1.5px solid rgba(214, 160, 72, 0.7); border-bottom: 1.5px solid rgba(214, 160, 72, 0.7); bottom: -8px; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ld-hub.eh.is-run .eh-pop .eh-sheet, .ld-hub.eh.is-run .eh-ptr { -webkit-backdrop-filter: blur(6px) saturate(0.9); backdrop-filter: blur(6px) saturate(0.9); }
+}
+@media (prefers-reduced-motion: reduce) { .ld-hub.eh.is-run .ld-acts .eh-ico { transition: none; } }
 </style>
   <script>
   /* Visible viewport height: prefer visualViewport so a Safari toolbar
@@ -23608,8 +23667,12 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
 
   if (typeof module !== "undefined" && module.exports) module.exports = LD;
 })(typeof globalThis !== "undefined" ? globalThis : this);
-</script><script>/* Era homes, Mara (2026-12-14): the cutaway era-home screen for Mara's 1978 home (Harbour Row, rungs 1-3) and
-   2008 home (The Pump House, rungs 4-6). Street plate + house layer from /workspace/lw/era-homes, room chips and the room popup
+</script><script>/* Era homes (2026-12-14): the cutaway home screen, first used for Mara's 1978 home (Harbour Row, rungs 1-3) and
+   2008 home (The Pump House, rungs 4-6). Declutter build 2026-12-15: in a run the screen is one slim top bar, room chips in the
+   house (every room, including not-yet-drawn and locked ones), a bubble anchored to the tapped chip, and floating icon buttons.
+   The screen is data-driven: every home is one entry in LD.ERA_HOMES below, and nothing in the layout code names a character
+   or a year. How to add a home for a new character: docs/NEW-CHARACTER-HOME.md. The pre-run home (before "Find work") keeps
+   the older layout with its rung picker. Street plate + house layer from /workspace/lw/era-homes, room chips and the room popup
    from the approved slider mockup (room info rev2, indicator C). Built on the existing hub: the header, meters, actions, rung
    picker, tabs, build / borrow buttons and their ids are the live hub's own markup, so every existing binding keeps working.
    House stage = the run's landed upgrades on this rung, scaled 0-4 (plan v4 s4a: landed builds only, builds in progress do not count).
@@ -23622,33 +23685,76 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-  var BEATS = {
-    "1978": [null,
-      { n: "Stage 1 \u00b7 Working street", t: "The mill still smokes and the quay is busy." },
-      { n: "Stage 2 \u00b7 Condemnation notices", t: "The chimney is cold, bins are left out, notices are going up." },
-      { n: "Stage 3 \u00b7 Condemned", t: "Shutters and boards are up, bin bags pile by the railings." },
-      { n: "Stage 4 \u00b7 Condemned, demolition", t: "The crane is in, the phone box is boarded, rubble on the setts." }],
-    "2008": [null,
-      { n: "Stage 1 \u00b7 Working canal", t: "Cranes turn far off and the towpath is tidy." },
-      { n: "Stage 2 \u00b7 Condemned", t: "The mill's windows are boarded and trolleys rot in the canal. The street has been written off." },
-      { n: "Stage 3 \u00b7 Condemned", t: "Padlocks and tape on the far terrace, the cranes have stopped." },
-      { n: "Stage 4 \u00b7 Burning", t: "The far bank is dark and burning, orange on the water." }]
+  /* ---------- Home configs (LD.ERA_HOMES) ----------
+     One entry per cutaway home. Fields:
+       id        unique key (also written to data-eh on the hub)
+       exec      executive id that lives here ("mara", ...)
+       rungs     [first rung, last rung] that use this home
+       year      label in the slim top bar
+       name      home name (the pre-run header line reads "<name> · <year> home")
+       dir       folder with the art
+       plate     street plate file prefix: <plate><street stage 1-4>.webp
+       house     house layer file prefix: <house><house stage 0-4>[-night].webp
+       night     true if the house art has -night versions (used at street stage 4)
+       streetX   plate x where the street starts (tap zone to the right of it)
+       beats     street captions per street stage 1-4: { n: title, t: text }
+       rooms     chip anchors in plate px (720x1280) per room id:
+                   from = first house stage at which the room is drawn in the art
+                   at   = chip centre per house stage; for stages before "from" the chip of a not-yet-drawn
+                          room uses the "from" spot (its "Not built" spot) unless that stage has its own entry
+       eraTop    top level of each room in this home (the "Level x of y" number)
+       roomCap   optional: rooms whose top level in this home is lower than the rung max (e.g. power: 2)
+       leaveLabel label in the old popup footer on the pre-run screen */
+  LD.ERA_HOMES = [
+    { id: "mara-1978", exec: "mara", rungs: [1, 3], year: "1978", name: "Harbour Row",
+      dir: "assets/house/erahome/", plate: "plate-1978-s", house: "house-1978-s", night: false, streetX: 560,
+      beats: [null,
+        { n: "Stage 1 \u00b7 Working street", t: "The mill still smokes and the quay is busy." },
+        { n: "Stage 2 \u00b7 Condemnation notices", t: "The chimney is cold, bins are left out, notices are going up." },
+        { n: "Stage 3 \u00b7 Condemned", t: "Shutters and boards are up, bin bags pile by the railings." },
+        { n: "Stage 4 \u00b7 Condemned, demolition", t: "The crane is in, the phone box is boarded, rubble on the setts." }],
+      rooms: {
+        air:   { from: 0, at: { 0: [320, 600], 1: [320, 600], 2: [320, 610], 3: [320, 610], 4: [320, 610] } },
+        water: { from: 0, at: { 0: [185, 895], 1: [185, 890], 2: [185, 890], 3: [190, 915], 4: [190, 925] } },
+        power: { from: 2, at: { 2: [340, 830], 3: [340, 845], 4: [370, 850] } },
+        food:  { from: 3, at: { 3: [350, 1110], 4: [350, 1110] } } },
+      eraTop: { water: 2, air: 2, power: 2, food: 2 }, roomCap: {}, leaveLabel: "Leave 1978" },
+    { id: "mara-2008", exec: "mara", rungs: [4, 6], year: "2008", name: "The Pump House",
+      dir: "assets/house/erahome/", plate: "plate-2008-s", house: "house-2008-s", night: true, streetX: 515,
+      beats: [null,
+        { n: "Stage 1 \u00b7 Working canal", t: "Cranes turn far off and the towpath is tidy." },
+        { n: "Stage 2 \u00b7 Condemned", t: "The mill's windows are boarded and trolleys rot in the canal. The street has been written off." },
+        { n: "Stage 3 \u00b7 Condemned", t: "Padlocks and tape on the far terrace, the cranes have stopped." },
+        { n: "Stage 4 \u00b7 Burning", t: "The far bank is dark and burning, orange on the water." }],
+      rooms: {
+        air:   { from: 0, at: { 0: [330, 775], 1: [320, 795], 2: [320, 795], 3: [320, 795], 4: [300, 585] } },
+        water: { from: 0, at: { 0: [145, 930], 1: [145, 945], 2: [145, 925], 3: [145, 930], 4: [145, 930] } },
+        power: { from: 0, at: { 0: [405, 1005], 1: [405, 1000], 2: [405, 1010], 3: [405, 1010], 4: [405, 1010] } },
+        food:  { from: 2, at: { 2: [280, 1205], 3: [280, 1205], 4: [290, 1205] } } },
+      eraTop: { water: 3, air: 3, power: 2, food: 3 }, roomCap: { power: 2 }, leaveLabel: "Leave 2008" }
+  ];
+  LD.eraHomeConfig = function (exec, rung) {
+    var list = LD.ERA_HOMES || [];
+    for (var i = 0; i < list.length; i++) { var H = list[i]; if (H.exec === exec && rung >= H.rungs[0] && rung <= H.rungs[1]) return H; }
+    return null;
   };
-  var HOME_NAME = { "1978": "Harbour Row", "2008": "The Pump House" };
-  var STREET_X = { "1978": 560, "2008": 515 };
-  /* chip anchors in plate px (720x1280), from the approved mockup; "from" = first house stage at which the room exists in the art */
-  var ROOMS = {
-    "1978": {
-      air:   { from: 0, at: { 0: [320, 600], 1: [320, 600], 2: [320, 610], 3: [320, 610], 4: [320, 610] } },
-      water: { from: 0, at: { 0: [185, 895], 1: [185, 890], 2: [185, 890], 3: [190, 915], 4: [190, 925] } },
-      power: { from: 2, at: { 2: [340, 830], 3: [340, 845], 4: [370, 850] } },
-      food:  { from: 3, at: { 3: [350, 1110], 4: [350, 1110] } } },
-    "2008": {
-      air:   { from: 0, at: { 0: [330, 775], 1: [320, 795], 2: [320, 795], 3: [320, 795], 4: [300, 585] } },
-      water: { from: 0, at: { 0: [145, 930], 1: [145, 945], 2: [145, 925], 3: [145, 930], 4: [145, 930] } },
-      power: { from: 0, at: { 0: [405, 1005], 1: [405, 1000], 2: [405, 1010], 3: [405, 1010], 4: [405, 1010] } },
-      food:  { from: 2, at: { 2: [280, 1205], 3: [280, 1205], 4: [290, 1205] } } }
-  };
+  function cfgOf(o) {
+    o = o || {};
+    var st = o.state, run = o.mode === "run" && st;
+    var rung = run ? LD.rungOf(st) : (o.rung || 1);
+    var ex = run ? (st.executiveId || "mara") : (o.exec || "mara");
+    return LD.eraHomeConfig(ex, rung);
+  }
+  /* any home on this rung, for helpers that only know the rung */
+  function cfgForRung(rung, state) {
+    var ex = (state && state.executiveId) || "mara";
+    return LD.eraHomeConfig(ex, rung) || LD.ERA_HOMES.filter(function (H) { return rung >= H.rungs[0] && rung <= H.rungs[1]; })[0] || null;
+  }
+  function eraTopOf(cfg, k, rung) {
+    if (cfg && cfg.eraTop && cfg.eraTop[k] != null) return cfg.eraTop[k];
+    return LD.rungDef(rung).maxLv;
+  }
+  var BEATS = {}; LD.ERA_HOMES.forEach(function (H) { BEATS[H.id] = H.beats; });
   var ORDER = ["air", "power", "water", "food"];
   var ICON = {
     water: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v10M14.6 9.4c-.6-.9-4.2-1.1-4.2.9 0 2.2 4.2 1.3 4.2 3.5 0 2-3.7 1.9-4.6.6"/></svg>',
@@ -23660,14 +23766,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       LOCK = '<svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
       CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>';
 
-  function eraKey(rung) { return rung <= 3 ? "1978" : rung <= 6 ? "2008" : null; }
-  LD.eraHomeActive = function (o) {
-    o = o || {};
-    var st = o.state, run = o.mode === "run" && st;
-    var rung = run ? LD.rungOf(st) : (o.rung || 1);
-    var ex = run ? (st.executiveId || "mara") : (o.exec || "mara");
-    return ex === "mara" && !!eraKey(rung);
-  };
+  LD.eraHomeActive = function (o) { return !!cfgOf(o); };
 
   /* ---------- state -> stages ---------- */
   function co(state) { return state && state.house && state.house.era ? state.house.era.company : null; }
@@ -23676,17 +23775,19 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     if (d.start) Object.keys(d.start).forEach(function (k) { s[k] = d.start[k]; });
     return s;
   }
-  function topLv(k, rung) {
+  function topLv(k, rung, cfg) {
     var d = LD.rungDef(rung), R = LD.LADDER_ROOMS[k];
     if (R.from > rung) return 0;
-    if (k === "power" && rung >= 4 && rung <= 6) return Math.min(2, d.maxLv);   /* the Home office tops out at Lv 2 in 2008 */
+    cfg = cfg || cfgForRung(rung);
+    if (cfg && cfg.roomCap && cfg.roomCap[k] != null) return Math.min(cfg.roomCap[k], d.maxLv);
     return d.maxLv;
   }
   LD.eraHomeHouseStage = function (state, rung) {
     var c = co(state); if (!c) return 0;
+    var cfg = cfgForRung(rung, state);
     var s0 = startLv(rung), done = 0, total = 0;
     LD.LADDER_ROOM_ORDER.forEach(function (k) {
-      var top = topLv(k, rung), st = Math.min(s0[k] || 0, top);
+      var top = topLv(k, rung, cfg), st = Math.min(s0[k] || 0, top);
       total += Math.max(0, top - st);
       done += clamp((c[k] ? c[k].lv | 0 : 0) - st, 0, Math.max(0, top - st));
     });
@@ -23740,9 +23841,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     return { a: a, b: b };
   }
 
-  function roomInfo(state, run, rung, k, rooms) {
+  function roomInfo(state, run, rung, k, rooms, cfg) {
     var r = rooms.filter(function (x) { return x.id === k; })[0];
-    var lv = r.lv, top = topLv(k, rung), eraTop = rung <= 3 ? 2 : (k === "power" ? 2 : 3);
+    cfg = cfg || cfgForRung(rung, state);
+    var lv = r.lv, top = topLv(k, rung, cfg), eraTop = eraTopOf(cfg, k, rung);
     var info = { id: k, r: r, lv: lv, top: top, eraTop: eraTop, st: "idle", why: null, cost: null, next: Math.min(top || 1, Math.max(lv, r.build) + 1) };
     if (!r.open) { info.st = "locked"; return info; }
     if (r.build) { info.st = "building"; }
@@ -23780,39 +23882,47 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   function render(o, base) {
     o = o || {};
     var cols = columns(base); if (!cols) return null;
-    var st = o.state, run = o.mode === "run" && st, rung = run ? LD.rungOf(st) : (o.rung || 1), E = eraKey(rung);
+    var st = o.state, run = o.mode === "run" && st, rung = run ? LD.rungOf(st) : (o.rung || 1);
+    var cfg = cfgOf(o); if (!cfg) return null;
+    var E = cfg.id, ROOMS = cfg.rooms;
     var collapse = run ? st.collapse : (o.collapse != null ? o.collapse | 0 : 20);
     var house = run ? LD.eraHomeHouseStage(st, rung) : 0;
     var street = LD.eraHomeStreetStage(collapse);
-    var night = E === "2008" && street === 4;
+    var night = !!cfg.night && street === 4;
     var W = o.w || 412, H = o.h || 915, land = W / Math.max(1, H) >= 1.05;
     if (run && LD.ladderClampRooms) LD.ladderClampRooms(st);
     var rooms = LD.ladderRooms(run ? st : { ladder: { rung: rung }, house: null });
-    var sel = o.sel && ROOMS[E][o.sel] ? o.sel : null;
-    var infos = {}; ORDER.forEach(function (k) { infos[k] = roomInfo(st, run, rung, k, rooms); });
-    var streetSrc = DIR + "plate-" + E + "-s" + street + ".webp";
-    var houseSrc = DIR + "house-" + E + "-s" + house + (night ? "-night" : "") + ".webp";
-    var h = '<div class="ld-hub eh ld-raw' + (land ? " land" : "") + (run ? " is-run" : " is-pre") + (sel ? " eh-sel" : "") + '" id="ld-hub" data-eh="' + E + '" data-house="' + house + '" data-street="' + street + '" data-stage="' + street + '" data-prev="' + street + '" data-night="' + (night ? 1 : 0) + '" data-streetx="' + STREET_X[E] + '">';
+    var sel = o.sel && ROOMS[o.sel] ? o.sel : null;
+    var infos = {}; ORDER.forEach(function (k) { infos[k] = roomInfo(st, run, rung, k, rooms, cfg); });
+    var dir = cfg.dir || DIR;
+    var streetSrc = dir + cfg.plate + street + ".webp";
+    var houseSrc = dir + cfg.house + house + (night ? "-night" : "") + ".webp";
+    var h = '<div class="ld-hub eh ld-raw' + (land ? " land" : "") + (run ? " is-run" : " is-pre") + (sel ? " eh-sel" : "") + '" id="ld-hub" data-eh="' + E + '" data-house="' + house + '" data-street="' + street + '" data-stage="' + street + '" data-prev="' + street + '" data-night="' + (night ? 1 : 0) + '" data-streetx="' + cfg.streetX + '">';
     if (land) h += '<div class="ld-backdrop" style="background-image:url(' + streetSrc + ')"></div>';
     h += '<div class="ld-world eh-world" id="eh-world"><img class="eh-lay" src="' + streetSrc + '" alt="" draggable="false"><img class="eh-lay" src="' + houseSrc + '" alt="" draggable="false">';
     h += '<button type="button" class="eh-hot" id="eh-hot" aria-label="Street: show its stage"><span class="pulse"></span></button></div>';
     h += '<div class="eh-hint" id="eh-hint" aria-hidden="true">Tap the street<br>to see its stage</div>';
     h += '<div class="eh-chips" id="eh-chips">';
     ORDER.forEach(function (k) {
-      var R = ROOMS[E][k], shown = house >= R.from, at = R.at[house] || R.at[R.from] || [300, 700];
-      h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (shown ? "" : " gone") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" aria-expanded="' + (sel === k) + '"' + (shown ? "" : ' tabindex="-1" aria-hidden="true"') + ">" + chipHTML(infos[k], rung) + "</button>";
+      var R = ROOMS[k]; if (!R) return;
+      var shown = house >= R.from, at = R.at[house] || R.at[R.from] || [300, 700];
+      /* in a run every room has a chip: a room not drawn in the art yet gets a dashed "Not built" (or locked) chip */
+      var hide = !shown && !run, undrawn = !shown && run;
+      h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (hide ? " gone" : "") + (undrawn ? " eh-undrawn" : "") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" aria-expanded="' + (sel === k) + '"' + (hide ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + chipHTML(infos[k], rung) + "</button>";
     });
     h += "</div>";
     h += '<div class="eh-caption" id="eh-caption" role="status"><h2></h2><p></p></div>';
-    h += cols.a;
-    if (sel) h += '<div class="eh-scrim on" id="eh-scrim"></div>' + popup(sel, infos, st, run, rung, E, house, rooms);
-    h += cols.b;
+    var colA = cols.a, colB = cols.b;
+    if (run) { colA = topBar(colA, st, rung, cfg); colB = iconActions(colB); }
+    h += colA;
+    if (sel) h += '<div class="eh-scrim on" id="eh-scrim"></div>' + (run ? bubble(sel, infos, st, run, rung, cfg) : popup(sel, infos, st, run, rung, cfg, house, rooms));
+    h += colB;
     /* header home line: the era home's own name */
-    h = h.replace(esc(LD.rungDef(rung).home + " \u00b7 " + LD.rungDef(rung).district), esc(E === "1978" ? "Harbour Row \u00b7 1978 home" : "The Pump House \u00b7 2008 home"));
+    h = h.replace(esc(LD.rungDef(rung).home + " \u00b7 " + LD.rungDef(rung).district), esc(cfg.name + " \u00b7 " + cfg.year + " home"));
     return h + "</div>";
   }
 
-  function popup(k, infos, st, run, rung, E, house, rooms) {
+  function popup(k, infos, st, run, rung, cfg, house, rooms) {
     var info = infos[k], r = info.r, lv = info.lv, name = r.name;
     var meta = info.st === "locked" ? "Locked \u00b7 opens at rung " + r.from : "Level " + Math.min(lv, info.eraTop) + " of " + info.eraTop;
     var need = r.need && info.st !== "maxed" && lv < 1;
@@ -23851,10 +23961,89 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     }
     /* footer: house stage, era requirement (live: top level of this era), rung goal progress */
     var eraTopAll = rung <= 3 ? 2 : 3, atTop = 0, built = 0, goalRooms = LD.rungDef(rung).rooms;
-    LD.LADDER_ROOM_ORDER.forEach(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; if (rr && rr.lv >= topLv(q, rung) && topLv(q, rung) > 0) atTop++; if (rr && rr.lv >= 1) built++; });
+    LD.LADDER_ROOM_ORDER.forEach(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; if (rr && rr.lv >= topLv(q, rung, cfg) && topLv(q, rung, cfg) > 0) atTop++; if (rr && rr.lv >= 1) built++; });
     var goalDone = goalRooms.filter(function (q) { var rr = rooms.filter(function (x) { return x.id === q; })[0]; return rr && rr.lv >= 1; }).length;
-    h += '<div class="eh-foot"><div><b>House</b> <span class="eh-fl">stage </span>s' + house + " of s4</div><div><b>" + (rung <= 3 ? "Leave 1978" : "Leave 2008") + "</b> <span class=\"eh-fl\">every room at its top level \u00b7 </span>" + atTop + " of 4</div>" +
+    h += '<div class="eh-foot"><div><b>House</b> <span class="eh-fl">stage </span>s' + house + " of s4</div><div><b>" + esc(cfg.leaveLabel || "") + "</b> <span class=\"eh-fl\">every room at its top level \u00b7 </span>" + atTop + " of 4</div>" +
       "<div><b>This year</b> " + goalDone + " of " + goalRooms.length + " rooms built</div></div>";
+    return h + "</div></div>";
+  }
+
+  /* ---------- run screen (declutter, 2026-12-15) ---------- */
+  /* slim top bar: year + "Q1 of 4" on the left, cash on the right, the two era tracks underneath.
+     Built from the live column A markup (cash and meter chips are cloned), so the track names follow LD.meterView. */
+  function topBar(a, st, rung, cfg) {
+    var i = a.indexOf('<div class="ld-panel ld-meters">'); if (i < 0) return a;
+    var meters = sliceDiv(a, i);
+    var ic = meters.indexOf('<div class="ld-cash">'); if (ic < 0) return a;
+    var cash = sliceDiv(meters, ic);
+    var rest = meters.slice('<div class="ld-panel ld-meters">'.length, meters.length - 6);
+    rest = rest.replace(cash, "");
+    var q = st.turn | 0;
+    var bar = '<div class="ld-panel eh-top" id="eh-top"><div class="eh-when"><b>' + esc(cfg.year) + "</b><span>Q" + q + " of " + LD.LADDER_QUARTERS + "</span></div>" +
+      cash.replace('class="ld-cash"', 'class="ld-cash eh-cash"') + '<div class="eh-meters">' + rest + "</div></div>";
+    var ia = a.indexOf('<div class="ld-col ld-col-a">');
+    return a.slice(0, ia) + '<div class="ld-col ld-col-a">' + bar + a.slice(ia + '<div class="ld-col ld-col-a">'.length);
+  }
+  /* floating icon buttons: inline SVG plus a small label, keeping each button's id, classes and binding */
+  var ACT_SVG = {
+    map: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5 3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/><circle cx="12" cy="11" r="1.6"/></svg>',
+    desk: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.5h17v3h-17z"/><path d="M5.5 12.5v7M18.5 12.5v7"/><path d="M14 12.5v4h4.5v-4"/><path d="M8 9.5V6.5h4v3"/></svg>',
+    end: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M8 3.5v3.2c0 2.6 4 3.6 4 5.3s-4 2.7-4 5.3v3.2"/><path d="M16 3.5v3.2c0 2.6-4 3.6-4 5.3s4 2.7 4 5.3v3.2"/><path d="M9.6 18.2h4.8" stroke-width="2.4"/></svg>'
+  };
+  function iconActions(b) {
+    /* no bottom room strip in a run: every room is reached through its chip in the house */
+    var it = b.indexOf('<nav class="ld-tabs"');
+    if (it >= 0) { var ie = b.indexOf("</nav>", it); if (ie >= 0) b = b.slice(0, it) + b.slice(ie + 6); }
+    return b.replace(/<button type="button" class="ld-btn[^"]*" id="(ld-[a-z]+)"([^>]*)>([^<]*)<\/button>/g, function (all, id, attrs, label) {
+      if (all.indexOf(" hv-era-up") >= 0 || all.indexOf("ld-borrow") >= 0) return all;
+      var ico = id === "ld-map" ? ACT_SVG.map : id === "ld-endq" ? ACT_SVG.end : ACT_SVG.desk;
+      var lab = label.replace(/^\u2039\s*/, "");
+      return all.slice(0, all.indexOf(">") + 1).replace("<button ", '<button aria-label="' + esc(lab) + '" ') + '<span class="eh-ico">' + ico + '</span><span class="eh-lbl">' + esc(lab) + "</span></button>";
+    });
+  }
+  /* the room bubble: same facts as the old popup, compact, no prev/next, no footer */
+  function bubble(k, infos, st, run, rung, cfg) {
+    var info = infos[k], r = info.r, lv = info.lv, name = r.name;
+    var meta = info.st === "locked" ? "Locked \u00b7 opens at rung " + r.from : "Level " + Math.min(lv, info.eraTop) + " of " + info.eraTop;
+    var need = r.need && info.st !== "maxed" && lv < 1;
+    var h = '<div class="eh-pop eh-bubble on" id="eh-pop"><div class="ld-panel ld-sheet eh-sheet" role="dialog" aria-modal="true" aria-label="' + esc(name) + '">';
+    h += '<div class="eh-hd"><div class="eh-hdt"><h3>' + esc(name) + '</h3><span class="eh-meta">' + esc(meta) + "</span>" + (need ? '<span class="eh-need">Needed this year</span>' : "") +
+      '</div><button type="button" class="ld-x eh-x" id="ld-sheet-x" aria-label="Close">\u00d7</button></div>';
+    var arrow = ' <i>\u2192</i> ';
+    /* "now → next": drop a leading "nothing", and drop the left side when it says the same as the right */
+    function step(now, next) {
+      var strip = function (s) { return String(s).replace(/\s*(a quarter|on every deal)\s*$/, "").trim(); };
+      if (!now || /^nothing( yet)?$/.test(String(now).trim()) || strip(now) === strip(next)) return "<b>" + esc(next) + "</b>";
+      return esc(now) + arrow + "<b>" + esc(next) + "</b>";
+    }
+    function row(v, door) { return '<div class="eh-row' + (door ? " door" : "") + '"><span class="v">' + v + "</span></div>"; }
+    var nx = info.next;
+    if (info.st === "locked") {
+      var fr = Math.max(rung, r.from);
+      h += '<div class="eh-body"><div class="eh-ledger">' + row("<b>" + esc(fxNow(k, 1, fr)) + "</b>") + row("<b>" + esc(doorAt(k, 1, fr)) + "</b>", true) + "</div></div>";
+      h += '<button type="button" class="ld-btn eh-build eh-locked" aria-disabled="true">Opens at rung ' + r.from + "</button>";
+    } else if (info.st === "maxed") {
+      h += '<div class="eh-body"><div class="eh-ledger">' + row("<b>" + esc(fxNow(k, lv, rung)) + "</b>") + row("<b>" + esc(doorAt(k, lv, rung)) + "</b>", true) + "</div></div>";
+      h += '<p class="eh-stat eh-done">\u2713 Maxed for this home</p>';
+    } else {
+      var rows = row(step(lv ? fxNow(k, lv, rung).replace(/ (a quarter|on every deal)$/, "") : "", fxNow(k, nx, rung)));
+      rows += row(step(doorAt(k, lv, rung), doorAt(k, nx, rung)), true);
+      h += '<div class="eh-body"><div class="eh-ledger">' + rows + "</div></div>";
+      if (info.st === "capped") {
+        /* this rung's max is below the next level of the home: say so instead of offering a Build button */
+        h += '<button type="button" class="ld-btn eh-build eh-capped" aria-disabled="true">Lv ' + (lv + 1) + " opens at the next home</button>";
+      } else {
+        var cost = info.cost != null ? info.cost : LD.eraUpgradeCost(st, k);
+        var lab = info.st === "building" ? "Being done" : "Build Lv " + nx + (cost != null ? " \u00b7 " + esc(LD.fmtMoney(cost, rung)) : "");
+        var why = info.why;
+        h += '<button type="button" class="ld-btn go eh-build hv-era-up" id="ld-build" data-room="' + k + '"' + (why ? ' data-why="' + esc(why) + '" aria-disabled="true"' : "") + ">" + lab + "</button>";
+        var bn = LD.ladderBorrowNeed ? LD.ladderBorrowNeed(st, k) : null;
+        if (bn && why && info.st !== "building") h += '<button type="button" class="ld-btn eh-borrow" id="ld-borrow" data-room="' + k + '">Build Lv ' + bn.lv + " on credit \u00b7 borrow " + esc(LD.fmtMoney(bn.need, rung)) + "</button>" +
+          '<p class="eh-stat">' + LD.LADDER_CREDIT.parts + " parts, " + Math.round(100 * LD.LADDER_CREDIT.rate) + "% interest. Due at the boss door. Miss one and the room is repossessed.</p>";
+        if (info.st === "building") h += '<p class="eh-stat">Ready at the close of Q' + st.turn + ".</p>";
+        else if (why && cost != null) h += '<p class="eh-stat">' + esc(why) + "</p>";
+      }
+    }
     return h + "</div></div>";
   }
 
@@ -23878,6 +24067,14 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   }
   LD.eraHomeLayout = function (hub) {
     if (!hub || !hub.classList.contains("eh")) return;
+    var runUI = hub.classList.contains("is-run");
+    /* run screen: lay the house out as if no bubble were open (the bubble floats over the art), so detach it first */
+    var bub = runUI ? hub.querySelector("#eh-pop") : null, bubPar = bub && bub.parentNode, bubNext = bub && bub.nextSibling;
+    if (bub) bubPar.removeChild(bub);
+    try { layoutInner(hub, runUI); } finally { if (bub) bubPar.insertBefore(bub, bubNext); }
+    if (bub) placeBubble(hub, bub);
+  };
+  function layoutInner(hub, runUI) {
     var W = hub.clientWidth || window.innerWidth, H = hub.clientHeight || window.innerHeight;
     var land = hub.classList.contains("land");
     var s = Math.min(W / 720, H / 1280);
@@ -24000,6 +24197,36 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
       hintEl.style.top = Math.round(hy) + "px";
     }
   };
+  function placeBubble(hub, pop) {
+    var hr = hub.getBoundingClientRect(), W = hub.clientWidth, H = hub.clientHeight, land = hub.classList.contains("land");
+    var sel = hub.querySelector("#eh-chips .ld-chip.sel"); if (!sel) return;
+    var c = sel.getBoundingClientRect();
+    var chip = { l: c.left - hr.left, t: c.top - hr.top, r: c.right - hr.left, b: c.bottom - hr.top };
+    var caEl = hub.querySelector(".ld-col-a"), actsEl = hub.querySelector(".ld-acts") || hub.querySelector(".ld-col-b");
+    var ca = caEl ? caEl.getBoundingClientRect() : { bottom: hr.top, right: hr.left };
+    var top = ca.bottom - hr.top + 8;
+    var bot = (actsEl ? actsEl.getBoundingClientRect().top - hr.top : H) - 8;
+    var left = 8, right = W - 8;
+    if (land) {
+      left = Math.max(left, ca.right - hr.left + 8);
+      var cbEl = hub.querySelector(".ld-col-b"); if (cbEl) right = Math.min(right, cbEl.getBoundingClientRect().left - hr.left - 8);
+    }
+    pop.style.width = Math.min(252, right - left) + "px";
+    var bw = pop.offsetWidth, bh = pop.offsetHeight, gap = 12;
+    var cx = (chip.l + chip.r) / 2;
+    var x = Math.max(left, Math.min(right - bw, cx - bw / 2));
+    var side, y;
+    if (chip.b + gap + bh <= bot) { side = "below"; y = chip.b + gap; }
+    else if (chip.t - gap - bh >= top) { side = "above"; y = chip.t - gap - bh; }
+    else { side = "below"; y = Math.max(top, bot - bh); }
+    pop.style.left = Math.round(x) + "px"; pop.style.top = Math.round(y) + "px";
+    pop.setAttribute("data-side", side);
+    var ptr = pop.querySelector(".eh-ptr");
+    if (!ptr) { ptr = document.createElement("i"); pop.appendChild(ptr); }
+    ptr.className = "eh-ptr " + side;
+    ptr.style.left = Math.round(Math.max(14, Math.min(bw - 28, cx - x - 7))) + "px";
+    hub.setAttribute("data-bubble", side + " " + Math.round(x) + "," + Math.round(y) + " " + bw + "x" + bh);
+  }
   LD.eraHomeBind = function (host, run) {
     var hub = host.querySelector("#ld-hub.eh"); if (!hub) return;
     LD.eraHomeLayout(hub);

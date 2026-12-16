@@ -14474,13 +14474,98 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
 
   /* The pill. Fixed to a corner (tap the corner button in the menu to move it), above every overlay. */
   var CORNERS = { tl: "top:max(6px,env(safe-area-inset-top));left:6px", tr: "top:max(6px,env(safe-area-inset-top));right:6px", bl: "bottom:max(6px,env(safe-area-inset-bottom));left:6px", br: "bottom:max(6px,env(safe-area-inset-bottom));right:6px" };
+  /* 2026-12-15: on phones the bottom-left pill sat on the home screen's "Seats" label and the title's Passport button.
+     When it would cover a control or label, lift it straight up to the nearest free spot (same left edge). */
+  function avoidOverlap(p) {
+    var r = p.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight;
+    var els = document.body.querySelectorAll("button, a, input, label, .ld-btn, .eh-lbl, .st-t, .dk-pip, span, b, small, em, p, h1, h2, h3, h4, li, td, th, article, div, .cx-poster, .cx-dot");
+    var boxes = [];
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i]; if (e === p || p.contains(e) || e.contains(p)) continue;
+      var q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2) continue;
+      if (q.width > W * 0.92 && q.height > H * 0.5) continue; /* full-screen layers are not UI */
+      var cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) continue;
+      if (!e.offsetParent && cs.position !== "fixed") continue;
+      var ctl = e.matches("button, a, input, label, .ld-btn, .eh-lbl, .st-t, .dk-pip, .cx-poster, .cx-dot");
+      if (ctl) { boxes.push(q); continue; }
+      /* text: use the glyphs' own boxes, not the (often full-width) element box, so free corners beside centred headings count as free */
+      for (var k = 0; k < e.childNodes.length; k++) {
+        var n = e.childNodes[k]; if (n.nodeType !== 3 || !n.textContent.trim()) continue;
+        var rg = document.createRange(); rg.selectNodeContents(n);
+        var rs = rg.getClientRects(); for (var m = 0; m < rs.length; m++) if (rs[m].width > 1 && rs[m].height > 1) boxes.push(rs[m]);
+      }
+    }
+    /* panels drawn as cards (paper sheets): their empty margin is UI too */
+    var pans = document.body.querySelectorAll(".jy-rail, .jy-tickets, .jy-stubs");
+    for (var j = 0; j < pans.length; j++) { var pq = pans[j].getBoundingClientRect(); if (pq.width > 2 && pq.height > 2) boxes.push(pq); }
+    var hits = function (x, y) { return boxes.some(function (q) { return x < q.right + 3 && x + r.width > q.left - 3 && y < q.bottom + 3 && y + r.height > q.top - 3; }); };
+    if (!hits(r.left, r.top)) return;
+    var place = function (x, y) { p.style.bottom = "auto"; p.style.right = "auto"; p.style.left = Math.round(x) + "px"; p.style.top = Math.round(y) + "px"; };
+    /* nearest free spot straight up along the left edge */
+    for (var up = 4; up < H - 40; up += 4) { var t = r.top - up; if (t < 4) break; if (!hits(r.left, t)) { place(r.left, t); return; } }
+    /* then anywhere: the free spot closest to the bottom-left corner (ties: lower, then lefter) */
+    var best = null, bd = 1e9;
+    for (var yy = 6; yy + r.height <= H - 6; yy += 4) for (var xx = 6; xx + r.width <= W - 6; xx += 6) {
+      if (hits(xx, yy)) continue;
+      var d = xx + (H - r.height - yy);
+      if (d < bd) { bd = d; best = [xx, yy]; }
+    }
+    if (best) { place(best[0], best[1]); return; }
+    /* then the bottom-right corner, lifted if needed */
+    var rx = W - r.width - 6;
+    for (var up2 = 0; up2 < H - 40; up2 += 4) { var t2 = H - 6 - r.height - up2; if (t2 < 4) break; if (!hits(rx, t2)) { place(rx, t2); return; } }
+  }
   LD.devCorner = function (c) {
     if (c) set(K.corner, c);
-    var cur = get(K.corner); if (!CORNERS[cur]) cur = "bl";
-    var p = document.getElementById("ld-dev-pill"); if (p) p.style.cssText = pillCss(cur);
+    var cur = get(K.corner); if (!CORNERS[cur]) cur = "tr";
+    /* 2026-12-16 cold review: default DEV tag sits top-right just under the top bar, outside the house art */
+    var p = document.getElementById("ld-dev-pill"); if (p) { p.style.cssText = pillCss(cur); if (cur === "bl") setTimeout(function () { avoidOverlap(p); }, 0); if (cur === "tr") setTimeout(function () { pinTopRight(p); }, 0); }
     return cur;
   };
-  function pillCss(c) { return "position:fixed;" + CORNERS[c] + ";z-index:2147483000;min-width:46px;height:30px;padding:0 10px;border:2px solid #f3d9a4;border-radius:15px;background:#7a1f1a;color:#f8ecd2;font:700 13px/26px system-ui,sans-serif;letter-spacing:.08em;opacity:.88;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer"; }
+  /* 2026-12-16 cold review: neutral semi-transparent tag (28px visual) with a 44px tap area, no gold/red chip look */
+  function pillCss(c) { return "position:fixed;" + CORNERS[c] + ";z-index:2147483000;box-sizing:border-box;min-width:44px;height:44px;padding:0 8px;border:8px solid transparent;border-radius:14px;background:rgba(58,60,64,.62);background-clip:padding-box;color:#e6e6e6;font:600 11px/28px system-ui,sans-serif;letter-spacing:.06em;opacity:.85;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer"; }
+  function pinTopRight(p) {
+    var hr = null, bars = document.querySelectorAll("#ld-hub.eh .ld-col-a");
+    var y = 6;
+    for (var i = 0; i < bars.length; i++) { var q = bars[i].getBoundingClientRect(); if (q.height > 2 && q.bottom > y) y = q.bottom; }
+    /* the 44px hit box has an 8px transparent border, so pull it up by 8 to put the 28px tag just under the bar */
+    p.style.top = Math.round(Math.max(0, y + 4 - 8)) + "px"; p.style.bottom = "auto"; p.style.right = "0px"; p.style.left = "auto";
+    var snd = document.getElementById("btn-sound");
+    if (snd) { var sq = snd.getBoundingClientRect(), pr = p.getBoundingClientRect();
+      if (sq.width > 2 && sq.bottom < window.innerHeight / 2 && getComputedStyle(snd).visibility !== "hidden" && pr.left + 2 < sq.right + 3 && pr.right - 2 > sq.left - 3 && pr.top + 8 < sq.bottom + 3 && pr.bottom - 8 > sq.top - 3)
+        p.style.top = Math.round(sq.bottom + 4 - 8) + "px"; }
+    /* title screen (landscape): the Summit sign sits top-right; drop the tag below any small sign/button it touches */
+    if (!document.querySelector("#ld-hub.eh")) {
+      var smalls = document.body.querySelectorAll("button, a, .jy-stop, .cx-poster, .jy-visa");
+      for (var pass = 0; pass < 4; pass++) {
+        var rr = p.getBoundingClientRect(), mv = false;
+        for (var si = 0; si < smalls.length; si++) {
+          var se = smalls[si]; if (se === p || p.contains(se)) continue;
+          var sqq = se.getBoundingClientRect(); if (sqq.width < 2 || sqq.height < 2 || sqq.height > 160 || sqq.top > window.innerHeight / 2) continue;
+          var scs = getComputedStyle(se); if (scs.visibility === "hidden" || scs.display === "none" || +scs.opacity === 0) continue;
+          if (rr.left + 2 < sqq.right + 3 && rr.right - 2 > sqq.left - 3 && rr.top + 8 < sqq.bottom + 3 && rr.bottom - 8 > sqq.top - 3) { p.style.top = Math.round(sqq.bottom + 4 - 8) + "px"; mv = true; break; }
+        }
+        if (!mv) break;
+      }
+    }
+    /* buttons that hang below the top bar (e.g. the 2008 public-network icons at run stage) */
+    var btns = document.querySelectorAll("#ld-hub.eh button");
+    for (var bi = 0; bi < btns.length; bi++) {
+      var be = btns[bi]; if (be === p || be.id === "eh-hot" || be.closest("#eh-chips")) continue;
+      var bq = be.getBoundingClientRect(); if (bq.width < 2 || bq.height < 2 || bq.top > 260) continue;
+      var bcs = getComputedStyle(be); if (bcs.visibility === "hidden" || bcs.display === "none" || +bcs.opacity === 0) continue;
+      var pr2 = p.getBoundingClientRect();
+      if (pr2.left + 2 < bq.right + 3 && pr2.right - 2 > bq.left - 3 && pr2.top + 8 < bq.bottom + 3 && pr2.bottom - 8 > bq.top - 3)
+        p.style.top = Math.round(bq.bottom + 4 - 8) + "px";
+    }
+    /* the street hint sits at the right under the top bar: if the tag would touch it, tuck the tag just below the hint */
+    var hint = document.getElementById("eh-hint");
+    if (hint && hint.classList.contains("on")) {
+      var hq = hint.getBoundingClientRect(), r = p.getBoundingClientRect();
+      if (hq.width > 2 && r.left + 2 < hq.right + 3 && r.right - 2 > hq.left - 3 && r.top + 8 < hq.bottom + 3 && r.bottom - 8 > hq.top - 3)
+        p.style.top = Math.round(hq.bottom + 4 - 8) + "px";
+    }
+  }
   LD.devVer = "";
   var loading = false, queue = [];
   LD.devLoad = function (cb) {
@@ -14497,8 +14582,15 @@ body.hand-away .desk.sd .sd-hands-dip { opacity: 0 !important; transition: opaci
     if (!LD.devOn() || document.getElementById("ld-dev-pill")) return;
     var b = document.createElement("button"); b.type = "button"; b.id = "ld-dev-pill"; b.textContent = "DEV"; b.setAttribute("aria-label", "Dev menu");
     b.style.cssText = pillCss(LD.devCorner());
+    LD.devCorner();
+    /* screens lay out after the pill mounts, and change on navigation: re-check the spot a few times and on resize / taps */
+    [300, 900, 1800, 3000].forEach(function (t) { setTimeout(function () { LD.devCorner(); }, t); });
+    window.addEventListener("resize", function () { setTimeout(function () { LD.devCorner(); }, 50); });
+    document.addEventListener("click", function () { setTimeout(function () { LD.devCorner(); }, 400); setTimeout(function () { LD.devCorner(); }, 1200); }, true);
     b.addEventListener("click", function (e) { e.stopPropagation(); LD.devOpen(); });
     document.body.appendChild(b);
+    /* the street hint fades in after layout: re-pin the top-right tag when classes change */
+    if (window.MutationObserver) { var moT = 0; new MutationObserver(function () { if (moT) return; moT = setTimeout(function () { moT = 0; var p = document.getElementById("ld-dev-pill"); if (p && LD.devCorner() === "tr") pinTopRight(p); }, 250); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["class"] }); }
     /* the menu itself loads when the browser is idle, so the fight tools and the first tap are instant */
     var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 600); };
     idle(function () { LD.devLoad(); }, { timeout: 4000 });
@@ -16650,6 +16742,11 @@ LD.DEV_VER = "0c31ce10";</script>
     var rating = opts.rating | 0;
     var maxR = LD.ratingUnlocked(meta, selected);
     var R = LD.RATINGS[rating];
+    /* the boarding year is the year of the rung this executive departs from (was hardcoded 1978) */
+    var depYear = (LD.rungDef && LD.ladderRung) ? LD.rungDef(LD.ladderRung(meta, selected)).year : "1978";
+    if (depYear === "Now") depYear = "Today"; /* the ladder calls the third era "Now"; the boarding copy says "Today" */
+    /* the header kicker lives outside the side panel, which is re-rendered alone when the carousel moves: keep it in step */
+    if (typeof document !== "undefined") { var kk = document.querySelector("#screen-exec .cx-head .kicker"); if (kk && kk.firstChild && kk.firstChild.nodeType === 3) kk.firstChild.nodeValue = "Boarding · departures to " + depYear + " "; }
     var html = '<p class="cx-blurb">' + escapeHtml(open ? ex.blurb : unlockHint(ex)) + "</p>";
     html += '<section class="cx-mods" aria-label="Modifiers"><h3 class="cx-h">Modifiers <button class="link-btn fy-explain cx-rules" id="btn-rules" data-explain="ratings">All rules ▸</button></h3>';
     /* Credit rating stamp */
@@ -16707,7 +16804,7 @@ LD.DEV_VER = "0c31ce10";</script>
     html += "</div>";
     /* Ticket strip */
     html += '<div class="cx-ticket">';
-    html += '<button class="cx-depart" id="btn-start"' + (open ? "" : " disabled") + '><span class="cx-depart-face"><b>' + (open ? "Depart for 1978" : "Seat locked") + "</b><small>" + escapeHtml(open ? ex.name + " · " + R.id + (slots && eqN ? " · " + Math.min(eqN, slots) + " perk" + (Math.min(eqN, slots) > 1 ? "s" : "") : "") : unlockHint(ex)) + "</small></span></button>";
+    html += '<button class="cx-depart" id="btn-start"' + (open ? "" : " disabled") + '><span class="cx-depart-face"><b>' + (open ? "Depart for " + depYear : "Seat locked") + "</b><small>" + escapeHtml(open ? ex.name + " · " + R.id + (slots && eqN ? " · " + Math.min(eqN, slots) + " perk" + (Math.min(eqN, slots) > 1 ? "s" : "") : "") : unlockHint(ex)) + "</small></span></button>";
     html += '<div class="cx-stubs">';
     html += '<div class="cx-seed"><label for="seed-input">Ticket No.</label><input id="seed-input" type="text" inputmode="text" autocomplete="off" placeholder="random" value="' + escapeHtml(opts.seedDraft || "") + '"><button class="cx-roll" id="btn-roll" type="button">Roll</button></div>';
     html += '<button class="cx-stub" id="btn-boardroom2"' + (!open && ex.price && (meta.dividends || 0) >= ex.price ? " data-can-buy=\"1\"" : "") + '>Summit Lounge' + ((!open && ex.price) ? "<small>Buy seat ◈" + ex.price + "</small>" : "<small>◈ " + (meta.dividends || 0) + "</small>") + "</button>";
@@ -16724,7 +16821,7 @@ LD.DEV_VER = "0c31ce10";</script>
     var cur = 0, n = LD.EXECUTIVES.length;
     LD.EXECUTIVES.forEach(function (ex, i) { if (ex.id === selected) cur = i; });
     var html = '<div class="page inner exec-page jy-board cx-page"><div class="page-inner cx-inner">';
-    html += '<div class="cx-left"><div class="inner-head cx-head"><div class="kicker">Boarding · departures to 1978 ' + divBadge(meta) + '</div><h2>Who’s making the climb?</h2></div>';
+    html += '<div class="cx-left"><div class="inner-head cx-head"><div class="kicker">Boarding · departures to ' + ((LD.rungDef && LD.ladderRung) ? (function (y) { return y === "Now" ? "Today" : y; })(LD.rungDef(LD.ladderRung(meta, selected)).year) : "1978") + ' ' + divBadge(meta) + '</div><h2>Who’s making the climb?</h2></div>';
     html += '<div class="cx-stage" id="cx-stage" aria-roledescription="carousel" aria-label="Executives" tabindex="0">';
     html += '<div class="cx-track" id="cx-track">';
     LD.EXECUTIVES.forEach(function (ex, i) { html += posterHtml(meta, ex, execOffset(i, cur, n)); });
@@ -24010,11 +24107,20 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         water: { from: 0, at: { 0: [185, 895], 1: [185, 890], 2: [185, 890], 3: [190, 915], 4: [190, 925] } },
         power: { from: 2, at: { 2: [340, 830], 3: [340, 845], 4: [370, 850] } },
         food:  { from: 3, at: { 3: [350, 1110], 4: [350, 1110] } } },
+      /* 2026-12-15: while the pantry is not drawn yet, its dashed chip sits in the kitchen (left ground-floor room, by the sink),
+         not down in the coal cellar where the pantry is later built. Once drawn, the chip sits on the pantry itself. */
+      /* 2026-12-16 verify: [185, 985]/[190, 975] put the dashed undrawn Pantry chip on the coal-cellar floor just below the kitchen floor edge (~965); moved up into the kitchen, left of the table by the stove/sink */
+      /* 2026-12-16 cold review: the not-built Pantry chip sat in the ground-floor kitchen while the built one sat on the cellar shelves; now on the cellar shelves in every stage */
+      preAt: { food: { 0: [90, 1075], 1: [90, 1075], 2: [380, 1080] } }, /* 2026-12-16 second cold look: phone s0-1 not-built Pantry [90, 1075] hung off the left edge of the cellar over the street/brick; moved right onto the cellar floor by the wooden shelf, left of the coal heap */
+      prePhoneAt: { food: { 0: [165, 1075], 1: [165, 1075], 2: [380, 1080] } },
       /* phones (portrait, <= 600px): the compact chips sit on walls, stairs and floor beside the furniture, never on it */
       phoneAt: {
         air:   { 0: [190, 442], 1: [190, 442], 2: [190, 442], 3: [190, 442], 4: [190, 442] },
-        water: { 0: [165, 737], 1: [165, 737], 2: [165, 737], 3: [165, 737], 4: [165, 737] },
-        power: { 0: [272, 952], 1: [272, 952], 2: [272, 952], 3: [272, 952], 4: [272, 952] },
+        /* 2026-12-16 verify: at house stages 0-2 the kitchen (table, stove) is the left ground-floor room and [165, 737] sat in the washroom/bedroom above it; at stages 3-4 the kitchen is redrawn upstairs, where [165, 737] is right */
+        /* 2026-12-16 cold review: at 360 in-run the wider run Table chip touched the Desk chip and was nudged down onto the cellar edge, which then pushed the cellar Pantry chip up into the kitchen; moved left to [212, 915] so they no longer touch */
+        water: { 0: [212, 915], 1: [212, 915], 2: [212, 915], 3: [165, 737], 4: [165, 737] },
+        /* 2026-12-15 audit: was [272, 952], on the kitchen table in the left room; the desk (office) is the right ground-floor room */
+        power: { 0: [385, 925], 1: [385, 925], 2: [385, 925], 3: [385, 935], 4: [385, 935] },
         food:  { 0: [380, 1100], 1: [380, 1100], 2: [380, 1100], 3: [380, 1100], 4: [380, 1100] } },
       eraTop: { water: 2, air: 2, power: 2, food: 2 }, roomCap: {}, leaveLabel: "Leave 1978",
       ambient: [
@@ -24066,14 +24172,28 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
         { n: "Stage 4 \u00b7 Burning", t: "The far bank is dark and burning, orange on the water." }],
       rooms: {
         air:   { from: 0, at: { 0: [330, 775], 1: [320, 795], 2: [320, 795], 3: [320, 795], 4: [300, 585] } },
-        water: { from: 0, at: { 0: [145, 930], 1: [145, 945], 2: [145, 925], 3: [145, 930], 4: [145, 930] } },
+        /* 2026-12-16 cold review: s0 stove [78,948], s1 cooker [118,958]; s2-s4 show no stove/cooker, so the left sideboard/shelving unit [62,950] */
+        water: { from: 0, at: { 0: [78, 948], 1: [118, 958], 2: [62, 950], 3: [62, 950], 4: [62, 950] } },
         power: { from: 0, at: { 0: [405, 1005], 1: [405, 1000], 2: [405, 1010], 3: [405, 1010], 4: [405, 1010] } },
-        food:  { from: 2, at: { 2: [280, 1205], 3: [280, 1205], 4: [290, 1205] } } },
+        /* 2026-12-15: built pantry chip was [280/290, 1205], in the brick canal arch under the house ("pantry down where there is coal").
+           The 2008 pantry lives in the kitchen, so its chip sits in the kitchen (left ground floor) in every state. */
+        /* 2026-12-16 cold review: storage spots: s2 left sideboard shelves [70,940]; s3-s4 shelves with jars/boxes in the arch store under the house [285,1195] */
+        food:  { from: 2, at: { 0: [150, 1000], 1: [150, 1000], 2: [70, 940], 3: [285, 1195], 4: [285, 1195] } } },
+      /* 2026-12-15: while the pantry is not drawn yet, its dashed chip sits in the kitchen by the back wall / shelves,
+         not in the coal arch under the house by the canal. Once drawn, the chip sits on the pantry itself. */
+      /* 2026-12-16 cold review: not-built Pantry on s0 counter cupboards [150,955], s1 wall shelves above the cooker [150,905] */
+      /* 2026-12-16 second cold look: tablet s1 not-built Pantry at [140, 885] sat on the floor beam at the far left edge, half outside the wall; moved down into the kitchen onto the boxes/floor right of the cooker, below the Kitchen chip */
+      preAt: { food: { 0: [268, 950], 1: [215, 1000] } },
+      /* 2026-12-16: phones: Pantry chip moved left/up onto the cooker and units so the Kitchen chip can sit beside it over the table */
+      prePhoneAt: { food: { 0: [268, 950], 1: [140, 885] } },
       phoneAt: {
         air:   { 0: [310, 845], 1: [310, 848], 2: [310, 848], 3: [310, 848], 4: [300, 655] },
-        water: { 0: [150, 1076], 1: [150, 1076], 2: [150, 1076], 3: [150, 1076], 4: [150, 1100] },
+        /* 2026-12-16: was [150, 1076]/[150, 1100], on the brick front of the canal arch under the house; moved up onto the kitchen table,
+           side by side with the Pantry chip (by the units) */
+        water: { 0: [78, 948], 1: [118, 958], 2: [62, 950], 3: [62, 950], 4: [62, 950] },
         power: { 0: [335, 1076], 1: [335, 1076], 2: [335, 1076], 3: [335, 1076], 4: [310, 1062] },
-        food:  { 0: [395, 1165], 1: [395, 1165], 2: [395, 1165], 3: [395, 1165], 4: [430, 1165] } },
+        /* 2026-12-15 audit: was [395/430, 1165] on the towpath, then [265, 1205] in the canal/coal arch; the 2008 pantry chip belongs in the kitchen */
+        food:  { 0: [268, 950], 1: [140, 885], 2: [70, 940], 3: [285, 1195], 4: [285, 1195] } },
       eraTop: { water: 3, air: 3, power: 2, food: 3 }, roomCap: { power: 2 }, leaveLabel: "Leave 2008",
       ambient: [
         /* Only loops that do not depend on the Pump House building, which is about to be redrawn.
@@ -24254,7 +24374,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var streetSrc = dir + cfg.plate + street + ".webp";
     var houseSrc = dir + cfg.house + house + (night ? "-night" : "") + ".webp";
     var h = '<div class="ld-hub eh ld-raw' + (land ? " land" : "") + (run ? " is-run" : " is-pre") + (sel ? " eh-sel" : "") + '" id="ld-hub" data-eh="' + E + '" data-house="' + house + '" data-street="' + street + '" data-stage="' + street + '" data-prev="' + street + '" data-night="' + (night ? 1 : 0) + '" data-streetx="' + cfg.streetX + '">';
-    if (land) h += '<div class="ld-backdrop" style="background-image:url(' + streetSrc + ')"></div>';
+    h += '<div class="ld-backdrop" style="background-image:url(' + streetSrc + ')"></div>';   /* shown only where the plate does not cover the screen */
     h += '<div class="ld-world eh-world" id="eh-world"><img class="eh-lay" src="' + streetSrc + '" alt="" draggable="false"><img class="eh-lay" src="' + houseSrc + '" alt="" draggable="false">';
     h += ambientHTML(cfg, night, street, house);
     h += '<button type="button" class="eh-hot" id="eh-hot" aria-label="Street: show its stage"><span class="pulse"></span></button></div>';
@@ -24263,7 +24383,10 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     ORDER.forEach(function (k) {
       var R = ROOMS[k]; if (!R) return;
       var shown = house >= R.from, at = R.at[house] || R.at[R.from] || [300, 700];
+      var undrawn0 = house < R.from;
+      if (undrawn0 && cfg.preAt && cfg.preAt[k]) at = Array.isArray(cfg.preAt[k]) ? cfg.preAt[k] : (cfg.preAt[k][house] || at);
       var pat = (cfg.phoneAt && cfg.phoneAt[k] && cfg.phoneAt[k][house]) || at;
+      if (undrawn0 && cfg.prePhoneAt && cfg.prePhoneAt[k]) pat = Array.isArray(cfg.prePhoneAt[k]) ? cfg.prePhoneAt[k] : (cfg.prePhoneAt[k][house] || pat);
       /* every room has a chip (pre-run and run): a room not drawn in the art yet gets a dashed "Not built" (or locked) chip */
       var hide = false, undrawn = !shown;
       h += '<button type="button" class="ld-chip ind-c ld-spot ' + infos[k].st + (sel === k ? " sel" : "") + (hide ? " gone" : "") + (undrawn ? " eh-undrawn" : "") + '" data-room="' + k + '" data-px="' + at[0] + '" data-py="' + at[1] + '" data-ppx="' + pat[0] + '" data-ppy="' + pat[1] + '" aria-expanded="' + (sel === k) + '"' + (hide ? ' tabindex="-1" aria-hidden="true"' : "") + ">" + chipHTML(infos[k], rung) + "</button>";
@@ -24471,11 +24594,22 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   };
   function layoutInner(hub, runUI) {
     var W = hub.clientWidth || window.innerWidth, H = hub.clientHeight || window.innerHeight;
+    var uncovered = function (ox, oy) { return ox > 0.5 || ox + 720 * s < W - 0.5 || oy > 0.5 || oy + 1280 * s < H - 0.5; };
     var land = hub.classList.contains("land");
-    var s = Math.min(W / 720, H / 1280);
-    if (!land && W / H < 0.75) s = H / 1280;
-    var ox = (W - 720 * s) / 2, oy = (H - 1280 * s) / 2;
-    if (land) { var pw = Math.max(380, Math.min(560, W - 800)); ox = (W - 720 * s) / 2; }
+    /* Fill the screen (2026-12-15): cover-fit the 720x1280 plate, placed so the whole house (plate x 0-522, y 236-1280,
+       chimney pots included) stays on screen; sky, street and edges are what gets cropped. If cover would cut into the
+       house (very wide screens), contain instead and show a blurred, darkened copy of the plate behind. */
+    var HX1 = 522, HY0 = 236;
+    var sCover = Math.max(W / 720, H / 1280), sContain = Math.min(W / 720, H / 1280);
+    /* the house may run past the bottom edge of the screen (the bottom controls sit over it anyway), never past the top */
+    var fits = HX1 * sCover <= W + 0.5;
+    var s = land ? sContain : (fits ? sCover : sContain);
+    var oxLo = 0, oxHi = Math.min(0, W - HX1 * s);   /* house left edge (plate x 0) on screen, house right edge on screen */
+    var ox = land ? (W - 720 * s) / 2 : (oxLo <= oxHi ? clamp((W - 720 * s) / 2, oxLo, oxHi) : (W - 720 * s) / 2);
+    var oyLo = H - 1280 * s, oyHi = Math.min(0, -HY0 * s);
+    var oy = oyLo <= oyHi ? clamp((H - 1280 * s) / 2, oyLo, oyHi) : Math.max(oyLo, Math.min(0, oyHi));
+    var bd = hub.querySelector(".ld-backdrop");
+    if (bd) bd.style.display = uncovered(ox, oy) ? "" : "none";
     var w = hub.querySelector("#eh-world");
     w.style.transform = "translate(" + ox.toFixed(1) + "px," + oy.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
     var sx = +hub.getAttribute("data-streetx");
@@ -24504,11 +24638,31 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
     var lowest = -1e9;
     Array.prototype.forEach.call(chips, function (el) { if (el.classList.contains("gone")) return; var phy = W <= 600 && !land && el.hasAttribute("data-ppy") ? "data-ppy" : "data-py"; lowest = Math.max(lowest, oy + (+el.getAttribute(phy)) * s + (el.offsetHeight || 44) / 2); });
     var shift = Math.max(0, lowest - limit);
+    /* fill: the pan may lift the plate's bottom edge (phones: keeps low chips such as the cellar pantry on their
+       anchor instead of clamping them up into another room); the gap it leaves is filled by the blurred backdrop */
     if (shift > 0) {
       oy -= shift;
       w.style.transform = "translate(" + ox.toFixed(1) + "px," + oy.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+      if (bd && uncovered(ox, oy)) bd.style.display = "";
     }
     hub.setAttribute("data-shift", Math.round(shift));
+    /* 2026-12-16 verify: cover-fit pushed the roof up, so the chimney pots (house top, plate y 243) slid under the top bar /
+       rung strip on tablets (640x1000, 800x1130-1280 pre-run; 800x1130/1150 in-run). Push the plate back down until the
+       chimney top clears the top UI, but never so far that the lowest chip would be clamped off its room by the bottom controls. */
+    if (!land && ca) {
+      var chimTop = oy + 243 * s;
+      var needDown = top - chimTop;
+      if (needDown > 4) {
+        var slack = 1e9;
+        Array.prototype.forEach.call(chips, function (el) { if (el.classList.contains("gone")) return; var phy = W <= 600 && !land && el.hasAttribute("data-ppy") ? "data-ppy" : "data-py"; slack = Math.min(slack, limit - (oy + (+el.getAttribute(phy)) * s + (el.offsetHeight || 44) / 2)); });
+        var down = Math.min(needDown, Math.max(0, slack));
+        if (down > 0) {
+          oy += down;
+          w.style.transform = "translate(" + ox.toFixed(1) + "px," + oy.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+          if (bd) bd.style.display = uncovered(ox, oy) ? "" : "none";
+        }
+      }
+    }
     var placed = [];
     Array.prototype.forEach.call(chips, function (el) {
       if (el.classList.contains("gone")) return;
@@ -24646,6 +24800,7 @@ LD.LADDER_ART_FILES = ["away-alley-bg", "away-alley-fg", "away-alley-wide", "awa
   LD.eraHomeBind = function (host, run) {
     var hub = host.querySelector("#ld-hub.eh"); if (!hub) return;
     LD.eraHomeLayout(hub);
+    if (LD.devCorner && document.getElementById("ld-dev-pill")) setTimeout(function () { LD.devCorner(); }, 0);
     firstHint(hub);
     bindRungPick(hub);
     if (hub.querySelector('.eh-amb')) { ambSync(); ambWatch(); }
